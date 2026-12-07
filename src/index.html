@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ElectroAssist</title>
 <style>
 @font-face{font-family:"EA Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}
@@ -77,6 +77,11 @@ select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 .fields select.unit-select,.res select.unit-select{padding:0 30px 0 10px;font-size:13px;line-height:normal;text-overflow:clip;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
 .res select.result-unit{min-width:104px;width:auto;max-width:100%;height:38px!important}
 .fields select.unit-select{height:38px!important}
+.tool-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select:not([multiple]):not([size]){max-width:100%}
+.tool-norm-profile select{flex:1 1 220px;min-width:0}
+html{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden}
 </style></head><body>
 <header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><span aria-hidden="true">⚡</span><span class="brand-name">ElectroAssist</span></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="jl">Журнал</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button><button id="th" aria-label="Тема">◐</button></header>
 <div class="app" id="app"><div class="list" id="list"></div><div class="panel" id="panel"></div></div>
