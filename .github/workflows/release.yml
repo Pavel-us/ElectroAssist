@@ -64,9 +64,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: ElectroAssist ${{ github.ref_name }} (пилот)
+          releaseName: ElectroAssist ${{ github.ref_name }}
           releaseBody: |
-            Пилотная версия для тестирования. Пакеты во вложениях ниже.
+            Пакеты во вложениях ниже.
             Windows: .msi/.exe-установщики и portable ZIP (нужен WebView2 Runtime).
             Linux: .AppImage (сделайте исполняемым), .deb или .rpm.
             Android: тестовый ARM64 APK; не предназначен для Google Play.
