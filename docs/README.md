@@ -1,0 +1,45 @@
+# Документация ElectroAssist
+
+Краткий индекс пользовательских инструкций и актуальных инженерных справок.
+Полный каталог инструментов можно сформировать локально командой `npm run docs`;
+подробный отчёт полей генерируется при `npm test`, но не хранится в документации.
+
+## Запуск и сопровождение
+
+- [`../README.md`](../README.md) — описание, возможности и сборка приложения.
+- [`TESTING.md`](TESTING.md) и [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и
+  ручные проверки.
+- [`MAINTAINER.md`](MAINTAINER.md), [`PUBLICATION_CHECKLIST.md`](PUBLICATION_CHECKLIST.md)
+  и [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — GitHub, релизы и правила изменений.
+- [`ROADMAP.md`](ROADMAP.md) — ближайшие приоритеты проекта.
+
+## Инженерная и нормативная справка
+
+- [`ENGINEERING_VALIDATION.md`](ENGINEERING_VALIDATION.md) — контрольные формулы
+  и инженерные ограничения.
+- [`TEMPERATURE_RESISTANCE.md`](TEMPERATURE_RESISTANCE.md) и
+  [`UNIT_SYSTEM.md`](UNIT_SYSTEM.md) — температурные поправки и единицы.
+- [`NORMATIVE_STATUS_R104.md`](NORMATIVE_STATUS_R104.md) — текущий охват и
+  известные ограничения нормативной базы.
+- [`NORMATIVE_APPLICABILITY_MATRIX.md`](NORMATIVE_APPLICABILITY_MATRIX.md) —
+  карта нормативных связей с инструментами.
+- [`NORMATIVE_SOURCES_R106.md`](NORMATIVE_SOURCES_R106.md) — нормативные источники,
+  использованные для сверки расчётных данных.
+- [`NORMATIVE_AUDIT_MASTER_R64.md`](NORMATIVE_AUDIT_MASTER_R64.md) и
+  [`NORMATIVE_AUDIT_MASTER_R64.json`](NORMATIVE_AUDIT_MASTER_R64.json) —
+  машинно-формируемый аудит нормативных связей.
+- [`PUE_NORMATIVE_AUDIT.md`](PUE_NORMATIVE_AUDIT.md) — проверка данных ПУЭ.
+
+## Отчёты и генераторы
+
+- [`ADVANCED_MODE_AUDIT.md`](ADVANCED_MODE_AUDIT.md) — входные данные для
+  генераторов классификации требований ТЗ.
+- [`NORMATIVE_CALCULATION_INTEGRATION_AUDIT_R64.md`](NORMATIVE_CALCULATION_INTEGRATION_AUDIT_R64.md)
+  и [`PROJECT_AUDIT_2026-10-22-r3.md`](PROJECT_AUDIT_2026-10-22-r3.md) —
+  результаты генераторов аудита.
+- `ADVANCED_MODE_AUDIT.md` оставлен как исходный документ, который используют
+  генераторы требований и матрицы ТЗ.
+
+Приложение работает на русском языке. Источником фактического поведения служат
+код и актуальный прогон `npm test`; автоматические тесты не заменяют ручную
+проверку интерфейса и профессиональную проверку инженерных решений.

@@ -1,0 +1,27 @@
+{
+  "name": "elektropomoshnik",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "pretest": "node tests/temperature-data.test.js",
+    "test": "node tests/temperature-resistance.test.js && node tests/temperature-materials.test.js && node tests/offline-diagnostics.test.js && node tests/diagnostics-r86.test.js && node tests/calculation-runtime-hardening.test.js && node tests/input-guidance.test.js && node tests/iec-complete-tables.test.js && node tests/iec-60751-accuracy.test.js && node tests/kty84.test.js && node tests/ntc.test.js && node tests/normative.test.js && node tests/pue-normative-coverage.test.js && node tests/normative-extra-methods.test.js && node tests/no-external-references.test.js && node tests/section-key-canonical.test.js && node tests/iec-pue-motor-430.test.js && node tests/namur-ne43.test.js && node tests/loop-voltage-budget.test.js && node tests/pue-reference.test.js && node tests/normative-dependency-registry.test.js && node tests/normative-registry-coverage.test.js && node tests/normative-method-matrix.test.js && node tests/normative-ui.test.js && node tests/normative-selector-behavior.test.js && node tests/normative-tool-profiles.test.js && node tests/core.test.js && node tests/units.test.js && node tests/feedback.test.js && node tests/audit.test.js && node tests/ref.test.js && node tests/project-constraints.test.js && node tests/priority1-cable-network.test.js && node tests/requested-ui-changes.test.js && node tests/update1-completion.test.js && node tests/iec-catalog.test.js && node tests/normative-audit.test.js && node tests/runtime-guard.test.js && node tests/systematic-input-audit.test.js && node tests/field-interaction-audit.test.js && node tests/standards-source-coverage-r61.test.js && node tests/passive-component-network.test.js && node tests/dry-result-and-norm-advice.test.js && node tests/tool-aliases.test.js && node tests/catalog-structure.test.js && node tests/catalog-search.test.js && node tests/wiki.test.js && node tests/tz-pilot.test.js && node tests/tz-cable-sizing.test.js && node tests/tz-stage3.test.js && node tests/tz-stage4.test.js && node tests/tz-class-c.test.js && node tests/tz-field-visibility.test.js && node tests/tz-normative-tables.test.js && node tests/earth-electrode-iec.test.js",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "docs": "node scripts/gen-docs.js",
+    "audit": "node scripts/audit-project.js",
+    "norm-matrix": "node scripts/gen-normative-matrix.js",
+    "norm-audit": "node scripts/normative-audit.js",
+    "norm-integration-audit": "node scripts/normative-calculation-integration-audit.js",
+    "calc-audit": "node scripts/calculation-function-audit-r65.js",
+    "component-audit": "node tests/passive-component-network.test.js",
+    "diagnostics-coverage": "node scripts/diagnostics-coverage.js && node scripts/diagnostics-random-check.js",
+    "tz:matrix": "node scripts/tz-compliance-matrix.js",
+    "tz:requirements": "node scripts/tz/build-tz-requirements.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "license": "GPL-3.0-or-later",
+  "description": "Offline-first electrical engineering, instrumentation, industrial automation and electronics toolkit"
+}

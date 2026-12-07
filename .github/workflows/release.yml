@@ -1,0 +1,125 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подставить адрес репозитория в приложение
+        shell: bash
+        run: sed -i "s#OWNER/REPO#${{ github.repository }}#g" src/config.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Linux зависимости
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libudev-dev pkg-config
+      - run: npm ci
+      - run: npm test
+      - name: Собрать Windows portable executable
+        if: matrix.os == 'windows-latest'
+        run: npm run build -- --no-bundle --ci
+      - name: Упаковать Windows portable ZIP
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'src-tauri/target/release/elektropomoshnik.exe'
+          if (-not (Test-Path -LiteralPath $exe)) {
+            throw "Не найден исполняемый файл: $exe"
+          }
+          $portableDir = 'dist/ElectroAssist-Windows-x64-portable'
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          Copy-Item -LiteralPath $exe -Destination "$portableDir/ElectroAssist.exe"
+          Copy-Item -LiteralPath 'LICENSE' -Destination "$portableDir/LICENSE"
+          $readme = @'
+          ElectroAssist portable for Windows x64
+
+          Run ElectroAssist.exe. No installer is required.
+          Microsoft Edge WebView2 Runtime is required. It is included with
+          supported Windows 10 and Windows 11 installations; install the
+          Evergreen Runtime separately if it is missing.
+          '@
+          Set-Content -Path "$portableDir/README.txt" -Value $readme -Encoding utf8
+          Compress-Archive -Path "$portableDir/*" `
+            -DestinationPath 'dist/ElectroAssist-Windows-x64-portable.zip' -Force
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: ElectroAssist ${{ github.ref_name }} (пилот)
+          releaseBody: |
+            Пилотная версия для тестирования. Пакеты во вложениях ниже.
+            Windows: .msi/.exe-установщики и portable ZIP (нужен WebView2 Runtime).
+            Linux: .AppImage (сделайте исполняемым), .deb или .rpm.
+            Android: тестовый ARM64 APK; не предназначен для Google Play.
+            Нашли ошибку или нужен инструмент? Создайте обращение в разделе Issues.
+          releaseDraft: true
+          prerelease: true
+      - name: Загрузить Windows portable ZIP в релиз
+        if: matrix.os == 'windows-latest'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: gh release upload "$env:TAG_NAME" dist/ElectroAssist-Windows-x64-portable.zip --clobber
+
+  android:
+    runs-on: ubuntu-22.04
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подставить адрес репозитория в приложение
+        run: sed -i "s#OWNER/REPO#${{ github.repository }}#g" src/config.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Установить Android SDK и NDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Инициализировать Android-проект
+        run: npm run tauri -- android init --ci --skip-targets-install
+      - name: Собрать тестовый APK для ARM64
+        run: npm run tauri -- android build --ci --debug --apk --target aarch64
+      - name: Подготовить APK
+        run: |
+          set -euo pipefail
+          apk="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          test -n "$apk"
+          mkdir -p dist
+          cp "$apk" dist/ElectroAssist-Android-arm64-debug.apk
+      - name: Загрузить Android APK в релиз
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: gh release upload "$TAG_NAME" dist/ElectroAssist-Android-arm64-debug.apk --clobber

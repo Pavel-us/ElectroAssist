@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "title": "IEC 60364-5-52 Table A.52.3 installation catalogue",
+  "standard": "IEC 60364-5-52:2009/COR1:2011; item numbering based on Table A.52.3 family; AMD1:2024 excluded",
+  "notes": [
+    "† Позиция требует проверки точного условия/примечания по применяемой редакции стандарта; не использовать как самостоятельное подтверждение допустимого тока.",
+    "* Для позиций с дополнительным условием обязательна соответствующая поправка таблицы B.52.17.",
+    "Метод E/F/G обозначает справочный метод, а не гарантированное наличие таблицы тока в установленной базе.",
+    "Номера 17–19 и 37–39 в опубликованных примерах таблицы не используются; каталог сохраняет номера строк источника, не перенумеровывает их.",
+    "Активный профиль проекта: IEC 60364-5-52:2009/COR1:2011. AMD1:2024 не включена; таблицы/коэффициенты из поправки 2024 года не смешивать с этой редакцией."
+  ],
+  "items": [
+    {
+      "id": 1,
+      "description": "Изолированные проводники или одножильные кабели в трубе в теплоизолированной стене",
+      "referenceMethod": "A1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 2,
+      "description": "Многожильный кабель в трубе в теплоизолированной стене",
+      "referenceMethod": "A2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 3,
+      "description": "Многожильный кабель непосредственно в теплоизолированной стене",
+      "referenceMethod": "A1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 4,
+      "description": "Изолированные проводники или одножильный кабель в трубе на деревянной/кирпичной стене или рядом с ней",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 5,
+      "description": "Многожильный кабель в трубе на деревянной/кирпичной стене или рядом с ней",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 6,
+      "description": "Изолированные проводники или одножильный кабель в кабельном коробе на стене, горизонтально",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 7,
+      "description": "Изолированные проводники или одножильный кабель в кабельном коробе на стене, вертикально",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 8,
+      "description": "Многожильный кабель в кабельном коробе на стене",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 9,
+      "description": "Изолированные проводники или одножильный кабель в коробе на стене с крышкой",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 10,
+      "description": "Изолированные проводники или одножильный кабель в подвесном кабельном коробе",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 11,
+      "description": "Многожильный кабель в подвесном кабельном коробе",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 12,
+      "description": "Изолированные проводники или одножильный кабель в молдинге",
+      "referenceMethod": "A1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 13,
+      "description": "Изолированные проводники или одножильный кабель в плинтусном коробе",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 14,
+      "description": "Многожильный кабель в плинтусном коробе",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 15,
+      "description": "Проводники/кабель в трубе или кабель в дверном косяке",
+      "referenceMethod": "A1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 16,
+      "description": "Проводники/кабель в трубе или кабель в оконной раме",
+      "referenceMethod": "A1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 20,
+      "description": "Кабель закреплён на стене или на расстоянии менее 0,3 диаметра от неё",
+      "referenceMethod": "C",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 21,
+      "description": "Кабель закреплён непосредственно под деревянным потолком",
+      "referenceMethod": "C*",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 22,
+      "description": "Кабель расположен на расстоянии от потолка",
+      "referenceMethod": "E†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 23,
+      "description": "Подвесное токопроводящее оборудование",
+      "referenceMethod": "C*",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 24,
+      "description": "Изолированные проводники в кабельном коробе в строительной пустоте",
+      "referenceMethod": "B2/B1†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 25,
+      "description": "Многожильный кабель в кабельном коробе в строительной пустоте",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 26,
+      "description": "Проводники в трубе в строительной пустоте",
+      "referenceMethod": "B2/B1†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 27,
+      "description": "Кабель в трубе в строительной пустоте",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 28,
+      "description": "Проводники в кабельном канале в кладке",
+      "referenceMethod": "B2/B1†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 29,
+      "description": "Кабель в кабельном канале в кладке",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 30,
+      "description": "Одножильный или многожильный кабель на неперфорированном лотке",
+      "referenceMethod": "C*",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 31,
+      "description": "Одножильный или многожильный кабель на перфорированном лотке",
+      "referenceMethod": "E/F†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 32,
+      "description": "Кабель на кронштейнах или сетчатом лотке",
+      "referenceMethod": "E/F",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 33,
+      "description": "Одножильный кабель на расстоянии от стены; выбор зависит от конфигурации",
+      "referenceMethod": "E/F/G†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 34,
+      "description": "Одножильный или многожильный кабель на лестничном лотке",
+      "referenceMethod": "E/F",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 35,
+      "description": "Кабель подвешен на несущем тросе или включает несущий трос",
+      "referenceMethod": "E/F",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 36,
+      "description": "Голые или изолированные проводники на изоляторах",
+      "referenceMethod": "G",
+      "currentTableStatus": "available-subset-IEC-B.52.12/13-XLPE-EPR-90C"
+    },
+    {
+      "id": 40,
+      "description": "Кабель в строительной пустоте: расстояние/глубина по условиям стандарта",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 41,
+      "description": "Изолированные проводники в трубе в строительной пустоте",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 42,
+      "description": "Многожильный кабель в трубе в строительной пустоте",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 43,
+      "description": "Проводники в кабельном канале в строительной пустоте",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 44,
+      "description": "Кабель в кабельном канале в строительной пустоте",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 45,
+      "description": "Изолированные проводники в трубе в кладке",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 46,
+      "description": "Кабель в трубе в кладке",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 47,
+      "description": "Кабель в кабельном канале в кладке",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 50,
+      "description": "Изолированные проводники или одножильный кабель в замоноличенном коробе",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 51,
+      "description": "Многожильный кабель в замоноличенном коробе",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 52,
+      "description": "Проводники в трубе в невентилируемом кабельном канале",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 53,
+      "description": "Кабель в невентилируемом кабельном канале",
+      "referenceMethod": "†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 54,
+      "description": "Проводники в трубе в открытом/вентилируемом канале пола",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 55,
+      "description": "Кабель в открытом/вентилируемом канале пола",
+      "referenceMethod": "B1/B2†",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 56,
+      "description": "Кабель в открытом или вентилируемом кабельном канале",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 57,
+      "description": "Кабель непосредственно в кладке без дополнительной механической защиты",
+      "referenceMethod": "C",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 58,
+      "description": "Кабель непосредственно в кладке с дополнительной механической защитой",
+      "referenceMethod": "C",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 59,
+      "description": "Изолированные проводники или одножильный кабель в трубе в кладке",
+      "referenceMethod": "B1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 60,
+      "description": "Многожильный кабель в трубе в кладке",
+      "referenceMethod": "B2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 70,
+      "description": "Многожильный кабель в трубе или кабельном канале в земле",
+      "referenceMethod": "D1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 71,
+      "description": "Одножильный кабель в трубе или кабельном канале в земле",
+      "referenceMethod": "D1",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 72,
+      "description": "Кабель непосредственно в земле без дополнительной механической защиты",
+      "referenceMethod": "D2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 73,
+      "description": "Кабель непосредственно в земле с дополнительной механической защитой",
+      "referenceMethod": "D2",
+      "currentTableStatus": "requires-normative-table-check"
+    },
+    {
+      "id": 80,
+      "description": "Кабель, погружённый в воду",
+      "referenceMethod": "не определён",
+      "currentTableStatus": "requires-normative-table-check"
+    }
+  ]
+}

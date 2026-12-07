@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const store=new Map();global.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};global.window=global;
+require('../src/iec-ampacity-db.js');require('../src/iec-installation-catalog.js');require('../src/normative.js');
+const N=global.EANormative;
+const {T,vals,fieldActive}=require('../src/core2.js');
+for(const id of ['iec','pue'])assert.ok(N.installationChoices(id),`profile ${id} has a method matrix`);
+assert.ok(N.installationChoices('iec').choices.some(x=>x.id==='E'&&x.supported),'IEC E method is supported by the local B.52.12/13 XLPE/EPR table subset');
+N.save({profile:'iec',mode:'database'});
+assert.ok(N.installationChoices('pue').choices.some(x=>x.id==='pipe'),'PUE installation methods are exposed independently');
+console.log('Normative method matrix — PASS');

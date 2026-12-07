@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ui = fs.readFileSync('src/ui.js', 'utf8');
+assert.match(ui, /Какие нормы использовать\?/);
+assert.match(ui, /Применить выбор/);
+assert.match(ui, /Дополнительные настройки/);
+assert.match(ui, /For specialists|Для специалистов: источники и ручные параметры/);
+assert.match(ui, /<details id="normAdvanced"/);
+assert.match(ui, /Технические подробности/);
+assert.match(ui, /О статусе нормативных данных/);
+assert.match(ui,/N\.selectableProfiles\|\|N\.profiles/,'main нормативный список uses only selectable profiles');
+assert.match(ui,/profiles=N&&\(N\.selectableProfiles\|\|N\.profiles\)/,'per-calculation нормативный список uses only selectable profiles');
+assert.match(ui, /if\(window\.EANormative\)window\.EANormative\.openSettings=openNormSettings/);
+console.log('Нормативный интерфейс: простой выбор, расширенные настройки и сворачиваемые технические подробности — PASS');

@@ -1,0 +1,21 @@
+name: Нужен инструмент или тема
+description: Расчёт, справочник или функция, которых не хватает
+title: "[Идея] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Что нужно
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Пример задачи с числами
+      description: Исходные данные и ответ, который должен получиться.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Ваша область
+      options: [Электрик, КИПиА, АСУ ТП, Электронщик, Другое]

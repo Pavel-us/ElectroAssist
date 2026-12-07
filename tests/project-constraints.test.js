@@ -1,0 +1,28 @@
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const pkg = JSON.parse(read('package.json'));
+const tauri = JSON.parse(read('src-tauri/tauri.conf.json'));
+const cargo = read('src-tauri/Cargo.toml');
+const backend = read('src-tauri/src/lib.rs');
+const html = read('src/index.html');
+const config = read('src/config.js');
+const about = read('src/pilot.js');
+const assert = (ok, message) => { if (!ok) throw new Error(message); };
+assert(pkg.version === '0.1.0', 'Package version must remain 0.1.0');
+assert(tauri.version === '0.1.0', 'Tauri version must remain 0.1.0');
+assert(!/serialport\s*=/.test(cargo), 'Active serial-port dependency must be absent');
+assert(!/modbus_(read|write)|list_ports|available_ports|open_port|transact\(/.test(backend), 'Desktop backend must not expose active Modbus I/O');
+assert(!/modbus\.js/.test(html), 'Active Modbus panel script must not be loaded');
+assert(!fs.existsSync(path.join(root, 'src/modbus.js')), 'Obsolete active Modbus panel source must be removed');
+assert(/без активного подключения к оборудованию/.test(tauri.bundle.longDescription), 'Application description must state Modbus is reference-only');
+assert(/без активного подключения к устройствам/.test(read('README.md')), 'README must document reference-only Modbus');
+assert(/repo:'Pavel-us\/ElectroAssist'/.test(config), 'Application links must use the actual GitHub repository');
+assert(/T\.filter\(t=>t\.s==='faults'\)\.length/.test(about), 'About window must derive the diagnostic scenario count from the registry');
+assert(/Расчётных инструментов<\/span><b>'\+calc/.test(about), 'About window must display the calculation tool count');
+assert(/Диагностических сценариев<\/span><b>'\+diag/.test(about), 'About window must display the diagnostic scenario count');
+assert(/Всего инструментов<\/span><b>'\+T\.length/.test(about), 'About window must display the total tool registry count');
+assert(/\/discussions/.test(about) && /\/issues\/new\/choose/.test(about), 'About window must link to Discussions and issue creation');
+
+console.log('Project constraints: version 0.1.0 preserved; no active Modbus device I/O; reference calculators retained — PASS');

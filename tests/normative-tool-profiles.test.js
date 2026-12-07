@@ -1,0 +1,115 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+
+const store=new Map();
+global.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
+global.window=global;
+require('../src/iec-ampacity-db.js');
+const {T,vals}=require('../src/core2.js');
+require('../src/normative.js');
+require('../src/normative-tool-profiles.js');
+
+const TP=global.EANormativeToolProfiles;
+assert.ok(TP,'per-calculation normative profile module is exposed');
+assert.equal(typeof TP.configFor,'function');
+assert.equal(typeof TP.statusFor,'function');
+assert.equal(typeof TP.defaultProfile,'function');
+assert.deepEqual(Object.keys(global.EANormative.profiles),['iec','pue'],'per-calculation normative choices contain only IEC and PUE/GOST');
+assert.deepEqual(Object.keys(global.EANormative.normativeReferences.ampacity),['iec','pue'],'public normative registry contains only IEC and PUE/GOST');
+
+// Every section that used to carry a standard in its title must be registered
+// and must no longer show the standard in the title.
+const standardRe=/(ПУЭ|IEC|CSA|UL\b|ГОСТ|EN\s?\d|IEEE)/;
+const aliasRe=/(ПУЭ|IEC|CSA|UL\b|ГОСТ|EN\s?\d|IEEE)/i;
+const registered=Object.keys(TP.tools);
+assert.equal(registered.length,21,`expected 21 standard-specific sections, got ${registered.length}`);
+for(const id of registered){
+ const t=T.find(x=>x.id===id);
+ assert.ok(t,`registered tool ${id} exists`);
+ assert.ok(!standardRe.test(t.n),`${id} title must not hardcode a standard: ${t.n}`);
+ assert.ok(t.y&&aliasRe.test(t.y),`${id} keeps standard names in search aliases`);
+}
+
+// The default follows the profile chosen in «Нормы», even when the calculation
+// has no table for it. It must not silently fall back to its native standard.
+const pueTool=T.find(t=>t.id==='vl_min_section_pue');
+const overloadTool=T.find(t=>t.id==='cable_overload_pue');
+assert.equal(TP.nativeProfile(overloadTool),'pue','cable overload uses only the implemented PUE tables');
+assert.deepEqual(TP.configFor(overloadTool).supported,['pue'],'unsupported overload standards are not advertised');
+const overloadIecStatus=TP.statusFor(overloadTool,{normProfile:'iec'});
+assert.equal(overloadIecStatus.available,false,'IEC overload protection is not implemented in this calculation');
+assert.ok(overloadTool.fn({normProfile:'iec'}).some(r=>r[3]==='bad'),'IEC overload selection refuses instead of using PUE tables');
+const fireZoneTool=T.find(t=>t.id==='fire_zone_ip_pue');
+assert.equal(TP.statusFor(fireZoneTool,{normProfile:'iec'}).available,false,'IEC zone/EPL checks are not implemented in this calculation');
+assert.equal(TP.defaultProfile(pueTool),'iec','PUE-only section follows the global IEC selection');
+assert.equal(TP.nativeProfile(pueTool),'pue','PUE remains the native profile of the section');
+const dutyTool=T.find(t=>t.id==='motor_duty_cycle_iec_60034_1');
+assert.equal(TP.defaultProfile(dutyTool),'iec','IEC section defaults to the global IEC selection');
+assert.equal(TP.nativeProfile(dutyTool),'iec','IEC is the native profile of the section');
+const mccbTool=T.find(t=>t.id==='mccb_calibration_csa_5_16');
+assert.equal(TP.defaultProfile(mccbTool),'iec','breaker section follows the global IEC selection');
+assert.equal(TP.nativeProfile(mccbTool),'iec','IEC is the native profile of the breaker section');
+
+// The IEC profile uses the material-specific Swedish NNA tables in BS EN 50341-2-18:2016.
+const iecResult=pueTool.fn({normProfile:'iec',iecVoltage:'55',iecMaterial:'al-steel'});
+assert.ok(!iecResult.some(r=>r[3]==='bad'),'explicit normProfile=iec does not refuse the calculation');
+assert.equal(iecResult.find(r=>r[0]==='Наименьшее допустимое сечение')?.[1],62,'reinforced aluminium conductor requires 62 mm² in the selected voltage class');
+assert.match(String(iecResult.find(r=>r[0]==='Основание')?.[1]),/BS EN 50341-2-18:2016.*9\.1\/SE\.1/);
+
+// Global IEC without an explicit per-section override: the calculation now runs
+// the IEC branch instead of producing a silent fallback.
+const autoRun=pueTool.fn({});
+assert.ok(!autoRun.some(r=>r[3]==='bad'),'global IEC runs the IEC calculation instead of refusing');
+assert.equal(autoRun.find(r=>r[0]==='Наименьшее допустимое сечение')?.[1],62,'global IEC uses the default reinforced-aluminium material and voltage class');
+
+// An explicit supported profile runs the real calculation.
+const pueResult=pueTool.fn({kind:'vli-branch',ice:'10',wire:'AC',cross:'none',S:0,normProfile:'pue'});
+assert.ok(pueResult.some(r=>String(r[1]).includes('16 мм²')),'explicit PUE profile calculates the branch minimum section');
+
+// Obsolete per-calculation choices are ignored; only selectable IEC/PUE profiles resolve.
+assert.equal(TP.selectedProfile(pueTool,{normProfile:'vde'}),'iec','legacy non-selectable override resolves to global IEC');
+
+// Switching the global profile back to PUE makes the calculation use PUE data again.
+global.EANormative.save({profile:'pue'});
+const pueAgain=pueTool.fn({kind:'vli-branch',ice:'10',wire:'AC',cross:'none',S:0});
+assert.ok(pueAgain.some(r=>String(r[1]).includes('16 мм²')),'global PUE selection restores the PUE calculation');
+global.EANormative.save({profile:'iec'});
+
+// Status object reflects the per-section choice.
+const stPue=TP.statusFor(pueTool,{normProfile:'pue'});
+assert.equal(stPue.profileId,'pue');
+assert.equal(stPue.available,true);
+assert.match(stPue.message,/ПУЭ/);
+const stIec=TP.statusFor(pueTool,{normProfile:'iec'});
+assert.equal(stIec.available,true);
+assert.match(stIec.message,/BS EN 50341-2-18:2016/);
+
+// IEC tool works with IEC and is refused under PUE.
+const dutyOk=dutyTool.fn(vals(dutyTool,{duty:'S1'}));
+assert.ok(dutyOk.some(r=>/S1/.test(String(r[1]))),'IEC duty cycle is calculated for IEC profile');
+const dutyRefused=dutyTool.fn(vals(dutyTool,{duty:'S1',normProfile:'pue'}));
+assert.ok(dutyRefused.some(r=>r[3]==='bad'),'IEC duty cycle is refused under PUE profile');
+
+// UI wiring: no header PUE button, always-visible Norms button, per-tool selector.
+const ui=fs.readFileSync(path.join(__dirname,'..','src','ui.js'),'utf8');
+assert.ok(!/b\.id==='pueRef'/.test(ui),'header PUE button handler is removed');
+assert.ok(!/normButton\.hidden/.test(ui),'Norms button is never hidden by the list or render code');
+assert.match(ui,/toolNormBlock\(t\)/,'calculation panel renders the normative selector');
+assert.match(ui,/data-k="normProfile"/,'selector is bound to the calculation value');
+assert.ok(!/id="normPueRef"/.test(ui),'PUE reference button is removed from the Norms dialog');
+assert.match(ui,/function updateNormButton\(\)/,'header Norms button reflects the applied standard');
+assert.match(ui,/b\.textContent='Норматив '\+short/,'header label uses the short profile name');
+assert.match(ui,/updateNormButton\(\);\s*list\(\)/,'header label is initialized on startup');
+assert.match(ui,/function refreshAfterNormChange\(\)\{[^}]*updateNormButton\(\)/,'header label refreshes after a profile change');
+for(const [id,short] of [['iec','IEC'],['pue','ПУЭ']]){
+ assert.equal(global.EANormative.profiles[id].short,short,`${id} profile exposes the short header label ${short}`);
+}
+assert.match(global.EANormative.profiles.pue.label,/ГОСТ/,'ГОСТ is part of the PUE selector entry');
+const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
+assert.ok(!/id="pueRef"/.test(html),'header PUE button is removed from markup');
+assert.match(html,/id="norm"/,'Norms button stays in the header');
+assert.match(html,/normative-tool-profiles\.js/,'per-tool profile module is loaded');
+
+console.log('Per-calculation normative profiles: neutral titles, explicit refusal, selector wiring — PASS');

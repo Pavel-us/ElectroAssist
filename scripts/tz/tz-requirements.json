@@ -1,0 +1,542 @@
+{
+  "source": {
+    "title": "ElectroAssist — развитие расчётного ядра и расширение инженерных инструментов",
+    "file": "ТЗ норм.docx",
+    "base": "r109",
+    "version": "0.1.0",
+    "transcription": "scripts/tz/tz-requirements.json"
+  },
+  "classes": {
+    "A": [
+      "crc",
+      "fl",
+      "e24",
+      "color",
+      "movcode",
+      "smdr",
+      "capcode",
+      "indcol",
+      "cv_temp",
+      "cv_len",
+      "cv_press",
+      "cv_pow",
+      "cv_energy",
+      "cv_battery",
+      "cv_speed",
+      "cv_flow",
+      "cv_torque",
+      "cv_force",
+      "cv_mass",
+      "cv_vol",
+      "cv_time",
+      "cv_area",
+      "cv_freq",
+      "cv_angle",
+      "cv_lux",
+      "cv_visc",
+      "cv_dose",
+      "awg",
+      "resconduct",
+      "peak_rms",
+      "swg_wire",
+      "phi_trig",
+      "gauss_tesla",
+      "rpm_linear",
+      "data_units",
+      "voltage_dbm"
+    ],
+    "B": [
+      "short",
+      "open",
+      "coil",
+      "heater",
+      "power",
+      "comp",
+      "meter",
+      "water",
+      "cap1",
+      "step",
+      "valve",
+      "scale",
+      "ohm",
+      "led",
+      "rc",
+      "lc",
+      "div",
+      "cab",
+      "energy",
+      "combo",
+      "zener",
+      "bridge",
+      "mov",
+      "coax",
+      "earth",
+      "loop",
+      "loop2",
+      "uzotest",
+      "motorstart",
+      "ics",
+      "trafo_perf",
+      "asu_interposing_relay",
+      "asu_psu_select",
+      "control_transformer_select",
+      "coil_suppressor_select",
+      "asu_redundant_psu",
+      "asu_dc_ups_select",
+      "asu_branch_protection",
+      "terminal_distribution_check",
+      "cable_gland_select",
+      "passive_component_network_select",
+      "current_divider",
+      "series_drop",
+      "star_delta_res",
+      "capacitor_kvar",
+      "antenna_length",
+      "cctv_storage",
+      "joule_heat",
+      "transformer_winding",
+      "voltage_capacitor",
+      "harmonics_thd",
+      "transformer_turns",
+      "voltage_imbalance",
+      "current_imbalance",
+      "bare_wire_ampacity_pue",
+      "bare_round_misc_ampacity_pue",
+      "busbar_package_box_pue",
+      "vl_min_section_pue",
+      "vl_earthing_limit_pue",
+      "vl_corona_diameter_pue",
+      "fire_zone_ip_pue",
+      "mccb_calibration_csa_5_16",
+      "earth_electrode_min_pue",
+      "nec_egc_250_122",
+      "ammeter_burden_resistance",
+      "measurement_circuit_design"
+    ],
+    "C": [
+      "accel",
+      "battery_runtime",
+      "busbar",
+      "busbarcalc",
+      "cable_ampacity_correct",
+      "cable_max_length_ik",
+      "cable_overload_pue",
+      "cable_protect",
+      "cable_sizing_full",
+      "cablebybreaker",
+      "cablebydrop",
+      "cablebywire",
+      "cablelength",
+      "cablemulti",
+      "cableparams",
+      "cablesc",
+      "cablethermal",
+      "cal",
+      "calibration_curve_points",
+      "conductor_heat",
+      "conduitfill",
+      "contactor_test_iec_60947_4",
+      "distributed",
+      "emergency_lighting",
+      "enc",
+      "flowpulse",
+      "hydro",
+      "indmeas",
+      "insnorm",
+      "instrument_cable_check",
+      "insul",
+      "kip_channel_error",
+      "kty84",
+      "loop_voltage_budget",
+      "lvlrange",
+      "lvlvol",
+      "massflow",
+      "mcb",
+      "metrology_error_budget_full",
+      "microohm4w",
+      "mm",
+      "motor",
+      "motor_coordination_check",
+      "motor_current_power",
+      "motor_duty_cycle_iec_60034_1",
+      "motor_fuse_select",
+      "motor_losses_iec_60034_2_2",
+      "motor_measurements",
+      "motor_mpcb_select",
+      "motor_nec_430",
+      "motor_reversing_starter",
+      "motor_select",
+      "motor_speed_torque",
+      "motor_star_delta_check",
+      "motor_starter_select",
+      "motor_temp_rise_iec_60034_1",
+      "network_sc",
+      "neutral",
+      "ntc",
+      "overload_relay_iec_60947_4_1",
+      "pcal",
+      "phasebalance",
+      "pid_zn_tuning",
+      "plc_sensor_compat",
+      "process_step_response",
+      "quick",
+      "redu",
+      "resistance_tcr_two_point",
+      "resistance_temperature_correction",
+      "rms",
+      "rtd",
+      "sieres",
+      "signal_isolator_select",
+      "signal_scaling_diagnostics",
+      "spd_check",
+      "spd_select",
+      "ssr_select",
+      "start",
+      "tc",
+      "tcorr",
+      "temperature_correction_expansion",
+      "trafo",
+      "trafoinrush",
+      "twowatt",
+      "uzosel",
+      "vari",
+      "vfd",
+      "vfd_brake_resistor_select",
+      "vfd_filter_select",
+      "vfdreactor",
+      "winding_temperature_resistance",
+      "wireRls",
+      "wirelengthr",
+      "wiresectionr"
+    ],
+    "D": [
+      "pump",
+      "dpflow",
+      "intrinsic_safety_loop_check",
+      "pipe_sizing_flow",
+      "emc_coupling_estimate",
+      "transformer_parallel_compat",
+      "lightning_protection_screen",
+      "selectivity_check",
+      "gas_standard_conditions_full",
+      "dpflow_iso5167_equation",
+      "process_second_order_smith",
+      "smith_predictor_sim",
+      "cable_routing_planner",
+      "emc_cable_guidance",
+      "pid_closed_loop_sim"
+    ]
+  },
+  "classNotes": {
+    "A": "Расчёт достаточно полный; оставить без изменений.",
+    "B": "Работает, но модель упрощена; добавить расширенный режим.",
+    "C": "Не хватает важных входных параметров; дополнить базовый и расширенный режимы.",
+    "D": "Неполная физическая модель; разработать отдельную модель."
+  },
+  "specialAttention": [
+    "kty84",
+    "resistance_temperature_correction",
+    "resistance_tcr_two_point",
+    "winding_temperature_resistance",
+    "cable_overload_pue"
+  ],
+  "cableAreas": [
+    {
+      "id": "A01",
+      "title": "Допустимый длительный ток",
+      "tools": [
+        "quick",
+        "cablemulti",
+        "cable_sizing_full",
+        "cable_ampacity_correct"
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Падение напряжения",
+      "tools": [
+        "cablelength",
+        "cablebydrop",
+        "cableparams",
+        "distributed",
+        "cable_sizing_full"
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Комплексный подбор",
+      "tools": [
+        "cablemulti",
+        "cable_sizing_full"
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Многоступенчатая сеть",
+      "tools": [
+        "distributed"
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Кабель при пуске двигателя",
+      "tools": [
+        "motorstart"
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Потери мощности и энергии",
+      "tools": [
+        "cableparams"
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "Максимальная длина по условию отключения",
+      "tools": [
+        "cable_max_length_ik",
+        "cablelength",
+        "cablesc",
+        "cable_protect"
+      ]
+    },
+    {
+      "id": "A08",
+      "title": "Параллельные кабели",
+      "tools": [
+        "cable_sizing_full"
+      ]
+    },
+    {
+      "id": "A09",
+      "title": "Нейтраль и гармоники",
+      "tools": [
+        "neutral",
+        "harmonics_thd",
+        "cable_sizing_full"
+      ]
+    },
+    {
+      "id": "A10",
+      "title": "Заполнение трубы",
+      "tools": [
+        "conduitfill"
+      ]
+    },
+    {
+      "id": "A11",
+      "title": "Заполнение короба и лотка",
+      "tools": [
+        "conduitfill",
+        "cable_sizing_full"
+      ]
+    },
+    {
+      "id": "A12",
+      "title": "Термическая стойкость PE при КЗ",
+      "tools": [
+        "cablethermal",
+        "cable_protect",
+        "cable_sizing_full"
+      ]
+    }
+  ],
+  "newTools": [
+    {
+      "n": 1,
+      "title": "Buck DC–DC",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 2,
+      "title": "Boost DC–DC",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 3,
+      "title": "Flyback converter",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 4,
+      "title": "Потери MOSFET/IGBT",
+      "implementation": "Единый расчёт с выбором типа ключа"
+    },
+    {
+      "n": 5,
+      "title": "Магнитная цепь",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 6,
+      "title": "Электромагнит и усилие",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 7,
+      "title": "AC-сопротивление проводника, skin/proximity effect",
+      "implementation": "Расширение cableparams"
+    },
+    {
+      "n": 8,
+      "title": "Феррорезонанс",
+      "implementation": "Исследовательская модель"
+    },
+    {
+      "n": 9,
+      "title": "Отражения, согласование, VSWR",
+      "implementation": "Расширение coax"
+    },
+    {
+      "n": 10,
+      "title": "Энергия дуговой вспышки",
+      "implementation": "Отдельный расчёт по проверенной методике IEEE 1584"
+    },
+    {
+      "n": 11,
+      "title": "Подшипниковые токи и напряжение вала двигателя",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 12,
+      "title": "MCSA — признаки неисправностей по спектру тока",
+      "implementation": "Ручной ввод числовых параметров"
+    },
+    {
+      "n": 13,
+      "title": "CAN bus timing/load",
+      "implementation": "Новый расчёт"
+    },
+    {
+      "n": 14,
+      "title": "RS-485 / Modbus RTU timing/bus budget",
+      "implementation": "Расширение Modbus-раздела"
+    }
+  ],
+  "normativeSystems": [
+    {
+      "id": "pue",
+      "label": "ПУЭ",
+      "region": "Россия",
+      "implemented": true
+    },
+    {
+      "id": "iec",
+      "label": "IEC / EN",
+      "region": "Международные и европейские стандарты",
+      "implemented": true
+    },
+    {
+      "id": "vde",
+      "label": "DIN VDE",
+      "region": "Германия",
+      "implemented": false
+    },
+    {
+      "id": "nf",
+      "label": "NF",
+      "region": "Франция",
+      "implemented": false
+    },
+    {
+      "id": "bs7671",
+      "label": "BS 7671",
+      "region": "Великобритания",
+      "implemented": false
+    },
+    {
+      "id": "aszns",
+      "label": "AS/NZS",
+      "region": "Австралия и Новая Зеландия",
+      "implemented": false
+    },
+    {
+      "id": "is",
+      "label": "IS",
+      "region": "Индия",
+      "implemented": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "2",
+      "title": "Общие требования"
+    },
+    {
+      "id": "3.1",
+      "title": "Выбор нормативной системы"
+    },
+    {
+      "id": "3.2",
+      "title": "Применение нормативных формул"
+    },
+    {
+      "id": "3.3",
+      "title": "Где нормативные ссылки не нужны"
+    },
+    {
+      "id": "4.1",
+      "title": "Показывать только применимые параметры"
+    },
+    {
+      "id": "4.2",
+      "title": "Использовать уже существующие параметры"
+    },
+    {
+      "id": "4.3",
+      "title": "Зависимость полей от режима"
+    },
+    {
+      "id": "4.4",
+      "title": "Требования к полям"
+    },
+    {
+      "id": "5.1",
+      "title": "Обязательная перекрёстная проверка"
+    },
+    {
+      "id": "5.2",
+      "title": "Использование нормативных документов"
+    },
+    {
+      "id": "5.3",
+      "title": "Разрешение расхождений"
+    },
+    {
+      "id": "6.1",
+      "title": "Класс C — 94 инструмента"
+    },
+    {
+      "id": "6.2",
+      "title": "Класс D — 15 инструментов"
+    },
+    {
+      "id": "7",
+      "title": "Кабельные расчёты A01–A12"
+    },
+    {
+      "id": "8",
+      "title": "Новые инструменты и расширение существующих"
+    },
+    {
+      "id": "9",
+      "title": "Представление результатов"
+    },
+    {
+      "id": "10",
+      "title": "Тестирование и приёмка"
+    },
+    {
+      "id": "11",
+      "title": "Итоговый результат"
+    }
+  ],
+  "decisions": {
+    "firstDelivery": "Матрица соответствия + пилот",
+    "calculationCore": "Разрешено; результаты можно менять с обоснованием",
+    "newNormativeSystems": "Регистрируем с явным отказом, затем наполняем",
+    "sources": "Сеть разрешена на этапе разработки, реестр обязателен",
+    "modbus": "Чистый расчёт допустим, I/O — нет"
+  }
+}
