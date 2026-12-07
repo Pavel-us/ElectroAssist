@@ -82,6 +82,8 @@ select:not([multiple]):not([size]){max-width:100%}
 .tool-norm-profile select{flex:1 1 220px;min-width:0}
 html{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{overflow-x:hidden}
+.field-label{max-height:none;overflow:visible}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:6;pointer-events:none}
 </style></head><body>
 <header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><span aria-hidden="true">⚡</span><span class="brand-name">ElectroAssist</span></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="jl">Журнал</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button><button id="th" aria-label="Тема">◐</button></header>
 <div class="app" id="app"><div class="list" id="list"></div><div class="panel" id="panel"></div></div>
