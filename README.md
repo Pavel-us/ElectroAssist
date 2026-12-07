@@ -4,6 +4,8 @@
 
 ElectroAssist объединяет инженерные калькуляторы, нормативные справочники, вики с формулами и принципиальными схемами, журнал расчётов и локальную диагностику промышленного оборудования. Приложение рассчитано на работу без постоянного подключения к интернету и собирается для Windows, Linux, Android и браузера.
 
+**Веб-версия:** https://pavel-us.github.io/ElectroAssist/ · **Скачать приложение:** [Releases](https://github.com/Pavel-us/ElectroAssist/releases)
+
 <sub>Текущая версия — **0.1.0**. Это ранняя версия: Windows-установщики не подписаны, Android-сборка отладочная, а результаты расчётов требуют проверки по применимым нормативам.</sub>
 
 ## О программе
@@ -53,7 +55,7 @@ npm run tauri -- android build --ci --debug --apk --target aarch64
 
 GitHub Actions публикует ARM64 debug APK для тестирования. Такой APK не предназначен для Google Play; для публикации в магазине необходимы постоянный Android keystore и отдельная release-подпись.
 
-Веб-версию можно запустить локальным HTTP-сервером из каталога `src/` или опубликовать через GitHub Pages. Workflow Pages находится в `.github/workflows/pages.yml`; после настройки репозитория публикация запускается при push в `main`.
+Веб-версия доступна по адресу https://pavel-us.github.io/ElectroAssist/. Её можно также запустить локальным HTTP-сервером из каталога `src/`. Публикация через GitHub Pages описана в `.github/workflows/pages.yml` и запускается при push в `main`.
 
 Workflow релизов запускается при создании тега `v*` (например, `git tag v0.2.0 && git push origin v0.2.0`) и создаёт черновик релиза с Windows-установщиками и portable ZIP, Linux-пакетами и Android test APK. Черновик нужно проверить и опубликовать вручную на странице Releases.
 
