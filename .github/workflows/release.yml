@@ -111,6 +111,16 @@ jobs:
       - run: npm ci
       - name: Инициализировать Android-проект
         run: npm run tauri -- android init --ci --skip-targets-install
+      - name: Подставить иконки приложения
+        run: |
+          set -euo pipefail
+          res=src-tauri/gen/android/app/src/main/res
+          test -d "$res"
+          for f in "$res"/values/*.xml; do
+            [ "$(basename "$f")" = ic_launcher_background.xml ] || sed -i '/name="ic_launcher_background"/d' "$f"
+          done
+          cp -r src-tauri/icons/android/. "$res/"
+          grep -n "icon" src-tauri/gen/android/app/src/main/AndroidManifest.xml || true
       - name: Собрать тестовый APK для ARM64
         run: npm run tauri -- android build --ci --debug --apk --target aarch64
       - name: Подготовить APK
