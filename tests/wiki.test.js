@@ -7,6 +7,10 @@ assert(!html.includes('id="wiki"'),'Wiki should not add a global header button')
 assert(html.includes('<script src="wiki.js"></script>'),'offline wiki script must be loaded');
 assert(!ui.includes('class="wiki-help" data-wiki-topic='),'section and subgroup headings must not have extra help icons');
 assert(ui.includes('data-wiki-tool="${t.id}"'),'calculator heading must link to detailed Wiki article');
+assert(wiki.includes('data-wiki-calc="${esc(t.id)}">Открыть этот калькулятор'),'Wiki tool page must expose a button that opens the calculator itself');
+assert(/if\(b\.dataset\.wikiCalc\)/.test(wiki),'Wiki click handler must handle the open-calculator button');
+assert(wiki.includes("document.querySelector('#panel .wiki-tool-help')?.dataset.wikiTool"),'open-calculator must not reset an already open calculator');
+assert(wiki.includes('window.openTool(id)'),'open-calculator must call the application calculator opener');
 for(const x of ['Добро пожаловать в ElectroAssist Wiki','Что вводить в каждое поле','Формула и модель расчёта','Нормативные документы и источники','Связанные расчёты','IEC 60364-5-52','JCGM 100','data-wiki-open','wikiSearch'])assert(wiki.includes(x),'wiki missing expected documentation feature: '+x);
 assert(wiki.includes('не означает, что каждая его таблица уже реализована'),'wiki must distinguish references from implemented normative coverage');
 assert(wiki.includes('Начальное значение'),'wiki must disclose field defaults');
