@@ -11,7 +11,7 @@
 :root[data-theme="dark"]{--bg:#14171c;--sf:#1e232a;--tx:#e8ebef;--mu:#9aa4b2;--bd:#323a45;--ok:#47c27a;--wn:#e0a53a;--er:#ff6b62;--ac:#6aa7ff;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "EA Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;padding:12px 16px;box-shadow:0 2px 12px rgba(24,43,59,.05)}
+body>header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;padding:12px 16px;box-shadow:0 2px 12px rgba(24,43,59,.05)}
 .brand{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:700;margin:0;padding:4px 2px;white-space:nowrap;background:transparent;border:0;border-radius:6px;color:var(--tx);cursor:pointer}.brand:hover{color:var(--ac)}.brand:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #q{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 button{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 13px;cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s}button:hover{background:color-mix(in srgb,var(--ac) 7%,var(--sf));border-color:var(--ac)}button:active{transform:translateY(1px)}
@@ -84,8 +84,45 @@ html{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{overflow-x:hidden}
 .field-label{max-height:none;overflow:visible}
 body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:6;pointer-events:none}
+/*mobile-ui*/
+#hpanel{display:contents}
+#hmenu{display:none}
+.wiki-listbtn{display:none}
+.wiki-dialog{box-sizing:border-box}
+.wiki-shell{grid-template-columns:minmax(0,1fr)}
+.wiki-body{min-width:0}
+.wiki-content{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+.th{overflow-wrap:anywhere}
+body>header{flex-wrap:nowrap;gap:8px;padding:8px 10px}
+body>header #q{flex:1 1 0;order:0;min-width:0}
+body>header #hmenu{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;font-size:20px;line-height:1}
+body>header #hpanel{display:none}
+body>header.menu-open #hpanel{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:absolute;left:10px;right:10px;top:calc(100% + 6px);z-index:7;padding:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+body>header.menu-open #hpanel button{width:100%;min-height:44px;white-space:normal}
+body>header.menu-open #hpanel #ab,body>header.menu-open #hpanel #th{font-size:0}
+body>header.menu-open #hpanel #ab::after,body>header.menu-open #hpanel #th::after{font-size:15px}
+body>header.menu-open #hpanel #ab::after{content:"О программе"}
+body>header.menu-open #hpanel #th::after{content:"Тема"}
+}
+@media(max-width:700px){
+.wiki-dialog{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wiki-head{flex-wrap:nowrap;gap:8px;padding:8px 10px}
+.wiki-head>div{min-width:0;flex:1 1 auto}
+.wiki-head h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiki-head p,.wiki-head>a{display:none}
+.wiki-close{flex:none;margin-left:auto}
+.wiki-searchbar{gap:6px;padding:8px 10px}
+.wiki-searchbar button{flex:none;white-space:nowrap;padding:8px 10px}
+.wiki-searchbar .wiki-listbtn{display:inline-block}
+.wiki-body{grid-template-rows:minmax(0,1fr)}
+.wiki-dialog .wiki-nav{display:block;border-bottom:0;padding:8px 10px;overflow:auto}
+.wiki-dialog .wiki-nav button{width:100%}
+.wiki-dialog[data-mview="list"] .wiki-content{display:none}
+.wiki-dialog[data-mview="page"] .wiki-nav{display:none}
+}
 </style></head><body>
-<header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><span aria-hidden="true">⚡</span><span class="brand-name">ElectroAssist</span></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="jl">Журнал</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button><button id="th" aria-label="Тема">◐</button></header>
+<header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><span aria-hidden="true">⚡</span><span class="brand-name">ElectroAssist</span></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="hmenu" type="button" aria-label="Меню" aria-haspopup="true" aria-expanded="false">⋯</button><div id="hpanel"><button id="jl">Журнал</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button><button id="th" aria-label="Тема">◐</button></div></header>
 <div class="app" id="app"><div class="list" id="list"></div><div class="panel" id="panel"></div></div>
 
 <script src="format.js"></script>
@@ -125,4 +162,5 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 
 <script src="journal.js"></script>
 <script src="pilot.js"></script>
+<script>/*hmenu*/(function(){var h=document.querySelector('body>header'),b=document.getElementById('hmenu');if(!h||!b)return;function set(o){h.classList.toggle('menu-open',!!o);b.setAttribute('aria-expanded',o?'true':'false')}b.addEventListener('click',function(e){e.stopPropagation();set(!h.classList.contains('menu-open'))});document.addEventListener('click',function(e){if(!h.classList.contains('menu-open'))return;var t=e.target;if(t&&t.closest&&t.closest('#hpanel button')){setTimeout(function(){set(false)},0);return}if(!(t&&t.closest&&t.closest('#hpanel'))&&t!==b)set(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)})})();</script>
 </body></html>
