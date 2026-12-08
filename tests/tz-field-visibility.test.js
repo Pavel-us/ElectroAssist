@@ -24,6 +24,7 @@ const CASES = [
   { id: 'mccb_calibration_csa_5_16', selector: 'normProfile', mode: 'pue', hidden: ['tripType'] },
   { id: 'contactor_test_iec_60947_4', selector: 'normProfile', mode: 'pue', hidden: ['cat'] },
   { id: 'overload_relay_iec_60947_4_1', selector: 'normProfile', mode: 'pue', hidden: ['bandE', 'cat'] },
+  { id: 'spd_check', selector: 'normProfile', mode: 'pue', hidden: ['sysVoltage', 'ovCat'] },
   { id: 'voltage_imbalance', selector: 'norm', mode: 'iec', hidden: ['limit'] },
   { id: 'voltage_imbalance', selector: 'norm', mode: 'nema', hidden: ['limit'] },
   { id: 'motor_nec_430', selector: 'normProfile', mode: 'iec', hidden: ['pueZone', 'pueStart', 'pueTrip', 'pueProtI', 'LRC'] },
@@ -85,6 +86,17 @@ for (const testCase of CASES){
     assert.ok(!broken.some(r => /^(Ошибка|Ошибка ввода|Ошибка расчёта|Проверка исходных данных|Расчёт не выполнен|Расчёт остановлен)$/.test(String(r[0]))),
       label + ': the hidden field ' + key + ' does not block the calculation');
   }
+}
+
+/* The IEC-only SPD fields are active for the IEC profile and hidden for PUE/GOST. */
+{
+  const spd = tool('spd_check');
+  const iecInput = vals(spd, { normProfile: 'iec' });
+  assert.equal(fieldActive(spd, iecInput, 'sysVoltage'), true, 'IEC profile shows the system-voltage field');
+  assert.equal(fieldActive(spd, iecInput, 'ovCat'), true, 'IEC profile shows the overvoltage-category field');
+  const pueInput = vals(spd, { normProfile: 'pue' });
+  assert.equal(fieldActive(spd, pueInput, 'sysVoltage'), false, 'PUE profile hides the IEC system-voltage field');
+  assert.equal(fieldActive(spd, pueInput, 'ovCat'), false, 'PUE profile hides the IEC overvoltage-category field');
 }
 
 /* The method of the calculation follows the selected normative: the duplicate

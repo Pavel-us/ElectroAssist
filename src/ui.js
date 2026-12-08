@@ -288,7 +288,10 @@ function fieldSpecVisible(t,spec){
     if(spec.in!==undefined&&!spec.in.map(String).includes(actual))return false;
   }
   if(spec.profile!==undefined){
-    const profile=(window.EANormative&&window.EANormative.state&&window.EANormative.state.profile)||'';
+    /* The field rule follows the profile of this calculation, including a
+     * per-calculation override; the global profile is only the fallback. */
+    const TP=window.EANormativeToolProfiles;
+    const profile=TP&&typeof TP.selectedProfile==='function'?TP.selectedProfile(t,t.v||{}):((window.EANormative&&window.EANormative.state&&window.EANormative.state.profile)||'');
     if(!spec.profile.includes(profile))return false;
   }
   return true;

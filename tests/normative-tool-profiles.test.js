@@ -24,7 +24,7 @@ assert.deepEqual(Object.keys(global.EANormative.normativeReferences.ampacity),['
 const standardRe=/(ПУЭ|IEC|CSA|UL\b|ГОСТ|EN\s?\d|IEEE)/;
 const aliasRe=/(ПУЭ|IEC|CSA|UL\b|ГОСТ|EN\s?\d|IEEE)/i;
 const registered=Object.keys(TP.tools);
-assert.equal(registered.length,21,`expected 21 standard-specific sections, got ${registered.length}`);
+assert.equal(registered.length,22,`expected 22 standard-specific sections, got ${registered.length}`);
 for(const id of registered){
  const t=T.find(x=>x.id===id);
  assert.ok(t,`registered tool ${id} exists`);

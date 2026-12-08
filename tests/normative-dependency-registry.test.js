@@ -40,7 +40,7 @@ assert.ok(N.requirementsFor({id:'cablebydrop'}).some(x=>x.key==='voltage_drop'))
 
 // Every per-calculation profile must be registered in TOPICS and expose its own
 // standard, not a topic-level substitute.
-const perTool=['mccb_calibration_csa_5_16','motor_nec_430','bare_wire_ampacity_pue','bare_round_misc_ampacity_pue','busbar_package_box_pue','vl_min_section_pue','vl_earthing_limit_pue','vl_corona_diameter_pue','fire_zone_ip_pue','earth_electrode_min_pue','motor_duty_cycle_iec_60034_1','motor_temp_rise_iec_60034_1','contactor_test_iec_60947_4','overload_relay_iec_60947_4_1','motor_losses_iec_60034_2_2'];
+const perTool=['mccb_calibration_csa_5_16','motor_nec_430','bare_wire_ampacity_pue','bare_round_misc_ampacity_pue','busbar_package_box_pue','vl_min_section_pue','vl_earthing_limit_pue','vl_corona_diameter_pue','fire_zone_ip_pue','earth_electrode_min_pue','motor_duty_cycle_iec_60034_1','motor_temp_rise_iec_60034_1','contactor_test_iec_60947_4','overload_relay_iec_60947_4_1','motor_losses_iec_60034_2_2','spd_check'];
 for(const id of perTool){
  const t={id};
  assert.equal(N.normativeClass(t),'linked',`${id} is registered as normative-dependent`);
