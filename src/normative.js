@@ -475,7 +475,7 @@ const NORM_FREE_GROUPS={
  'measurement-method':['short','open','microohm4w','indmeas','ammeter_burden_resistance','resistance_temperature_correction','resistance_tcr_two_point','winding_temperature_resistance'],
  'control-simulation':['pid_zn_tuning','pid_closed_loop_sim','process_step_response','process_second_order_smith','smith_predictor_sim'],
  'datasheet-formula':['opt_loss_total','opt_budget','opt_splice_loss','opt_length','opt_margin','fbg_temp_wl','fbg_strain_wl','fbg_temp_comp','fbg_temp_sens','fbg_strain_sens','fbg_error'],
- 'pure-formula':['battery_runtime','antenna_length','cctv_storage','coil','ohm','led','rc','lc','div','combo','zener','bridge','current_divider','star_delta_res','passive_component_network_select','joule_heat','voltage_capacitor','coax','heater','power','comp','capacitor_kvar','meter','energy','water','mov','cap1','step','valve','ics','kty84','lvlvol','lvlrange','flowpulse','hydro','massflow','wirelengthr','wiresectionr','wireRls','resconduct','cab','scale']
+ 'pure-formula':['battery_runtime','antenna_length','cctv_storage','coil','ohm','led','rc','lc','div','combo','zener','bridge','current_divider','star_delta_res','passive_component_network_select','joule_heat','voltage_capacitor','coax','heater','power','comp','capacitor_kvar','meter','energy','water','mov','cap1','step','valve','ics','kty84','lvlvol','lvlrange','flowpulse','hydro','massflow','wirelengthr','wiresectionr','wireRls','conductor_area_geometry','resconduct','cab','scale']
 };
 const NORM_FREE={};for(const [reason,ids] of Object.entries(NORM_FREE_GROUPS))for(const id of ids)NORM_FREE[id]=reason;
 // Known normative dependence whose verified source is not embedded. The UI must

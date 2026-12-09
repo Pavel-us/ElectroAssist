@@ -150,6 +150,7 @@
     "wirelengthr":Object.freeze(["calculation", "measurement", "cable", "diagnostics"]),
     "wiresectionr":Object.freeze(["calculation", "measurement", "cable", "diagnostics"]),
     "wireRls":Object.freeze(["calculation", "cable", "electronics"]),
+    "conductor_area_geometry":Object.freeze(["calculation", "measurement", "reference", "cable"]),
     "cablebywire":Object.freeze(["check", "cable"]),
     "cablebydrop":Object.freeze(["selection", "check", "cable"]),
     "resconduct":Object.freeze(["conversion", "electronics"]),

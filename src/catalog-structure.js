@@ -34,7 +34,7 @@
       {name:"Ток нейтрали и гармоники", ids:Object.freeze(["neutral"])},
       {name:"Прокладка, каналы, вводы и трассы", ids:Object.freeze(["conduitfill", "cable_gland_select", "cable_routing_planner"])},
       {name:"Шины и токопроводы", ids:Object.freeze(["busbarcalc", "busbar", "busbar_package_box_pue"])},
-      {name:"Проводники: сопротивление, длина и сечение", ids:Object.freeze(["wirelengthr", "wiresectionr", "wireRls"])},
+      {name:"Проводники: сопротивление, длина и сечение", ids:Object.freeze(["wirelengthr", "wiresectionr", "wireRls", "conductor_area_geometry"])},
       {name:"Кабели КИПиА и измерительные линии", ids:Object.freeze(["instrument_cable_check"])},
       {name:"Нагрев и перегрузка проводников", ids:Object.freeze(["conductor_heat"])},
       {name:"Допустимые токи и поправочные коэффициенты", ids:Object.freeze(["cable_ampacity_correct", "bare_wire_ampacity_pue", "bare_round_misc_ampacity_pue", "cable_overload_pue"])},

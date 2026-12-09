@@ -9,5 +9,5 @@ for(const t of T){const base=vals(t);for(const f of t.f||[]){fieldCount++;const 
  else if(options==='t'||kind==='string') values=['','abc',null];
  for(const value of values){probeCount++;try{const rows=t.fn({...base,[key]:value});if(!finite(rows))issues.push(`${t.id}.${key}: некорректный результат для ${String(value)}`)}catch(e){issues.push(`${t.id}.${key}: исключение для ${String(value)}: ${e.message}`)}}
  }}
-assert.equal(T.length,229);assert.equal(issues.length,0,issues.slice(0,20).join('\n'));
+assert.equal(T.length,230);assert.equal(issues.length,0,issues.slice(0,20).join('\n'));
 console.log(`Input field interaction audit: ${T.length} tools, ${fieldCount} fields, ${probeCount} mutations including ${enumCount} selector options; output finite and no exceptions: PASS.`);

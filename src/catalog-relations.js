@@ -21,6 +21,8 @@
     ['wirelengthr', 'microohm4w'],
     ['wiresectionr', 'microohm4w'],
     ['wireRls', 'microohm4w'],
+    ['conductor_area_geometry', 'wiresectionr'],
+    ['conductor_area_geometry', 'awg'],
     ['conductor_heat', 'insul'],
     ['conductor_heat', 'insnorm'],
     ['enc', 'vfd'],

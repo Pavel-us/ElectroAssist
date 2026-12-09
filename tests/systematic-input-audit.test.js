@@ -57,5 +57,5 @@ for (const tool of T) {
   }
 }
 
-assert.equal(T.length, 229, 'tool registry count changed; review audit baseline');
+assert.equal(T.length, 230, 'tool registry count changed; review audit baseline');
 console.log(`Systematic input audit: ${T.length} tools; ${defaultsChecked} defaults; ${numericFields} numeric fields × 5 invalid-value cases (${invalidInputsRejected} rejected); ${enumInputsRejected} invalid enum cases rejected; ${hiddenProbes} hidden-field probes did not change the result; ${blankNullCases} blank/null probes remained finite and non-crashing; finite output checks PASS.`);
