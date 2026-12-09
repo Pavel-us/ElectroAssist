@@ -7,8 +7,7 @@
 ## Запуск и сопровождение
 
 - [`../README.md`](../README.md) — описание, возможности и сборка приложения.
-- [`TESTING.md`](TESTING.md) и [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и
-  ручные проверки.
+- [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и ручные проверки.
 - [`MAINTAINER.md`](MAINTAINER.md), [`PUBLICATION_CHECKLIST.md`](PUBLICATION_CHECKLIST.md)
   и [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — GitHub, релизы и правила изменений.
 - [`ROADMAP.md`](ROADMAP.md) — ближайшие приоритеты проекта.
