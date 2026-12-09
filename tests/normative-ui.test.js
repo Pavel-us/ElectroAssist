@@ -9,6 +9,6 @@ assert.match(ui, /<details id="normAdvanced"/);
 assert.match(ui, /Технические подробности/);
 assert.match(ui, /О статусе нормативных данных/);
 assert.match(ui,/N\.selectableProfiles\|\|N\.profiles/,'main нормативный список uses only selectable profiles');
-assert.match(ui,/profiles=N&&\(N\.selectableProfiles\|\|N\.profiles\)/,'per-calculation нормативный список uses only selectable profiles');
+assert.ok(!/toolNormBlock/.test(ui),'per-calculation нормативный список удалён из панели расчёта');
 assert.match(ui, /if\(window\.EANormative\)window\.EANormative\.openSettings=openNormSettings/);
 console.log('Нормативный интерфейс: простой выбор, расширенные настройки и сворачиваемые технические подробности — PASS');

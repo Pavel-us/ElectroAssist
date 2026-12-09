@@ -25,7 +25,7 @@ assert.ok(row(pue, 'ПУЭ 7.1.22'), 'PUE branch cites ПУЭ 7.1.22');
 assert.ok(row(pue, 'ГОСТ Р МЭК 62305-3-2006, 6.2.4–6.2.5'), 'PUE branch cites the adopted GOST');
 assert.ok(!pue.some(r => String(r[1]).includes('Table 44.B')), 'PUE branch does not show the IEC Table 44.B');
 assert.ok(!row(pue, 'Ограничение')[1].includes('по IEC 62305'), 'PUE limitation does not claim an IEC 62305 risk calculation');
-assert.match(row(pue, 'Нормативная таблица Uc/Up')[1], /не задают таблицу Uc\/Up/);
+assert.ok(!row(pue, 'Нормативная таблица Uc/Up'), 'PUE branch does not add a separate table-absence row');
 
 /* IEC branch: Table 44.B is shown and 230/400 V category II requires 2.5 kV. */
 const iec = tool.fn({ ...input, normProfile: 'iec', sysVoltage: '230/400', ovCat: 'II' });

@@ -92,12 +92,13 @@ assert.ok(dutyOk.some(r=>/S1/.test(String(r[1]))),'IEC duty cycle is calculated 
 const dutyRefused=dutyTool.fn(vals(dutyTool,{duty:'S1',normProfile:'pue'}));
 assert.ok(dutyRefused.some(r=>r[3]==='bad'),'IEC duty cycle is refused under PUE profile');
 
-// UI wiring: no header PUE button, always-visible Norms button, per-tool selector.
+// UI wiring: no header PUE button, always-visible Norms button, no duplicate
+// per-calculation selector; the profile is chosen once in «Нормы».
 const ui=fs.readFileSync(path.join(__dirname,'..','src','ui.js'),'utf8');
 assert.ok(!/b\.id==='pueRef'/.test(ui),'header PUE button handler is removed');
 assert.ok(!/normButton\.hidden/.test(ui),'Norms button is never hidden by the list or render code');
-assert.match(ui,/toolNormBlock\(t\)/,'calculation panel renders the normative selector');
-assert.match(ui,/data-k="normProfile"/,'selector is bound to the calculation value');
+assert.ok(!/toolNormBlock\(t\)/.test(ui),'calculation panel does not duplicate the normative selector');
+assert.ok(!/data-k="normProfile"/.test(ui),'profile is chosen only in «Нормы»');
 assert.ok(!/id="normPueRef"/.test(ui),'PUE reference button is removed from the Norms dialog');
 assert.match(ui,/function updateNormButton\(\)/,'header Norms button reflects the applied standard');
 assert.match(ui,/b\.textContent='Норматив '\+short/,'header label uses the short profile name');
@@ -112,4 +113,4 @@ assert.ok(!/id="pueRef"/.test(html),'header PUE button is removed from markup');
 assert.match(html,/id="norm"/,'Norms button stays in the header');
 assert.match(html,/normative-tool-profiles\.js/,'per-tool profile module is loaded');
 
-console.log('Per-calculation normative profiles: neutral titles, explicit refusal, selector wiring — PASS');
+console.log('Per-calculation normative profiles: neutral titles, explicit refusal, UI wiring — PASS');
