@@ -16,16 +16,18 @@ ElectroAssist объединяет инженерные калькуляторы
 
 ## Скриншоты
 
-![Площадь сечения проводника по геометрическим размерам](docs/screenshots/conductor-area-ring.png)
+![Расчёт и подбор магнитного пускателя — тёмная тема](docs/screenshots/2026-12-10_08-19.png)
 
 <details>
-<summary>Полный расчёт, многопроволочная жила и Wiki со схемами шести форм</summary>
+<summary>Светлая тема, Wiki, протокол испытаний и схемы сечения</summary>
 
-![Полная страница расчёта с результатами и схемой сечения](docs/screenshots/conductor-area-ring-full.png)
+![Расчёт и подбор магнитного пускателя — светлая тема](docs/screenshots/2026-12-10_08-19_1.png)
 
-![Многопроволочная жила: сумма площадей проволок](docs/screenshots/conductor-area-stranded.png)
+![Офлайн-Wiki ElectroAssist](docs/screenshots/2026-12-10_08-20.png)
 
-![Wiki: шесть форм сечения с обозначением размеров](docs/screenshots/conductor-area-wiki.png)
+![Протокол измерений и испытаний](docs/screenshots/2026-12-10_08-21.png)
+
+![Wiki: шесть форм сечения проводника с обозначением размеров](docs/screenshots/conductor-area-wiki.png)
 
 </details>
 
