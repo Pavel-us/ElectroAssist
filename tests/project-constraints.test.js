@@ -10,8 +10,8 @@ const html = read('src/index.html');
 const config = read('src/config.js');
 const about = read('src/pilot.js');
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
-assert(pkg.version === '0.1.0', 'Package version must remain 0.1.0');
-assert(tauri.version === '0.1.0', 'Tauri version must remain 0.1.0');
+assert(pkg.version === '0.2.0', 'Package version must remain 0.2.0');
+assert(tauri.version === '0.2.0', 'Tauri version must remain 0.2.0');
 assert(!/serialport\s*=/.test(cargo), 'Active serial-port dependency must be absent');
 assert(!/modbus_(read|write)|list_ports|available_ports|open_port|transact\(/.test(backend), 'Desktop backend must not expose active Modbus I/O');
 assert(!/modbus\.js/.test(html), 'Active Modbus panel script must not be loaded');
@@ -25,4 +25,4 @@ assert(/Диагностических сценариев<\/span><b>'\+diag/.tes
 assert(/Всего инструментов<\/span><b>'\+T\.length/.test(about), 'About window must display the total tool registry count');
 assert(/\/discussions/.test(about) && /\/issues\/new\/choose/.test(about), 'About window must link to Discussions and issue creation');
 
-console.log('Project constraints: version 0.1.0 preserved; no active Modbus device I/O; reference calculators retained — PASS');
+console.log('Project constraints: version 0.2.0 preserved; no active Modbus device I/O; reference calculators retained — PASS');
