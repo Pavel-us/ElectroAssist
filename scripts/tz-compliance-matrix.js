@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const pkg = require(path.join(ROOT, 'package.json'));
 const SRC = path.join(ROOT, 'src');
 const REPORTS = path.join(ROOT, '.local-reports');
 const REPORT = path.join(REPORTS, 'tz-compliance-matrix-2026-11-12.md');
@@ -282,7 +283,7 @@ const flagged = rows.filter(r => r.flags.length);
 const lines = [];
 lines.push('# Матрица соответствия ТЗ «развитие расчётного ядра» — r109 → текущий срез');
 lines.push('');
-lines.push('Дата: 2026-11-12. Проект: `ElectroAssist`, версия `0.1.0`, реестр ' + T.length + ' инструментов.');
+lines.push('Дата: 2026-11-12. Проект: `ElectroAssist`, версия `' + pkg.version + '`, реестр ' + T.length + ' инструментов.');
 lines.push('ТЗ: `ТЗ норм.docx` (машиночитаемая транскрипция — `scripts/tz/tz-requirements.json`).');
 lines.push('Генератор: `scripts/tz-compliance-matrix.js` (`npm run tz:matrix`).');
 lines.push('');

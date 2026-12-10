@@ -3,7 +3,7 @@
     "title": "ElectroAssist — развитие расчётного ядра и расширение инженерных инструментов",
     "file": "ТЗ норм.docx",
     "base": "r109",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "transcription": "scripts/tz/tz-requirements.json"
   },
   "classes": {

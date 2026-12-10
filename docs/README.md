@@ -18,6 +18,8 @@
   и инженерные ограничения.
 - [`TEMPERATURE_RESISTANCE.md`](TEMPERATURE_RESISTANCE.md) и
   [`UNIT_SYSTEM.md`](UNIT_SYSTEM.md) — температурные поправки и единицы.
+- [`NORMATIVE_AUDIT_0.2.0.md`](NORMATIVE_AUDIT_0.2.0.md) — аудит нормативной
+  классификации и прослеживаемости для версии 0.2.0.
 - [`NORMATIVE_STATUS_R104.md`](NORMATIVE_STATUS_R104.md) — текущий охват и
   известные ограничения нормативной базы.
 - [`NORMATIVE_APPLICABILITY_MATRIX.md`](NORMATIVE_APPLICABILITY_MATRIX.md) —

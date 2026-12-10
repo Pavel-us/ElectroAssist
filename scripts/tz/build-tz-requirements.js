@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const pkg = require(path.join(ROOT, 'package.json'));
 const { T } = require(path.join(ROOT, 'src/core2.js'));
 
 const ids = new Set(T.map(t => t.id));
@@ -50,7 +51,7 @@ const requirements = {
     title: 'ElectroAssist — развитие расчётного ядра и расширение инженерных инструментов',
     file: 'ТЗ норм.docx',
     base: 'r109',
-    version: '0.1.0',
+    version: pkg.version,
     transcription: 'scripts/tz/tz-requirements.json'
   },
   classes: {

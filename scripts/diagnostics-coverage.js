@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
+const pkg=require(path.join(root,'package.json'));
 const sandbox={window:{},console};vm.createContext(sandbox);
 for(const f of ['src/core.js','src/core2.js','src/diagnostics.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),sandbox,{filename:f});
 const api=sandbox.window.EADiagnostics;
@@ -21,7 +22,7 @@ for(const a of areas)for(const [maker] of api.options(a.tool,'maker','').slice(1
 const records=api.records.filter(x=>x.verified);
 const uniqueRecords=new Set(records.map(x=>[x.area,x.maker,(x.models||[]).join(','),String(x.code).toUpperCase()].join('|')));
 const summaries=areas.map(a=>{const rr=rows.filter(x=>x.area===a.name);return {name:a.name,models:rr.length,withRecords:rr.filter(x=>x.count>0).length,withoutRecords:rr.filter(x=>x.count===0).length,modelCodeRows:rr.reduce((n,x)=>n+x.count,0)}});
-const out=['# ElectroAssist 0.1.0 — матрица диагностического покрытия r91','','Сгенерировано из селекторов приложения и `src/diagnostics.js`. «Полная база» означает подтверждённую сверку полного списка кодов/состояний с применимым заводским руководством, а не просто наличие нескольких записей.','','## Итог','','| Раздел | Моделей в селекторе | Есть записи | Нет модельных записей | Сумма записей по моделям |','|---|---:|---:|---:|---:|'];
+const out=['# ElectroAssist '+pkg.version+' — матрица диагностического покрытия r91','','Сгенерировано из селекторов приложения и `src/diagnostics.js`. «Полная база» означает подтверждённую сверку полного списка кодов/состояний с применимым заводским руководством, а не просто наличие нескольких записей.','','## Итог','','| Раздел | Моделей в селекторе | Есть записи | Нет модельных записей | Сумма записей по моделям |','|---|---:|---:|---:|---:|'];
 for(const x of summaries)out.push(`| ${x.name} | ${x.models} | ${x.withRecords} | ${x.withoutRecords} | ${x.modelCodeRows} |`);
 out.push(`| **Всего** | **${rows.length}** | **${rows.filter(x=>x.count>0).length}** | **${rows.filter(x=>x.count===0).length}** | **${rows.reduce((n,x)=>n+x.count,0)}** |`);
 out.push('',`Уникальных подтверждённых записей по области/производителю/списку моделей/коду: **${uniqueRecords.size}**; записей API с признаком verified: **${records.length}**.`, '', '## Статус приёмки по полноте', '');

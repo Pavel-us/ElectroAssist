@@ -16,8 +16,18 @@ for(const t of T){
  assert.ok(Object.hasOwn(counts,cls),`${t.id} has a known normative class`);
  counts[cls]++;
 }
-assert.deepEqual(counts,{linked:114,'norm-free':106,gap:10,unclassified:0},'every calculation is linked, explicitly norm-free or an explicit gap');
+assert.deepEqual(counts,{linked:113,'norm-free':107,gap:10,unclassified:0},'every calculation is linked, explicitly norm-free or an explicit gap');
 assert.equal(N.normativeClass({id:'signal_scaling_diagnostics'}),'linked','signal scaling diagnostics are linked to NAMUR NE43');
+// NTC and KTY84 use manufacturer B/R-T data; IEC 60751/60584 must not be shown for them.
+assert.equal(N.normativeClass({id:'ntc'}),'norm-free','NTC is a datasheet formula, not an IEC 60751/60584 calculation');
+assert.deepEqual(N.applicableStandardsFor({id:'ntc'},'iec'),[],'NTC does not inherit RTD/thermocouple standards');
+assert.equal(N.normFree({id:'ntc'}).reason,'datasheet-formula','NTC reason names manufacturer data');
+for(const id of ['kty84','ics']){
+ assert.equal(N.normativeClass({id}),'norm-free',`${id} is a datasheet formula`);
+ assert.equal(N.normFree({id}).reason,'datasheet-formula',`${id} reason names manufacturer data`);
+}
+assert.equal(N.normativeClass({id:'conductor_area_geometry'}),'norm-free','conductor geometry is a pure formula');
+assert.equal(N.normFree({id:'conductor_area_geometry'}).reason,'pure-formula','conductor geometry has no normative limit');
 assert.equal(N.normativeClass({id:'opt_att'}),'gap','the unreferenced 20 dB optical warning is an explicit source gap');
 assert.match(N.status({id:'opt_att'}).message,/20 дБ/,'the optical threshold gap is visible in the result status');
 for(const id of ['opt_loss_total','opt_budget','opt_splice_loss','opt_length','opt_margin','fot_dbm_mw','fot_mw_dbm','fot_nm_pm','fot_pm_nm','fbg_temp_wl','fbg_strain_wl','fbg_temp_comp','fbg_temp_sens','fbg_strain_sens','fbg_error']){
