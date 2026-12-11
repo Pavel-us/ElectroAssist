@@ -13,8 +13,8 @@ close(temperature.resistanceToOhm(100, 'мОм'), 0.1);
 close(temperature.ohmToResistance(0.1, 'мкОм'), 100000);
 close(temperature.temperatureToCelsius(293.15, 'K'), 20);
 close(temperature.coefficientPerCelsius(3930, 'ppm/°C'), 0.00393);
-assert.throws(() => temperature.temperatureToCelsius(-1, 'K'), /cannot be negative/);
-assert.throws(() => temperature.resistanceToOhm(1, 'V'), /Unsupported resistance unit/);
+assert.throws(() => temperature.temperatureToCelsius(-1, 'K'), /не может быть отрицательн/);
+assert.throws(() => temperature.resistanceToOhm(1, 'V'), /Неподдерживаемая единица сопротивления/);
 
 const correction = temperature.linearResistanceCorrection({
   resistance: 100,
@@ -148,11 +148,11 @@ assert.ok(tabularDeclaredUncertainty.expandedUncertaintyOhm > 0);
 assert.throws(() => temperature.tableUncertaintySummary({ type: 'table', points: [
   { temperature: 0, resistanceRatio: 1, resistanceRatioUncertainty: -0.1 },
   { temperature: 20, resistanceRatio: 1 }
-] }), /cannot be negative/);
+] }), /не может быть отрицательн/);
 assert.throws(() => temperature.linearResistanceCorrection({
   resistance: 1, resistanceUnit: 'Ом', measuredTemperature: 0, measuredTemperatureUnit: '°C',
   referenceTemperature: 100, referenceTemperatureUnit: '°C', coefficient: 20000, coefficientUnit: 'ppm/°C'
-}), /denominator/);
+}), /Знаменатель/);
 
 const uncertainty = temperature.correctionUncertainty({
   resistanceOhm: 0.1, measuredC: 50, referenceC: 20, alpha: 0.00393,
@@ -176,7 +176,7 @@ assert.throws(() => temperature.correctionUncertainty({
   resistanceOhm: 1, measuredC: 30, referenceC: 20, alpha: 0.01,
   direction: 'to_reference', uResistanceOhm: 0.1, uAlphaPerCelsius: 0.001,
   covariances: { resistanceAlpha: 0.0002 }
-}), /exceeds the product/);
+}), /превышает произведение/);
 assert.throws(() => temperature.correctionUncertainty({
   resistanceOhm: 1, measuredC: 30, referenceC: 20, alpha: 0.01,
   direction: 'to_reference', uResistanceOhm: 0.1, uMeasuredCelsius: 0.1, uReferenceCelsius: 0.1,
@@ -185,7 +185,7 @@ assert.throws(() => temperature.correctionUncertainty({
     resistanceReferenceTemperature: 0.009,
     measuredReferenceTemperature: -0.009
   }
-}), /positive semidefinite/);
+}), /положительно полуопределённой/);
 
 const mcOptions = {
   inputs: [{ name: 'x', value: 10, uncertainty: 0.2 }, { name: 'y', value: 2, uncertainty: 0.1 }],
@@ -207,11 +207,11 @@ assert.equal(temperature.monteCarloUncertainty({
 assert.throws(() => temperature.monteCarloUncertainty({
   inputs: [{ name: 'x', value: 0, uncertainty: 1, distribution: { type: 'unknown' } }],
   iterations: 10000, seed: 7, evaluate: ({ x }) => x
-}), /Unsupported input distribution/);
-assert.throws(() => temperature.monteCarloUncertainty({ ...mcOptions, iterations: 9999 }), /10000 to 1000000/);
+}), /Неподдерживаемое распределение входных данных/);
+assert.throws(() => temperature.monteCarloUncertainty({ ...mcOptions, iterations: 9999 }), /от 10000 до 1000000/);
 assert.throws(() => temperature.monteCarloUncertainty({
   ...mcOptions, correlations: [[1, 0.9], [0.9, 1], [0, 0]]
-}), /dimensions/);
+}), /Размерность/);
 assert.equal(monteCarloA.correlationMethod, 'gaussian-copula');
 assert.deepEqual(monteCarloA.targetCorrelations, mcOptions.correlations);
 assert.ok(Math.abs(monteCarloA.actualCorrelations[0][1] - 0.5) < 0.05);
@@ -239,28 +239,28 @@ const physicalMc = temperature.monteCarloUncertainty({
 });
 assert.equal(physicalMc.distributions[0].representation, 'physical');
 assert.ok(physicalMc.estimate >= 10 && physicalMc.estimate <= 20);
-assert.throws(() => temperature.monteCarloUncertainty(customInput([])), /non-empty/);
+assert.throws(() => temperature.monteCarloUncertainty(customInput([])), /непустого/);
 assert.throws(() => temperature.monteCarloUncertainty(customInput([
   { value: -1, weight: 0.5 }, { value: 1, weight: 0.4 }
-])), /sum to 1/);
+])), /в сумме давать 1/);
 assert.throws(() => temperature.monteCarloUncertainty(customInput([
   { value: 1, weight: 0.5 }, { value: 2, weight: 0.5 }
-])), /weighted mean 0/);
+])), /средневзвешенное значение 0/);
 assert.throws(() => temperature.monteCarloUncertainty(customInput([
   { value: -2, weight: 0.5 }, { value: 2, weight: 0.5 }
-])), /weighted variance 1/);
+])), /средневзвешенную дисперсию 1/);
 assert.throws(() => temperature.monteCarloUncertainty(customInput([
   { value: -1, weight: 0.5 }, { value: 1, weight: -0.5 }, { value: 1, weight: 1 }
-])), /negative/);
+])), /отрицательн/);
 assert.throws(() => temperature.monteCarloUncertainty(customInput([
   { value: NaN, weight: 0.5 }, { value: 1, weight: 0.5 }
-])), /finite/);
+])), /конечным/);
 assert.throws(() => temperature.monteCarloUncertainty({
   inputs: [{ name: 'x', value: 0, uncertainty: 1, distribution: {
     type: 'custom', values: [{ value: -1, weight: 0.5 }, { value: 1, weight: 0.5 }], minimum: 0.5
   } }],
   iterations: 10000, seed: 1, evaluate: ({ x }) => x
-}), /lower bound/);
+}), /нижнюю границу/);
 const uniformCorrelated = temperature.monteCarloUncertainty({
   inputs: [
     { name: 'x', value: 0, uncertainty: 1, distribution: { type: 'uniform' } },
@@ -281,7 +281,7 @@ close(twoPoint.coefficientPpmPerCelsius, 3930);
 assert.equal(twoPoint.statisticsAvailable, false);
 assert.throws(() => temperature.twoPointTcr([
   { resistance: 1, temperature: 20 }, { resistance: 2, temperature: 20 }
-]), /temperatures must differ/);
+]), /Температуры измерений должны различаться/);
 
 const regressionPoints = [0, 20, 50, 80].map((t, i) => ({
   id: `p${i}`,
@@ -329,7 +329,7 @@ assert.throws(() => temperature.windingTemperature({
     method: 'gum', uColdResistanceOhm: 0.00001, uHotResistanceOhm: 0.00001,
     covariances: { coldResistanceHotResistance: 0.000001 }
   }
-}), /exceeds the product/);
+}), /превышает произведение/);
 
 const cooling = temperature.fitCoolingExponential(
   [1, 2, 3, 4].map(timeSeconds => ({
@@ -373,7 +373,7 @@ assert.equal(relaxedRatioFixed.acceptanceGates.extrapolationDistance, true);
 assert.equal(relaxedRatioFixed.acceptedAutomatically, true);
 assert.throws(() => temperature.fitCoolingExponential(fixedCoolingPoints, 10, 'Ом', {
   maxExtrapolationRatio: -0.1
-}), /cannot be negative/);
+}), /не может быть отрицательн/);
 const lowQualityFixedPoints = [30, 20, 19, 18, 17, 16, 15]
   .map((resistance, index) => ({ timeSeconds: 10 + index * 10, resistance }));
 const lowQualityFixed = temperature.fitCoolingExponential(lowQualityFixedPoints, 10);
@@ -400,12 +400,12 @@ assert.equal(justifiedFixed.acceptanceJustificationMissing, false);
 assert.ok(!justifiedFixed.qualityWarnings.some(message => /без указания обоснования/.test(message)));
 assert.throws(() => temperature.fitCoolingExponential(fixedCoolingPoints, 10, 'Ом', {
   minimumR2: 0.89
-}), /between 0.90 and 1/);
+}), /от 0,90 до 1/);
 assert.throws(() => temperature.fitCoolingExponential([
   { timeSeconds: 1, resistance: 11 },
   { timeSeconds: 2, resistance: 12 },
   { timeSeconds: 3, resistance: 13 }
-], 10), /four cooling measurements/);
+], 10), /четырёх измерений охлаждения/);
 const freeCoolingPoints = Array.from({ length: 8 }, (_, index) => ({
   timeSeconds: 60 + index * 60,
   resistance: 5 + 20 * Math.exp(-0.02 * (60 + index * 60))
@@ -436,10 +436,10 @@ assert.equal(relaxedRatioFree.acceptanceGates.extrapolationDistance, true);
 assert.equal(relaxedRatioFree.acceptedAutomatically, true);
 assert.throws(() => temperature.fitCoolingExponential(freeCoolingPoints.slice(0, 4), null, 'Ом', {
   model: 'free-asymptote'
-}), /five cooling measurements/);
+}), /пяти измерений охлаждения/);
 assert.throws(() => temperature.fitCoolingExponential(freeCoolingPoints, null, 'Ом', {
   model: 'free-asymptote', minimumR2: 0.89
-}), /between 0.90 and 1/);
+}), /от 0,90 до 1/);
 const lowQualityCoolingPoints = [10, 9.9, 9.8, 9.7, 9.6, 1]
   .map((resistance, index) => ({ timeSeconds: 10 + index * 10, resistance }));
 const lowQualityCooling = temperature.fitCoolingExponential(lowQualityCoolingPoints, null, 'Ом', {
@@ -508,7 +508,7 @@ close(thermalSeries.timeToThresholdSeconds, 25);
 assert.throws(() => temperature.analyzeThermalSeries([
   { timeSeconds: 40, temperature: 50 },
   { timeSeconds: 10, temperature: 20 }
-]), /strictly increasing/);
+]), /строго возрастать/);
 
 const newToolIds = [
   'resistance_temperature_correction',

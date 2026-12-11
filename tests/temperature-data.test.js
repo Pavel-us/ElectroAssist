@@ -15,15 +15,15 @@ const saved = records.save('experiment', { name: 'Copper TCR test', points: [{ t
 assert.match(saved.id, /^tr-/);
 assert.deepEqual(records.get(saved.id), saved);
 assert.equal(records.list('experiment').length, 1);
-assert.throws(() => records.save('unknown', {}), /Unsupported/);
-assert.throws(() => records.save('experiment', []), /JSON object/);
-assert.throws(() => records.save('experiment', {}, 'missing-id'), /no longer exists/);
+assert.throws(() => records.save('unknown', {}), /Неподдерживаемый/);
+assert.throws(() => records.save('experiment', []), /объектом JSON/);
+assert.throws(() => records.save('experiment', {}, 'missing-id'), /больше не существует/);
 
 const updated = records.save('experiment', { name: 'Updated test' }, saved.id);
 assert.equal(updated.id, saved.id);
 assert.equal(updated.createdAt, saved.createdAt);
 assert.equal(records.get(saved.id).data.name, 'Updated test');
-assert.throws(() => records.remove('missing-id'), /no longer exists/);
+assert.throws(() => records.remove('missing-id'), /больше не существует/);
 
 const backup = records.exportData();
 storage.clear();
@@ -33,26 +33,26 @@ assert.equal(records.get(saved.id).data.name, 'Updated test');
 
 const conflictingBackup = JSON.parse(JSON.stringify(backup));
 conflictingBackup.records[0].data.name = 'Conflicting update';
-assert.throws(() => records.importData(conflictingBackup), /conflicts with existing record/);
+assert.throws(() => records.importData(conflictingBackup), /конфликтует с существующей записью/);
 assert.equal(records.get(saved.id).data.name, 'Updated test');
 assert.throws(() => records.importData({
   ...backup,
   records: [backup.records[0], backup.records[0]]
-}), /invalid or duplicate record/);
-assert.throws(() => records.importData({ schema: 'wrong', schemaVersion: 1, records: [] }), /Unsupported/);
+}), /некорректную или повторяющуюся запись/);
+assert.throws(() => records.importData({ schema: 'wrong', schemaVersion: 1, records: [] }), /Неподдерживаемый/);
 
 records.remove(saved.id);
 assert.deepEqual(records.list(), []);
 storage.set('ea_temperature_data_v1', '{');
-assert.throws(() => records.list(), /invalid JSON/);
+assert.throws(() => records.list(), /некорректный JSON/);
 storage.set('ea_temperature_data_v1', JSON.stringify({
   schema: 'wrong', schemaVersion: 1, records: []
 }));
-assert.throws(() => records.list(), /unsupported format/);
+assert.throws(() => records.list(), /неподдерживаемый формат/);
 storage.clear();
 
 global.localStorage.setItem = () => { throw new Error('quota exceeded'); };
-assert.throws(() => records.save('protocol', { object: 'Motor' }), /Unable to save.*quota exceeded/);
+assert.throws(() => records.save('protocol', { object: 'Motor' }), /Не удалось сохранить.*quota exceeded/);
 
 const src = path.join(__dirname, '../src');
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');

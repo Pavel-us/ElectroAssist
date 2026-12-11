@@ -12,10 +12,10 @@
     try {
       result = JSON.parse(JSON.stringify(value));
     } catch (error) {
-      throw new TypeError(`Record must be JSON serializable: ${error.message}`);
+      throw new TypeError(`Запись должна допускать сериализацию в JSON: ${error.message}`);
     }
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
-      throw new TypeError('Record data must be a JSON object');
+      throw new TypeError('Данные записи должны быть объектом JSON');
     }
     return result;
   }
@@ -25,24 +25,24 @@
     try {
       raw = root.localStorage.getItem(KEY);
     } catch (error) {
-      throw new Error(`Unable to read temperature records: ${error.message}`);
+      throw new Error(`Не удалось прочитать записи температуры: ${error.message}`);
     }
     if (raw === null) return { schema: SCHEMA, schemaVersion: 1, records: [] };
     let data;
     try {
       data = JSON.parse(raw);
     } catch (error) {
-      throw new Error(`Temperature record store contains invalid JSON: ${error.message}`);
+      throw new Error(`Хранилище записей температуры содержит некорректный JSON: ${error.message}`);
     }
     if (!data || data.schema !== SCHEMA || data.schemaVersion !== 1 || !Array.isArray(data.records)) {
-      throw new Error('Temperature record store has an unsupported format');
+      throw new Error('Хранилище записей температуры имеет неподдерживаемый формат');
     }
-    if (data.records.length > MAX_RECORDS) throw new Error(`Temperature record store exceeds ${MAX_RECORDS} records`);
+    if (data.records.length > MAX_RECORDS) throw new Error(`Хранилище записей температуры превышает ${MAX_RECORDS} записей`);
     const ids = new Set();
     for (const record of data.records) {
       if (!record || typeof record.id !== 'string' || !record.id || ids.has(record.id) ||
           !TYPES.has(record.type) || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
-        throw new Error('Temperature record store contains an invalid record');
+        throw new Error('Хранилище записей температуры содержит некорректную запись');
       }
       ids.add(record.id);
     }
@@ -51,11 +51,11 @@
 
   function write(data) {
     const serialized = JSON.stringify(data);
-    if (serialized.length > MAX_BYTES) throw new RangeError(`Temperature record store is limited to ${MAX_BYTES} characters`);
+    if (serialized.length > MAX_BYTES) throw new RangeError(`Хранилище записей температуры ограничено ${MAX_BYTES} символами`);
     try {
       root.localStorage.setItem(KEY, serialized);
     } catch (error) {
-      throw new Error(`Unable to save temperature records: ${error.message}`);
+      throw new Error(`Не удалось сохранить записи температуры: ${error.message}`);
     }
   }
 
@@ -64,7 +64,7 @@
   }
 
   function list(type = '') {
-    if (type && !TYPES.has(type)) throw new RangeError('Unsupported temperature record type');
+    if (type && !TYPES.has(type)) throw new RangeError('Неподдерживаемый тип записи температуры');
     return read().records.filter(record => !type || record.type === type).map(record => clone(record));
   }
 
@@ -74,11 +74,11 @@
   }
 
   function save(type, data, id = '') {
-    if (!TYPES.has(type)) throw new RangeError('Unsupported temperature record type');
+    if (!TYPES.has(type)) throw new RangeError('Неподдерживаемый тип записи температуры');
     const nextData = clone(data);
     const store = read();
     const index = id ? store.records.findIndex(record => record.id === id) : -1;
-    if (id && index < 0) throw new RangeError('Selected temperature record no longer exists');
+    if (id && index < 0) throw new RangeError('Выбранная запись температуры больше не существует');
     const timestamp = new Date().toISOString();
     const current = index < 0 ? null : store.records[index];
     const record = {
@@ -90,7 +90,7 @@
     };
     if (current) store.records[index] = record;
     else store.records.push(record);
-    if (store.records.length > MAX_RECORDS) throw new RangeError(`Temperature record store is limited to ${MAX_RECORDS} records`);
+    if (store.records.length > MAX_RECORDS) throw new RangeError(`Хранилище записей температуры ограничено ${MAX_RECORDS} записями`);
     write(store);
     return clone(record);
   }
@@ -98,7 +98,7 @@
   function remove(id) {
     const store = read();
     const remaining = store.records.filter(record => record.id !== id);
-    if (remaining.length === store.records.length) throw new RangeError('Selected temperature record no longer exists');
+    if (remaining.length === store.records.length) throw new RangeError('Выбранная запись температуры больше не существует');
     store.records = remaining;
     write(store);
   }
@@ -109,14 +109,14 @@
 
   function importData(data) {
     if (!data || data.schema !== SCHEMA || data.schemaVersion !== 1 || !Array.isArray(data.records)) {
-      throw new RangeError('Unsupported temperature records backup');
+      throw new RangeError('Неподдерживаемый файл резервной копии записей температуры');
     }
-    if (data.records.length > MAX_RECORDS) throw new RangeError(`Import is limited to ${MAX_RECORDS} records`);
+    if (data.records.length > MAX_RECORDS) throw new RangeError(`Импорт ограничен ${MAX_RECORDS} записями`);
     const incomingIds = new Set();
     const incoming = data.records.map(record => {
       if (!record || typeof record.id !== 'string' || !record.id || incomingIds.has(record.id) ||
           !TYPES.has(record.type) || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
-        throw new RangeError('Import contains an invalid or duplicate record');
+        throw new RangeError('Импорт содержит некорректную или повторяющуюся запись');
       }
       incomingIds.add(record.id);
       return {
@@ -134,7 +134,7 @@
       const existing = byId.get(record.id);
       if (existing) {
         if (existing.type !== record.type || JSON.stringify(existing.data) !== JSON.stringify(record.data)) {
-          throw new RangeError(`Import conflicts with existing record "${record.id}"`);
+          throw new RangeError(`Импорт конфликтует с существующей записью "${record.id}"`);
         }
         skipped++;
       } else {
@@ -142,7 +142,7 @@
       }
     }
     const merged = [...byId.values()];
-    if (merged.length > MAX_RECORDS) throw new RangeError(`Temperature record store is limited to ${MAX_RECORDS} records`);
+    if (merged.length > MAX_RECORDS) throw new RangeError(`Хранилище записей температуры ограничено ${MAX_RECORDS} записями`);
     if (merged.length !== current.records.length) write({ ...current, records: merged });
     return { added: merged.length - current.records.length, skipped };
   }

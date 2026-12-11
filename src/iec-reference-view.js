@@ -32,7 +32,7 @@ function openIecReference(){
   if(!d){d=document.createElement('dialog');d.id='iecDialog';d.className='norm-dialog pue-dialog';document.body.appendChild(d)}
   if(!r){d.innerHTML=`<form method="dialog"><h2>${esc('Справочник IEC')}</h2><p>${esc('Данные справочника не загружены.')}</p><button>${esc('Закрыть')}</button></form>`;d.showModal();return}
   d.innerHTML=`<form method="dialog"><div class="norm-head"><div><h2>${esc('Справочник IEC 60364-5-52, Приложение B')}</h2><p class="norm-help">${esc('Офлайн-сводка требований; рядом с пунктом указаны расчёты, к которым он относится.')} ${esc(r.note)}</p></div><button>${esc('Закрыть')}</button></div></form>
-  <div class="pue-tools"><input type="search" id="iecQ" placeholder="${esc('Поиск: номер пункта или слова (например, 523 или «temperature»')}"><select id="iecCh"><option value="">${esc('Все главы')}</option>${r.chapters.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} ${esc(c.title)}</option>`).join('')}</select>
+  <div class="pue-tools"><input type="search" id="iecQ" placeholder="${esc('Поиск: номер пункта или слова (например, 523 или «температура»')}"><select id="iecCh"><option value="">${esc('Все главы')}</option>${r.chapters.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} ${esc(c.title)}</option>`).join('')}</select>
   <label><input type="checkbox" id="iecNum"> ${esc('только числовые')}</label><label><input type="checkbox" id="iecBound"> ${esc('только связанные с расчётами')}</label><label><input type="checkbox" id="iecTab"> ${esc('показать таблицы')}</label></div>
   <div id="iecOut"></div>`;
   const out=d.querySelector('#iecOut');

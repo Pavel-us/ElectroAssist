@@ -14,44 +14,53 @@
     'MΩ': 1e6
   });
 
+  const NAME_LABELS = Object.freeze({
+    resistance: 'сопротивление', measuredTemperature: 'измеренная температура',
+    referenceTemperature: 'опорная температура', alpha: 'ТКС', beta: 'квадратичный коэффициент',
+    gamma: 'кубический коэффициент', coldResistance: 'холодное сопротивление',
+    hotResistance: 'горячее сопротивление', coldTemperature: 'холодная температура',
+    materialConstant: 'постоянная материала'
+  });
+  function labelFor(name) { return NAME_LABELS[name] || String(name); }
+
   function finite(value, name) {
     const n = Number(value);
-    if (!Number.isFinite(n)) throw new RangeError(`${name} must be finite`);
+    if (!Number.isFinite(n)) throw new RangeError(`${labelFor(name)}: значение должно быть конечным числом`);
     return n;
   }
 
   function resistanceToOhm(value, unit = 'Ом') {
     const factor = RESISTANCE_TO_OHM[unit];
-    if (!factor) throw new RangeError(`Unsupported resistance unit: ${unit}`);
-    const n = finite(value, 'Resistance');
-    if (n < 0) throw new RangeError('Resistance cannot be negative');
+    if (!factor) throw new RangeError(`Неподдерживаемая единица сопротивления: ${unit}`);
+    const n = finite(value, 'сопротивление');
+    if (n < 0) throw new RangeError('Сопротивление не может быть отрицательным');
     return n * factor;
   }
 
   function ohmToResistance(value, unit = 'Ом') {
     const factor = RESISTANCE_TO_OHM[unit];
-    if (!factor) throw new RangeError(`Unsupported resistance unit: ${unit}`);
-    return finite(value, 'Resistance') / factor;
+    if (!factor) throw new RangeError(`Неподдерживаемая единица сопротивления: ${unit}`);
+    return finite(value, 'сопротивление') / factor;
   }
 
   function temperatureToCelsius(value, unit = '°C') {
-    const n = finite(value, 'Temperature');
+    const n = finite(value, 'температура');
     if (unit === '°C') {
-      if (n < -273.15) throw new RangeError('Temperature is below absolute zero');
+      if (n < -273.15) throw new RangeError('Температура ниже абсолютного нуля');
       return n;
     }
     if (unit === 'K') {
-      if (n < 0) throw new RangeError('Temperature in kelvin cannot be negative');
+      if (n < 0) throw new RangeError('Температура в кельвинах не может быть отрицательной');
       return n - 273.15;
     }
-    throw new RangeError(`Unsupported temperature unit: ${unit}`);
+    throw new RangeError(`Неподдерживаемая единица температуры: ${unit}`);
   }
 
   function coefficientPerCelsius(value, unit = 'ppm/°C') {
-    const n = finite(value, 'Temperature coefficient');
+    const n = finite(value, 'температурный коэффициент');
     if (unit === 'ppm/°C') return n / 1e6;
     if (unit === '1/°C') return n;
-    throw new RangeError(`Unsupported coefficient unit: ${unit}`);
+    throw new RangeError(`Неподдерживаемая единица температурного коэффициента: ${unit}`);
   }
 
   function seededRandom(seed) {
@@ -105,12 +114,12 @@
         let value = matrix[row][column];
         for (let index = 0; index < column; index++) value -= lower[row][index] * lower[column][index];
         if (row === column) {
-          if (value < -1e-10) throw new RangeError('Correlation matrix must be positive semidefinite');
+          if (value < -1e-10) throw new RangeError('Корреляционная матрица должна быть положительно полуопределённой');
           lower[row][column] = Math.sqrt(Math.max(0, value));
         } else if (lower[column][column] > 1e-12) {
           lower[row][column] = value / lower[column][column];
         } else if (Math.abs(value) > 1e-10) {
-          throw new RangeError('Correlation matrix must be positive semidefinite');
+          throw new RangeError('Корреляционная матрица должна быть положительно полуопределённой');
         }
       }
     }
@@ -122,15 +131,15 @@
       Array.from({ length: size }, (_, column) => row === column ? 1 : 0));
     if (!Array.isArray(correlations) || correlations.length !== size ||
         correlations.some(row => !Array.isArray(row) || row.length !== size)) {
-      throw new RangeError('Correlation matrix dimensions must match the uncertain inputs');
+      throw new RangeError('Размерность корреляционной матрицы должна совпадать с числом неопределённых входных данных');
     }
-    const normalized = correlations.map(row => row.map(entry => finite(entry, 'Correlation coefficient')));
+    const normalized = correlations.map(row => row.map(entry => finite(entry, 'коэффициент корреляции')));
     for (let i = 0; i < size; i++) {
       for (let j = 0; j < size; j++) {
         const value = normalized[i][j];
-        if (value < -1 || value > 1) throw new RangeError('Correlation coefficients must be between -1 and 1');
-        if (Math.abs(value - normalized[j][i]) > 1e-10) throw new RangeError('Correlation matrix must be symmetric');
-        if (i === j && Math.abs(value - 1) > 1e-10) throw new RangeError('Correlation matrix diagonal must equal 1');
+        if (value < -1 || value > 1) throw new RangeError('Коэффициенты корреляции должны быть в диапазоне от -1 до 1');
+        if (Math.abs(value - normalized[j][i]) > 1e-10) throw new RangeError('Корреляционная матрица должна быть симметричной');
+        if (i === j && Math.abs(value - 1) > 1e-10) throw new RangeError('Диагональные элементы корреляционной матрицы должны быть равны 1');
       }
     }
     return cholesky(normalized);
@@ -159,8 +168,8 @@
       ]) {
         const raw = point[key];
         if (raw === undefined || raw === null || raw === '') continue;
-        const value = finite(raw, `Table point ${index + 1} ${key}`);
-        if (value < 0) throw new RangeError(`Table point ${index + 1} ${key} cannot be negative`);
+        const value = finite(raw, `точка таблицы ${index + 1}, ${key === 'resistanceRatioUncertainty' ? 'неопределённость отношения сопротивлений' : 'неопределённость температуры'}`);
+        if (value < 0) throw new RangeError(`точка таблицы ${index + 1}: ${key === 'resistanceRatioUncertainty' ? 'неопределённость отношения сопротивлений' : 'неопределённость температуры'} не может быть отрицательной`);
         if (counter === 'ratio') pointsWithRatioUncertainty++;
         else pointsWithTemperatureUncertainty++;
       }
@@ -179,8 +188,8 @@
 
   function materialRangeAssessment(model, temperatures) {
     const rows = (temperatures || []).map(item => typeof item === 'number'
-      ? { label: 'температура', celsius: finite(item, 'Temperature') }
-      : { label: item.label || 'температура', celsius: finite(item.celsius, 'Temperature') });
+      ? { label: 'температура', celsius: finite(item, 'температура') }
+      : { label: item.label || 'температура', celsius: finite(item.celsius, 'температура') });
     const warnings = [];
     let minTemperatureC = null;
     let maxTemperatureC = null;
@@ -189,10 +198,10 @@
       model.minTemperatureC !== null && model.minTemperatureC !== undefined &&
       model.maxTemperatureC !== null && model.maxTemperatureC !== undefined;
     if (hasConfirmedRange) {
-      minTemperatureC = finite(model.minTemperatureC, 'Material minimum temperature');
-      maxTemperatureC = finite(model.maxTemperatureC, 'Material maximum temperature');
+      minTemperatureC = finite(model.minTemperatureC, 'минимальная температура материала');
+      maxTemperatureC = finite(model.maxTemperatureC, 'максимальная температура материала');
       if (minTemperatureC > maxTemperatureC) {
-        throw new RangeError('Material temperature range minimum exceeds maximum');
+        throw new RangeError('Минимум температурного диапазона материала превышает максимум');
       }
       rangeSource = 'confirmed';
     } else if (model && model.type === 'table') {
@@ -240,29 +249,29 @@
   function prepareCustomDistribution(distribution, name, center, uncertainty) {
     const representation = distribution.mode || distribution.representation || 'standardized-offset';
     if (representation !== 'standardized-offset' && representation !== 'physical') {
-      throw new RangeError(`Custom distribution for ${name} has an unsupported representation: ${representation}`);
+      throw new RangeError(`пользовательское распределение для «${labelFor(name)}» имеет неподдерживаемое представление: ${representation}`);
     }
     const values = distribution.values;
     if (!Array.isArray(values) || !values.length) {
-      throw new RangeError(`Custom distribution for ${name} requires a non-empty values array`);
+      throw new RangeError(`пользовательское распределение для «${labelFor(name)}» требует непустого массива значений`);
     }
     const entries = values.map((entry, index) => {
       if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
-        throw new RangeError(`Custom distribution for ${name}: entry ${index + 1} must be an object with value and weight/probability`);
+        throw new RangeError(`пользовательское распределение для «${labelFor(name)}»: элемент ${index + 1} должен быть объектом со значением и весом/вероятностью`);
       }
-      const value = finite(entry.value, `Custom distribution value ${index + 1} for ${name}`);
+      const value = finite(entry.value, `значение пользовательского распределения ${index + 1} для «${labelFor(name)}»`);
       const rawWeight = entry.weight ?? entry.probability;
       if (rawWeight === undefined || rawWeight === null || rawWeight === '') {
-        throw new RangeError(`Custom distribution for ${name}: entry ${index + 1} requires weight or probability`);
+        throw new RangeError(`пользовательское распределение для «${labelFor(name)}»: элемент ${index + 1} должен содержать вес или вероятность`);
       }
-      const weight = finite(rawWeight, `Custom distribution weight ${index + 1} for ${name}`);
-      if (weight < 0) throw new RangeError('Custom distribution probabilities cannot be negative');
+      const weight = finite(rawWeight, `вес пользовательского распределения ${index + 1} для «${labelFor(name)}»`);
+      if (weight < 0) throw new RangeError('Вероятности пользовательского распределения не могут быть отрицательными');
       return { value, weight };
     });
     const weightSum = entries.reduce((sum, entry) => sum + entry.weight, 0);
-    if (!(weightSum > 0)) throw new RangeError(`Custom distribution weights for ${name} must be positive`);
+    if (!(weightSum > 0)) throw new RangeError(`веса пользовательского распределения для «${labelFor(name)}» должны быть положительными`);
     if (Math.abs(weightSum - 1) > 1e-9) {
-      throw new RangeError(`Custom distribution weights for ${name} must sum to 1; got ${weightSum}`);
+      throw new RangeError(`веса пользовательского распределения для «${labelFor(name)}» должны в сумме давать 1; получено ${weightSum}`);
     }
     let weightedMean = null;
     let weightedVariance = null;
@@ -271,30 +280,30 @@
       weightedVariance = entries.reduce((sum, entry) =>
         sum + entry.weight * (entry.value - weightedMean) ** 2, 0);
       if (Math.abs(weightedMean) > 1e-6) {
-        throw new RangeError(`Custom standardized offsets for ${name} must have weighted mean 0; got ${weightedMean}`);
+        throw new RangeError(`стандартизованные смещения для «${labelFor(name)}» должны иметь средневзвешенное значение 0; получено ${weightedMean}`);
       }
       if (Math.abs(weightedVariance - 1) > 1e-6) {
-        throw new RangeError(`Custom standardized offsets for ${name} must have weighted variance 1; got ${weightedVariance}`);
+        throw new RangeError(`стандартизованные смещения для «${labelFor(name)}» должны иметь средневзвешенную дисперсию 1; получено ${weightedVariance}`);
       }
     }
     const minimum = distribution.minimum ?? distribution.min ?? null;
     const maximum = distribution.maximum ?? distribution.max ?? null;
-    const lowerBound = minimum === null ? null : finite(minimum, `Custom distribution minimum for ${name}`);
-    const upperBound = maximum === null ? null : finite(maximum, `Custom distribution maximum for ${name}`);
+    const lowerBound = minimum === null ? null : finite(minimum, `минимум пользовательского распределения для «${labelFor(name)}»`);
+    const upperBound = maximum === null ? null : finite(maximum, `максимум пользовательского распределения для «${labelFor(name)}»`);
     if (lowerBound !== null && upperBound !== null && lowerBound > upperBound) {
-      throw new RangeError(`Custom distribution bounds for ${name} are invalid`);
+      throw new RangeError(`границы пользовательского распределения для «${labelFor(name)}» некорректны`);
     }
     const absoluteValues = entries.map(entry => representation === 'standardized-offset'
       ? center + entry.value * uncertainty
       : entry.value);
     if (absoluteValues.some(value => !Number.isFinite(value))) {
-      throw new RangeError(`Custom distribution for ${name} produces non-finite values`);
+      throw new RangeError(`пользовательское распределение для «${labelFor(name)}» даёт нечисловые значения`);
     }
     if (lowerBound !== null && absoluteValues.some(value => value < lowerBound)) {
-      throw new RangeError(`Custom distribution for ${name} violates the lower bound ${lowerBound}`);
+      throw new RangeError(`пользовательское распределение для «${labelFor(name)}» выходит за нижнюю границу ${lowerBound}`);
     }
     if (upperBound !== null && absoluteValues.some(value => value > upperBound)) {
-      throw new RangeError(`Custom distribution for ${name} violates the upper bound ${upperBound}`);
+      throw new RangeError(`пользовательское распределение для «${labelFor(name)}» выходит за верхнюю границу ${upperBound}`);
     }
     return {
       sample: probability => {
@@ -323,9 +332,9 @@
   }
 
   function prepareDistribution(input) {
-    const center = finite(input.value, `Value for ${input.name}`);
-    const uncertainty = finite(input.uncertainty ?? 0, `Uncertainty for ${input.name}`);
-    if (uncertainty < 0) throw new RangeError('Uncertainties cannot be negative');
+    const center = finite(input.value, `значение для «${labelFor(input.name)}»`);
+    const uncertainty = finite(input.uncertainty ?? 0, `неопределённость для «${labelFor(input.name)}»`);
+    if (uncertainty < 0) throw new RangeError('Неопределённости не могут быть отрицательными');
     const distribution = input.distribution || { type: 'normal' };
     const type = distribution.type || 'normal';
     if (type === 'normal') {
@@ -337,8 +346,8 @@
     if (type === 'uniform' || type === 'rectangular') {
       const halfWidth = distribution.halfWidth === undefined
         ? Math.sqrt(3) * uncertainty
-        : finite(distribution.halfWidth, `Half-width for ${input.name}`);
-      if (halfWidth < 0) throw new RangeError('Uniform half-width cannot be negative');
+        : finite(distribution.halfWidth, `полуширина для «${labelFor(input.name)}»`);
+      if (halfWidth < 0) throw new RangeError('Полуширина равномерного распределения не может быть отрицательной');
       return {
         sample: gaussian => center + halfWidth * (2 * normalCdf(gaussian) - 1),
         metadata: { name: input.name, type, halfWidth }
@@ -351,7 +360,7 @@
         metadata: { name: input.name, type: 'custom', ...prepared.metadata }
       };
     }
-    throw new RangeError(`Unsupported input distribution: ${type}`);
+    throw new RangeError(`Неподдерживаемое распределение входных данных: ${type}`);
   }
 
   function sampleInput(input, gaussian) {
@@ -367,18 +376,18 @@
   function monteCarloUncertainty(options) {
     const inputs = options.inputs;
     if (!Array.isArray(inputs) || !inputs.length || typeof options.evaluate !== 'function') {
-      throw new TypeError('Monte Carlo requires uncertain inputs and an evaluation function');
+      throw new TypeError('Метод Монте-Карло требует неопределённых входных данных и функции вычисления');
     }
     const iterations = Number(options.iterations ?? 100000);
     if (!Number.isInteger(iterations) || iterations < 10000 || iterations > 1000000) {
-      throw new RangeError('Monte Carlo iterations must be an integer from 10000 to 1000000');
+      throw new RangeError('Число итераций Монте-Карло должно быть целым от 10000 до 1000000');
     }
     const seed = Number(options.seed ?? 1);
-    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Monte Carlo seed must be an unsigned 32-bit integer');
-    const coverageProbability = finite(options.coverageProbability ?? 0.95, 'Coverage probability');
-    if (coverageProbability <= 0 || coverageProbability >= 1) throw new RangeError('Coverage probability must be between 0 and 1');
-    const coverageFactor = finite(options.coverageFactor ?? 2, 'Coverage factor');
-    if (coverageFactor <= 0) throw new RangeError('Coverage factor must be greater than zero');
+    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Начальное число Монте-Карло должно быть беззнаковым 32-битным целым');
+    const coverageProbability = finite(options.coverageProbability ?? 0.95, 'доверительная вероятность');
+    if (coverageProbability <= 0 || coverageProbability >= 1) throw new RangeError('Доверительная вероятность должна быть между 0 и 1');
+    const coverageFactor = finite(options.coverageFactor ?? 2, 'коэффициент охвата');
+    if (coverageFactor <= 0) throw new RangeError('Коэффициент охвата должен быть больше нуля');
     const factor = correlationFactor(options.correlations, inputs.length);
     const prepared = inputs.map(prepareDistribution);
     const names = inputs.map(input => input.name);
@@ -417,7 +426,7 @@
         }
       }
     }
-    if (outputs.length < 2) throw new RangeError('Monte Carlo rejected too many physically invalid samples');
+    if (outputs.length < 2) throw new RangeError('Метод Монте-Карло отклонил слишком много физически недопустимых выборок');
     const accepted = outputs.length;
     const mean = outputs.reduce((sum, value) => sum + value, 0) / accepted;
     const variance = outputs.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (accepted - 1);
@@ -512,7 +521,7 @@
 
   function linearResistanceCorrection(input) {
     const resistanceOhm = resistanceToOhm(input.resistance, input.resistanceUnit);
-    if (resistanceOhm <= 0) throw new RangeError('Resistance must be greater than zero');
+    if (resistanceOhm <= 0) throw new RangeError('Сопротивление должно быть больше нуля');
 
     const measuredC = temperatureToCelsius(input.measuredTemperature, input.measuredTemperatureUnit);
     const referenceC = temperatureToCelsius(input.referenceTemperature, input.referenceTemperatureUnit);
@@ -539,14 +548,14 @@
       temperature: referenceC
     }).factor;
     const denominator = measuredFactor / referenceFactor;
-    if (!Number.isFinite(denominator) || denominator <= 0) throw new RangeError('Material model ratio must be greater than zero');
+    if (!Number.isFinite(denominator) || denominator <= 0) throw new RangeError('Отношение модели материала должно быть больше нуля');
     const alpha = model.alpha === null || model.alpha === undefined
       ? null
       : coefficientPerCelsius(model.alpha, model.coefficientUnit || input.coefficientUnit || 'ppm/°C');
     const reverse = input.direction === 'reference_to_measured';
     const resultOhm = reverse ? resistanceOhm * denominator : resistanceOhm / denominator;
     if (!Number.isFinite(resultOhm) || resultOhm <= 0) {
-      throw new RangeError('Calculated resistance is invalid');
+      throw new RangeError('Рассчитанное сопротивление некорректно');
     }
 
     const referenceResistanceOhm = reverse ? resistanceOhm : resultOhm;
@@ -554,7 +563,7 @@
     if (input.uncertainty) {
       const method = input.uncertainty.method || 'auto';
       if ((method === 'auto' && model.type === 'linear') || method === 'gum') {
-        if (model.type === 'table') throw new RangeError('Analytical uncertainty propagation is unavailable for tabular models');
+        if (model.type === 'table') throw new RangeError('Аналитическое распространение неопределённости недоступно для табличных моделей');
         uncertaintyResult = correctionUncertainty({
           resistanceOhm,
           measuredC,
@@ -586,19 +595,19 @@
           model.points.forEach((point, index) => {
             const ratioUncertainty = point.resistanceRatioUncertainty;
             if (ratioUncertainty !== undefined && ratioUncertainty !== null && ratioUncertainty !== '') {
-              const value = finite(ratioUncertainty, `Table point ${index + 1} resistance-ratio uncertainty`);
-              if (value < 0) throw new RangeError('Table point uncertainties cannot be negative');
+              const value = finite(ratioUncertainty, `точка таблицы ${index + 1}: неопределённость отношения сопротивлений`);
+              if (value < 0) throw new RangeError('Неопределённости точек таблицы не могут быть отрицательными');
               names.push(`tableRatio_${index}`);
-              inputValues.push(finite(point.resistanceRatio, `Table point ${index + 1} resistance ratio`));
+              inputValues.push(finite(point.resistanceRatio, `точка таблицы ${index + 1}: отношение сопротивлений`));
               inputUncertainties.push(value);
               tablePointInputs.push({ kind: 'ratio', index });
             }
             const temperatureUncertainty = point.temperatureUncertainty;
             if (temperatureUncertainty !== undefined && temperatureUncertainty !== null && temperatureUncertainty !== '') {
-              const value = finite(temperatureUncertainty, `Table point ${index + 1} temperature uncertainty`);
-              if (value < 0) throw new RangeError('Table point uncertainties cannot be negative');
+              const value = finite(temperatureUncertainty, `точка таблицы ${index + 1}: неопределённость температуры`);
+              if (value < 0) throw new RangeError('Неопределённости точек таблицы не могут быть отрицательными');
               names.push(`tableTemperature_${index}`);
-              inputValues.push(finite(point.temperature, `Table point ${index + 1} temperature`));
+              inputValues.push(finite(point.temperature, `точка таблицы ${index + 1}: температура`));
               inputUncertainties.push(value);
               tablePointInputs.push({ kind: 'temperature', index });
             }
@@ -638,7 +647,7 @@
           if (covariance === undefined || covariance === null || covariance === '') return 0;
           const scale = inputUncertainties[i] * inputUncertainties[j];
           if (scale === 0) {
-            if (Number(covariance) !== 0) throw new RangeError(`Covariance ${first}/${second} requires nonzero uncertainties`);
+            if (Number(covariance) !== 0) throw new RangeError(`ковариация ${labelFor(first)}/${labelFor(second)} требует ненулевых неопределённостей`);
             return 0;
           }
           return Number(covariance) / scale;
@@ -690,7 +699,7 @@
           tablePointUncertaintiesUsed: tablePointInputs.length
         };
       } else {
-        throw new RangeError('Uncertainty method must be auto, gum, or monte-carlo');
+        throw new RangeError('Метод неопределённости должен быть auto, gum или monte-carlo');
       }
     }
 
@@ -727,7 +736,7 @@
       uncertaintyMethod: uncertaintyResult?.method ?? null,
       covarianceUsed: uncertaintyResult?.covarianceUsed ?? false,
       formula: model.type === 'table'
-        ? 'R(T)/R(Tref) obtained by linear interpolation of tabulated material data'
+        ? 'R(T)/R(Tref) получено линейной интерполяцией табличных данных материала'
         : model.type === 'polynomial'
           ? 'R(T) = Rref × [1 + αΔT + βΔT² + γΔT³]'
           : reverse
@@ -741,7 +750,7 @@
     for (const [first, second, key] of pairs) {
       const covariance = covariances?.[key];
       if (covariance === undefined || covariance === null || covariance === '') continue;
-      const value = finite(covariance, `Covariance ${first}/${second}`);
+      const value = finite(covariance, `ковариация ${labelFor(first)}/${labelFor(second)}`);
       variance += 2 * derivatives[first] * derivatives[second] * value;
       used = true;
     }
@@ -755,10 +764,10 @@
       const pair = pairs.find(([first, second]) =>
         (first === name && second === other) || (first === other && second === name));
       const raw = pair ? covariances?.[pair[2]] : 0;
-      const covariance = raw === undefined || raw === null || raw === '' ? 0 : finite(raw, 'Covariance');
+      const covariance = raw === undefined || raw === null || raw === '' ? 0 : finite(raw, 'ковариация');
       const limit = uncertainties[name] * uncertainties[other];
       if (Math.abs(covariance) > limit + 1e-12 * Math.max(1, limit)) {
-        throw new RangeError(`Covariance ${name}/${other} exceeds the product of standard uncertainties`);
+        throw new RangeError(`ковариация ${labelFor(name)}/${labelFor(other)} превышает произведение стандартных неопределённостей`);
       }
       return covariance;
     }));
@@ -766,7 +775,7 @@
     const normalized = matrix.map((row, i) => row.map((value, j) => {
       const denominator = Math.sqrt(matrix[i][i] * matrix[j][j]);
       if (denominator === 0) {
-        if (Math.abs(value) > 1e-12 * scale) throw new RangeError('Covariance matrix is not positive semidefinite');
+        if (Math.abs(value) > 1e-12 * scale) throw new RangeError('Ковариационная матрица не является положительно полуопределённой');
         return i === j ? 1 : 0;
       }
       return value / denominator;
@@ -775,14 +784,14 @@
   }
 
   function correctionUncertainty(input) {
-    const uR = finite(input.uResistanceOhm ?? 0, 'Resistance uncertainty');
-    const uT = finite(input.uMeasuredCelsius ?? 0, 'Measured-temperature uncertainty');
-    const uRef = finite(input.uReferenceCelsius ?? 0, 'Reference-temperature uncertainty');
-    const uAlpha = finite(input.uAlphaPerCelsius ?? 0, 'Coefficient uncertainty');
-    if ([uR, uT, uRef, uAlpha].some(value => value < 0)) throw new RangeError('Uncertainties cannot be negative');
+    const uR = finite(input.uResistanceOhm ?? 0, 'неопределённость сопротивления');
+    const uT = finite(input.uMeasuredCelsius ?? 0, 'неопределённость измеренной температуры');
+    const uRef = finite(input.uReferenceCelsius ?? 0, 'неопределённость опорной температуры');
+    const uAlpha = finite(input.uAlphaPerCelsius ?? 0, 'неопределённость ТКС');
+    if ([uR, uT, uRef, uAlpha].some(value => value < 0)) throw new RangeError('Неопределённости не могут быть отрицательными');
     const delta = input.measuredC - input.referenceC;
     const d = 1 + input.alpha * delta;
-    if (!Number.isFinite(d) || d <= 0) throw new RangeError('Linear model denominator must be greater than zero');
+    if (!Number.isFinite(d) || d <= 0) throw new RangeError('Знаменатель линейной модели должен быть больше нуля');
 
     const reverse = input.direction === 'reference_to_measured';
     if (input.modelType === 'polynomial') {
@@ -794,16 +803,16 @@
         ['beta', input.beta, input.uBeta ?? 0],
         ['gamma', input.gamma, input.uGamma ?? 0]
       ];
-      if (inputs.some(([, , uncertainty]) => finite(uncertainty, 'Input uncertainty') < 0)) {
-        throw new RangeError('Uncertainties cannot be negative');
+      if (inputs.some(([, , uncertainty]) => finite(uncertainty, 'неопределённость входных данных') < 0)) {
+        throw new RangeError('Неопределённости не могут быть отрицательными');
       }
       validateCovarianceMatrix({
-        resistance: finite(input.uResistanceOhm ?? 0, 'Resistance uncertainty'),
-        measuredTemperature: finite(input.uMeasuredCelsius ?? 0, 'Measured-temperature uncertainty'),
-        referenceTemperature: finite(input.uReferenceCelsius ?? 0, 'Reference-temperature uncertainty'),
-        alpha: finite(input.uAlphaPerCelsius ?? 0, 'Coefficient uncertainty'),
-        beta: finite(input.uBeta ?? 0, 'Quadratic coefficient uncertainty'),
-        gamma: finite(input.uGamma ?? 0, 'Cubic coefficient uncertainty')
+        resistance: finite(input.uResistanceOhm ?? 0, 'неопределённость сопротивления'),
+        measuredTemperature: finite(input.uMeasuredCelsius ?? 0, 'неопределённость измеренной температуры'),
+        referenceTemperature: finite(input.uReferenceCelsius ?? 0, 'неопределённость опорной температуры'),
+        alpha: finite(input.uAlphaPerCelsius ?? 0, 'неопределённость ТКС'),
+        beta: finite(input.uBeta ?? 0, 'неопределённость квадратичного коэффициента'),
+        gamma: finite(input.uGamma ?? 0, 'неопределённость кубического коэффициента')
       }, input.covariances, [
         ['resistance', 'measuredTemperature', 'resistanceMeasuredTemperature'],
         ['resistance', 'referenceTemperature', 'resistanceReferenceTemperature'],
@@ -869,10 +878,10 @@
         ['beta', 'gamma', 'betaGamma']
       ]);
       variance = covarianceResult.variance;
-      if (!Number.isFinite(variance) || variance < 0) throw new RangeError('Polynomial model uncertainty is invalid');
+      if (!Number.isFinite(variance) || variance < 0) throw new RangeError('Неопределённость полиномиальной модели некорректна');
       const standardUncertaintyOhm = Math.sqrt(variance);
-      const coverageFactor = finite(input.coverageFactor ?? 2, 'Coverage factor');
-      if (coverageFactor <= 0) throw new RangeError('Coverage factor must be greater than zero');
+      const coverageFactor = finite(input.coverageFactor ?? 2, 'коэффициент охвата');
+      if (coverageFactor <= 0) throw new RangeError('Коэффициент охвата должен быть больше нуля');
       return {
         method: 'gum', estimate: null, standardUncertaintyOhm,
         expandedUncertaintyOhm: coverageFactor * standardUncertaintyOhm,
@@ -921,10 +930,10 @@
       ['referenceTemperature', 'alpha', 'referenceTemperatureAlpha']
     ]);
     const variance = covarianceResult.variance;
-    if (!Number.isFinite(variance) || variance < 0) throw new RangeError('Covariance matrix gives an invalid uncertainty');
+    if (!Number.isFinite(variance) || variance < 0) throw new RangeError('Ковариационная матрица даёт некорректную неопределённость');
     const standardUncertaintyOhm = Math.sqrt(variance);
-    const coverageFactor = finite(input.coverageFactor ?? 2, 'Coverage factor');
-    if (coverageFactor <= 0) throw new RangeError('Coverage factor must be greater than zero');
+    const coverageFactor = finite(input.coverageFactor ?? 2, 'коэффициент охвата');
+    if (coverageFactor <= 0) throw new RangeError('Коэффициент охвата должен быть больше нуля');
     return {
       method: 'gum', estimate: null, standardUncertaintyOhm,
       expandedUncertaintyOhm: coverageFactor * standardUncertaintyOhm,
@@ -947,18 +956,18 @@
     let factor;
     if (model.type === 'linear' || model.type === 'polynomial') {
       const alpha = coefficientPerCelsius(model.alpha ?? input.coefficient, model.coefficientUnit || input.coefficientUnit || 'ppm/°C');
-      const beta = finite(model.beta ?? 0, 'Quadratic coefficient');
-      const gamma = finite(model.gamma ?? 0, 'Cubic coefficient');
+      const beta = finite(model.beta ?? 0, 'квадратичный коэффициент');
+      const gamma = finite(model.gamma ?? 0, 'кубический коэффициент');
       factor = 1 + alpha * delta + beta * delta ** 2 + gamma * delta ** 3;
     } else if (model.type === 'table') {
-      if (!Array.isArray(model.points) || model.points.length < 2) throw new RangeError('Tabular model requires at least two points');
+      if (!Array.isArray(model.points) || model.points.length < 2) throw new RangeError('Табличная модель требует не менее двух точек');
       const points = model.points.map(point => ({
         temperature: temperatureToCelsius(point.temperature, point.temperatureUnit || '°C'),
-        ratio: finite(point.resistanceRatio, 'Resistance ratio')
+        ratio: finite(point.resistanceRatio, 'отношение сопротивлений')
       })).sort((a, b) => a.temperature - b.temperature);
-      if (points.some(point => point.ratio <= 0)) throw new RangeError('Resistance ratios must be greater than zero');
+      if (points.some(point => point.ratio <= 0)) throw new RangeError('Отношения сопротивлений должны быть больше нуля');
       if (points.some((point, index) => index > 0 && point.temperature === points[index - 1].temperature)) {
-        throw new RangeError('Tabular model temperatures must be unique');
+        throw new RangeError('Температуры в табличной модели не должны повторяться');
       }
       const interpolate = temperature => {
         if (temperature <= points[0].temperature) {
@@ -978,13 +987,13 @@
       };
       factor = interpolate(temperatureC) / interpolate(referenceC);
     } else {
-      throw new RangeError('Unsupported temperature-resistance model');
+      throw new RangeError('Неподдерживаемая модель зависимости сопротивления от температуры');
     }
     if (!Number.isFinite(factor) || factor <= 0) {
       if (model.type === 'linear' || model.type === 'polynomial') {
-        throw new RangeError('Material model denominator must be greater than zero');
+        throw new RangeError('Знаменатель модели материала должен быть больше нуля');
       }
-      throw new RangeError('Material model returned a nonpositive resistance ratio');
+      throw new RangeError('Модель материала вернула неположительное отношение сопротивлений');
     }
     return {
       factor,
@@ -998,16 +1007,16 @@
   }
 
   function twoPointTcr(points) {
-    if (!Array.isArray(points) || points.length !== 2) throw new RangeError('Exactly two points are required');
+    if (!Array.isArray(points) || points.length !== 2) throw new RangeError('Требуются ровно две точки');
     const [p1, p2] = points;
     const t1 = temperatureToCelsius(p1.temperature, p1.temperatureUnit || '°C');
     const t2 = temperatureToCelsius(p2.temperature, p2.temperatureUnit || '°C');
     const r1 = resistanceToOhm(p1.resistance, p1.resistanceUnit || 'Ом');
     const r2 = resistanceToOhm(p2.resistance, p2.resistanceUnit || 'Ом');
-    if (r1 <= 0 || r2 <= 0) throw new RangeError('Both resistances must be greater than zero');
-    if (t1 === t2) throw new RangeError('Measurement temperatures must differ');
+    if (r1 <= 0 || r2 <= 0) throw new RangeError('Оба сопротивления должны быть больше нуля');
+    if (t1 === t2) throw new RangeError('Температуры измерений должны различаться');
     const alpha = (r2 - r1) / (r1 * (t2 - t1));
-    if (!Number.isFinite(alpha)) throw new RangeError('Calculated coefficient is invalid');
+    if (!Number.isFinite(alpha)) throw new RangeError('Рассчитанный коэффициент некорректен');
     const result = {
       alphaPerCelsius: alpha,
       coefficientPpmPerCelsius: alpha * 1e6,
@@ -1022,12 +1031,12 @@
     if (!points[0].uncertainty && !points[1].uncertainty) return result;
     /* GUM propagation for alpha = (R2-R1)/(R1*(T2-T1)) with independent inputs. */
     const u = {
-      r1: finite(points[0].uncertainty ?? 0, 'First-resistance uncertainty'),
-      t1: finite(points[0].temperatureUncertainty ?? 0, 'First-temperature uncertainty'),
-      r2: finite(points[1].uncertainty ?? 0, 'Second-resistance uncertainty'),
-      t2: finite(points[1].temperatureUncertainty ?? 0, 'Second-temperature uncertainty')
+      r1: finite(points[0].uncertainty ?? 0, 'неопределённость первого сопротивления'),
+      t1: finite(points[0].temperatureUncertainty ?? 0, 'неопределённость первой температуры'),
+      r2: finite(points[1].uncertainty ?? 0, 'неопределённость второго сопротивления'),
+      t2: finite(points[1].temperatureUncertainty ?? 0, 'неопределённость второй температуры')
     };
-    if (Object.values(u).some(value => value < 0)) throw new RangeError('Uncertainties cannot be negative');
+    if (Object.values(u).some(value => value < 0)) throw new RangeError('Неопределённости не могут быть отрицательными');
     const dT = t2 - t1;
     const derivatives = {
       r1: -(r1 + r2) / (r1 * r1 * dT),
@@ -1054,7 +1063,7 @@
   }
 
   function multiPointTcr(points, referenceTemperature, excludedIds = []) {
-    if (!Array.isArray(points)) throw new TypeError('Measurement points must be an array');
+    if (!Array.isArray(points)) throw new TypeError('Точки измерений должны быть массивом');
     const excluded = new Set(excludedIds);
     const rows = points.map((point, index) => ({
       id: point.id ?? index,
@@ -1063,10 +1072,10 @@
       excluded: Boolean(point.excluded) || excluded.has(point.id ?? index)
     }));
     const used = rows.filter(point => !point.excluded);
-    if (used.length < 3) throw new RangeError('At least three included points are required for regression');
-    if (used.some(point => point.resistance <= 0)) throw new RangeError('Resistance must be greater than zero');
+    if (used.length < 3) throw new RangeError('Для регрессии требуется не менее трёх включённых точек');
+    if (used.some(point => point.resistance <= 0)) throw new RangeError('Сопротивление должно быть больше нуля');
     const uniqueTemperatures = new Set(used.map(point => point.temperature));
-    if (uniqueTemperatures.size < 2) throw new RangeError('Measurement temperatures must differ');
+    if (uniqueTemperatures.size < 2) throw new RangeError('Температуры измерений должны различаться');
 
     const tref = temperatureToCelsius(referenceTemperature);
     const xs = used.map(point => point.temperature - tref);
@@ -1074,10 +1083,10 @@
     const xMean = xs.reduce((sum, value) => sum + value, 0) / xs.length;
     const yMean = ys.reduce((sum, value) => sum + value, 0) / ys.length;
     const sxx = xs.reduce((sum, value) => sum + (value - xMean) ** 2, 0);
-    if (sxx === 0) throw new RangeError('Regression temperature range is zero');
+    if (sxx === 0) throw new RangeError('Диапазон температур регрессии равен нулю');
     const slope = xs.reduce((sum, value, index) => sum + (value - xMean) * (ys[index] - yMean), 0) / sxx;
     const intercept = yMean - slope * xMean;
-    if (!Number.isFinite(intercept) || intercept <= 0) throw new RangeError('Regression reference resistance must be greater than zero');
+    if (!Number.isFinite(intercept) || intercept <= 0) throw new RangeError('Опорное сопротивление регрессии должно быть больше нуля');
 
     const residuals = used.map((point, index) => point.resistance - (intercept + slope * xs[index]));
     const ssRes = residuals.reduce((sum, residual) => sum + residual ** 2, 0);
@@ -1096,10 +1105,10 @@
     const rmseOhm = Math.sqrt(ssRes / used.length);
     const qualityWarnings = [];
     const duplicateTemperatures = used.length - uniqueTemperatures.size;
-    if (duplicateTemperatures > 0) qualityWarnings.push(`${duplicateTemperatures} repeated temperature measurement(s); inspect stability.`);
+    if (duplicateTemperatures > 0) qualityWarnings.push(`${duplicateTemperatures} повторных измерений температуры; проверьте стабильность.`);
     const outlierIds = used.filter((point, index) => rmseOhm > 0 && Math.abs(residuals[index]) > 3 * rmseOhm).map(point => point.id);
-    if (outlierIds.length) qualityWarnings.push(`Potential outlier(s): ${outlierIds.join(', ')}. No points were removed automatically.`);
-    if (used.length >= 4 && rSquared < 0.98) qualityWarnings.push('Low R² may indicate nonlinearity or unstable measurements; assess the material and measurement method.');
+    if (outlierIds.length) qualityWarnings.push(`Возможные выбросы: ${outlierIds.join(', ')}. Точки автоматически не удалялись.`);
+    if (used.length >= 4 && rSquared < 0.98) qualityWarnings.push('Низкий R² может указывать на нелинейность или нестабильность измерений; оцените материал и методику измерений.');
     return {
       alphaPerCelsius: alpha,
       coefficientPpmPerCelsius: alpha * 1e6,
@@ -1121,10 +1130,10 @@
   }
 
   function analyzeThermalSeries(points, thresholdTemperatureCelsius = null) {
-    if (!Array.isArray(points) || points.length < 2) throw new RangeError('At least two time-series measurements are required');
+    if (!Array.isArray(points) || points.length < 2) throw new RangeError('Требуется не менее двух измерений временного ряда');
     const rows = points.map((point, index) => ({
       id: point.id ?? index,
-      timeSeconds: finite(point.timeSeconds, 'Measurement time'),
+      timeSeconds: finite(point.timeSeconds, 'время измерения'),
       temperatureCelsius: point.temperature === '' || point.temperature === null || point.temperature === undefined
         ? null : temperatureToCelsius(point.temperature, point.temperatureUnit || '°C'),
       resistanceOhm: point.resistance === '' || point.resistance === null || point.resistance === undefined
@@ -1134,10 +1143,10 @@
       comment: String(point.comment || '')
     }));
     if (rows.some(point => point.timeSeconds < 0 || (point.temperatureCelsius === null && point.resistanceOhm === null))) {
-      throw new RangeError('Times must be nonnegative and each row must contain temperature or resistance');
+      throw new RangeError('Время должно быть неотрицательным, и каждая строка должна содержать температуру или сопротивление');
     }
     if (rows.some((point, index) => index > 0 && point.timeSeconds <= rows[index - 1].timeSeconds)) {
-      throw new RangeError('Measurement timestamps must be strictly increasing and unique');
+      throw new RangeError('Метки времени измерений должны строго возрастать и не повторяться');
     }
     const withTemp = rows.filter(point => point.temperatureCelsius !== null);
     const withResistance = rows.filter(point => point.resistanceOhm !== null);
@@ -1188,12 +1197,12 @@
   function windingTemperature(input) {
     const coldOhm = resistanceToOhm(input.coldResistance, input.resistanceUnit || 'Ом');
     const hotOhm = resistanceToOhm(input.hotResistance, input.resistanceUnit || 'Ом');
-    if (coldOhm <= 0 || hotOhm <= 0) throw new RangeError('Cold and hot resistances must be greater than zero');
+    if (coldOhm <= 0 || hotOhm <= 0) throw new RangeError('Холодное и горячее сопротивления должны быть больше нуля');
     const coldC = temperatureToCelsius(input.coldTemperature, input.temperatureUnit || '°C');
-    const k = finite(input.materialConstantCelsius, 'Material constant');
-    if (k <= 0) throw new RangeError('Material constant must be greater than zero');
+    const k = finite(input.materialConstantCelsius, 'постоянная материала');
+    if (k <= 0) throw new RangeError('Постоянная материала должна быть больше нуля');
     const hotC = hotOhm / coldOhm * (k + coldC) - k;
-    if (!Number.isFinite(hotC) || hotC < -273.15) throw new RangeError('Calculated winding temperature is invalid');
+    if (!Number.isFinite(hotC) || hotC < -273.15) throw new RangeError('Рассчитанная температура обмотки некорректна');
     const result = { windingTemperatureCelsius: hotC, resistanceRatio: hotOhm / coldOhm, materialConstantCelsius: k };
     if (!input.uncertainty) return result;
 
@@ -1202,12 +1211,12 @@
     const names = ['coldResistance', 'hotResistance', 'coldTemperature', 'materialConstant'];
     const values = [coldOhm, hotOhm, coldC, k];
     const uncertainties = [
-      finite(options.uColdResistanceOhm ?? 0, 'Cold-resistance uncertainty'),
-      finite(options.uHotResistanceOhm ?? 0, 'Hot-resistance uncertainty'),
-      finite(options.uColdTemperatureCelsius ?? 0, 'Cold-temperature uncertainty'),
-      finite(options.uMaterialConstantCelsius ?? 0, 'Material-constant uncertainty')
+      finite(options.uColdResistanceOhm ?? 0, 'неопределённость холодного сопротивления'),
+      finite(options.uHotResistanceOhm ?? 0, 'неопределённость горячего сопротивления'),
+      finite(options.uColdTemperatureCelsius ?? 0, 'неопределённость холодной температуры'),
+      finite(options.uMaterialConstantCelsius ?? 0, 'неопределённость постоянной материала')
     ];
-    if (uncertainties.some(value => value < 0)) throw new RangeError('Uncertainties cannot be negative');
+    if (uncertainties.some(value => value < 0)) throw new RangeError('Неопределённости не могут быть отрицательными');
     const covariancePairs = [
       ['coldResistance', 'hotResistance', 'coldResistanceHotResistance'],
       ['coldResistance', 'coldTemperature', 'coldResistanceColdTemperature'],
@@ -1223,10 +1232,10 @@
       if (covariance === undefined || covariance === null || covariance === '') return 0;
       const scale = uncertainties[i] * uncertainties[j];
       if (scale === 0) {
-        if (Number(covariance) !== 0) throw new RangeError(`Covariance ${first}/${second} requires nonzero uncertainties`);
+        if (Number(covariance) !== 0) throw new RangeError(`ковариация ${labelFor(first)}/${labelFor(second)} требует ненулевых неопределённостей`);
         return 0;
       }
-      return finite(covariance, `Covariance ${first}/${second}`) / scale;
+      return finite(covariance, `ковариация ${labelFor(first)}/${labelFor(second)}`) / scale;
     }));
     let uncertaintyResult;
     if (method === 'gum') {
@@ -1241,10 +1250,10 @@
       let variance = names.reduce((sum, name) => sum + derivatives[name] ** 2 * uncertaintyMap[name] ** 2, 0);
       const correlated = addCovarianceVariance(variance, derivatives, options.covariances, covariancePairs);
       variance = correlated.variance;
-      if (variance < -1e-12) throw new RangeError('Uncertainty budget produced a negative variance');
+      if (variance < -1e-12) throw new RangeError('Бюджет неопределённости дал отрицательную дисперсию');
       const standard = Math.sqrt(Math.max(0, variance));
-      const coverageFactor = finite(options.coverageFactor ?? 2, 'Coverage factor');
-      if (coverageFactor <= 0) throw new RangeError('Coverage factor must be greater than zero');
+      const coverageFactor = finite(options.coverageFactor ?? 2, 'коэффициент охвата');
+      if (coverageFactor <= 0) throw new RangeError('Коэффициент охвата должен быть больше нуля');
       uncertaintyResult = {
         method: 'gum',
         standardUncertaintyCelsius: standard,
@@ -1267,12 +1276,12 @@
         coverageFactor: options.coverageFactor,
         evaluate: sample => {
           if (sample.coldResistance <= 0 || sample.materialConstant <= 0) {
-            throw new RangeError('Sampled resistance and material constant must be positive');
+            throw new RangeError('Выборочные сопротивление и постоянная материала должны быть положительными');
           }
           const temperature = sample.hotResistance / sample.coldResistance *
             (sample.materialConstant + sample.coldTemperature) - sample.materialConstant;
           if (!Number.isFinite(temperature) || temperature < -273.15) {
-            throw new RangeError('Sampled winding temperature is physically invalid');
+            throw new RangeError('Выборочная температура обмотки физически недопустима');
           }
           return temperature;
         }
@@ -1285,7 +1294,7 @@
         covarianceUsed: covarianceMatrix.some((row, i) => row.some((value, j) => i !== j && value !== 0))
       };
     } else {
-      throw new RangeError('Uncertainty method must be auto, gum, or monte-carlo');
+      throw new RangeError('Метод неопределённости должен быть auto, gum или monte-carlo');
     }
     return { ...result, uncertainty: uncertaintyResult };
   }
@@ -1319,7 +1328,7 @@
   ]);
 
   function coolingQualityBand(rSquared) {
-    const value = finite(rSquared, 'Cooling-fit R²');
+    const value = finite(rSquared, 'R² аппроксимации охлаждения');
     return COOLING_QUALITY_BANDS.find(band => value >= band.minimum);
   }
 
@@ -1342,19 +1351,19 @@
   }
 
   function coolingFitAcceptance(input) {
-    const rSquared = finite(input.rSquared, 'Cooling-fit R²');
-    const minimumR2 = finite(input.minimumR2 ?? 0.95, 'Minimum cooling-fit R²');
+    const rSquared = finite(input.rSquared, 'R² аппроксимации охлаждения');
+    const minimumR2 = finite(input.minimumR2 ?? 0.95, 'минимальный R² аппроксимации охлаждения');
     if (minimumR2 < 0.9 || minimumR2 > 1) {
-      throw new RangeError('Minimum cooling-fit R² must be between 0.90 and 1');
+      throw new RangeError('Минимальный R² аппроксимации охлаждения должен быть в диапазоне от 0,90 до 1');
     }
     const pointCount = Number(input.pointCount ?? 0);
     if (!Number.isInteger(pointCount) || pointCount < 0) {
-      throw new RangeError('Cooling-fit point count must be a nonnegative integer');
+      throw new RangeError('Число точек аппроксимации охлаждения должно быть неотрицательным целым');
     }
-    const maxExtrapolationRatio = finite(input.maxExtrapolationRatio ?? 1, 'Maximum extrapolation distance ratio');
-    if (maxExtrapolationRatio < 0) throw new RangeError('Maximum extrapolation distance ratio cannot be negative');
-    const extrapolationDistanceRatio = finite(input.extrapolationDistanceRatio ?? 0, 'Extrapolation distance ratio');
-    if (extrapolationDistanceRatio < 0) throw new RangeError('Extrapolation distance ratio cannot be negative');
+    const maxExtrapolationRatio = finite(input.maxExtrapolationRatio ?? 1, 'максимальное относительное расстояние экстраполяции');
+    if (maxExtrapolationRatio < 0) throw new RangeError('Максимальное относительное расстояние экстраполяции не может быть отрицательным');
+    const extrapolationDistanceRatio = finite(input.extrapolationDistanceRatio ?? 0, 'относительное расстояние экстраполяции');
+    if (extrapolationDistanceRatio < 0) throw new RangeError('Относительное расстояние экстраполяции не может быть отрицательным');
     const physicalParameters = input.physicalParameters !== false;
     const uncertaintyEstimated = Boolean(input.uncertaintyEstimated);
     const criticalResidualIssues = Array.isArray(input.criticalResidualIssues)
@@ -1378,7 +1387,7 @@
       refusalReasons.push(`Расстояние экстраполяции ${extrapolationDistanceRatio.toFixed(3)} превышает допустимое ${maxExtrapolationRatio.toFixed(3)}.`);
     }
     if (band.quality !== 'good') {
-      qualityWarnings.push(`Качество аппроксимации: ${band.quality} (${band.label}), R²=${rSquared.toFixed(5)}.`);
+      qualityWarnings.push(`Качество аппроксимации: ${band.label}, R²=${rSquared.toFixed(5)}.`);
     }
     return {
       quality: band.quality,
@@ -1418,15 +1427,15 @@
 
   function fitCoolingFreeAsymptote(rows, options) {
     options = options || {};
-    if (rows.length < 5) throw new RangeError('At least five cooling measurements are required for a free-asymptote fit');
-    const minimumR2 = finite(options.minimumR2 ?? 0.95, 'Minimum cooling-fit R²');
-    if (minimumR2 < 0.9 || minimumR2 > 1) throw new RangeError('Minimum cooling-fit R² must be between 0.90 and 1');
+    if (rows.length < 5) throw new RangeError('Для аппроксимации со свободной асимптотой требуется не менее пяти измерений охлаждения');
+    const minimumR2 = finite(options.minimumR2 ?? 0.95, 'минимальный R² аппроксимации охлаждения');
+    if (minimumR2 < 0.9 || minimumR2 > 1) throw new RangeError('Минимальный R² аппроксимации охлаждения должен быть в диапазоне от 0,90 до 1');
     const minResistance = Math.min(...rows.map(point => point.resistanceOhm));
     const maxResistance = Math.max(...rows.map(point => point.resistanceOhm));
     const spanSeconds = rows[rows.length - 1].timeSeconds - rows[0].timeSeconds;
     const first = rows[0], last = rows[rows.length - 1];
     if (spanSeconds <= 0 || first.resistanceOhm <= last.resistanceOhm) {
-      throw new RangeError('Measurements do not show a decreasing resistance over time');
+      throw new RangeError('Измерения не показывают снижения сопротивления во времени');
     }
     const scaledTimes = rows.map(point => point.timeSeconds / spanSeconds);
     const evaluate = parameters => {
@@ -1460,7 +1469,7 @@
     const gridSize = 128;
     const grid = Array.from({ length: gridSize + 1 }, (_, index) =>
       profileAt(upperBound * index / gridSize)).filter(Boolean);
-    if (!grid.length) throw new RangeError('Could not find physically valid cooling-fit parameters');
+    if (!grid.length) throw new RangeError('Не удалось найти физически допустимые параметры аппроксимации охлаждения');
     let bestIndex = 0;
     for (let index = 1; index < grid.length; index++) {
       if (grid[index].sumSquares < grid[bestIndex].sumSquares) bestIndex = index;
@@ -1491,7 +1500,7 @@
     const amplitude = Math.exp(logAmplitude), ratePerSecond = Math.exp(logRate) / spanSeconds;
     if (![asymptote, amplitude, ratePerSecond].every(Number.isFinite) ||
         asymptote < 0 || asymptote >= minResistance || amplitude <= 0 || ratePerSecond <= 0) {
-      throw new RangeError('Cooling fit produced physically invalid parameters');
+      throw new RangeError('Аппроксимация охлаждения дала физически недопустимые параметры');
     }
     const mean = rows.reduce((sum, point) => sum + point.resistanceOhm, 0) / rows.length;
     const total = rows.reduce((sum, point) => sum + (point.resistanceOhm - mean) ** 2, 0);
@@ -1512,8 +1521,8 @@
     const extrapolatedResistanceAtShutdownOhm = asymptote + amplitude;
     const extrapolationDistanceSeconds = Math.max(0, rows[0].timeSeconds);
     const extrapolationDistanceRatio = extrapolationDistanceSeconds / spanSeconds;
-    const maxExtrapolationRatio = finite(options.maxExtrapolationRatio ?? 1, 'Maximum extrapolation distance ratio');
-    if (maxExtrapolationRatio < 0) throw new RangeError('Maximum extrapolation distance ratio cannot be negative');
+    const maxExtrapolationRatio = finite(options.maxExtrapolationRatio ?? 1, 'максимальное относительное расстояние экстраполяции');
+    if (maxExtrapolationRatio < 0) throw new RangeError('Максимальное относительное расстояние экстраполяции не может быть отрицательным');
     let standardUncertaintyOhm = null;
     if (parameterCovariance) {
       const varianceAtShutdown = parameterCovariance[0][0] +
@@ -1601,41 +1610,41 @@
     }
     options = options || {};
     if (options.model === 'free-asymptote') {
-      if (!Array.isArray(points)) throw new TypeError('Cooling measurements must be an array');
+      if (!Array.isArray(points)) throw new TypeError('Измерения охлаждения должны быть массивом');
       const rows = points.map((point, index) => ({
         id: point.id ?? index,
-        timeSeconds: finite(point.timeSeconds, 'Measurement time'),
+        timeSeconds: finite(point.timeSeconds, 'время измерения'),
         resistanceOhm: resistanceToOhm(point.resistance, point.resistanceUnit || resistanceUnit)
       })).sort((a, b) => a.timeSeconds - b.timeSeconds);
       if (rows.some(point => point.timeSeconds < 0 || point.resistanceOhm <= 0) ||
           new Set(rows.map(point => point.timeSeconds)).size !== rows.length) {
-        throw new RangeError('Cooling times must be nonnegative and unique, and resistances must be positive');
+        throw new RangeError('Время охлаждения должно быть неотрицательным и уникальным, а сопротивления — положительными');
       }
       return fitCoolingFreeAsymptote(rows, options);
     }
     if (!Array.isArray(points) || points.length < 4) {
-      throw new RangeError('At least four cooling measurements are required for the exponential fit');
+      throw new RangeError('Для экспоненциальной аппроксимации требуется не менее четырёх измерений охлаждения');
     }
     const coldOhm = resistanceToOhm(coldResistance, resistanceUnit);
     const rows = points.map((point, index) => ({
       id: point.id ?? index,
-      timeSeconds: finite(point.timeSeconds, 'Measurement time'),
+      timeSeconds: finite(point.timeSeconds, 'время измерения'),
       resistanceOhm: resistanceToOhm(point.resistance, point.resistanceUnit || resistanceUnit)
     }));
     if (rows.some(point => point.timeSeconds < 0 || point.resistanceOhm <= coldOhm)) {
-      throw new RangeError('Cooling times must be nonnegative and resistance must exceed the cold resistance');
+      throw new RangeError('Время охлаждения должно быть неотрицательным, а сопротивление — превышать холодное сопротивление');
     }
     if (new Set(rows.map(point => point.timeSeconds)).size !== rows.length) {
-      throw new RangeError('Cooling measurement times must be distinct');
+      throw new RangeError('Время измерений охлаждения не должно повторяться');
     }
     const xs = rows.map(point => point.timeSeconds);
     const ys = rows.map(point => Math.log(point.resistanceOhm - coldOhm));
     const xMean = xs.reduce((sum, value) => sum + value, 0) / xs.length;
     const yMean = ys.reduce((sum, value) => sum + value, 0) / ys.length;
     const sxx = xs.reduce((sum, value) => sum + (value - xMean) ** 2, 0);
-    if (sxx === 0) throw new RangeError('Cooling time range is zero');
+    if (sxx === 0) throw new RangeError('Диапазон времени охлаждения равен нулю');
     const slope = xs.reduce((sum, value, index) => sum + (value - xMean) * (ys[index] - yMean), 0) / sxx;
-    if (slope >= 0) throw new RangeError('Measurements do not show exponential cooling');
+    if (slope >= 0) throw new RangeError('Измерения не показывают экспоненциального охлаждения');
     const intercept = yMean - slope * xMean;
     const logResiduals = ys.map((value, index) => value - (intercept + slope * xs[index]));
     const ssRes = logResiduals.reduce((sum, value) => sum + value ** 2, 0);
@@ -1667,10 +1676,10 @@
     const spanSeconds = maxTimeSeconds - minTimeSeconds;
     const extrapolationDistanceSeconds = Math.max(0, minTimeSeconds);
     const extrapolationDistanceRatio = spanSeconds > 0 ? extrapolationDistanceSeconds / spanSeconds : 0;
-    const minimumR2 = finite(options.minimumR2 ?? 0.95, 'Minimum cooling-fit R²');
-    if (minimumR2 < 0.9 || minimumR2 > 1) throw new RangeError('Minimum cooling-fit R² must be between 0.90 and 1');
-    const maxExtrapolationRatio = finite(options.maxExtrapolationRatio ?? 1, 'Maximum extrapolation distance ratio');
-    if (maxExtrapolationRatio < 0) throw new RangeError('Maximum extrapolation distance ratio cannot be negative');
+    const minimumR2 = finite(options.minimumR2 ?? 0.95, 'минимальный R² аппроксимации охлаждения');
+    if (minimumR2 < 0.9 || minimumR2 > 1) throw new RangeError('Минимальный R² аппроксимации охлаждения должен быть в диапазоне от 0,90 до 1');
+    const maxExtrapolationRatio = finite(options.maxExtrapolationRatio ?? 1, 'максимальное относительное расстояние экстраполяции');
+    if (maxExtrapolationRatio < 0) throw new RangeError('Максимальное относительное расстояние экстраполяции не может быть отрицательным');
     const acceptance = coolingFitAcceptance({
       rSquared,
       minimumR2,

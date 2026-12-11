@@ -131,8 +131,8 @@
 
   function requiredText(value, label, maxLength) {
     const text = String(value ?? '').trim();
-    if (!text) throw new RangeError(`${label} is required`);
-    if (text.length > maxLength) throw new RangeError(`${label} must be ${maxLength} characters or fewer`);
+    if (!text) throw new RangeError(`${label}: обязательное поле`);
+    if (text.length > maxLength) throw new RangeError(`${label}: не более ${maxLength} символов`);
     return text;
   }
 
@@ -140,98 +140,98 @@
     if (value === '' || value === null || value === undefined) return null;
     const temperature = Number(value);
     if (!Number.isFinite(temperature) || temperature < -273.15) {
-      throw new RangeError(`${label} must be a finite temperature at or above absolute zero`);
+      throw new RangeError(`${label}: конечная температура не ниже абсолютного нуля`);
     }
     return temperature;
   }
 
   function resistivityToOhmMeter(value, unit = 'Ω·m') {
     const factor = RESISTIVITY_TO_OHM_M[unit];
-    if (!factor) throw new RangeError(`Unsupported resistivity unit: ${unit}`);
+    if (!factor) throw new RangeError(`Неподдерживаемая единица удельного сопротивления: ${unit}`);
     const numeric = Number(value);
-    if (!Number.isFinite(numeric) || numeric < 0) throw new RangeError('Resistivity must be finite and nonnegative');
+    if (!Number.isFinite(numeric) || numeric < 0) throw new RangeError('Удельное сопротивление должно быть конечным и неотрицательным');
     return numeric * factor;
   }
 
   function ohmMeterToResistivity(value, unit = 'Ω·m') {
     const factor = RESISTIVITY_TO_OHM_M[unit];
-    if (!factor) throw new RangeError(`Unsupported resistivity unit: ${unit}`);
+    if (!factor) throw new RangeError(`Неподдерживаемая единица удельного сопротивления: ${unit}`);
     const numeric = Number(value);
-    if (!Number.isFinite(numeric) || numeric < 0) throw new RangeError('Resistivity must be finite and nonnegative');
+    if (!Number.isFinite(numeric) || numeric < 0) throw new RangeError('Удельное сопротивление должно быть конечным и неотрицательным');
     return numeric / factor;
   }
 
   function cleanMaterial(input, id) {
-    const name = requiredText(input.name, 'Material or grade', 120);
-    const source = requiredText(input.source, 'Source', 500);
+    const name = requiredText(input.name, 'Материал или марка', 120);
+    const source = requiredText(input.source, 'Источник', 500);
     const modelType = String(input.modelType || 'linear');
     if (modelType !== 'table' &&
         (input.coefficient === null || input.coefficient === undefined || String(input.coefficient).trim() === '')) {
-      throw new RangeError('TCR is required');
+      throw new RangeError('ТКС: обязательное поле');
     }
     const coefficientRaw = input.coefficient;
     const coefficient = coefficientRaw === '' || coefficientRaw === null || coefficientRaw === undefined
       ? null : Number(coefficientRaw);
     const unit = String(input.unit || '');
     const status = String(input.status || '');
-    if (modelType !== 'table' && (!Number.isFinite(coefficient) || coefficient === null)) throw new RangeError('TCR must be finite');
-    if (!UNITS.includes(unit)) throw new RangeError('Unsupported TCR unit');
-    if (!STATUSES.includes(status)) throw new RangeError('Unsupported source status');
-    if (!['linear', 'polynomial', 'table'].includes(modelType)) throw new RangeError('Unsupported material model');
-    const minTemperatureC = optionalTemperature(input.minTemperatureC, 'Minimum temperature');
-    const maxTemperatureC = optionalTemperature(input.maxTemperatureC, 'Maximum temperature');
+    if (modelType !== 'table' && (!Number.isFinite(coefficient) || coefficient === null)) throw new RangeError('ТКС должно быть конечным числом');
+    if (!UNITS.includes(unit)) throw new RangeError('Неподдерживаемая единица ТКС');
+    if (!STATUSES.includes(status)) throw new RangeError('Неподдерживаемый статус источника');
+    if (!['linear', 'polynomial', 'table'].includes(modelType)) throw new RangeError('Неподдерживаемая модель материала');
+    const minTemperatureC = optionalTemperature(input.minTemperatureC, 'Минимальная температура');
+    const maxTemperatureC = optionalTemperature(input.maxTemperatureC, 'Максимальная температура');
     if ((minTemperatureC === null) !== (maxTemperatureC === null)) {
-      throw new RangeError('Provide both ends of the temperature range or neither');
+      throw new RangeError('Укажите оба конца температурного диапазона или ни одного');
     }
     if (minTemperatureC !== null && maxTemperatureC <= minTemperatureC) {
-      throw new RangeError('Maximum temperature must exceed minimum temperature');
+      throw new RangeError('Максимальная температура должна быть больше минимальной');
     }
     const referenceTemperatureC = Number(input.referenceTemperatureC ?? 20);
-    if (!Number.isFinite(referenceTemperatureC) || referenceTemperatureC < -273.15) throw new RangeError('Reference temperature is invalid');
+    if (!Number.isFinite(referenceTemperatureC) || referenceTemperatureC < -273.15) throw new RangeError('Некорректная опорная температура');
     const coefficientReferenceTemperatureC = Number(input.coefficientReferenceTemperatureC ?? referenceTemperatureC);
     if (!Number.isFinite(coefficientReferenceTemperatureC) || coefficientReferenceTemperatureC < -273.15 ||
         (modelType !== 'table' && Math.abs(coefficientReferenceTemperatureC - referenceTemperatureC) > 1e-9)) {
-      throw new RangeError('TCR reference temperature must match the model reference temperature');
+      throw new RangeError('Опорная температура ТКС должна совпадать с опорной температурой модели');
     }
     if (minTemperatureC !== null && (referenceTemperatureC < minTemperatureC || referenceTemperatureC > maxTemperatureC)) {
-      throw new RangeError('Reference temperature must be within the material range');
+      throw new RangeError('Опорная температура должна находиться в пределах диапазона материала');
     }
     const family = String(input.family || 'user');
-    if (!FAMILIES.includes(family)) throw new RangeError('Unsupported material family');
+    if (!FAMILIES.includes(family)) throw new RangeError('Неподдерживаемое семейство материалов');
     const resistivityValue = input.resistivityValue === '' || input.resistivityValue === null || input.resistivityValue === undefined
       ? null : Number(input.resistivityValue);
     const resistivityUnit = String(input.resistivityUnit || 'Ω·m');
-    if (!RESISTIVITY_TO_OHM_M[resistivityUnit]) throw new RangeError(`Unsupported resistivity unit: ${resistivityUnit}`);
+    if (!RESISTIVITY_TO_OHM_M[resistivityUnit]) throw new RangeError(`Неподдерживаемая единица удельного сопротивления: ${resistivityUnit}`);
     if (resistivityValue !== null && (!Number.isFinite(resistivityValue) || resistivityValue <= 0)) {
-      throw new RangeError('Resistivity must be finite and greater than zero');
+      throw new RangeError('Удельное сопротивление должно быть конечным и больше нуля');
     }
     const beta = Number(input.beta ?? 0), gamma = Number(input.gamma ?? 0);
-    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) throw new RangeError('Polynomial coefficients must be finite');
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) throw new RangeError('Коэффициенты полинома должны быть конечными');
     const windingConstantCelsius = input.windingConstantCelsius === '' || input.windingConstantCelsius === null || input.windingConstantCelsius === undefined
       ? null : Number(input.windingConstantCelsius);
     if (windingConstantCelsius !== null && (!Number.isFinite(windingConstantCelsius) || windingConstantCelsius <= 0)) {
-      throw new RangeError('Winding material constant must be finite and greater than zero');
+      throw new RangeError('Постоянная материала обмотки должна быть конечной и больше нуля');
     }
     let tablePoints = [];
     if (modelType === 'table') {
-      if (!Array.isArray(input.tablePoints) || input.tablePoints.length < 2) throw new RangeError('Tabular model requires at least two points');
+      if (!Array.isArray(input.tablePoints) || input.tablePoints.length < 2) throw new RangeError('Табличная модель требует не менее двух точек');
       tablePoints = input.tablePoints.map(point => {
         const temperature = Number(point.temperature), resistanceRatio = Number(point.resistanceRatio);
         if (!Number.isFinite(temperature) || temperature < -273.15 || !Number.isFinite(resistanceRatio) || resistanceRatio <= 0) {
-          throw new RangeError('Tabular model contains an invalid temperature or resistance ratio');
+          throw new RangeError('Табличная модель содержит некорректную температуру или отношение сопротивлений');
         }
         return { temperature, resistanceRatio };
       }).sort((a, b) => a.temperature - b.temperature);
       if (tablePoints.some((point, index) => index > 0 && point.temperature === tablePoints[index - 1].temperature)) {
-        throw new RangeError('Tabular model temperatures must be unique');
+        throw new RangeError('Температуры в табличной модели не должны повторяться');
       }
       if (referenceTemperatureC < tablePoints[0].temperature ||
           referenceTemperatureC > tablePoints[tablePoints.length - 1].temperature) {
-        throw new RangeError('Tabular model must include its reference temperature');
+        throw new RangeError('Табличная модель должна включать свою опорную температуру');
       }
       if (minTemperatureC !== null && (tablePoints[0].temperature < minTemperatureC ||
           tablePoints[tablePoints.length - 1].temperature > maxTemperatureC)) {
-        throw new RangeError('Tabular model points must remain within the declared temperature range');
+        throw new RangeError('Точки табличной модели должны оставаться в пределах заданного температурного диапазона');
       }
     }
     return {
@@ -272,15 +272,15 @@
     try {
       data = JSON.parse(raw);
     } catch (error) {
-      throw new Error(`Temperature material library contains invalid JSON: ${error.message}`);
+      throw new Error(`Библиотека материалов температуры содержит некорректный JSON: ${error.message}`);
     }
     if (!data || data.schema !== SCHEMA || data.schemaVersion !== 1 || !Array.isArray(data.materials)) {
-      throw new Error('Temperature material library has an unsupported format');
+      throw new Error('Библиотека материалов температуры имеет неподдерживаемый формат');
     }
     const ids = new Set();
     return data.materials.map(material => {
       if (!material || typeof material.id !== 'string' || !material.id.trim() || ids.has(material.id)) {
-        throw new Error('Temperature material library contains a missing or duplicate record ID');
+        throw new Error('Библиотека материалов температуры содержит отсутствующий или повторяющийся ID записи');
       }
       ids.add(material.id);
       return cleanMaterial(material, material.id);
@@ -295,7 +295,7 @@
         materials
       }));
     } catch (error) {
-      throw new Error(`Unable to save temperature material library: ${error.message}`);
+      throw new Error(`Не удалось сохранить библиотеку материалов температуры: ${error.message}`);
     }
   }
 
@@ -318,7 +318,7 @@
   function save(input, id = '') {
     const materials = readMaterials();
     const existingIndex = id ? materials.findIndex(material => material.id === id) : -1;
-    if (id && existingIndex < 0) throw new RangeError('Selected material no longer exists');
+    if (id && existingIndex < 0) throw new RangeError('Выбранный материал больше не существует');
     const material = cleanMaterial(input, id || makeId());
     if (existingIndex < 0) materials.push(material);
     else materials[existingIndex] = material;
@@ -329,12 +329,12 @@
   function remove(id) {
     const materials = readMaterials();
     const remaining = materials.filter(material => material.id !== id);
-    if (remaining.length === materials.length) throw new RangeError('Selected material no longer exists');
+    if (remaining.length === materials.length) throw new RangeError('Выбранный материал больше не существует');
     writeMaterials(remaining);
   }
 
   function calculationModel(material) {
-    if (!material || typeof material !== 'object') throw new TypeError('Material record is required');
+    if (!material || typeof material !== 'object') throw new TypeError('Требуется запись материала');
     const model = {
       type: material.modelType || 'linear',
       alpha: material.coefficient,
@@ -368,13 +368,13 @@
 
   function importData(data) {
     if (!data || data.schema !== SCHEMA || data.schemaVersion !== 1 || !Array.isArray(data.materials)) {
-      throw new RangeError('Unsupported temperature material library file');
+      throw new RangeError('Неподдерживаемый файл библиотеки материалов температуры');
     }
-    if (data.materials.length > MAX_MATERIALS) throw new RangeError(`Import is limited to ${MAX_MATERIALS} records`);
+    if (data.materials.length > MAX_MATERIALS) throw new RangeError(`Импорт ограничен ${MAX_MATERIALS} записями`);
     const importedIds = new Set();
     const incoming = data.materials.map(material => {
       if (!material || typeof material.id !== 'string' || !material.id.trim() || importedIds.has(material.id)) {
-        throw new RangeError('Import contains a missing or duplicate record ID');
+        throw new RangeError('Импорт содержит отсутствующий или повторяющийся ID записи');
       }
       importedIds.add(material.id);
       return cleanMaterial(material, material.id);
@@ -386,7 +386,7 @@
       const current = byId.get(material.id);
       if (current) {
         if (JSON.stringify(current) !== JSON.stringify(material)) {
-          throw new RangeError(`Import conflicts with existing record "${material.name}"`);
+          throw new RangeError(`Импорт конфликтует с существующей записью "${material.name}"`);
         }
         skipped++;
       } else {
@@ -394,7 +394,7 @@
       }
     }
     const merged = [...byId.values()];
-    if (merged.length > MAX_MATERIALS) throw new RangeError(`Library is limited to ${MAX_MATERIALS} records`);
+    if (merged.length > MAX_MATERIALS) throw new RangeError(`Библиотека ограничена ${MAX_MATERIALS} записями`);
     if (merged.length !== existing.length) writeMaterials(merged);
     return { added: merged.length - existing.length, skipped };
   }

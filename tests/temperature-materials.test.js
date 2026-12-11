@@ -41,8 +41,8 @@ assert.ok(referenceTcr.every(material =>
 assert.ok(Math.abs(materials.resistivityToOhmMeter(1.72, 'µΩ·cm') - 1.72e-8) < 1e-20);
 assert.ok(Math.abs(materials.resistivityToOhmMeter(17.2, 'nΩ·m') - 1.72e-8) < 1e-20);
 assert.ok(Math.abs(materials.ohmMeterToResistivity(1.72e-8, 'µΩ·cm') - 1.72) < 1e-12);
-assert.throws(() => materials.resistivityToOhmMeter(-1, 'µΩ·cm'), /nonnegative/);
-assert.throws(() => materials.resistivityToOhmMeter(1, 'unknown'), /Unsupported resistivity unit/);
+assert.throws(() => materials.resistivityToOhmMeter(-1, 'µΩ·cm'), /неотрицательным/);
+assert.throws(() => materials.resistivityToOhmMeter(1, 'unknown'), /Неподдерживаемая единица удельного сопротивления/);
 assert.notEqual(referenceTcr, materials.referenceTcr());
 const saved = materials.save({
   name: 'Copper grade X',
@@ -71,28 +71,28 @@ assert.equal(updated.id, saved.id);
 assert.equal(materials.list().length, 1);
 assert.equal(materials.get(saved.id).coefficient, 3900);
 
-assert.throws(() => materials.save({ ...saved, name: '' }), /Material or grade is required/);
-assert.throws(() => materials.save({ ...saved, coefficient: '' }), /TCR is required/);
-assert.throws(() => materials.save({ ...saved, unit: 'unknown' }), /Unsupported TCR unit/);
-assert.throws(() => materials.save({ ...saved, family: 'unknown' }), /Unsupported material family/);
-assert.throws(() => materials.save({ ...saved, coefficientReferenceTemperatureC: 25 }), /must match the model reference/);
-assert.throws(() => materials.save({ ...saved, resistivityValue: 0 }), /greater than zero/);
-assert.throws(() => materials.save({ ...saved, minTemperatureC: 50, maxTemperatureC: 20 }), /Maximum temperature/);
-assert.throws(() => materials.save({ ...saved, minTemperatureC: 20, maxTemperatureC: '' }), /both ends/);
-assert.throws(() => materials.save({ ...saved, windingConstantCelsius: 'invalid' }), /Winding material constant/);
+assert.throws(() => materials.save({ ...saved, name: '' }), /Материал или марка: обязательное поле/);
+assert.throws(() => materials.save({ ...saved, coefficient: '' }), /ТКС: обязательное поле/);
+assert.throws(() => materials.save({ ...saved, unit: 'unknown' }), /Неподдерживаемая единица ТКС/);
+assert.throws(() => materials.save({ ...saved, family: 'unknown' }), /Неподдерживаемое семейство материалов/);
+assert.throws(() => materials.save({ ...saved, coefficientReferenceTemperatureC: 25 }), /должна совпадать с опорной температурой модели/);
+assert.throws(() => materials.save({ ...saved, resistivityValue: 0 }), /больше нуля/);
+assert.throws(() => materials.save({ ...saved, minTemperatureC: 50, maxTemperatureC: 20 }), /Максимальная температура/);
+assert.throws(() => materials.save({ ...saved, minTemperatureC: 20, maxTemperatureC: '' }), /оба конца/);
+assert.throws(() => materials.save({ ...saved, windingConstantCelsius: 'invalid' }), /Постоянная материала обмотки/);
 
 materials.remove(saved.id);
 assert.deepEqual(materials.list(), []);
-assert.throws(() => materials.remove(saved.id), /no longer exists/);
+assert.throws(() => materials.remove(saved.id), /больше не существует/);
 
 store.set('ea_temperature_materials_v1', '{');
-assert.throws(() => materials.list(), /invalid JSON/);
+assert.throws(() => materials.list(), /некорректный JSON/);
 store.set('ea_temperature_materials_v1', JSON.stringify({
   schema: 'wrong',
   schemaVersion: 1,
   materials: []
 }));
-assert.throws(() => materials.list(), /unsupported format/);
+assert.throws(() => materials.list(), /неподдерживаемый формат/);
 store.clear();
 
 const exportRecord = materials.save({
@@ -109,10 +109,10 @@ assert.deepEqual(materials.importData(backup), { added: 0, skipped: 1 });
 assert.equal(materials.get(exportRecord.id).coefficient, -25);
 const conflictingBackup = JSON.parse(JSON.stringify(backup));
 conflictingBackup.materials[0].note = 'Conflicting update';
-assert.throws(() => materials.importData(conflictingBackup), /conflicts with existing record/);
+assert.throws(() => materials.importData(conflictingBackup), /конфликтует с существующей записью/);
 assert.equal(materials.get(exportRecord.id).note, '');
-assert.throws(() => materials.importData({ ...backup, materials: [{ ...backup.materials[0] }, { ...backup.materials[0] }] }), /duplicate record ID/);
-assert.throws(() => materials.importData({ schema: 'wrong', schemaVersion: 1, materials: [] }), /Unsupported/);
+assert.throws(() => materials.importData({ ...backup, materials: [{ ...backup.materials[0] }, { ...backup.materials[0] }] }), /повторяющийся ID записи/);
+assert.throws(() => materials.importData({ schema: 'wrong', schemaVersion: 1, materials: [] }), /Неподдерживаемый/);
 store.clear();
 
 const tabular = materials.save({
@@ -142,11 +142,11 @@ assert.deepEqual(materials.calculationModel(tabular), {
 assert.throws(() => materials.save({
   ...tabular,
   tablePoints: [{ temperature: 20, resistanceRatio: 1 }]
-}), /at least two points/);
+}), /не менее двух точек/);
 assert.throws(() => materials.save({
   ...tabular,
   referenceTemperatureC: 80
-}), /include its reference temperature/);
+}), /включать свою опорную температуру/);
 materials.remove(tabular.id);
 
 global.localStorage.setItem = () => { throw new Error('quota exceeded'); };
@@ -156,7 +156,7 @@ assert.throws(() => materials.save({
   unit: 'ppm/°C',
   source: 'Test source',
   status: 'user'
-}), /Unable to save.*quota exceeded/);
+}), /Не удалось сохранить.*quota exceeded/);
 
 require('./temperature-data.test.js');
 

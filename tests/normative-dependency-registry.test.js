@@ -18,14 +18,14 @@ assert.equal(typeof N.normativeClass,'function');
 assert.equal(typeof N.normFree,'function');
 assert.ok(N.normativeReferences.ampacity.iec,'ampacity standards have an explicit registry entry');
 assert.match(N.profiles.iec.docs,/B\.52\.2–B\.52\.21/,'IEC profile metadata lists the embedded table range');
-assert.match(N.profiles.iec.docs,/AMD1:2024 is not included/,'IEC profile metadata identifies the excluded amendment');
+assert.match(N.profiles.iec.docs,/AMD1:2024 не включена/,'IEC profile metadata identifies the excluded amendment');
 for(const [id,key,expected] of [
  ['cablemulti','ampacity','IEC 60364-5-52:2009'],
  ['cablebydrop','voltage_drop','IEC 60364-5-52:2009'],
- ['cablesc','short_circuit','IEC 60909 series; IEC 60364-4-43 and IEC 60364-5-54'],
+ ['cablesc','short_circuit','серия IEC 60909; IEC 60364-4-43 и IEC 60364-5-54'],
  ['earth','grounding','IEC 60364-5-54; IEC 60364-4-41'],
- ['insnorm','insulation','IEC 60364-6; IEC 61557 series and applicable product standards'],
- ['spd_select','lightning','IEC 62305 series; IEC 61643 series']
+ ['insnorm','insulation','IEC 60364-6; серия IEC 61557 и применимые стандарты на продукцию'],
+ ['spd_select','lightning','серия IEC 62305; серия IEC 61643']
 ]){
  const refs=N.applicableStandardsFor({id});
  assert.ok(refs.some(r=>r.topic===key&&r.standard===expected),`${id} is linked to ${expected}`);
@@ -34,7 +34,7 @@ for(const [id,key,expected] of [
 for(const topic of ['ampacity','voltage_drop','installation']){
  const ref=N.normativeReferences[topic].iec;
  assert.equal(ref.standard,'IEC 60364-5-52:2009',`${topic} metadata matches the local source edition`);
- assert.match(ref.embedded,/AMD1:2024 is not included/,`${topic} does not imply AMD1:2024 is applied`);
+ assert.match(ref.embedded,/AMD1:2024 не включена/,`${topic} does not imply AMD1:2024 is applied`);
 }
 assert.ok(N.requirementsFor({id:'cablebydrop'}).some(x=>x.key==='voltage_drop'));
 
