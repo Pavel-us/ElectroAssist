@@ -560,9 +560,37 @@ for(const [code,title,kind] of lenzeRows2){const cause=kind==='network'?'Обн�
 
 const aliases={drv:['Частотные приводы'],plc:['ПЛК и удалённый ввод/вывод'],kip:['КИПиА и измерительные цепи'],net:['Промышленные сети'],all:[]};
 function text(v){return String(v??'').trim().toLowerCase()}
+/* Поиск по симптому должен переживать разные падежные формы и «ё/е»:
+ * «связь» и «связи», «перегрева» и «перегрев», «фазы» и «фаза». Для этого
+ * запрос и содержимое карты приводятся к нижнему регистру и короткой основе. */
+const RU_ENDINGS=/(иями|ями|ами|ого|его|ому|ему|ыми|ими|ой|ей|ий|ый|ая|ое|ые|ых|ую|юю|ам|ям|ах|ях|ия|ию|ие|ов|ев|и|ы|а|е|о|у|ю|я|ь)$/;
+function searchStem(word){
+ const w=String(word??'').toLowerCase().replace(/ё/g,'е');
+ if(w.length<=3||!/[а-я]/.test(w))return w;
+ const stem=w.replace(RU_ENDINGS,'');
+ return stem.length>=3?stem:w;
+}
+function searchText(value){
+ return String(value??'').toLowerCase().replace(/ё/g,'е').replace(/[–—−]/g,'-');
+}
+function searchScore(d,stems,shortTokens){
+ if(!stems.length&&!shortTokens.length)return 0;
+ const hay=searchText(d.key+' '+d.title+' '+d.area+' '+d.cause);
+ let score=0;
+ for(const stem of stems)if(hay.includes(stem))score++;
+ if(shortTokens.length){
+   /* Короткие обозначения (КЗ, AI, IO, ПЧ) сравниваются только как целые
+    * слова, иначе «не» совпадало бы с «неисправность». */
+   const words=hay.split(/[^a-zа-я0-9-]+/);
+   for(const token of shortTokens)if(words.includes(token))score++;
+ }
+ return score;
+}
 function normalizeCode(v){return String(v??'').trim().toUpperCase().replace(/[\s_]+/g,'').replace(/–|—/g,'-')}
 function find(v,area){
- if(v.searchMode==='maker'&&!normalizeCode(v.code)&&v.maker&&v.model)v.catalog='all';
+ /* Каталог всей модели открывается только для пустого запроса. Если введён
+  * симптом, он должен фильтровать записи, а не теряться за полным каталогом. */
+ if(v.searchMode==='maker'&&!normalizeCode(v.code)&&!text(v.symptom)&&!v.catalogDismissed&&v.maker&&v.model)v.catalog='all';
  if(v.catalog==='all'){const catalog=modelCatalog(v.maker,v.model,area);const list=catalog.records;if(!v.maker||!v.model)return [['Каталог ошибок','Сначала выберите производителя и модель/серию.','','warn']];const out=[...(list.some(x=>x.level==='draft')?[['⚠ ЧЕРНОВИКИ В КАТАЛОГЕ','Записи с пометкой «ЧЕРНОВИК» не сверены с заводским руководством; используйте как подсказку и подтверждайте по документации модели.','','bad']]:[]),['Каталог ошибок выбранной модели',list.length+' записей ('+list.filter(x=>x.verified).length+' сверено по заводскому документу, '+list.filter(x=>x.level==='secondary').length+' подтверждено вторичными источниками, '+list.filter(x=>x.level==='draft').length+' черновиков); полнота не подтверждена','','warn'],['Оборудование',(v.maker+' '+v.model).trim(),'',''],['Статус покрытия',catalog.status,'','warn'],['Нужный документ',catalog.requiredDocument,'','warn']];for(const d of list)out.push(['КОД: '+d.code,d.title+' | Причина: '+d.cause+' | Проверки: '+(d.checks||[]).join(' / ')+' | Измерения: '+d.measure+' | Безопасность: '+d.safety+' | '+d.severityLabel,'',d.severity==='critical'?'bad':d.severity==='warning'?'warn':'ok']);return out;}
  const code=normalizeCode(v.code),maker=String(v.maker||'').trim(),model=String(v.model||'').trim();
  const selected=aliases[area]||[];
@@ -581,8 +609,30 @@ function find(v,area){
  let rows=[];
  if(exactCode.length){rows=exactCode;}
  else {
-   const q=[v.code,v.model,v.maker,v.symptom].map(text).filter(Boolean).join(' ');
-   rows=DB.filter(d=>(!selected.length||selected.includes(d.area))&&(!q||q.split(/\s+/).some(w=>w.length>2&&(d.key+' '+d.title+' '+d.area+' '+d.cause).toLowerCase().includes(w))));
+   /* Свободный текст отделён от выбора оборудования: слова из полей «Код
+    * ошибки / сообщение» и «Симптомы и условия появления» сравниваются с
+    * содержимым карты. Иначе название выбранной серии совпадало бы со всеми
+    * её записями и симптом не сужал бы результат. */
+   const q=[v.code,v.symptom].map(text).filter(Boolean).join(' ');
+   const tokens=q.split(/\s+/).filter(Boolean);
+   const stems=[...new Set(tokens.filter(w=>w.length>2).map(searchStem).filter(Boolean))];
+   const shortTokens=[...new Set(tokens.filter(w=>w.length<=2).map(searchText).filter(Boolean))];
+   const hasQuery=tokens.length>0;
+   const collect=(list,modelPriority)=>{
+     const scored=[];
+     for(const d of list){
+       const score=searchScore(d,stems,shortTokens);
+       if(hasQuery&&!score)continue;
+       scored.push({d,score,modelPriority,order:scored.length});
+     }
+     return scored;
+   };
+   /* Сначала карточки с наибольшим числом совпавших слов; при равном счёте
+    * модельная запись выбранной серии идёт раньше общей инженерной карты. */
+   rows=[...collect(EXACT.filter(d=>(!selected.length||selected.includes(d.area))&&hasQuery&&(maker||model)&&(!maker||d.maker===maker)&&(!model||(d.models||[]).includes(model))),1),
+         ...collect(DB.filter(d=>!selected.length||selected.includes(d.area)),0)]
+     .sort((a,b)=>b.score-a.score||b.modelPriority-a.modelPriority||a.order-b.order)
+     .map(x=>x.d);
    if(code){
      const knownElsewhere=EXACT.filter(d=>(normalizeCode(d.code)===code||(d.aliases||[]).some(a=>normalizeCode(a)===code))&&(!selected.length||selected.includes(d.area)));
      if(knownElsewhere.length){
@@ -597,7 +647,7 @@ function find(v,area){
  if(exactCode.length){const lv=d=>d.level||(d.verified?'verified':'draft'),allDraft=exactCode.every(d=>lv(d)==='draft'),anyDraft=exactCode.some(d=>lv(d)==='draft'),anySec=exactCode.some(d=>lv(d)==='secondary');out.push(allDraft?['⚠ ЧЕРНОВИК — НЕ СВЕРЕНО С ЗАВОДСКИМ РУКОВОДСТВОМ','Запись внесена без проверки по документации производителя: используйте только как подсказку и подтвердите код, причину и действия по руководству точной модели и версии ПО до любых действий. Обобщённые метки (ОБЩ-…, LED-…, NE43) — не заводские коды.','','bad']:(anySec&&!anyDraft)?['ПОДТВЕРЖДЕНО ВТОРИЧНЫМИ ИСТОЧНИКАМИ — НЕ ЗАВОДСКОЙ ДОКУМЕНТ','Код и смысл совпали минимум в двух независимых неофициальных источниках. Это надёжнее черновика, но не заменяет руководство производителя: перед изменением параметров, обходом защит и сбросом аварии сверьтесь с документацией точной модели и версии ПО.','','warn']:['Статус записи',anyDraft?'Часть найденных карт — черновики, не сверенные с руководством. Сверьте полную модификацию и версию ПО.':'Код привязан к выбранной серии оборудования. Сверьте полную модификацию и версию ПО.','',anyDraft?'warn':'ok']);}
  if(v.code&&!exactCode.length)out.push(['Точность расшифровки','Подтверждённой модельной записи по этому коду не найдено. Карты ниже — только общий порядок проверки, не заводская расшифровка кода.','','warn']);
  if(!rows.length){out.push(['Результат','Точной записи в локальной базе по этому запросу нет. Код не расшифрован и не подменён догадкой.','','warn']);out.push(['Следующий шаг','Уточните полное обозначение модели, поколение/ревизию, версию ПО и полный текст сообщения. Ищите по симптомам и проверьте локальную документацию именно этой модели.','','']);out.push(['Первичная фиксация','Сохраните журнал событий, время появления, режим работы и параметры до сброса ошибки/питания.','','']);return out}
- for(const d of rows.slice(0,5)){const sev=d.severity||severityFor(d.title,d.cause,d.key),sevLabel=d.severityLabel||SEVERITY_LABEL[sev],sevClass=sev==='critical'?'bad':sev==='warning'?'warn':'ok';out.push(['КАРТА: '+d.title,d.area,'',sevClass]);out.push(['Статус ошибки',sevLabel,'',sevClass]);out.push(['Возможные причины',d.cause,'','']);out.push(['Порядок проверок',d.checks.map((x,i)=>(i+1)+'. '+x).join('\n'),'','']);out.push(['Что измерить',d.measure,'','']);out.push(['Безопасность',d.safety,'','warn']);out.push(['Статус данных',d.source,'','']);}
+ for(const d of rows.slice(0,5)){const sev=d.severity||severityFor(d.title,d.cause,d.key),sevLabel=d.severityLabel||SEVERITY_LABEL[sev],sevClass=sev==='critical'?'bad':sev==='warning'?'warn':'ok';out.push(['КАРТА: '+(d.code?d.code+' — ':'')+d.title,d.area,'',sevClass]);out.push(['Статус ошибки',sevLabel,'',sevClass]);out.push(['Возможные причины',d.cause,'','']);out.push(['Порядок проверок',d.checks.map((x,i)=>(i+1)+'. '+x).join('\n'),'','']);out.push(['Что измерить',d.measure,'','']);out.push(['Безопасность',d.safety,'','warn']);out.push(['Статус данных',d.source,'','']);}
  out.push(['Важно','Перед изменением параметров, заменой узлов или сбросом повторяющейся аварии сверяйтесь с полной моделью и редакцией руководства. Не обходите защитные функции.','','warn']);return out
 }
 // GE Fanuc Series 90-30: model-bound fault-group catalog transcribed as original summaries

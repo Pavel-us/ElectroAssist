@@ -40,6 +40,7 @@ function openRef(id){
  const p=document.querySelector('#panel');
  p.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><button class="back" id="bk" aria-label="Назад">←</button><h2 style="margin:0;font-size:18px">${v.t}</h2></div><div class="ref">${v.b}</div><div class="th">Справочный материал краткий; точные значения берите из действующих нормативов и документации производителя.</div>`;
  document.querySelector('#app').classList.add('open');
+ scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){openRef(b.dataset.r);return}if(b.id==='bk'||b.dataset.o||b.id==='home')currentRefId=null});
 })();
