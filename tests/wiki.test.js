@@ -29,3 +29,23 @@ console.log('Offline Wiki calculation workflow links resolve to registered calcu
 assert(wiki.includes('if(t.th&&String(t.th).trim())return t.th'),'Wiki must use the calculator-specific algorithm notes when available');
 assert(ui.includes('data-wiki-tool="${t.id}"'),'Wiki remains available from an open calculator');
 console.log('Wiki uses calculator-specific algorithm notes where present: PASS');
+
+const ledStart=wiki.indexOf('\n led(){'),ledEnd=wiki.indexOf('\n cv_freq(){',ledStart);
+assert(ledStart>0&&ledEnd>ledStart,'wiki must define the LED wiring figure');
+const ledBody=wiki.slice(ledStart+1,ledEnd).replace(/,\s*$/,'');
+const escHtml=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ledFig=new Function('esc','schemeFigure',`return ({${ledBody}}).led();`)(escHtml,svg=>svg);
+const panel=(x,y)=>{
+  const at=ledFig.indexOf(`<g transform="translate(${x},${y})">`);
+  assert(at>=0,`wiki LED figure must contain the panel at ${x},${y}`);
+  return ledFig.slice(at,ledFig.indexOf('</g>',at));
+};
+for(const t of ['(а)','(б)','(в)','(г)','(д)','(е)'])assert(ledFig.includes(`${t} `),'wiki LED figure must show variant '+t);
+const labels=(html)=>[...html.matchAll(/>HL(\d+)</g)].map(m=>m[1]).sort();
+assert.deepStrictEqual(labels(panel(0,0)),['1'],'single-LED panel numbers HL1 only');
+assert.deepStrictEqual(labels(panel(360,0)),['1','2','3'],'series panel numbers HL1…HL3');
+assert.deepStrictEqual(labels(panel(0,236)),['1','2'],'parallel panel numbers HL1, HL2 across branches');
+assert.deepStrictEqual(labels(panel(360,236)),['1','2'],'parallel panel with a common resistor numbers HL1, HL2');
+assert.deepStrictEqual(labels(panel(0,472)),['1','2','3','4'],'series-parallel panel numbers HL1…HL4 in sequence');
+assert.deepStrictEqual(labels(panel(360,472)),['1','2','3','4'],'series-parallel panel with a common resistor numbers HL1…HL4');
+console.log('Wiki LED figure: six wiring variants with sequential HL numbering PASS');

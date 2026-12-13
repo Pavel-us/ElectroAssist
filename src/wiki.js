@@ -219,23 +219,54 @@ const toolDiagrams={
   return schemeFigure(svg,'RC-цепь: резистор R и конденсатор C включены последовательно с источником. Постоянная времени τ = R·C, частота среза fc = 1/(2πRC). Схема описывает заряд и разряд конденсатора, а также простейший фильтр низких частот; фактические параметры зависят от допусков R и C и выходного сопротивления источника.');
  },
  led(){
-  const svg='<svg viewBox="0 0 720 320" role="img" aria-label="Светодиод с токоограничивающим резистором: источник U, резистор R и светодиод"><title>Резистор для светодиода</title>'
-   +'<g fill="none" stroke="currentColor" stroke-width="2">'
-   +'<path d="M120 100H240"/>'+svgResH(240,100)+'<path d="M320 100H410"/>'
-   +'<path d="M410 82V118L444 100Z"/><path d="M444 82V118"/>'
-   +'<path d="M452 80l14 -12M466 68l-8 2M466 68l-2 8"/><path d="M462 92l14 -12M476 80l-8 2M476 80l-2 8"/>'
-   +'<path d="M444 100H560V260H120V220M120 100V140"/>'
-   +'<circle cx="120" cy="180" r="40"/>'
-   +'<path d="M345 88H395M395 88l-8 -4M395 88l-8 4"/>'
-   +'</g>'
-   +'<g fill="currentColor" text-anchor="middle" font-size="13">'
-   +'<text x="120" y="186">U</text><text x="120" y="158" font-size="15">+</text><text x="120" y="211" font-size="15">−</text>'
-   +'<text x="280" y="72">R</text><text x="428" y="146" font-size="12">HL1</text>'
-   +'<text x="370" y="78">I</text>'
-   +'<text x="360" y="292" font-size="12">R = (U − U_LED) / I</text>'
-   +'</g></svg>';
-  return schemeFigure(svg,'Светодиод HL1 включён последовательно с токоограничивающим резистором R. R = (U − U_LED)/I, мощность резистора P = (U − U_LED)·I. Полярность и прямое падение U_LED берите из паспорта светодиода; для импульсного режима проверяйте средний и пиковый ток, а для мощных светодиодов — тепловой режим.');
+  const wire=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7"/>`;
+  const txt=(x,y,t,size=12,anchor='middle',weight='400')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="currentColor">${esc(t)}</text>`;
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4" fill="currentColor"/>`;
+  const resV=(x,y)=>wire(`M${x} ${y}v6l-8 4l16 6l-16 6l16 6l-16 6l8 4v6`);
+  const resH=(x,y)=>wire(`M${x} ${y}h6l7 -8l8 16l8 -16l8 16l8 -16l8 16l8 -16l7 8h6`);
+  const led=(x,y,s=10)=>`<path d="M${x-s/2} ${y-s/2}H${x+s/2}L${x} ${y+s/2}Z" fill="none" stroke="currentColor" stroke-width="1.7"/>`
+   +`<path d="M${x-s/2} ${y+s/2}H${x+s/2}" stroke="currentColor" stroke-width="1.7"/>`
+   +`<path d="M${x+6} ${y-6}l9 -9M${x+10} ${y-2}l9 -9" stroke="currentColor" stroke-width="1.3" fill="none"/>`
+   +`<path d="M${x+15} ${y-15}h-6m6 0v6M${x+19} ${y-11}h-6m6 0v6" stroke="currentColor" stroke-width="1.3" fill="none"/>`;
+  const source=(x,top,bottom)=>wire(`M${x} ${top}V${(top+bottom)/2-10}M${x-14} ${(top+bottom)/2-10}H${x+14}M${x-8} ${(top+bottom)/2+4}H${x+8}M${x} ${(top+bottom)/2+4}V${bottom}`)
+   +txt(x-20,(top+bottom)/2-8,'+',14,'middle','700')+txt(x-20,(top+bottom)/2+20,'−',14,'middle','700')+txt(x+18,(top+bottom)/2+4,'U',11.5,'start');
+  const panel=(x,y,title,sub,body)=>`<g transform="translate(${x},${y})">${txt(180,22,title,13,'middle','700')}${sub?txt(180,39,sub,11.5):''}${body}</g>`;
+  const top=56,bottom=212,bx=30,rEnd=100,rail=290,b1=180,b2=290;
+  /* Цепочка из n LED: общий ток, прямое напряжение складывается. Стартует от конца резистора (from) или от верхней шины. */
+  const chain=(x,from,n,first)=>{
+   const ys=[117,155,193];let g=wire(`M${x} ${from}V${ys[0]-5}`),labels='';
+   for(let k=0;k<n;k++){
+    g+=led(x,ys[k])+wire(`M${x} ${ys[k]+5}V${k+1<n?ys[k+1]-5:bottom}`);
+    labels+=txt(x-16,ys[k]+4,`HL${first+k}`,12,'end');
+   }
+   return g+labels;
+  };
+  /* Ветвь: необязательный резистор R1..Rm сверху, затем цепочка LED. */
+  const branch=(x,n,withRes,first)=>(withRes?resV(x,top):'')+chain(x,withRes?rEnd:top,n,first);
+  const junction=x=>dot(x,top)+dot(x,bottom);
+  const single=source(bx,top,bottom)+wire(`M${bx} ${top}H300`)+branch(300,1,true,1)+wire(`M${bx} ${bottom}H300`)+txt(322,82,'R1',11.5,'start');
+  const series=source(bx,top,bottom)+wire(`M${bx} ${top}H300`)+branch(300,3,true,1)+wire(`M${bx} ${bottom}H300`)+txt(322,82,'R1',11.5,'start');
+  const parallel=source(bx,top,bottom)+wire(`M${bx} ${top}H${b2}`)+wire(`M${bx} ${bottom}H${b2}`)
+   +branch(b1,1,true,1)+branch(b2,1,true,2)+junction(b1)+junction(b2)
+   +txt(b1+20,82,'R1',11.5,'start')+txt(b2+20,82,'R2',11.5,'start');
+  const common=source(bx,top,bottom)+wire(`M${bx} ${top}H70`)+resH(70,top)+wire(`M144 ${top}H${b2}`)+wire(`M${bx} ${bottom}H${b2}`)
+   +branch(b1,1,false,1)+branch(b2,1,false,2)+junction(b1)+junction(b2)+txt(107,78,'R1',11.5);
+  const seriesParallel=source(bx,top,bottom)+wire(`M${bx} ${top}H${b2}`)+wire(`M${bx} ${bottom}H${b2}`)
+   +branch(b1,2,true,1)+branch(b2,2,true,3)+junction(b1)+junction(b2)
+   +txt(b1+20,82,'R1',11.5,'start')+txt(b2+20,82,'R2',11.5,'start');
+  const seriesParallelCommon=source(bx,top,bottom)+wire(`M${bx} ${top}H70`)+resH(70,top)+wire(`M144 ${top}H${b2}`)+wire(`M${bx} ${bottom}H${b2}`)
+   +branch(b1,2,false,1)+branch(b2,2,false,3)+junction(b1)+junction(b2)+txt(107,78,'R1',11.5);
+  const svg='<svg viewBox="0 0 720 692" role="img" aria-label="Шесть схем включения светодиодов: один светодиод, последовательная цепочка, параллельные ветки с резистором на каждую ветку, параллельные ветки с общим резистором, последовательно-параллельное соединение с резистором на ветку и с общим резистором"><title>Схемы включения светодиодов</title>'
+   +panel(0,0,'(а) Один светодиод','',single)
+   +panel(360,0,'(б) Последовательное, n LED','один резистор на цепочку',series)
+   +panel(0,236,'(в) Параллельное, R на ветку','рекомендуемый вариант',parallel)
+   +panel(360,236,'(г) Параллельное, общий R','токи веток не выравниваются',common)
+   +panel(0,472,'(д) Последовательно-параллельное','R на каждую ветку',seriesParallel)
+   +panel(360,472,'(е) Последовательно-параллельное','один общий R',seriesParallelCommon)
+   +'</svg>';
+  return schemeFigure(svg,'Схемы включения светодиодов. (а) Один светодиод: R = (U − U_LED)/I. (б) Последовательная цепочка из n светодиодов: прямое напряжение складывается, ток общий, нужен один резистор на цепочку. (в) Параллельные ветки с отдельным резистором на каждую ветку — рекомендуемый вариант, токи веток складываются. (г) Параллельные ветки с одним общим резистором: при разбросе прямого напряжения токи не выравниваются, поэтому вариант не рекомендуется. (д) Последовательно-параллельное соединение: m одинаковых цепочек по n светодиодов, резистор на каждую ветку. (е) То же соединение с одним общим резистором — с тем же ограничением по выравниванию токов. В калькуляторе номинал округляется вверх до ряда E24, затем пересчитывается фактический ток, а мощность резистора выбирается с заданным запасом.');
  },
+
  cv_freq(){
   const pts=[];for(let x=110;x<=610;x+=2)pts.push(`${x} ${(150-80*Math.sin(2*Math.PI*(x-110)/240)).toFixed(1)}`);
   const svg='<svg viewBox="0 0 720 320" role="img" aria-label="Синусоидальный сигнал: период T между двумя одинаковыми точками и частота f = 1/T"><title>Частота и период</title>'
