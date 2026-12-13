@@ -180,44 +180,55 @@ const T=[
   return rows;
  },
  visual(v){const x=ledCalc(v);if(!x.ok)return `<h3>Схема подключения</h3><p class="bad">${x.error}</p>`;
-  const f=n=>fm(n,3),top=70,bottom=250,src=45,x0=45,xEnd=590;
-  const txt=(x,y,s,size=12,anchor='middle',weight='400')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="currentColor">${s}</text>`;
-  const resistor=(x,y,w=52)=>`<path d="M${x} ${y} h8 l6 -9 l8 18 l8 -18 l8 18 l8 -18 l6 9 h8" fill="none" stroke="currentColor" stroke-width="2"/>`;
-  const led=(x,y,s=13)=>`<path d="M${x-s/2} ${y-s/2} L${x-s/2} ${y+s/2} L${x+s/2} ${y} Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M${x+s/2} ${y-s/2} V${y+s/2}" stroke="currentColor" stroke-width="2"/><path d="M${x+s/2+2} ${y-s/2-7} l9 -9 M${x+s/2+7} ${y-s/2-2} l9 -9" stroke="currentColor" stroke-width="1.5" fill="none"/>`;
-  const source=`<path d="M${src} ${top} V140 M${src} 180 V${bottom}" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="${src}" cy="160" r="20" fill="none" stroke="currentColor" stroke-width="2"/>${txt(src,156,'+',14,'middle','700')}${txt(src,174,'−',14,'middle','700')}${txt(src,215,`U = ${f(x.U)} В`,12)}`;
-  let net='',caption='';
-  if(x.mode==='single'||x.mode==='series'){
-   net=`<path d="M${src} ${top} H110" stroke="currentColor" stroke-width="2" fill="none"/>${resistor(110,top)}<path d="M170 ${top} H220" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   const count=x.mode==='single'?1:x.n,shown=Math.min(count,4);
-   for(let i=0;i<shown;i++){const cx=250+i*72;net+=`<path d="M${i===0?220:cx-72+26} ${top} H${cx-13}" stroke="currentColor" stroke-width="2" fill="none"/>${led(cx,top)}`;}
-   const lastX=shown?250+(shown-1)*72+13:220;net+=`<path d="M${lastX} ${top} H560 V${bottom} H${src}" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   net+=txt(140,42,`R = ${f(x.r)} Ом`)+txt(140,57,`E24: ${f(x.r24)} Ом`);
-   if(count>shown)net+=txt(250+shown*72,top-24,`… ещё ${count-shown} LED`,12,'start');
-   net+=txt(280,top+34,x.mode==='series'?`последовательно, n = ${x.n}`:'один LED',12);
-   caption=x.mode==='series'?`последовательное соединение, ${x.n} LED`:'один светодиод';
-  }else{
-   const rowsN=Math.min(x.branches,4),yFirst=96,yLast=224,step=rowsN>1?(yLast-yFirst)/(rowsN-1):0;
-   const split=x.common?190:200;
-   net=`<path d="M${src} ${top} H110" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   if(x.common){net+=resistor(110,top)+`<path d="M170 ${top} H${split}" stroke="currentColor" stroke-width="2" fill="none"/>`;net+=txt(140,42,`R = ${f(x.r)} Ом`)+txt(140,57,`E24: ${f(x.r24)} Ом`);}
-   else net+=`<path d="M110 ${top} H${split}" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   net+=`<path d="M${split} ${top} V${rowsN>1?yLast:160}" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   for(let i=0;i<rowsN;i++){const y=rowsN>1?yFirst+i*step:160;net+=`<path d="M${split} ${y} H${split+20}" stroke="currentColor" stroke-width="2" fill="none"/>`;
-    if(!x.common){net+=resistor(split+20,y)+txt(split+46,y-16,`R${rowsN>1?i+1:''}`,11);}
-    const ledStart=x.common?split+30:split+90,ledShown=Math.min(x.perBranch,3);
-    for(let j=0;j<ledShown;j++){const cx=ledStart+j*62;net+=`<path d="M${j===0?ledStart-20:cx-62+13} ${y} H${cx-13}" stroke="currentColor" stroke-width="2" fill="none"/>${led(cx,y)}`;}
-    const endX=ledStart+(ledShown-1)*62+13;net+=`<path d="M${endX} ${y} H560" stroke="currentColor" stroke-width="2" fill="none"/>`;
-    if(x.perBranch>ledShown)net+=txt(endX+10,y-20,`… ×${x.perBranch}`,11,'start');
-    net+=txt(split-8,y+4,`${i+1}`,11,'end');
+  const f=n=>fm(n,3),W=340,topRail=64,firstLed=158,chain=52;
+  const shownN=Math.min(x.perBranch,3),shownM=Math.min(x.branches,4);
+  const lastLed=firstLed+(shownN-1)*chain,bottomRail=Math.max(lastLed+54,220);
+  const txt=(px,py,s,size=11,anchor='middle',weight='400')=>`<text x="${px}" y="${py}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="currentColor">${s}</text>`;
+  const resH=px=>`<path d="M${px} ${topRail} h8 l6 -9 l8 18 l8 -18 l8 18 l8 -18 l6 9 h8" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  const resV=(px,py)=>`<path d="M${px} ${py} v10 l-8 6 l16 8 l-16 8 l16 8 l-16 8 l8 6 v6" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  /* Диод: анод сверху, катод снизу, стрелки излучения — вверх-вправо. */
+  const ledV=(px,py,s=12)=>`<path d="M${px-s/2} ${py-s/2} H${px+s/2} L${px} ${py+s/2} Z" fill="none" stroke="currentColor" stroke-width="1.8"/>`+
+   `<path d="M${px-s/2} ${py+s/2} H${px+s/2}" stroke="currentColor" stroke-width="1.8"/>`+
+   `<path d="M${px+7} ${py-6} L${px+19} ${py-18} M${px+12} ${py-2} L${px+24} ${py-14}" stroke="currentColor" stroke-width="1.3" fill="none"/>`+
+   `<path d="M${px+19} ${py-18} h-6 m6 0 v6 M${px+24} ${py-14} h-6 m6 0 v6" stroke="currentColor" stroke-width="1.3" fill="none"/>`;
+  const dot=(px,py)=>`<circle cx="${px}" cy="${py}" r="2.2" fill="currentColor"/>`;
+  let xs;
+  if(x.branches===1)xs=[268];
+  else if(x.common){const step=Math.min(85,135/(shownM-1));xs=Array.from({length:shownM},(_,i)=>185+i*step);}
+  else{const step=Math.min(88,150/(shownM-1));xs=Array.from({length:shownM},(_,i)=>165+i*step);}
+  const lastX=xs[xs.length-1],cy=(topRail+bottomRail)/2;
+  /* Батарея: длинная пластина — плюс, короткая — минус. */
+  let src=`<path d="M42 ${topRail} V${cy-10} M27 ${cy-10} H57 M33 ${cy+5} H51 M42 ${cy+5} V${bottomRail}" fill="none" stroke="currentColor" stroke-width="1.8"/>`+
+   txt(15,cy-13,'+',15,'middle','700')+txt(15,cy+18,'−',15,'middle','700')+txt(42,cy+34,`U = ${f(x.U)} В`,11);
+  let net=`<path d="M42 ${topRail} H${x.common?110:lastX}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  if(x.common)net+=resH(110)+`<path d="M170 ${topRail} H${lastX}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  net+=`<path d="M42 ${bottomRail} H${lastX}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  const title={single:'Один светодиод',series:`Последовательное: n = ${x.n}`,parallel:`Параллельное: m = ${x.branches}`,series_parallel:`Последовательно-параллельное: ${x.n} × ${x.m}`}[x.mode];
+  net+=txt(170,24,title,14,'middle','700')+txt(170,42,`R = ${f(x.r)} Ом${x.common?'':x.branchMode?' на ветку':''}, E24: ${f(x.r24)} Ом`,12.5);
+  if(x.common)net+=txt(140,topRail+24,'R1',10.5);
+  xs.forEach((bx,bi)=>{
+   const hasRes=!x.common,rY=topRail+16;
+   let g=hasRes?`<path d="M${bx} ${topRail} V${rY}" fill="none" stroke="currentColor" stroke-width="1.8"/>`+resV(bx,rY)+`<path d="M${bx} ${rY+54} V${firstLed-13}" fill="none" stroke="currentColor" stroke-width="1.8"/>`
+    :`<path d="M${bx} ${topRail} V${firstLed-13}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+   if(hasRes)g+=txt(bx+13,rY+30,`R${bi+1}`,10.5,'start');
+   for(let j=0;j<shownN;j++){
+    const ly=firstLed+j*chain;
+    g+=ledV(bx,ly)+txt(bx-16,ly+4,`HL${bi*x.perBranch+j+1}`,10.5,'end');
+    if(j<shownN-1)g+=`<path d="M${bx} ${ly+12} V${ly+chain-12}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
    }
-   net+=`<path d="M560 ${rowsN>1?yFirst:160} V${bottom} H${src}" stroke="currentColor" stroke-width="2" fill="none"/>`;
-   if(rowsN<x.branches)net+=txt(575,40,`… всего ${x.branches} веток`,12,'end');
-   net+=txt(140,42,x.common?`R = ${f(x.r)} Ом`:`R = ${f(x.r)} Ом на ветку`)+txt(140,57,`E24: ${f(x.r24)} Ом`);
-   caption=x.mode==='parallel'?`параллельное соединение, ${x.branches} веток`:`последовательно-параллельное соединение, ${x.n} × ${x.m}`;
-  }
-  return `<h3>Схема подключения</h3><svg viewBox="0 0 640 300" role="img" aria-label="Схема: ${caption}. ${x.common?'Один общий резистор.':x.branchMode?'Резистор на каждую ветку.':''}">${source}${net}${txt(280,290,`${caption}${x.common?'; один общий резистор':x.branchMode?'; резистор на каждую ветку':''}`,12)}</svg>`;
- },
- th:'Для одной ветки R = (Uпит − n·Uled)/I. При последовательном соединении суммируется напряжение LED, ток остаётся током ветки. При параллельном соединении складываются токи веток; правильнее ставить отдельный резистор на каждую ветку, потому что общий резистор не выравнивает токи при разбросе прямого напряжения. Для последовательно-параллельной схемы сначала считается цепочка из n LED, затем m таких цепочек. Номинал округляется вверх до ряда E24, после чего пересчитывается фактический ток; мощность резистора выбирается с заданным запасом.',
+   g+=`<path d="M${bx} ${lastLed+12} V${bottomRail}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+   if(shownM>1)g+=dot(bx,topRail)+dot(bx,bottomRail);
+   if(x.perBranch>shownN)g+=txt(bx-16,lastLed+24,`… +${x.perBranch-shownN}`,9.5,'end');
+   net+=g;
+  });
+  const caption=x.mode==='single'?'один светодиод':x.mode==='series'?'последовательное соединение':x.mode==='parallel'?'параллельное соединение':'последовательно-параллельное соединение';
+  const wiring=x.common?'общий резистор (не рекомендуется)':x.branchMode?'резистор на каждую ветку':'';
+  const shown=x.perBranch>shownN?`показаны ${shownN} из ${x.perBranch} LED`:x.branches>shownM?`показаны ${shownM} из ${x.branches} веток`:'';
+  const capLines=[caption];
+  if(wiring&&shown)capLines.push(wiring,shown);else if(wiring||shown)capLines.push(wiring||shown);
+  const H=bottomRail+26+capLines.length*14;
+  return `<h3>Схема подключения</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Схема: ${caption}. ${x.common?'Один общий резистор.':x.branchMode?'Резистор на каждую ветку.':''}">${src}${net}${capLines.map((line,i)=>txt(170,bottomRail+32+i*14,line,11)).join('')}</svg>`;
+ }, th:'Для одной ветки R = (Uпит − n·Uled)/I. При последовательном соединении суммируется напряжение LED, ток остаётся током ветки. При параллельном соединении складываются токи веток; правильнее ставить отдельный резистор на каждую ветку, потому что общий резистор не выравнивает токи при разбросе прямого напряжения. Для последовательно-параллельной схемы сначала считается цепочка из n LED, затем m таких цепочек. Номинал округляется вверх до ряда E24, после чего пересчитывается фактический ток; мощность резистора выбирается с заданным запасом.',
  t:[[{},0,150,.01],[{mode:'series',n:3,U:12},0,300,.01],[{mode:'parallel',m:3},0,150,.01],[{mode:'series_parallel',n:2,m:3,U:12},0,400,.01],[{mode:'parallel',m:2,wiring:'common'},0,75,.01]]},
 {id:'rc',s:'el',n:'RC-цепь: постоянная времени',y:'rc фильтр постоянная времени частота среза',f:[['R','Сопротивление',10,'кОм'],['C','Ёмкость',100,'нФ']],fn(v){const t=v.R*v.C/1000;return[['τ = R·C',t,'мс'],['Частота среза',1000/(2*Math.PI*t),'Гц']]},th:'τ = R·C; fc = 1/(2π·R·C).',t:[[{},0,1,1e-6],[{},1,159.15,.01]]},
 {id:'lc',s:'el',n:'Резонанс LC',y:'резонанс lc контур частота индуктивность ёмкость период',

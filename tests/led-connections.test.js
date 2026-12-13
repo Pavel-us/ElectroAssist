@@ -150,9 +150,18 @@ const close = (actual, expected, tolerance, message) => {
   const series = tool.visual({ ...core.vals(tool), mode: 'series', n: 3, U: 12 });
   assert.match(series, /n = 3/, 'series diagram shows the LED count');
   assert.match(series, /R = 300/, 'series diagram shows the branch resistor');
+  for (const label of ['HL1', 'HL2', 'HL3']) assert.match(series, new RegExp(`>${label}<`), `series diagram numbers ${label}`);
 
   const parallel = tool.visual({ ...core.vals(tool), mode: 'parallel', m: 3 });
-  assert.match(parallel, /3 веток/, 'parallel diagram shows the branch count');
+  assert.match(parallel, /m = 3/, 'parallel diagram shows the branch count');
+  for (const label of ['R1', 'R2', 'R3', 'HL1', 'HL2', 'HL3']) {
+    assert.match(parallel, new RegExp(`>${label}<`), `parallel diagram numbers ${label}`);
+  }
+
+  const seriesParallel = tool.visual({ ...core.vals(tool), mode: 'series_parallel', n: 2, m: 3, U: 12 });
+  for (const label of ['HL1', 'HL2', 'HL3', 'HL4', 'HL5', 'HL6']) {
+    assert.match(seriesParallel, new RegExp(`>${label}<`), `series-parallel diagram numbers ${label} in sequence`);
+  }
 
   const common = tool.visual({ ...core.vals(tool), mode: 'parallel', m: 3, wiring: 'common' });
   assert.match(common, /Один общий резистор/, 'common-resistor diagram is labelled');
