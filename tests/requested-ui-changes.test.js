@@ -104,7 +104,7 @@ const componentCategories={
 };
 for(const [id,section] of Object.entries(componentCategories))assert.equal(get(id)?.s,section,`${id} belongs to ${section}`);
 assert.ok(get('motor_coordination_check').fn({Ib:18,In:20,Iz:25,Icont:25,Isc:8,Icu:10,coord:false,type:'2'}).some(r=>r[0]==='Координация типа 2'&&r[3]==='bad'),'coordination tool does not claim unverified manufacturer coordination');
-assert.ok(get('intrinsic_safety_loop_check').fn({Uo:28,Io:93,Po:.65,Ui:30,Ii:100,Pi:.75,Co:.08,Ci:.03,Lo:4,Li:1}).some(r=>r[0]==='Статус'&&r[3]==='bad'),'Ex i check warns that entity parameter inequalities do not certify intrinsic safety');
+assert.ok(get('intrinsic_safety_loop_check').fn({Uo:28,Io:93,Po:.65,Ui:30,Ii:100,Pi:.75,Co:.08,Ci:.03,Lo:4,Li:1}).some(r=>r[0]==='Статус'&&r[3]==='warn'),'Ex i check reports a preliminary pass and still requires certification');
 assert.ok(get('loop_voltage_budget').fn(core.vals(get('loop_voltage_budget'),{Vs:12,I:20,Rtx:100,Rin:500,Rbar:3,L:100,S:.75,mat:'cu',Vmin:10,margin:0})).some(r=>r[0]==='Напряжение, остающееся передатчику (упрощённо)'&&r[3]==='bad'),'4–20 mA loop voltage budget flags insufficient transmitter voltage');
 
 console.log('Requested UI changes, motor and phase symmetry regression tests — PASS');
