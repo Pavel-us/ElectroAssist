@@ -304,6 +304,7 @@ function unitSelect(k,u,val){const opts=UNIT_GROUPS[u];if(!opts||opts.length<2)r
 const BAND_COLORS=['#111111','#7b3f20','#d62828','#ef7d00','#f2c94c','#238636','#1769aa','#7545a5','#8a8a8a','#f4f4f4'];
 function bandColor(n){return BAND_COLORS[Math.max(0,Math.min(9,Number(n)||0))]}
 function componentVisual(t){
+ if(typeof t.visual==='function'){const html=t.visual(t.v);if(html)return `<div class="component-visual">${html}</div>`;}
  if(t.id==='color'){
   const v=t.v,bands=Number(v.bands)===5?5:4,positions=bands===5?[145,195,245,295,405]:[165,235,305,405],colors=[bandColor(v.a),bandColor(v.b),...(bands===5?[bandColor(v.c)]:[]),({1:'#111111',10:'#7b3f20',100:'#d62828',1000:'#ef7d00',10000:'#f2c94c',100000:'#238636',1000000:'#1769aa',10000000:'#7545a5',100000000:'#8a8a8a',.1:'#d4af37',.01:'#c0c0c0'})[v.m]||'#d4af37',({.5:'#238636',1:'#7b3f20',2:'#d62828',5:'#d4af37',10:'#c0c0c0'})[v.tol]||'#d4af37'];
   const labels=bands===5?['1-я цифра','2-я цифра','3-я цифра','множитель','допуск']:['1-я цифра','2-я цифра','множитель','допуск'];
