@@ -34,7 +34,9 @@ assert.ok(!base.some(r => r[0] === 'Ток в нейтрали (векторна
 // Thresholds: ВРУ/ГРЩ 15 %, РЩ 30 %, custom limit is user-defined.
 const twenty = {I1: 24, I2: 20, I3: 16};
 assert.equal(result(twenty)[2][1], 20);
-assert.equal(result(twenty)[3][3], 'warn');
+assert.equal(result(twenty)[3][3], 'bad');
+assert.match(result(twenty)[3][1], /превышает предельный порог 15 %/);
+assert.doesNotMatch(result(twenty)[3][1], /критическ/);
 assert.equal(result({...twenty, board: 'rsh'})[3][3], 'ok');
 assert.equal(result({I1: 35, I2: 20, I3: 5, board: 'rsh'})[3][3], 'bad');
 const custom = result({...twenty, board: 'custom', lim: 25, advOpen: true});

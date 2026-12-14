@@ -396,13 +396,13 @@ const T=[
   ['Kp','Кратность пускового тока',1,''],['Pvyd','Выделенная мощность (0 — не проверять)',0,'кВт'],
   ['mode','Режим расчёта','norm','',[['norm','Нормальный'],['winter','Зима (максимум)'],['summer','Лето'],['emergency','Аварийный (генератор/ИБП)']]]],
  fn(v){const m=phaseBalanceMetrics(v);if(m.error)return[['Ошибка ввода',m.error,'','bad']];
-  const verdict=m.pct<=m.limit?`перекос ${fm(m.pct,1)} % не превышает порог ${fm(m.limit,0)} %`:m.pct<=m.critical?`перекос ${fm(m.pct,1)} % превышает порог ${fm(m.limit,0)} %, но не достигает критического уровня ${fm(m.critical,0)} %`:`перекос ${fm(m.pct,1)} % превышает критический уровень ${fm(m.critical,0)} %; проверьте распределение однофазных нагрузок`;
-  const rows=[['Средний ток фаз',m.avg,'А'],['Максимальное отклонение от среднего',m.dev,'А'],['Максимальный перекос относительно среднего',m.pct,'%'],['Оценка перекоса',verdict,'',m.pct<=m.limit?'ok':m.pct<=m.critical?'warn':'bad']];
+  const verdict=m.pct<=m.limit?`перекос ${fm(m.pct,1)} % не превышает порог ${fm(m.limit,0)} %`:`перекос ${fm(m.pct,1)} % превышает предельный порог ${fm(m.limit,0)} %; проверьте распределение однофазных нагрузок`;
+  const rows=[['Средний ток фаз',m.avg,'А'],['Максимальное отклонение от среднего',m.dev,'А'],['Максимальный перекос относительно среднего',m.pct,'%'],['Оценка перекоса',verdict,'',m.pct<=m.limit?'ok':'bad']];
   if(!v.advOpen)return rows;
   const phaseList=(arr,unit)=>arr.map(x=>fm(x,3)).join(' / ')+' '+unit;
   const boardText=m.board==='custom'?'пользовательский порог':m.board==='rsh'?'РЩ':'ВРУ / ГРЩ';
   const modeLabels={norm:'Нормальный',winter:'Зима (максимум)',summer:'Лето',emergency:'Аварийный (генератор/ИБП)'};
-  rows.push(['Максимальный фазный ток',m.imax,'А'],['Минимальный фазный ток',m.imin,'А'],['Перекос по крайним фазам (Imax−Imin)/Imax',m.delta,'%'],['Принятый порог перекоса',`${fm(m.limit,0)} % (${boardText})`,'']);
+  rows.push(['Максимальный фазный ток',m.imax,'А'],['Минимальный фазный ток',m.imin,'А'],['Перекос по крайним фазам (Imax−Imin)/Imax',m.delta,'%'],['Принятый порог перекоса',`${fm(m.limit,0)} % (${boardText}) — максимум`,'']);
   rows.push(['Ток в нейтрали (векторная сумма)',m.IN,'А'],['Ток нейтрали к максимальному фазному',m.imax?m.IN/m.imax*100:0,'%',m.IN>m.imax*1.05?'warn':'']);
   rows.push(['Активная мощность фаз P1 / P2 / P3',phaseList(m.P,'кВт'),''],['Реактивная мощность фаз Q1 / Q2 / Q3',phaseList(m.Q,'квар'),''],['Полная мощность фаз S1 / S2 / S3',phaseList(m.S,'кВА'),''],['cosφ по фазам',m.cos.map(x=>fm(x,3)).join(' / '),''],['Суммарная активная мощность',m.Ptotal,'кВт'],['Суммарная реактивная мощность',m.Qtotal,'квар'],['Суммарная полная мощность',m.Stotal,'кВА']);
   if(m.In>0){const load=m.imax/m.In*100,start=m.imax*m.Kp,low={b:3,c:5,d:10}[String(v.curve||'c')]||5,high={b:5,c:10,d:20}[String(v.curve||'c')]||10;
@@ -535,7 +535,7 @@ function phaseBalanceMetrics(v={}){
  const Q=I.map((x,i)=>Uph*x*Math.sin(phi[i])/1000);
  const S=I.map(x=>Uph*x/1000);
  const Ptotal=P[0]+P[1]+P[2],Qtotal=Q[0]+Q[1]+Q[2],Stotal=S[0]+S[1]+S[2];
- return {I,cos,board,limit,critical:Math.max(30,limit),Uph,In,Kp,Pvyd,avg,dev,pct,imax,imin,delta,phi,INx,INy,IN,P,Q,S,Ptotal,Qtotal,Stotal};
+ return {I,cos,board,limit,Uph,In,Kp,Pvyd,avg,dev,pct,imax,imin,delta,phi,INx,INy,IN,P,Q,S,Ptotal,Qtotal,Stotal};
 }
 function vals(t,o={}){const v={};for(const[k,,d,,op]of t.f)v[k]=typeof d==='boolean'?d:op==='t'?d:(Array.isArray(op)&&typeof op[0][0]==='string'?d:N(d));return Object.assign(v,o)}
 function runTests(){const out=[],g=typeof globalThis!=='undefined'?globalThis:null,hidden=['EANormative','EANormativeLinks'],saved={};if(g)for(const k of hidden){if(k in g){saved[k]=g[k];try{delete g[k]}catch(e){g[k]=undefined}}}try{for(const t of T)for(const[o,i,e,tol]of(t.t||[])){const fn=t.__baseFn||t.fn;let r,ok=false;try{const row=fn(vals(t,o))[i];r=row?row[1]:undefined;ok=row?(typeof e==='string'?r===e:Math.abs(r-e)<=tol):false}catch(error){r='ошибка: '+String(error&&error.message||error)}out.push([t.n,r,e,ok])}}finally{if(g)for(const k of hidden)if(k in saved)g[k]=saved[k]}return out}
