@@ -94,6 +94,11 @@ assert.match(svg, /L2/);
 assert.match(svg, /L3/);
 assert.match(svg, /ΣI = IN/);
 assert.match(svg, /role="img"/);
+// Both SVGs keep their own aspect ratio instead of stretching to the container,
+// and the section heading is the only visible title.
+assert.equal((svg.match(/preserveAspectRatio="xMidYMid meet"/g) || []).length, 2);
+assert.doesNotMatch(svg, /<text[^>]*>Загрузка фаз<\/text>/);
+assert.doesNotMatch(svg, /<text[^>]*>Векторная диаграмма токов<\/text>/);
 
 // Invalid inputs are rejected at the boundary.
 assert.equal(result({I1: -1, I2: 10, I3: 10})[0][0], 'Ошибка ввода');
