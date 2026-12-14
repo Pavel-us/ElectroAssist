@@ -384,10 +384,61 @@ const T=[
  f:[['I','Рабочий ток',400,'А'],['L','Длина токового пути',1,'м'],['w','Ширина шины',40,'мм'],['h','Толщина шины',5,'мм'],['mat','Материал','cu','',[['cu','Медь'],['al','Алюминий']]],['temp','Температура проводника',70,'°C'],['J','Допустимая плотность тока для предварительной оценки',1.5,'А/мм²'],['n','Количество одинаковых параллельных шин',1,'шт']],
  fn(v){const norm=String(v.normProfile||'pue');if(norm==='iec'){const D=(typeof window!=='undefined'&&window.EAExtraTablesData)||(typeof global!=='undefined'&&global.EAExtraTablesData)||null;if(!D||!D.tables)return[['Данные недоступны','Таблицы IEC 61439-1 не загружены','','bad']];const tKey='IEC-61439-1-Busbars-Cu';const t=D.tables[tKey];if(!t)return[['Данные недоступны','Таблица IEC 61439-1 Busbars-Cu не найдена в данных','','bad']];const section=String(v.w)+'x'+String(v.h);const row=t.rows[section];if(!row)return[['Нет значения','Для размера '+section+' нет данных в таблице IEC 61439-1 Annex K Table K.1 ( шины из чистой меди)','','bad']];const current=row[3];const loss=row[4];return[['Суммарная площадь меди/алюминия',v.w*v.h*v.n,'мм²'],['Плотность тока',v.I/(v.w*v.h),'А/мм²'],['Допустимый ток по таблице IEC 61439-1 K.1',current,'А'],['Потери на одном метре шины',loss,'Вт/м'],['Сопротивление одной шины',String(v.w)*String(v.h)&&v.L>0?(v.mat==='al'?.0282:.01724)*(1+(v.mat==='al'?.00403:.00393)*(v.temp-20))*(v.L/(v.w*v.h)):null,'Ом'],['Важно','Данные взяты из IEC 61439-1:2020 Приложение K, Таблица K.1 (шина из чистой меди, 55°C внутри сборки, 70°C проводник). Термическая стойкость I²t не задаётся данным стандартом — требуется отдельная проверка по k-коэффициенту.','','warn']]}const A=v.w*v.h*v.n,rho20=v.mat==='al'?.0282:.01724,alpha=v.mat==='al'?.00403:.00393,rho=rho20*(1+alpha*(v.temp-20)),R=rho*v.L/(v.w*v.h),Ieach=v.I/v.n,Jactual=v.I/A,P=v.I*v.I*R/v.n;return[['Суммарная площадь меди/алюминия',A,'мм²'],['Плотность тока',Jactual,'А/мм²'],['Предельный ток по введённой плотности',v.J*A,'А'],['Сопротивление одной шины',R,'Ом'],['Оценочные потери всех параллельных шин',P,'Вт'],['Проверка по введённой плотности',Jactual<=v.J?'в пределах заданного критерия':'выше заданного критерия','',Jactual<=v.J?'ok':'warn'],['Важно','Плотность тока не заменяет нормативный тепловой расчёт шин: нужны геометрия, расположение, охлаждение, AC-эффект, соединения и допустимый нагрев.','','warn']]},
  th:'Расчёт оценивает сопротивление и потери постоянного тока по геометрии. Предельный ток считается только из заданной пользователем плотности тока и не является нормативным допустимым током шины. Для AC шин требуются дополнительные поправки и проверка нагрева/электродинамической стойкости.',t:[[{},1,2,.01]]}
-,{id:'phasebalance',s:'sil',n:'Распределение нагрузки по фазам и перекос',y:'распределение нагрузки фазы L1 L2 L3 перекос токов',
- f:[['I1','Ток фазы L1',20,'А'],['I2','Ток фазы L2',18,'А'],['I3','Ток фазы L3',22,'А']],
- fn(v){if([v.I1,v.I2,v.I3].some(x=>x<0))return[['Ошибка ввода','Токи не могут быть отрицательными.','','bad']];const a=[v.I1,v.I2,v.I3],avg=a.reduce((x,y)=>x+y,0)/3,max=Math.max(...a.map(x=>Math.abs(x-avg))),pct=avg?max/avg*100:0;return[['Средний ток фаз',avg,'А'],['Максимальное отклонение от среднего',max,'А'],['Максимальный перекос относительно среднего',pct,'%'],['Оценка',pct<=10?'перекос токов не превышает 10 %':'перекос токов превышает 10 %; проверьте распределение однофазных нагрузок','',pct<=10?'ok':'warn']]},
- th:'Перекос рассчитывается как максимальное абсолютное отклонение фазного тока от среднего, делённое на средний ток. Порог 10 % — предупредительный критерий для пользователя, не универсальный нормативный предел.',t:[[{},0,20,.01]]}
+,{id:'phasebalance',s:'sil',n:'Распределение нагрузки по фазам и перекос',y:'распределение нагрузки фазы L1 L2 L3 перекос токов несимметрия векторный ток нейтрали cosφ загрузка ввода',
+ adv:['board','lim','Uph','cos1','cos2','cos3','In','curve','Kp','Pvyd','mode'],
+ show:{lim:{field:'board',equals:'custom'}},
+ f:[['I1','Ток фазы L1',20,'А'],['I2','Ток фазы L2',18,'А'],['I3','Ток фазы L3',22,'А'],
+  ['board','Тип щита (порог перекоса)','vru','',[['vru','ВРУ / ГРЩ — 15 %'],['rsh','Распределительный щит (РЩ) — 30 %'],['custom','Свой порог']]],
+  ['lim','Порог перекоса',15,'%'],['Uph','Фазное напряжение',230,'В'],
+  ['cos1','cosφ фазы L1',1,''],['cos2','cosφ фазы L2',1,''],['cos3','cosφ фазы L3',1,''],
+  ['In','Номинал вводного автомата (0 — не проверять)',0,'А'],
+  ['curve','Характеристика вводного автомата','c','',[['b','B — отсечка 3…5·In'],['c','C — отсечка 5…10·In'],['d','D — отсечка 10…20·In']]],
+  ['Kp','Кратность пускового тока',1,''],['Pvyd','Выделенная мощность (0 — не проверять)',0,'кВт'],
+  ['mode','Режим расчёта','norm','',[['norm','Нормальный'],['winter','Зима (максимум)'],['summer','Лето'],['emergency','Аварийный (генератор/ИБП)']]]],
+ fn(v){const m=phaseBalanceMetrics(v);if(m.error)return[['Ошибка ввода',m.error,'','bad']];
+  const verdict=m.pct<=m.limit?`перекос ${fm(m.pct,1)} % не превышает порог ${fm(m.limit,0)} %`:m.pct<=m.critical?`перекос ${fm(m.pct,1)} % превышает порог ${fm(m.limit,0)} %, но не достигает критического уровня ${fm(m.critical,0)} %`:`перекос ${fm(m.pct,1)} % превышает критический уровень ${fm(m.critical,0)} %; проверьте распределение однофазных нагрузок`;
+  const rows=[['Средний ток фаз',m.avg,'А'],['Максимальное отклонение от среднего',m.dev,'А'],['Максимальный перекос относительно среднего',m.pct,'%'],['Оценка перекоса',verdict,'',m.pct<=m.limit?'ok':m.pct<=m.critical?'warn':'bad']];
+  if(!v.advOpen)return rows;
+  const phaseList=(arr,unit)=>arr.map(x=>fm(x,3)).join(' / ')+' '+unit;
+  const boardText=m.board==='custom'?'пользовательский порог':m.board==='rsh'?'РЩ':'ВРУ / ГРЩ';
+  const modeLabels={norm:'Нормальный',winter:'Зима (максимум)',summer:'Лето',emergency:'Аварийный (генератор/ИБП)'};
+  rows.push(['Максимальный фазный ток',m.imax,'А'],['Минимальный фазный ток',m.imin,'А'],['Перекос по крайним фазам (Imax−Imin)/Imax',m.delta,'%'],['Принятый порог перекоса',`${fm(m.limit,0)} % (${boardText})`,'']);
+  rows.push(['Ток в нейтрали (векторная сумма)',m.IN,'А'],['Ток нейтрали к максимальному фазному',m.imax?m.IN/m.imax*100:0,'%',m.IN>m.imax*1.05?'warn':'']);
+  rows.push(['Активная мощность фаз P1 / P2 / P3',phaseList(m.P,'кВт'),''],['Реактивная мощность фаз Q1 / Q2 / Q3',phaseList(m.Q,'квар'),''],['Полная мощность фаз S1 / S2 / S3',phaseList(m.S,'кВА'),''],['cosφ по фазам',m.cos.map(x=>fm(x,3)).join(' / '),''],['Суммарная активная мощность',m.Ptotal,'кВт'],['Суммарная реактивная мощность',m.Qtotal,'квар'],['Суммарная полная мощность',m.Stotal,'кВА']);
+  if(m.In>0){const load=m.imax/m.In*100,start=m.imax*m.Kp,low={b:3,c:5,d:10}[String(v.curve||'c')]||5,high={b:5,c:10,d:20}[String(v.curve||'c')]||10;
+   rows.push(['Загрузка вводного автомата по Imax',load,'%',load<=80?'ok':load<=100?'warn':'bad']);
+   if(m.Kp>1){const st=start<low*m.In?'ok':start>high*m.In?'bad':'warn';rows.push(['Пусковой ток нагрузки (Kp·Imax)',start,'А'],['Зона отсечки вводного автомата',`${low}…${high}·In = ${fm(low*m.In,0)}…${fm(high*m.In,0)} А`,''],['Проверка пуска на ложное срабатывание',start<low*m.In?'пуск ниже нижней границы отсечки':start>high*m.In?'пуск выше верхней границы — возможна ложная отсечка':'пуск внутри зоны разброса — проверьте по паспорту автомата','',st]);}
+  }else rows.push(['Проверка вводного автомата','не выполняется: номинал In не задан','']);
+  if(m.Pvyd>0){const use=m.Ptotal/m.Pvyd*100;rows.push(['Использование выделенной мощности',use,'%',use<=90?'ok':use<=100?'warn':'bad'],['Выделенная мощность',m.Pvyd,'кВт']);}else rows.push(['Контроль выделенной мощности','не выполняется: Pвыд не задана','']);
+  rows.push(['Режим расчёта',modeLabels[String(v.mode||'norm')]||'Нормальный','']);
+  rows.push(['Нормативное примечание','15 % (ВРУ/ГРЩ) и 30 % (РЩ) — инженерные (проектные) ориентиры, а не универсальный предел. ГОСТ 32144-2013 нормирует несимметрию напряжений K₂U, а не токов.','']);
+  rows.push(['Допущения расчёта','cosφ по фазам принят неизменным; углы сдвига 0°/−120°/+120°; гармоники и импульсные блоки питания не моделируются; режим задаёт только подпись сценария.','']);
+  return rows;},
+ visual(v){const m=phaseBalanceMetrics(v);if(m.error)return'';
+  const I=m.I,barMax=Math.max(m.imax,m.In,m.avg,1),y=x=>220-x/barMax*150,colors=['#d62828','#f2c94c','#238636'];
+  const bars=[130,280,430].map((cx,i)=>{const top=y(I[i]),h=220-top;return `<rect x="${cx-35}" y="${top}" width="70" height="${h}" fill="${colors[i]}" opacity=".85"/><text x="${cx}" y="${top-8}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${fm(I[i],2)} А</text><text x="${cx}" y="244" text-anchor="middle" font-size="13" fill="currentColor">L${i+1}</text>`;}).join('');
+  const avgLine=`<line x1="60" y1="${y(m.avg)}" x2="510" y2="${y(m.avg)}" stroke="currentColor" stroke-dasharray="6 4" stroke-width="1.2"/><text x="512" y="${y(m.avg)+4}" font-size="11" fill="currentColor">средний ${fm(m.avg,2)} А</text>`;
+  const inLine=m.In>0?`<line x1="60" y1="${y(m.In)}" x2="510" y2="${y(m.In)}" stroke="#1769aa" stroke-dasharray="2 4" stroke-width="1.4"/><text x="512" y="${y(m.In)+4}" font-size="11" fill="#1769aa">In ${fm(m.In,0)} А</text>`:'';
+  const barsSvg=`<svg viewBox="0 0 600 260" role="img" aria-label="Загрузка фаз L1, L2, L3: ${fm(I[0],2)}, ${fm(I[1],2)}, ${fm(I[2],2)} ампера; средний ток ${fm(m.avg,2)} ампера"><rect x="60" y="40" width="450" height="180" fill="none" stroke="currentColor" opacity=".35"/>${bars}${avgLine}${inLine}<text x="285" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Загрузка фаз</text></svg>`;
+  const cx=280,cy=180,k=110/Math.max(m.imax,m.IN,1),rad=Math.PI/180,angles=[-m.phi[0],-120*rad-m.phi[1],120*rad-m.phi[2]];
+  const vectors=angles.map((ang,i)=>{const x=cx+I[i]*k*Math.cos(ang),yy=cy-I[i]*k*Math.sin(ang);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${yy}" stroke="${colors[i]}" stroke-width="2.5"/><circle cx="${x}" cy="${yy}" r="3.5" fill="${colors[i]}"/><text x="${x+6}" y="${yy-6}" font-size="13" font-weight="700" fill="${colors[i]}">L${i+1} ${fm(I[i],1)} А</text>`;}).join('');
+  const nx=cx+m.INx*k,ny=cy-m.INy*k;
+  const inVec=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1769aa" stroke-width="3"/><circle cx="${nx}" cy="${ny}" r="4" fill="#1769aa"/><text x="${nx+8}" y="${ny+16}" font-size="13" font-weight="700" fill="#1769aa">ΣI = IN ${fm(m.IN,2)} А</text>`;
+  const phasorSvg=`<svg viewBox="0 0 560 360" role="img" aria-label="Векторная диаграмма токов фаз L1, L2, L3 и векторная сумма — ток нейтрали ${fm(m.IN,2)} ампера"><text x="280" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Векторная диаграмма токов</text><line x1="150" y1="${cy}" x2="410" y2="${cy}" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><line x1="${cx}" y1="50" x2="${cx}" y2="310" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="110" fill="none" stroke="currentColor" opacity=".2"/>${vectors}${inVec}<text x="280" y="344" text-anchor="middle" font-size="11" fill="currentColor">cosφ: ${m.cos.map(x=>fm(x,3)).join(' / ')}</text></svg>`;
+  return '<h3>Загрузка фаз</h3>'+barsSvg+'<h3>Векторная диаграмма токов</h3>'+phasorSvg;},
+ advice(v){const m=phaseBalanceMetrics(v);if(m.error)return'';
+  const items=[];
+  if(m.pct>m.limit)items.push(['Перекос фаз',`${fm(m.pct,1)} % при пороге ${fm(m.limit,0)} %`,'Перераспределите однофазные линии по L1–L3; начните с самой нагруженной фазы и проверьте группы с наибольшим током.']);
+  if(m.imax>0&&m.IN>m.imax*1.05)items.push(['Ток нейтрали',`IN = ${fm(m.IN,2)} А (${fm(m.IN/m.imax*100,0)} % от Imax)`,'Проверьте сечение и защиту N-проводника; для импульсных блоков питания и ЧРП учтите 3-ю гармонику отдельным расчётом.']);
+  if(m.In>0){const load=m.imax/m.In*100;if(load>80)items.push(['Загрузка вводного автомата',`${fm(load,0)} % (Imax = ${fm(m.imax,2)} А, In = ${fm(m.In,0)} А)`,'Уменьшите нагрузку самой нагруженной фазы или проверьте номинал ввода по длительному току и условиям охлаждения.']);
+   if(m.Kp>1){const low={b:3,c:5,d:10}[String(v.curve||'c')]||5,high={b:5,c:10,d:20}[String(v.curve||'c')]||10,start=m.imax*m.Kp;
+    if(start>=low*m.In)items.push(['Пуск и отсечка',`пуск ${fm(start,1)} А; отсечка ${low}…${high}·In = ${fm(low*m.In,0)}…${fm(high*m.In,0)} А`,start>high*m.In?'Пуск выше верхней границы — вероятно ложное срабатывание. Проверьте характеристику автомата или способ пуска.':'Пуск в зоне разброса — возможна ложная отсечка. Сверьте паспорт автомата и реальный пусковой ток.']);}}
+  if(m.Pvyd>0&&m.Ptotal>m.Pvyd)items.push(['Выделенная мощность',`${fm(m.Ptotal,2)} кВт при лимите ${fm(m.Pvyd,2)} кВт`,'Снизьте одновременную нагрузку или согласуйте увеличение выделенной мощности; проверьте коэффициент одновременности.']);
+  const cosMin=Math.min(...m.cos);
+  if(cosMin<0.9)items.push(['Коэффициент мощности',`минимальный cosφ = ${fm(cosMin,3)}`,'Рассмотрите компенсацию реактивной мощности и проверьте, не завышены ли токи из-за низкого cosφ.']);
+  if(!items.length)return'';
+  return '<div class="norm-advice"><b>Что проверить по результату</b><p>Таблица показывает только выявленные отклонения и не заменяет проектную проверку.</p><table class="norm-link-table"><thead><tr><th>Показатель</th><th>Значение</th><th>Что сделать</th></tr></thead><tbody>'+items.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody></table></div>';},
+ th:'Перекос оценивается по максимальному отклонению фазного тока от среднего δI = max|Iф−Iср|/Iср и по крайним фазам ΔI = (Imax−Imin)/Imax. Пороги 15 % для ВРУ/ГРЩ и 30 % для РЩ — инженерные (проектные) ориентиры, а не универсальный нормативный предел: ГОСТ 32144-2013 нормирует несимметрию напряжений K₂U, а не токов. В расширенном режиме ток нейтрали считается векторно с учётом cosφ по фазам; мощности P, Q, S — по фазному напряжению; загрузка ввода — по Imax/In; пуск проверяется по нижней и верхней границе отсечки B/C/D. Гармоники и импульсные блоки питания не моделируются — для них используйте отдельный расчёт тока нейтрали.',t:[[{},0,20,.01]]}
 ,{id:'opt_att',s:'fot',n:'Волоконно-оптическая линия: ослабление кабеля',y:'оптическое затухание кабель волокно дБм ватты длина волна',
  f:[['a','Погонное затухание α',0.2,'дБ/км'],['L','Длина волоконной линии',20,'км'],['P','Запас мощности (опционально)',3,'дБ']],
  fn(v){if(v.a<=0||v.L<0)return[['Ошибка ввода','Затухание должно быть > 0; длина ≥ 0','','bad']];const loss=v.a*v.L;return[['Затухание линии',loss,'дБ'],['С запасом P',loss+v.P,'дБ',loss+v.P<=20?'ok':'warn']]},
@@ -453,6 +504,39 @@ const T=[
  fn(v){const σ_ε=Math.sqrt((v.σ_λ/v.K_ε)**2+((v.K_T/v.K_ε)*v.σ_T)**2);return[['Погрешность деформации σ_ε',σ_ε,'µε'],['Оценка',isFinite(σ_ε)&&σ_ε>0?'неопределенность рассчитана':'ошибка ввода','',isFinite(σ_ε)&&σ_ε>0?'ok':'bad']]},
  th:'σ_ε = √((σ_λ/K_ε)² + ((K_T/K_ε)·σ_T)². Учёт вклада неопределённости длины волны и температуры.',t:[[{},0,4.487637,.01]]}
 ];
+const PHASE_BOARD_LIMIT={vru:15,rsh:30};
+function phaseBalanceMetrics(v={}){
+ const I=[v.I1,v.I2,v.I3].map(x=>Number(x));
+ const cos=[v.cos1,v.cos2,v.cos3].map(x=>x===undefined||x===''?1:Number(x));
+ const board=String(v.board||'vru');
+ const limit=board==='custom'?Number(v.lim):(PHASE_BOARD_LIMIT[board]||15);
+ const Uph=v.Uph===undefined||v.Uph===''?230:Number(v.Uph);
+ const In=v.In===undefined||v.In===''?0:Number(v.In);
+ const Kp=v.Kp===undefined||v.Kp===''?1:Number(v.Kp);
+ const Pvyd=v.Pvyd===undefined||v.Pvyd===''?0:Number(v.Pvyd);
+ if(!I.every(x=>Number.isFinite(x)&&x>=0))return{error:'Токи фаз должны быть неотрицательными числами.'};
+ if(!cos.every(x=>Number.isFinite(x)&&x>0&&x<=1))return{error:'cosφ каждой фазы должен быть числом от 0 до 1, не равным нулю.'};
+ if(!Number.isFinite(Uph)||Uph<=0)return{error:'Фазное напряжение должно быть больше нуля.'};
+ if(!Number.isFinite(In)||In<0)return{error:'Номинал вводного автомата не может быть отрицательным.'};
+ if(!Number.isFinite(Kp)||Kp<1)return{error:'Кратность пускового тока должна быть не меньше 1.'};
+ if(!Number.isFinite(Pvyd)||Pvyd<0)return{error:'Выделенная мощность не может быть отрицательной.'};
+ if(!Number.isFinite(limit)||limit<=0)return{error:'Порог перекоса должен быть больше нуля.'};
+ const rad=Math.PI/180;
+ const avg=(I[0]+I[1]+I[2])/3;
+ const dev=Math.max(...I.map(x=>Math.abs(x-avg)));
+ const pct=avg?dev/avg*100:0;
+ const imax=Math.max(...I),imin=Math.min(...I);
+ const delta=imax?(imax-imin)/imax*100:0;
+ const phi=cos.map(x=>Math.acos(x));
+ const INx=I[0]*Math.cos(phi[0])+I[1]*Math.cos(phi[1]+120*rad)+I[2]*Math.cos(phi[2]-120*rad);
+ const INy=-I[0]*Math.sin(phi[0])-I[1]*Math.sin(phi[1]+120*rad)-I[2]*Math.sin(phi[2]-120*rad);
+ const IN=Math.hypot(INx,INy);
+ const P=I.map((x,i)=>Uph*x*cos[i]/1000);
+ const Q=I.map((x,i)=>Uph*x*Math.sin(phi[i])/1000);
+ const S=I.map(x=>Uph*x/1000);
+ const Ptotal=P[0]+P[1]+P[2],Qtotal=Q[0]+Q[1]+Q[2],Stotal=S[0]+S[1]+S[2];
+ return {I,cos,board,limit,critical:Math.max(30,limit),Uph,In,Kp,Pvyd,avg,dev,pct,imax,imin,delta,phi,INx,INy,IN,P,Q,S,Ptotal,Qtotal,Stotal};
+}
 function vals(t,o={}){const v={};for(const[k,,d,,op]of t.f)v[k]=typeof d==='boolean'?d:op==='t'?d:(Array.isArray(op)&&typeof op[0][0]==='string'?d:N(d));return Object.assign(v,o)}
 function runTests(){const out=[],g=typeof globalThis!=='undefined'?globalThis:null,hidden=['EANormative','EANormativeLinks'],saved={};if(g)for(const k of hidden){if(k in g){saved[k]=g[k];try{delete g[k]}catch(e){g[k]=undefined}}}try{for(const t of T)for(const[o,i,e,tol]of(t.t||[])){const fn=t.__baseFn||t.fn;let r,ok=false;try{const row=fn(vals(t,o))[i];r=row?row[1]:undefined;ok=row?(typeof e==='string'?r===e:Math.abs(r-e)<=tol):false}catch(error){r='ошибка: '+String(error&&error.message||error)}out.push([t.n,r,e,ok])}}finally{if(g)for(const k of hidden)if(k in saved)g[k]=saved[k]}return out}
 if(typeof module!=='undefined')module.exports={T,runTests,vals,SEC,N,fm,eng,DG,MU,r3,NE43,earho,RHO20,ALPHA};
