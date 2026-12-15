@@ -395,9 +395,16 @@ const T=[
   ['curve','Характеристика вводного автомата','c','',[['b','B — отсечка 3…5·In'],['c','C — отсечка 5…10·In'],['d','D — отсечка 10…20·In']]],
   ['Kp','Кратность пускового тока',1,''],['Pvyd','Выделенная мощность (0 — не проверять)',0,'кВт'],
   ['mode','Режим расчёта','norm','',[['norm','Нормальный'],['winter','Зима (максимум)'],['summer','Лето'],['emergency','Аварийный (генератор/ИБП)']]]],
- fn(v){const m=phaseBalanceMetrics(v);if(m.error)return[['Ошибка ввода',m.error,'','bad']];
+ fn(v){const eff=phaseBalanceEffective(v);if(eff.error)return[['Ошибка ввода',eff.error,'','bad']];const m=phaseBalanceMetrics(eff);if(m.error)return[['Ошибка ввода',m.error,'','bad']];
+  const byLines=String(v.src||'manual')==='lines';
   const verdict=m.pct<=m.limit?`перекос ${fm(m.pct,1)} % не превышает порог ${fm(m.limit,0)} %`:`перекос ${fm(m.pct,1)} % превышает предельный порог ${fm(m.limit,0)} %; проверьте распределение однофазных нагрузок`;
   const rows=[['Средний ток фаз',m.avg,'А'],['Максимальное отклонение от среднего',m.dev,'А'],['Максимальный перекос относительно среднего',m.pct,'%'],['Оценка перекоса',verdict,'',m.pct<=m.limit?'ok':'bad']];
+  if(byLines){
+   const lm=eff.lineMetrics;
+   rows.push(['Источник токов фаз',`таблица отходящих линий (${lm.count})`,''],['Суммарная установленная мощность линий',lm.Pinst,'кВт'],['Суммарная расчётная активная мощность линий',lm.P,'кВт'],['Суммарная расчётная реактивная мощность линий',lm.Q,'квар']);
+   lm.lines.forEach((line,index)=>{const phase=line.ph==='3'?'3ф':line.ph;rows.push([`Линия ${index+1}${line.name?': '+line.name:''} (${phase})`,`Pуст ${fm(line.P,3)} кВт · Кс ${fm(line.Ks,3)} · cosφ ${fm(line.cos,3)} · Pрасч ${fm(line.Pcalc,3)} кВт · I ${fm(line.I,2)} А`,'',line.Ks>1?'warn':''])});
+   rows.push(['Фазы по таблице',`L1 ${fm(lm.I[0],2)} А · L2 ${fm(lm.I[1],2)} А · L3 ${fm(lm.I[2],2)} А`,'']);
+  }
   if(!v.advOpen)return rows;
   const phaseList=(arr,unit)=>arr.map(x=>fm(x,3)).join(' / ')+' '+unit;
   const boardText=m.board==='custom'?'пользовательский порог':m.board==='rsh'?'РЩ':'ВРУ / ГРЩ';
@@ -414,7 +421,7 @@ const T=[
   rows.push(['Нормативное примечание','15 % (ВРУ/ГРЩ) и 30 % (РЩ) — инженерные (проектные) ориентиры, а не универсальный предел. ГОСТ 32144-2013 нормирует несимметрию напряжений K₂U, а не токов.','']);
   rows.push(['Допущения расчёта','cosφ по фазам принят неизменным; углы сдвига 0°/−120°/+120°; гармоники и импульсные блоки питания не моделируются; режим задаёт только подпись сценария.','']);
   return rows;},
- visual(v){const m=phaseBalanceMetrics(v);if(m.error)return'';
+ visual(v){const eff=phaseBalanceEffective(v),m=phaseBalanceMetrics(eff);if(m.error)return'';
   const I=m.I,barMax=Math.max(m.imax,m.In,m.avg,1),y=x=>220-x/barMax*150,colors=['#d62828','#f2c94c','#238636'];
   const bars=[130,280,430].map((cx,i)=>{const top=y(I[i]),h=220-top;return `<rect x="${cx-35}" y="${top}" width="70" height="${h}" fill="${colors[i]}" opacity=".85"/><text x="${cx}" y="${top-8}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${fm(I[i],2)} А</text><text x="${cx}" y="244" text-anchor="middle" font-size="13" fill="currentColor">L${i+1}</text>`;}).join('');
   const avgLine=`<line x1="60" y1="${y(m.avg)}" x2="510" y2="${y(m.avg)}" stroke="currentColor" stroke-dasharray="6 4" stroke-width="1.2"/><text x="512" y="${y(m.avg)+4}" font-size="11" fill="currentColor">средний ${fm(m.avg,2)} А</text>`;
@@ -426,7 +433,7 @@ const T=[
   const inVec=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1769aa" stroke-width="3"/><circle cx="${nx}" cy="${ny}" r="4" fill="#1769aa"/><text x="${nx+8}" y="${ny+16}" font-size="13" font-weight="700" fill="#1769aa">ΣI = IN ${fm(m.IN,2)} А</text>`;
   const phasorSvg=`<svg viewBox="15 40 560 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Векторная диаграмма токов фаз L1, L2, L3 и векторная сумма — ток нейтрали ${fm(m.IN,2)} ампера"><line x1="150" y1="${cy}" x2="410" y2="${cy}" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><line x1="${cx}" y1="50" x2="${cx}" y2="310" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="110" fill="none" stroke="currentColor" opacity=".2"/>${vectors}${inVec}<text x="280" y="344" text-anchor="middle" font-size="11" fill="currentColor">cosφ: ${m.cos.map(x=>fm(x,3)).join(' / ')}</text></svg>`;
   return '<h3>Загрузка фаз</h3>'+barsSvg+'<h3>Векторная диаграмма токов</h3>'+phasorSvg;},
- advice(v){const m=phaseBalanceMetrics(v);if(m.error)return'';
+ advice(v){const eff=phaseBalanceEffective(v),m=phaseBalanceMetrics(eff);if(m.error)return'';
   const items=[];
   if(m.pct>m.limit)items.push(['Перекос фаз',`${fm(m.pct,1)} % при пороге ${fm(m.limit,0)} %`,'Перераспределите однофазные линии по L1–L3; начните с самой нагруженной фазы и проверьте группы с наибольшим током.']);
   if(m.imax>0&&m.IN>m.imax*1.05)items.push(['Ток нейтрали',`IN = ${fm(m.IN,2)} А (${fm(m.IN/m.imax*100,0)} % от Imax)`,'Проверьте сечение и защиту N-проводника; для импульсных блоков питания и ЧРП учтите 3-ю гармонику отдельным расчётом.']);
@@ -537,6 +544,140 @@ function phaseBalanceMetrics(v={}){
  const Ptotal=P[0]+P[1]+P[2],Qtotal=Q[0]+Q[1]+Q[2],Stotal=S[0]+S[1]+S[2];
  return {I,cos,board,limit,Uph,In,Kp,Pvyd,avg,dev,pct,imax,imin,delta,phi,INx,INy,IN,P,Q,S,Ptotal,Qtotal,Stotal};
 }
+/* Отходящие линии и балансировка фаз.
+ * Pрасч = Pуст·Кс; Qрасч = Pрасч·tg(arccos(cosφ)).
+ * Однофазная линия: I = Pрасч·1000/(Uф·cosφ).
+ * Трёхфазная линия: I = Pрасч·1000/(3·Uф·cosφ) — по 1/3 мощности на фазу.
+ * По фазам суммируются P и Q, затем S=√(P²+Q²), I=S·1000/Uф, cosφ=P/S. */
+const PHASE_KEYS=['L1','L2','L3'];
+function phaseLineMetrics(line={},Uph=230){
+ const name=String(line.name||'').trim();
+ const P=Number(line.P),Ks=line.Ks===undefined||line.Ks===''?1:Number(line.Ks),cos=line.cos===undefined||line.cos===''?1:Number(line.cos),ph=String(line.ph||'L1');
+ if(!Number.isFinite(P)||P<0)return{error:'Установленная мощность линии должна быть неотрицательным числом.'};
+ if(!Number.isFinite(Ks)||Ks<=0||Ks>1.5)return{error:'Кс линии должен быть больше 0 и не больше 1,5.'};
+ if(!Number.isFinite(cos)||cos<=0||cos>1)return{error:'cosφ линии должен быть числом от 0 до 1, не равным нулю.'};
+ if(!['L1','L2','L3','3'].includes(ph))return{error:'Фаза линии: L1, L2, L3 или 3ф.'};
+ const Pcalc=P*Ks,Qcalc=Pcalc*Math.tan(Math.acos(cos)),S=Pcalc/cos;
+ const I=ph==='3'?Pcalc*1000/(3*Uph*cos):Pcalc*1000/(Uph*cos);
+ return{name,P,Ks,cos,ph,locked:!!line.locked,id:line.id||'',Pcalc,Qcalc,S,I};
+}
+function phaseLinesMetrics(lines=[],Uph=230){
+ const voltage=Number(Uph);
+ if(!Number.isFinite(voltage)||voltage<=0)return{error:'Фазное напряжение должно быть больше нуля.'};
+ if(!Array.isArray(lines))return{error:'Таблица отходящих линий должна быть массивом.'};
+ const phases=PHASE_KEYS.map(()=>({P:0,Q:0})),computed=[];
+ for(let i=0;i<lines.length;i++){
+  const row=phaseLineMetrics(lines[i],voltage);
+  if(row.error)return{error:`Линия ${i+1}: ${row.error}`};
+  computed.push(row);
+  if(row.ph==='3'){for(const phase of phases){phase.P+=row.Pcalc/3;phase.Q+=row.Qcalc/3}}
+  else{const phase=phases[PHASE_KEYS.indexOf(row.ph)];phase.P+=row.Pcalc;phase.Q+=row.Qcalc}
+ }
+ const result=phases.map((phase,index)=>{const S=Math.hypot(phase.P,phase.Q);return{...phase,S,I:S*1000/voltage,cos:S?phase.P/S:1,phase:PHASE_KEYS[index]}});
+ const Pinst=computed.reduce((sum,row)=>sum+row.P,0),P=computed.reduce((sum,row)=>sum+row.Pcalc,0),Q=computed.reduce((sum,row)=>sum+row.Qcalc,0);
+ return{lines:computed,phases:result,I:result.map(row=>row.I),cos:result.map(row=>row.cos),Pinst,P,Q,S:Math.hypot(P,Q),count:computed.length};
+}
+function phaseBalanceEffective(v={}){
+ if(String(v.src||'manual')!=='lines')return v;
+ const lines=phaseLinesMetrics(Array.isArray(v.lines)?v.lines:[],v.Uph===undefined||v.Uph===''?230:v.Uph);
+ if(lines.error)return{error:lines.error};
+ return{...v,I1:lines.I[0],I2:lines.I[1],I3:lines.I[2],cos1:lines.cos[0],cos2:lines.cos[1],cos3:lines.cos[2],lineMetrics:lines};
+}
+function phaseBalanceCompare(a,b){
+ if(a.maxI<b.maxI-1e-9)return -1;
+ if(a.maxI>b.maxI+1e-9)return 1;
+ if(a.dev<b.dev-1e-7)return -1;
+ if(a.dev>b.dev+1e-7)return 1;
+ if(a.moves!==b.moves)return a.moves<b.moves?-1:1;
+ return 0;
+}
+function phaseBalanceBetter(a,b){
+ const order=phaseBalanceCompare(a,b);
+ if(order!==0)return order<0;
+ return a.IN<b.IN-1e-9;
+}
+function balancePhaseLines(lines=[],options={}){
+ const Uph=options.Uph===undefined||options.Uph===''?230:Number(options.Uph);
+ const metrics=phaseLinesMetrics(lines,Uph);
+ if(metrics.error)return{error:metrics.error};
+ const rows=metrics.lines;
+ const movable=[];
+ rows.forEach((line,index)=>{if(String(line.ph||'L1')!=='3'&&!line.locked)movable.push(index)});
+ if(!movable.length)return{error:'Нет однофазных незаблокированных линий: балансировать нечего.'};
+ const base=PHASE_KEYS.map(()=>({P:0,Q:0}));
+ for(const line of rows){
+  if(String(line.ph||'L1')==='3'){for(const phase of base){phase.P+=line.Pcalc/3;phase.Q+=line.Qcalc/3}}
+  else if(line.locked){const phase=base[PHASE_KEYS.indexOf(String(line.ph||'L1'))];phase.P+=line.Pcalc;phase.Q+=line.Qcalc}
+ }
+ const movableP=movable.map(index=>rows[index].Pcalc),movableQ=movable.map(index=>rows[index].Qcalc);
+ const currentAssign=movable.map(index=>PHASE_KEYS.indexOf(String(rows[index].ph||'L1')));
+ const movesFor=assign=>assign.reduce((sum,p,index)=>sum+(p!==currentAssign[index]?1:0),0);
+ function evaluate(assign){
+  const P=base.map(x=>x.P),Q=base.map(x=>x.Q);
+  for(let j=0;j<assign.length;j++){const p=assign[j];P[p]+=movableP[j];Q[p]+=movableQ[j]}
+  const S=P.map((p,index)=>Math.hypot(p,Q[index])),I=S.map(s=>s*1000/Uph),cos=P.map((p,index)=>S[index]?p/S[index]:1);
+  const avg=(I[0]+I[1]+I[2])/3;
+  return{P,Q,S,I,cos,avg,maxI:Math.max(...I),dev:I.reduce((sum,x)=>sum+(x-avg)*(x-avg),0),moves:movesFor(assign)};
+ }
+ function neutral(result){return phaseBalanceMetrics({I1:result.I[0],I2:result.I[1],I3:result.I[2],cos1:result.cos[0],cos2:result.cos[1],cos3:result.cos[2],Uph,board:'custom',lim:100}).IN}
+ function baseScore(result){return{maxI:result.maxI,dev:result.dev,moves:result.moves,IN:0}}
+ const beforeResult=evaluate(currentAssign),before=baseScore(beforeResult);
+ before.IN=neutral(beforeResult);
+ let bestAssign=currentAssign.slice(),bestResult=beforeResult,best=baseScore(beforeResult),bestIN=before.IN,exact=movable.length<=12;
+ if(exact){
+  const assign=currentAssign.slice();
+  const visit=index=>{
+   if(index===movable.length){
+    const result=evaluate(assign),candidate=baseScore(result),order=phaseBalanceCompare(candidate,best);
+    if(order<0){best=candidate;bestAssign=assign.slice();bestResult=result;bestIN=neutral(result)}
+    else if(order===0){const inValue=neutral(result);if(inValue<bestIN-1e-9){best=candidate;bestAssign=assign.slice();bestResult=result;bestIN=inValue}}
+    return;
+   }
+   for(let p=0;p<3;p++){assign[index]=p;visit(index+1)}
+  };
+  visit(0);
+ }else{
+  const order=movable.map((index,j)=>j).sort((a,b)=>movableP[b]-movableP[a]||movableQ[b]-movableQ[a]);
+  const assign=currentAssign.slice();
+  for(const j of order){
+   let chosen=assign[j],chosenScore=null;
+   for(let p=0;p<3;p++){
+    assign[j]=p;
+    const candidate=baseScore(evaluate(assign));
+    if(!chosenScore||phaseBalanceCompare(candidate,chosenScore)<0){chosenScore=candidate;chosen=p}
+   }
+   assign[j]=chosen;
+  }
+  let improved=true,passes=0;
+  while(improved&&passes<100){
+   improved=false;passes++;
+   const currentScore=baseScore(evaluate(assign));
+   for(let j=0;j<assign.length&&!improved;j++){
+    for(let p=0;p<3;p++){
+     if(p===assign[j])continue;
+     const old=assign[j];assign[j]=p;
+     if(phaseBalanceCompare(baseScore(evaluate(assign)),currentScore)<0){improved=true;break}
+     assign[j]=old;
+    }
+   }
+   if(improved)continue;
+   for(let a=0;a<assign.length&&!improved;a++)for(let b=a+1;b<assign.length&&!improved;b++){
+    if(assign[a]===assign[b])continue;
+    const first=assign[a],second=assign[b];assign[a]=second;assign[b]=first;
+    if(phaseBalanceCompare(baseScore(evaluate(assign)),currentScore)<0)improved=true;
+    else{assign[a]=first;assign[b]=second}
+   }
+  }
+  bestResult=evaluate(assign);best=baseScore(bestResult);bestIN=neutral(bestResult);bestAssign=assign.slice();
+ }
+ best.IN=bestIN;
+ const improved=phaseBalanceBetter(best,before);
+ if(!improved){bestAssign=currentAssign.slice();bestResult=beforeResult;best=before}
+ const afterResult=bestResult,after=best;
+ const transfers=[];
+ if(improved)movable.forEach((index,j)=>{const from=currentAssign[j],to=bestAssign[j];if(from!==to)transfers.push({index,id:rows[index].id||`line-${index+1}`,name:rows[index].name||`Линия ${index+1}`,from:PHASE_KEYS[from],to:PHASE_KEYS[to]})});
+ return{ok:true,exact,Uph,movableCount:movable.length,improved,before:{I:beforeResult.I,cos:beforeResult.cos,pct:before.maxI?Math.max(...beforeResult.I.map(x=>Math.abs(x-beforeResult.avg)))/beforeResult.avg*100:0,delta:before.maxI?(before.maxI-Math.min(...beforeResult.I))/before.maxI*100:0,IN:before.IN},after:{I:afterResult.I,cos:afterResult.cos,pct:after.maxI?Math.max(...afterResult.I.map(x=>Math.abs(x-afterResult.avg)))/afterResult.avg*100:0,delta:after.maxI?(after.maxI-Math.min(...afterResult.I))/after.maxI*100:0,IN:after.IN},assignment:Object.fromEntries(movable.map((index,j)=>[rows[index].id||`line-${index+1}`,PHASE_KEYS[bestAssign[j]]])),transfers,note:exact?`Точный перебор ${movable.length} переносимых линий.`:`Переносимых линий больше 12: применён жадный алгоритм с локальными перестановками. Проверьте результат.`};
+}
 function vals(t,o={}){const v={};for(const[k,,d,,op]of t.f)v[k]=typeof d==='boolean'?d:op==='t'?d:(Array.isArray(op)&&typeof op[0][0]==='string'?d:N(d));return Object.assign(v,o)}
 function runTests(){const out=[],g=typeof globalThis!=='undefined'?globalThis:null,hidden=['EANormative','EANormativeLinks'],saved={};if(g)for(const k of hidden){if(k in g){saved[k]=g[k];try{delete g[k]}catch(e){g[k]=undefined}}}try{for(const t of T)for(const[o,i,e,tol]of(t.t||[])){const fn=t.__baseFn||t.fn;let r,ok=false;try{const row=fn(vals(t,o))[i];r=row?row[1]:undefined;ok=row?(typeof e==='string'?r===e:Math.abs(r-e)<=tol):false}catch(error){r='ошибка: '+String(error&&error.message||error)}out.push([t.n,r,e,ok])}}finally{if(g)for(const k of hidden)if(k in saved)g[k]=saved[k]}return out}
-if(typeof module!=='undefined')module.exports={T,runTests,vals,SEC,N,fm,eng,DG,MU,r3,NE43,earho,RHO20,ALPHA};
+if(typeof module!=='undefined')module.exports={T,runTests,vals,SEC,N,fm,eng,DG,MU,r3,NE43,earho,RHO20,ALPHA,PHASE_KEYS,phaseLineMetrics,phaseLinesMetrics,phaseBalanceEffective,phaseBalanceMetrics,balancePhaseLines};

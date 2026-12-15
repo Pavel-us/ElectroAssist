@@ -253,6 +253,9 @@ function fieldVisible(t,k){
   /* Дополнительные поля скрыты, пока пользователь не раскрыл блок
    * «Расширенные»: значения при этом сохраняются в состоянии расчёта. */
   if(Array.isArray(t.adv)&&t.adv.includes(k)&&!t.advOpen)return false;
+  /* В режиме «по таблице линий» токи фаз берутся из неё, поэтому ручные
+   * поля I1–I3 и cosφ не должны участвовать в вводе. */
+  if(t.id==='phasebalance'&&String(t.v&&t.v.src||'manual')==='lines'&&['I1','I2','I3','cos1','cos2','cos3'].includes(k))return false;
   const spec=t.show&&t.show[k];
   if(!spec)return true;
   /* Несколько условий: поле показывается, только если выполнены все. */
@@ -1103,7 +1106,8 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  /* Видимость пересчитывается по уже построенным элементам управления: до
   * перестроения панели в них могли остаться значения прежнего норматива. */
  refreshFieldVisibility();
- calc()}
+ calc();
+ if(window.EAPhaseLines)window.EAPhaseLines.mount(t)}
 function calc(){const t=cur,v={...t.v};
  for(const[k,,d,u,op]of t.f){const e=$('#panel [data-k="'+k+'"]');if(!e)continue;let raw=typeof d==='boolean'?e.value==='true':op==='t'?e.value:(Array.isArray(op)&&typeof op[0][0]==='string'?e.value:N(e.value));if(typeof d!=='boolean'&&!Array.isArray(op)&&typeof raw==='number'&&u&&!(t.id==='rtd'&&['R','Rl'].includes(k))){const sel=(t.units||{})[k]||u,fac=unitFactor(u,sel);raw=raw*(fac[1]||1)+(fac[2]||0)}v[k]=raw}
  if(t.id==='resistance_temperature_correction'){
