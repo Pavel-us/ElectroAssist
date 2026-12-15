@@ -10,8 +10,16 @@ const html = read('src/index.html');
 const config = read('src/config.js');
 const about = read('src/pilot.js');
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
-assert(pkg.version === '0.4.0', 'Package version must remain 0.4.0');
-assert(tauri.version === '0.4.0', 'Tauri version must remain 0.4.0');
+assert(/^\d+\.\d+\.\d+$/.test(pkg.version), 'Package version is a semantic version');
+/* Один источник истины — package.json. Версия в остальных файлах должна
+ * совпадать с ним, иначе сборка и приложение разойдутся (например, печать
+ * протокола покажет старую версию). */
+const appVersion = pkg.version;
+assert(tauri.version === appVersion, `Tauri version must match package.json (${appVersion})`);
+assert(cargo.match(/^version = "([^"]+)"/m)?.[1] === appVersion, `Cargo.toml version must match package.json (${appVersion})`);
+assert(new RegExp(`version:'${appVersion.replace(/\./g, '\\.')}'`).test(config), `src/config.js must declare version ${appVersion}`);
+assert(new RegExp(`\\[\\[package\\]\\]\\nname = "elektropomoshnik"\\nversion = "${appVersion.replace(/\./g, '\\.')}"`).test(read('src-tauri/Cargo.lock')), `Cargo.lock workspace package must be ${appVersion}`);
+assert(JSON.parse(read('package-lock.json')).version === appVersion, `package-lock.json must be ${appVersion}`);
 assert(!/serialport\s*=/.test(cargo), 'Active serial-port dependency must be absent');
 assert(!/modbus_(read|write)|list_ports|available_ports|open_port|transact\(/.test(backend), 'Desktop backend must not expose active Modbus I/O');
 assert(!/modbus\.js/.test(html), 'Active Modbus panel script must not be loaded');
@@ -25,4 +33,4 @@ assert(/Диагностических сценариев<\/span><b>'\+diag/.tes
 assert(/Всего инструментов<\/span><b>'\+T\.length/.test(about), 'About window must display the total tool registry count');
 assert(/\/discussions/.test(about) && /\/issues\/new\/choose/.test(about), 'About window must link to Discussions and issue creation');
 
-console.log('Project constraints: version 0.4.0 preserved; no active Modbus device I/O; reference calculators retained — PASS');
+console.log(`Project constraints: version ${pkg.version} consistent across files; no active Modbus device I/O; reference calculators retained — PASS`);
