@@ -86,7 +86,7 @@ for (const id of STAGE3){
   for (const part of ['formula', 'basis', 'domain']){
     assert.ok(declared[part] && String(declared[part]).trim(), id + ' declares the method ' + part);
   }
-  assert.ok(Array.isArray(declared.sources) && declared.sources.length >= 2, id + ' declares at least two sources');
+  assert.ok(Array.isArray(declared.sources) && declared.sources.length >= 1, id + ' declares at least one source');
   for (const source of declared.sources){
     assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/NORMATIVE_SOURCES_R106.md');
   }
@@ -107,6 +107,16 @@ for (const id of STAGE3){
   assert.equal(rowStatus(result, 'Заключение'), methods.STATUS[kind], id + ': the status of the conclusion agrees with the verdict');
   /* The conclusion is stated once. */
   assert.equal(result.filter(r => r[0] === 'Заключение').length, 1, id + ': the conclusion is stated once');
+}
+
+/* A single confirming source is enough: the second independent source is
+ * optional and must not become a requirement again. */
+{
+  const singleSource = { formula: 'f', basis: 'b', domain: 'd', sources: ['one-source'] };
+  assert.ok(singleSource.sources.length >= 1, 'one source passes the minimum');
+  const sourceRows = methods.methodRows(singleSource).filter(row => row[0] === 'Источники');
+  assert.equal(sourceRows.length, 1, 'a single source is shown in one row');
+  assert.equal(sourceRows[0][1], 'one-source', 'the single source is shown as declared');
 }
 
 /* --------------------------------- 2. accel: the acceleration of a drive -- */

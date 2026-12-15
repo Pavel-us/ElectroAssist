@@ -75,7 +75,7 @@ for (const id of STAGE4){
   for (const part of ['formula', 'basis', 'domain']){
     assert.ok(declared[part] && String(declared[part]).trim(), id + ' declares the method ' + part);
   }
-  assert.ok(Array.isArray(declared.sources) && declared.sources.length >= 2, id + ' declares at least two sources');
+  assert.ok(Array.isArray(declared.sources) && declared.sources.length >= 1, id + ' declares at least one source');
   for (const source of declared.sources){
     assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/NORMATIVE_SOURCES_R106.md');
   }

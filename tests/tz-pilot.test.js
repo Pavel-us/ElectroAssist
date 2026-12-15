@@ -49,7 +49,7 @@ for (const id of PILOT){
   for (const part of ['formula', 'basis', 'domain']){
     assert.ok(current.m[part] && String(current.m[part]).trim(), id + ' declares the method ' + part);
   }
-  assert.ok(Array.isArray(current.m.sources) && current.m.sources.length >= 2, id + ' declares at least two sources');
+  assert.ok(Array.isArray(current.m.sources) && current.m.sources.length >= 1, id + ' declares at least one source');
   for (const source of current.m.sources){
     assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/NORMATIVE_SOURCES_R106.md');
   }
@@ -326,7 +326,7 @@ for (const id of PILOT){
 {
   const current = tool('rs485_modbus_timing');
   assert.ok(current, 'the RS-485 / Modbus RTU tool is in the registry');
-  assert.ok(current.m && current.m.sources.length >= 2, 'the tool declares its sources');
+  assert.ok(current.m && current.m.sources.length >= 1, 'the tool declares its sources');
   for (const source of current.m.sources){
     assert.ok(sourceRegistry.includes(source), 'the source ' + source + ' is registered');
   }

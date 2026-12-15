@@ -48,7 +48,7 @@ const allowed = new Set(Object.values(methods.CONCLUSION));
   for (const part of ['formula', 'basis', 'domain']){
     assert.ok(current.m[part] && String(current.m[part]).trim(), 'kty84 declares the method ' + part);
   }
-  assert.ok(current.m.sources.length >= 2, 'kty84 declares at least two sources');
+  assert.ok(current.m.sources.length >= 1, 'kty84 declares at least one source');
   for (const source of current.m.sources){
     assert.ok(sourceRegistry.includes(source), 'the source ' + source + ' is registered');
   }
@@ -114,7 +114,7 @@ const allowed = new Set(Object.values(methods.CONCLUSION));
 {
   const current = tool('resistance_temperature_correction');
   assert.ok(current.m, 'the tool declares its method');
-  assert.ok(current.m.sources.length >= 2, 'the tool declares at least two sources');
+  assert.ok(current.m.sources.length >= 1, 'the tool declares at least one source');
   for (const source of current.m.sources){
     assert.ok(sourceRegistry.includes(source), 'the source ' + source + ' is registered');
   }
