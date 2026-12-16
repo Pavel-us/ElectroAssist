@@ -391,7 +391,22 @@
        * укладываются в две строки, а не растягивают строку таблицы вчетверо. */
       + '.motor-catalog th:last-child,.motor-catalog td:last-child{min-width:142px}'
       + '.motor-catalog .mc-actions{display:flex;gap:2px;flex-wrap:wrap}'
-      + '.motor-catalog .mc-actions button{padding:0 4px;font-size:10px;line-height:1.5;white-space:nowrap}';
+      + '.motor-catalog .mc-actions button{padding:0 4px;font-size:10px;line-height:1.5;white-space:nowrap}'
+      + '.motor-catalog .mc-layout{margin:6px 0 0;text-align:right}'
+      + '.motor-catalog .mc-layout button{font-size:11px;padding:2px 8px}'
+      /* Карточный вид: пары «подпись — значение» в две колонки. */
+      + '.motor-catalog .mc-cards{display:grid;gap:8px;margin-top:8px}'
+      + '.motor-catalog .mc-card{border:1px solid var(--bd);border-radius:9px;padding:8px 10px}'
+      + '.motor-catalog .mc-card header{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:6px}'
+      + '.motor-catalog .mc-card header b{font-size:13px}'
+      + '.motor-catalog .mc-card header span{color:var(--mu);font-size:11px;text-align:right}'
+      + '.motor-catalog .mc-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:2px 10px}'
+      + '.motor-catalog .mc-card-pair{display:flex;gap:6px;justify-content:space-between;font-size:11.5px;line-height:1.5}'
+      + '.motor-catalog .mc-card-pair span{color:var(--mu)}'
+      + '.motor-catalog .mc-card-pair b{font-weight:600;text-align:right;white-space:nowrap}'
+      + '.motor-catalog .mc-card .mc-actions{margin-top:6px}'
+      + '.motor-catalog .mc-card .mc-actions button{font-size:11px;padding:1px 6px}'
+      + '.motor-catalog .mc-card-note{margin:6px 0 0;color:var(--mu);font-size:11px}';
     document.head.appendChild(style);
   }
 
@@ -425,21 +440,83 @@
       + `<td><span class="mc-actions">${actions.join('') || '—'}</span></td></tr>`;
   }
 
+  /* Вид каталога: таблица для широкой панели, карточки для узкой. Одиннадцать
+   * столбцов в узкой панели не читаются, поэтому карточки включаются сами;
+   * переключатель позволяет выбрать вид вручную. Ширина берётся у самой панели,
+   * а не у окна: при открытом списке расчётов панель вдвое уже окна. */
+  let layout = 'auto';
+  const CARD_WIDTH = 560;
+  function autoCards(){
+    if (typeof document !== 'undefined'){
+      const host = document.getElementById('motorCatalogTable');
+      if (host && host.clientWidth > 0) return host.clientWidth < CARD_WIDTH;
+    }
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(max-width:760px)').matches;
+  }
+  function useCards(){
+    if (layout === 'cards') return true;
+    if (layout === 'table') return false;
+    return autoCards();
+  }
+
+  function cardActions(item){
+    return Object.keys(CALCULATOR_PREFILL)
+      .filter(id => prefillFor(id, item))
+      .map(id => `<button type="button" data-mc-open="${id}" data-mc-model="${esc(item.m)}">${CALCULATOR_LABEL[id]}</button>`)
+      .join('');
+  }
+
+  /* Пары «подпись — значение» в карточке: те же поля, что в таблице, плюс
+   * данные, нужные калькуляторам обмотки. Прочерк означает, что поле в
+   * источнике отсутствует, а не что оно равно нулю. */
+  function cardHtml(item){
+    const pairs = [
+      ['Мощность', item.P ? `${fmt(item.P, 3)} кВт` : '—'],
+      ['Обороты', item.n ? `${fmt(item.n, 0)} об/мин` : '—'],
+      ['Ток', item.I ? `${fmt(item.I, 2)} А` : '—'],
+      ['Напряжение', item.U ? `${fmt(item.U, 0)} В` : '—'],
+      ['Полюса 2p', item.k ? String(item.k) : '—'],
+      ['Пазы Z', item.Z ?? '—'],
+      ['Шаг y', item.y || '—'],
+      ['Витки w', item.w ?? '—'],
+      ['Провод d', item.d ? `${fmt(item.d, 3)} мм` : '—'],
+      ['Жил p', item.p ?? '—'],
+      ['Ветви a', item.a ?? '—'],
+      ['Сердечник L', item.L ? `${fmt(item.L, 0)} мм` : '—']
+    ];
+    const body = pairs.map(([label, value]) =>
+      `<div class="mc-card-pair"><span>${esc(label)}</span><b>${esc(String(value))}</b></div>`).join('');
+    const actions = cardActions(item);
+    return `<article class="mc-card" data-mc-model-card="${esc(item.m)}">`
+      + `<header><b>${esc(item.m)}</b><span>${esc(SERIES_LABEL.get(item.s) || item.s)}</span></header>`
+      + `<div class="mc-card-grid">${body}</div>`
+      + (actions ? `<div class="mc-actions">${actions}</div>` : '<p class="mc-card-note">Обмоточных данных в источнике нет: доступен только паспорт.</p>')
+      + '</article>';
+  }
+
+  function cardsHtml(found, limit){
+    const cards = found.slice(0, limit).map(cardHtml).join('');
+    return `<div class="mc-cards">${cards}</div>`;
+  }
+
   function tableHtml(){
     const filters = readFilters();
     const found = filterItems(filters);
     const limit = 200;
-    const head = '<thead><tr><th>Модель</th><th>Серия</th><th class="mc-num">P, кВт</th><th class="mc-num">n, об/мин</th><th class="mc-num">I, А</th><th class="mc-num">U, В</th><th class="mc-num">Z</th><th>y</th><th class="mc-num">w</th><th class="mc-num">d, мм</th><th>В калькуляторы</th></tr></thead>';
     if (!found.length) return `<p class="th">Ни одного двигателя не найдено. Измените фильтры выше.</p>`;
-    const rows = found.slice(0, limit).map(rowHtml).join('');
     const note = found.length > limit ? `<p class="th">Показаны первые ${limit} из ${found.length}. Уточните фильтр.</p>` : '';
     const speed = num(filters.speed);
     const bySpeed = Number.isFinite(speed) && speed > 0 ? found.filter(item => Number(item.n) > 0).length : 0;
     const speedNote = Number.isFinite(speed) && speed > 0
       ? ` Класс ${fmt(speed, 0)} об/мин: по паспортным оборотам ${bySpeed}, по числу полюсов ${found.length - bySpeed}. Прочерк в столбце n — в источнике обороты не указаны.`
       : '';
-    return `<p class="th">Найдено: ${found.length}. Кнопки передают паспортные данные в калькуляторы обмотчика.${speedNote}</p>${note}`
-      + `<div class="mc-scroll"><table>${head}<tbody>${rows}</tbody></table></div>`;
+    const toggle = `<p class="mc-layout"><button type="button" data-mc-layout="${useCards() ? 'table' : 'cards'}">${useCards() ? 'Показать таблицей' : 'Показать карточками'}</button></p>`;
+    const intro = `<p class="th">Найдено: ${found.length}. Кнопки передают паспортные данные в калькуляторы обмотчика.${speedNote}</p>${note}`;
+    if (useCards()) return `${intro}${toggle}${cardsHtml(found, limit)}`;
+    const head = '<thead><tr><th>Модель</th><th>Серия</th><th class="mc-num">P, кВт</th><th class="mc-num">n, об/мин</th><th class="mc-num">I, А</th><th class="mc-num">U, В</th><th class="mc-num">Z</th><th>y</th><th class="mc-num">w</th><th class="mc-num">d, мм</th><th>В калькуляторы</th></tr></thead>';
+    const rows = found.slice(0, limit).map(rowHtml).join('');
+    return `${intro}${toggle}<div class="mc-scroll"><table>${head}<tbody>${rows}</tbody></table></div>`;
   }
 
   function renderTable(){
@@ -512,7 +589,15 @@
     if (listening || typeof document === 'undefined' || !document.addEventListener) return;
     listening = true;
     document.addEventListener('click', event => {
-      const button = event.target && event.target.closest ? event.target.closest('[data-mc-open]') : null;
+      if (!event.target || !event.target.closest) return;
+      const layoutButton = event.target.closest('[data-mc-layout]');
+      if (layoutButton){
+        event.preventDefault();
+        layout = layoutButton.getAttribute('data-mc-layout') === 'cards' ? 'cards' : 'table';
+        renderTable();
+        return;
+      }
+      const button = event.target.closest('[data-mc-open]');
       if (!button) return;
       event.preventDefault();
       openFromCatalog(button);
@@ -529,6 +614,17 @@
       if (!target.matches('#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="speed"]')) return;
       renderTable();
     });
+    /* Автоматический вид зависит от ширины панели: при изменении размера окна
+     * или повороте экрана панель перерисовывается. Перерисовка отложена, иначе
+     * 200 карточек собирались бы на каждый пиксель перетаскивания. */
+    if (typeof window !== 'undefined' && window.addEventListener){
+      let pending = 0;
+      window.addEventListener('resize', () => {
+        if (layout !== 'auto' || !document.getElementById('motorCatalogPanel')) return;
+        clearTimeout(pending);
+        pending = setTimeout(renderTable, 150);
+      });
+    }
   }
 
   /* ---------------- Регистрация инструментов ------------------------------- */

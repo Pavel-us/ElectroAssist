@@ -279,6 +279,24 @@ for (const id of WINDING_IDS.filter(x => x !== 'motor_catalog')) {
   assert.ok(source.includes('background:var(--sf,#fff)'), 'закреплённые ячейки используют фон панели, а не страницы');
 }
 
+/* ---------------- Карточный вид для узкой панели ---------------- */
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor-catalog.js'), 'utf8');
+  assert.ok(source.includes('function cardHtml(item)'), 'карточка двигателя собирается отдельной функцией');
+  assert.ok(source.includes('function autoCards()') && source.includes('const CARD_WIDTH = 560'),
+    'карточки включаются по фактической ширине панели, а не окна');
+  assert.ok(source.includes('let layout = \'auto\''), 'по умолчанию вид выбирается по ширине панели');
+  assert.ok(source.includes("data-mc-layout="), 'есть переключатель «таблица / карточки»');
+  assert.ok(source.includes('data-mc-model-card='), 'карточка несёт модель, как и строка таблицы');
+  assert.ok(source.includes('data-mc-open="${id}"'), 'кнопки калькуляторов работают и в карточке');
+  /* Карточка показывает те же десять полей, что и таблица, плюс паспортные
+   * подробности, которые в таблицу не помещаются. */
+  for (const label of ['Мощность', 'Обороты', 'Ток', 'Напряжение', 'Пазы Z', 'Шаг y', 'Витки w', 'Провод d'])
+    assert.ok(source.includes(`['${label}'`), `карточка показывает поле «${label}»`);
+}
+
 /* ---------------- Научная запись каталога в журнал ---------------- */
 {
   const fs = require('node:fs');
