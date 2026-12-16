@@ -484,10 +484,6 @@
     return autoCards();
   }
 
-  function cardActions(item){
-    return actionsHtml(item);
-  }
-
   /* Пары «подпись — значение» в карточке: те же поля, что в таблице, плюс
    * данные, нужные калькуляторам обмотки. Прочерк означает, что поле в
    * источнике отсутствует, а не что оно равно нулю. */
@@ -508,7 +504,7 @@
     ];
     const body = pairs.map(([label, value]) =>
       `<div class="mc-card-pair"><span>${esc(label)}</span><b>${esc(String(value))}</b></div>`).join('');
-    const actions = cardActions(item);
+    const actions = actionsHtml(item);
     return `<article class="mc-card" data-mc-model-card="${esc(item.m)}">`
       + `<header><b>${esc(item.m)}</b><span>${esc(SERIES_LABEL.get(item.s) || item.s)}</span></header>`
       + `<div class="mc-card-grid">${body}</div>`
