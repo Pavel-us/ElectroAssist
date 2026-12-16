@@ -31,6 +31,18 @@ REQUIRED_SECTIONS = [
 ]
 ALLOWED_INSULATION = {"pvc", "xlpe", "epr", "rubber", "paper", "silicone", "ptfe", "fep", "pfa", "mi", "none"}
 ALLOWED_METHODS = {"air", "ground", "pipe", "water", "tray", "conduit", "buried", "duct"}
+# Словарь статусов источника. Значение описывает, как источник использован,
+# а не степень доверия: за доверие отвечает provenance[*].status.
+SOURCE_STATUSES = {
+    "used": "значения перенесены в каталог",
+    "used_for_scope_or_classification": "область применения / классификация",
+    "used_for_scope_and_edition_status": "область применения и статус редакции",
+    "used_for_family_coverage": "покрытие семейств",
+    "transcribed": "перенесено вручную",
+    "referenced": "упомянут, значения не переносились",
+    "planned": "запланирован, значения не переносились",
+    "unused": "не использован",
+}
 
 results: list[dict] = []
 
@@ -72,6 +84,19 @@ def main() -> int:
     missing = [k for k in REQUIRED_SECTIONS if k not in db]
     check("S02", "PASS" if not missing else "FAIL",
           "обязательные разделы присутствуют" if not missing else f"нет разделов: {missing}")
+
+    v_block = db.get("validation") or {}
+    actual_counts = {
+        "family_count": len(families),
+        "family_profile_count": len(profiles),
+        "source_count": len(sources),
+        "standard_count": len(db.get("standards_catalog", [])),
+    }
+    mismatched = {k: (v_block.get(k), n) for k, n in actual_counts.items() if v_block.get(k) != n}
+    check("S03", "WARN" if not v_block else "FAIL" if mismatched else "PASS",
+          "db.validation отсутствует" if not v_block else
+          "счётчики db.validation совпадают с массивами" if not mismatched else
+          f"счётчики db.validation устарели (в блоке / фактически): {mismatched}")
 
     # ---------- I: идентификаторы и ссылки ----------
     def dup_ids(rows, key):
@@ -255,11 +280,22 @@ def main() -> int:
           f"источников задействовано в provenance: {len(used_sources)}/{len(sources)}; "
           f"без source_class/source_kind: {sum(1 for s in sources if 'source_class' not in s)}")
     statuses = collections.Counter(s.get("status") for s in sources)
-    kinds = collections.Counter(s.get("source_kind") for s in sources)
-    check("V03", "WARN" if len(statuses) > 4 or len(kinds) > 5 else "PASS",
-          f"значений source.status: {len(statuses)}, source_kind: {len(kinds)} (нужны контролируемые словари)")
-    check("V04", "WARN" if db.get("validation", {}).get("errors") == [] and stubs else "PASS",
-          "встроенный validation проверяет только семейства/профили/источники и не проверяет изделия, типоразмеры и токовые таблицы")
+    unknown_status = sorted({str(k) for k in statuses if k and k not in SOURCE_STATUSES})
+    empty_status = statuses.get(None, 0) + statuses.get("", 0)
+    check("V03", "FAIL" if unknown_status or empty_status else "PASS",
+          f"статусы источников: {len(statuses)} из словаря ({len(SOURCE_STATUSES)} значений); "
+          f"неизвестные: {unknown_status or 'нет'}; пустые: {empty_status}")
+    verdict_fields = [k for k in ("status", "errors", "warnings") if k in v_block]
+    check("V04", "WARN" if verdict_fields else "PASS",
+          "db.validation не содержит собственного вердикта" if not verdict_fields else
+          f"db.validation содержит устаревший вердикт: {verdict_fields} (вердикт даёт этот скрипт)")
+    stds = db.get("standards_catalog", [])
+    std_statuses = collections.Counter(s.get("verification_status") for s in stds)
+    empty_std = sum(1 for s in stds if not s.get("verification_status"))
+    no_src_std = [s.get("standard_id") for s in stds if not s.get("source_id")]
+    check("V05", "FAIL" if empty_std else "WARN" if no_src_std else "PASS",
+          f"стандартов: {len(stds)}, статусов проверки: {len(std_statuses)}; без статуса: {empty_std}; "
+          f"без source_id: {len(no_src_std)}" + (f" ({no_src_std})" if no_src_std else ""))
 
     # ---------- вывод ----------
     counts = collections.Counter(r["status"] for r in results)

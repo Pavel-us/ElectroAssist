@@ -1,8 +1,24 @@
+/** finalize_db.mjs — последний шаг перед сборкой: нормализация базы.
+ *
+ *   node catalog_build/finalize_db.mjs db/cable_db.json [output.json]
+ *
+ * Шаги (идемпотентны, повторный запуск ничего не меняет):
+ *   1. дедупликация variant_id и product_tags;
+ *   2. дозаполнение sheath_material у КГ1К;
+ *   3. назначение ampacity_table_id по материалу/классу напряжения (только null);
+ *   4. чистка висячих ссылок provenance;
+ *   5. пересчёт счётчиков db.validation по фактическим массивам.
+ *
+ * Порядок конвейера:
+ *   db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py
+ * Слои enrich_v3…v8 — история наполнения. Повторный прогон на готовой базе
+ * меняет данные, поэтому в конвейер они не входят (см. data/cable/README.md).
+ */
 import fs from 'node:fs';
 
-const [inFile, outFile = 'cables_ready.json'] = process.argv.slice(2);
+const [inFile, outFile = inFile] = process.argv.slice(2);
 if (!inFile) {
-  console.error('Использование: node fix_final.mjs <input.json> [output.json]');
+  console.error('Использование: node finalize_db.mjs <input.json> [output.json]');
   process.exit(1);
 }
 
@@ -79,7 +95,18 @@ db.provenance = db.provenance.filter((pr) => {
 });
 const provRemoved = provBefore - db.provenance.length;
 
-fs.writeFileSync(outFile, JSON.stringify(db, null, 1), 'utf8');
+// 6. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
+//    validate_cable_db.py; самооценка «passed_with_documented_coverage_limits»
+//    из базы убрана: она разошлась с фактическими массивами.
+db.validation = {
+  family_count: (db.cable_families || []).length,
+  family_profile_count: (db.family_profiles || []).length,
+  source_count: (db.sources || []).length,
+  standard_count: (db.standards_catalog || []).length,
+  note: 'Счётчики пересчитаны finalize_db.mjs по фактическим массивам; вердикт даёт validate_cable_db.py.',
+};
+
+fs.writeFileSync(outFile, `${JSON.stringify(db, null, 1)}\n`, 'utf8');
 console.log(`Сохранено в ${outFile}`);
 console.log(`- Удалено дублей variants: ${dupVariants}`);
 console.log(`- Удалено дублей product_tags: ${dupTags}`);

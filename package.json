@@ -18,11 +18,13 @@
     "diagnostics-coverage": "node scripts/diagnostics-coverage.js && node scripts/diagnostics-random-check.js",
     "tz:matrix": "node scripts/tz-compliance-matrix.js",
     "tz:requirements": "node scripts/tz/build-tz-requirements.js",
+    "cable:finalize": "node data/cable/catalog_build/finalize_db.mjs data/cable/db/cable_db.json",
     "cable:build": "python3 data/cable/catalog_build/build_v2.py data/cable/db/cable_db.json data/cable/cable_catalog_v2",
     "cable:app": "python3 data/cable/catalog_build/emit_app_modules.py data/cable/cable_catalog_v2 src",
     "cable:xlsx": "python3 data/cable/catalog_build/export_xlsx.py data/cable/cable_catalog_v2 data/cable/cable_catalog_v2.xlsx",
     "cable:validate": "python3 data/cable/validate_cable_db.py data/cable/db/cable_db.json && python3 data/cable/validate_catalog_v2.py data/cable/cable_catalog_v2",
-    "cable:test": "node tests/cable-catalog.test.js"
+    "cable:test": "node tests/cable-catalog.test.js",
+    "cable:rebuild": "npm run cable:finalize && npm run cable:build && npm run cable:app"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

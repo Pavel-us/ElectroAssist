@@ -369,6 +369,7 @@ def main():
     family_of = {p["product_id"]: p["family_id"] for p in catalog["products"]}
 
     log = []
+    existing_log = list(db.get("enrichment_log") or [])
     added_sources = 0
     added_standards = 0
     added_prov = 0
@@ -520,8 +521,13 @@ def main():
             })
 
     # --- служебное ---
+    # Журнал дополняется, а не перезаписывается: иначе повторный прогон теряет
+    # записи остальных слоёв (в поставке было 621 → 168). Дубликаты не добавляем.
     if log:
-        db["enrichment_log"] = log
+        known = {json.dumps(e, sort_keys=True, ensure_ascii=False) for e in existing_log}
+        db["enrichment_log"] = existing_log + [
+            e for e in log if json.dumps(e, sort_keys=True, ensure_ascii=False) not in known
+        ]
     db["updated_at"] = CHECKED_AT
     used_ids = {r["source_id"] for r in db["provenance"]}
     for s in db["sources"]:

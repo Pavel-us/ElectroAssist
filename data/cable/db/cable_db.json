@@ -633336,13 +633336,11 @@
   }
  ],
  "validation": {
-  "status": "passed_with_documented_coverage_limits",
-  "errors": [],
-  "warnings": [],
   "family_count": 114,
   "family_profile_count": 114,
-  "source_count": 75,
-  "standard_count": 53
+  "source_count": 91,
+  "standard_count": 82,
+  "note": "Счётчики пересчитаны finalize_db.mjs по фактическим массивам; вердикт даёт validate_cable_db.py."
  },
  "enrichment_log": [
   {
