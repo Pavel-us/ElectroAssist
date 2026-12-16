@@ -180,8 +180,45 @@ assert.deepEqual(catalog.tools.slice().sort(), WINDING_IDS.slice().sort(), 'мо
   assert.equal(catalog.filterItems({ query: 'АИР80В4' }).length, 1, 'поиск по точному написанию модели');
   assert.equal(catalog.filterItems({ query: 'нет такой модели' }).length, 0, 'заведомо отсутствующая модель не находится');
 
+  /* Класс скорости: отбор по паспортным оборотам с допуском на скольжение,
+   * а при их отсутствии — по числу полюсов. */
+  const SPEED_CLASSES = [3000, 1500, 1000, 750, 600, 500];
+  const covered = new Set();
+  for (const sync of SPEED_CLASSES){
+    const found = catalog.filterItems({ speed: String(sync) });
+    assert.ok(found.length > 0, `класс ${sync} об/мин находит двигатели`);
+    for (const item of found){
+      covered.add(item.m);
+      const speed = Number(item.n);
+      const syncFromPoles = item.k ? 6000 / Number(item.k) : null;
+      const value = Number.isFinite(speed) && speed > 0 ? speed : syncFromPoles;
+      assert.ok(value !== null, `${item.m}: в классе ${sync} есть либо обороты, либо 2p`);
+      assert.ok(Math.abs(value - sync) / sync <= 0.10, `${item.m}: ${value} об/мин не относится к классу ${sync}`);
+    }
+  }
+  assert.ok(covered.size >= 700, `классы скорости покрывают каталог, получено ${covered.size} из ${data.items.length}`);
+  /* Строки без оборотов отбираются по числу полюсов, а не теряются. */
+  const noSpeed4 = data.items.filter(item => !(Number(item.n) > 0) && item.k === 4);
+  assert.ok(noSpeed4.length > 50, 'в каталоге есть записи 2p=4 без паспортных оборотов');
+  const class1500 = catalog.filterItems({ speed: '1500' });
+  for (const item of noSpeed4) assert.ok(class1500.includes(item), `${item.m}: запись без n попадает в класс 1500 по 2p=4`);
+  /* Обороты важнее полюсов: двухскоростные 6/18 относятся к классу 1000, а не 250. */
+  const twoSpeed = data.items.find(item => /6\/18/.test(item.m) && item.n);
+  assert.ok(twoSpeed, 'двухскоростная запись 6/18 присутствует');
+  assert.ok(catalog.filterItems({ speed: '1000' }).includes(twoSpeed), `${twoSpeed.m}: класс определяется оборотами, а не наибольшим 2p`);
+  assert.equal(catalog.filterItems({ speed: '250' }).includes(twoSpeed), false, `${twoSpeed.m}: в класс 250 по ошибочному 2p не попадает`);
+  assert.equal(catalog.filterItems({ speed: '' }).length, 754, 'пустой класс не ограничивает выборку');
+  assert.equal(catalog.filterItems({ speed: 'abc' }).length, 0, 'недопустимый класс не показывает весь каталог');
+
   const tool = get('motor_catalog');
   assert.equal(value(tool.fn(vals(tool, {})), 0), 754, 'каталог сообщает полное число записей');
+  const speedField = tool.f.find(([key]) => key === 'speed');
+  assert.ok(speedField, 'в карточке каталога есть класс скорости');
+  assert.deepEqual(speedField[4].map(option => option[0]), ['', '3000', '1500', '1000', '750', '600', '500'], 'список классов скорости полный');
+  assert.equal(value(tool.fn(vals(tool, { speed: '1500' })), 1), 234, 'класс 1500 отбирает 234 двигателя');
+  assert.equal(value(tool.fn(vals(tool, { speed: '750' })), 1), 98, 'класс 750 отбирает 98 двигателей');
+  const split = tool.fn(vals(tool, { speed: '1500' })).find(row => /Отобрано по оборотам/.test(row[0]));
+  assert.ok(split && /^\d+ \/ \d+$/.test(String(split[1])), 'результат показывает, сколько строк отобрано по оборотам и сколько по полюсам');
   assert.equal(value(tool.fn(vals(tool, { query: 'АИР80В4' })), 1), 1, 'каталог находит одну модель по запросу');
   const none = tool.fn(vals(tool, { query: 'нет такой модели' }));
   assert.equal(text(none, 2), 'Ничего не найдено', 'отсутствие совпадений явно сообщается');

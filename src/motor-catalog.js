@@ -279,16 +279,40 @@
 
   const SERIES_LABEL = new Map(SERIES.map(item => [item.id, item.label]));
 
+  /* Классы скорости заданы синхронной частотой вращения. Допуск ±10 %
+   * покрывает номинальное скольжение: для класса 1500 это 1400…1480 об/мин,
+   * для класса 750 — 700…735. */
+  const SPEED_TOLERANCE = 0.10;
+  const nearSpeed = (value, sync) => Number.isFinite(value) && value > 0
+    && Math.abs(value - sync) / sync <= SPEED_TOLERANCE;
+  /* Класс определяется паспортными оборотами, а если их нет — числом полюсов.
+   * Обороты важнее полюсов: у двухскоростных двигателей (6/18) записанные
+   * обороты относятся к одной из скоростей, а не к наибольшему 2p. */
+  function speedMatches(item, sync){
+    const speed = Number(item.n);
+    if (Number.isFinite(speed) && speed > 0) return nearSpeed(speed, sync);
+    if (item.k) return nearSpeed(6000 / Number(item.k), sync);
+    return false;
+  }
+  const hasSpeed = item => Number(item.n) > 0 || Boolean(item.k);
+
   function filterItems(filters){
     const query = fold(filters.query);
     const series = String(filters.series || '');
     const poles = String(filters.poles || '');
+    const speedRaw = String(filters.speed ?? '').trim();
+    const speed = num(speedRaw);
+    const useSpeed = speedRaw !== '' && Number.isFinite(speed) && speed > 0;
+    /* Непустое, но недопустимое значение класса не должно молча показывать
+     * весь каталог: возвращаем пустую выборку, как и для неизвестных полюсов. */
+    if (speedRaw !== '' && !useSpeed) return [];
     const pmin = num(filters.Pmin), pmax = num(filters.Pmax);
     const hasMin = Number.isFinite(pmin) && pmin > 0;
     const hasMax = Number.isFinite(pmax) && pmax > 0;
     return ITEMS.filter(item => {
       if (series && item.s !== series) return false;
       if (poles && String(item.k) !== poles) return false;
+      if (useSpeed && !speedMatches(item, speed)) return false;
       if (hasMin && !(Number(item.P) >= pmin)) return false;
       if (hasMax && !(Number(item.P) <= pmax)) return false;
       if (query && !fold(item.m).includes(query)) return false;
@@ -297,10 +321,14 @@
   }
 
   function catalogSummary(v){
+    const speedRaw = String(v.speed ?? '').trim();
+    if (speedRaw !== '' && !(num(speedRaw) > 0)) return error('Класс скорости выбирается из списка: 3000, 1500, 1000, 750, 600 или 500 об/мин.');
     const pmin = num(v.Pmin), pmax = num(v.Pmax);
     if (Number.isFinite(pmin) && pmin < 0) return error('Нижняя граница мощности не может быть отрицательной.');
     if (Number.isFinite(pmax) && pmax < 0) return error('Верхняя граница мощности не может быть отрицательной.');
     if (Number.isFinite(pmin) && Number.isFinite(pmax) && pmax > 0 && pmin > pmax) return error('Верхняя граница мощности меньше нижней.');
+    const speed = num(v.speed);
+    const useSpeed = Number.isFinite(speed) && speed > 0;
     const found = filterItems(v);
     const rows = [
       ['Двигателей в каталоге', ITEMS.length, 'шт'],
@@ -308,13 +336,20 @@
     ];
     if (!found.length){
       rows.push(['Статус поиска', 'Ничего не найдено', '', 'warn']);
-      rows.push(['Что изменить', 'Серия, число полюсов или диапазон мощности не дали совпадений.', '']);
+      rows.push(['Что изменить', 'Серия, число полюсов, класс скорости или диапазон мощности не дали совпадений.', '']);
       return rows;
     }
     const powers = found.map(item => Number(item.P)).filter(Number.isFinite);
     if (powers.length) rows.push(['Диапазон мощности в выборке', `${fmt(Math.min(...powers), 3)}…${fmt(Math.max(...powers), 3)} кВт`, '']);
     const seriesIn = [...new Set(found.map(item => item.s))];
     rows.push(['Серии в выборке', seriesIn.map(id => SERIES_LABEL.get(id) || id).join(', '), '']);
+    if (useSpeed){
+      const bySpeed = found.filter(item => Number(item.n) > 0).length;
+      rows.push(['Класс скорости', `около ${fmt(speed, 0)} об/мин (допуск ±10 %)`, '']);
+      rows.push(['Отобрано по оборотам / по числу полюсов', `${bySpeed} / ${found.length - bySpeed}`, '']);
+      const noSpeed = found.length - found.filter(hasSpeed).length;
+      if (noSpeed) rows.push(['Строки без оборотов и полюсов', `${noSpeed}: в выборку не попали — у них нет ни n, ни 2p`, '', 'warn']);
+    }
     for (const item of found.slice(0, 25)){
       const parts = [`${fmt(item.P, 3)} кВт`];
       if (item.n) parts.push(`${fmt(item.n, 0)} об/мин`);
@@ -354,7 +389,7 @@
       const field = document.querySelector('#panel [data-k="' + key + '"]');
       return field ? field.value : '';
     };
-    return {query: read('query'), series: read('series'), poles: read('poles'), Pmin: read('Pmin'), Pmax: read('Pmax')};
+    return {query: read('query'), series: read('series'), poles: read('poles'), speed: read('speed'), Pmin: read('Pmin'), Pmax: read('Pmax')};
   }
 
   function esc(value){
@@ -386,7 +421,12 @@
     if (!found.length) return `<p class="th">Ни одного двигателя не найдено. Измените фильтры выше.</p>`;
     const rows = found.slice(0, limit).map(rowHtml).join('');
     const note = found.length > limit ? `<p class="th">Показаны первые ${limit} из ${found.length}. Уточните фильтр.</p>` : '';
-    return `<p class="th">Найдено: ${found.length}. Кнопки передают паспортные данные в калькуляторы обмотчика.</p>${note}`
+    const speed = num(filters.speed);
+    const bySpeed = Number.isFinite(speed) && speed > 0 ? found.filter(item => Number(item.n) > 0).length : 0;
+    const speedNote = Number.isFinite(speed) && speed > 0
+      ? ` Класс ${fmt(speed, 0)} об/мин: по паспортным оборотам ${bySpeed}, по числу полюсов ${found.length - bySpeed}. Прочерк в столбце n — в источнике обороты не указаны.`
+      : '';
+    return `<p class="th">Найдено: ${found.length}. Кнопки передают паспортные данные в калькуляторы обмотчика.${speedNote}</p>${note}`
       + `<div class="mc-scroll"><table>${head}<tbody>${rows}</tbody></table></div>`;
   }
 
@@ -400,7 +440,7 @@
   function panelHtml(){
     return `<section class="motor-catalog" id="motorCatalogPanel">`
       + '<h3>Каталог двигателей: паспорт и обмотка</h3>'
-      + '<p class="th">Единый реестр паспортных и обмоточных данных. Фильтры задаются полями расчёта; таблица показывает найденные двигатели и передаёт параметры в калькуляторы.</p>'
+      + '<p class="th">Единый реестр паспортных и обмоточных данных. Фильтры задаются полями расчёта; таблица показывает найденные двигатели и передаёт параметры в калькуляторы. Класс скорости отбирает по паспортным оборотам, а при их отсутствии — по числу полюсов.</p>'
       + '<div id="motorCatalogTable"></div>'
       + '</section>';
   }
@@ -465,7 +505,7 @@
       event.preventDefault();
       openFromCatalog(button);
     });
-    const filterSelector = '#panel [data-k="query"],#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="Pmin"],#panel [data-k="Pmax"]';
+    const filterSelector = '#panel [data-k="query"],#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="speed"],#panel [data-k="Pmin"],#panel [data-k="Pmax"]';
     document.addEventListener('input', event => {
       const target = event.target;
       if (!target || !target.matches || !target.matches(filterSelector)) return;
@@ -474,7 +514,7 @@
     document.addEventListener('change', event => {
       const target = event.target;
       if (!target || !target.matches) return;
-      if (!target.matches('#panel [data-k="series"],#panel [data-k="poles"]')) return;
+      if (!target.matches('#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="speed"]')) return;
       renderTable();
     });
   }
@@ -482,6 +522,16 @@
   /* ---------------- Регистрация инструментов ------------------------------- */
   const SERIES_OPTIONS = [['', 'Все серии']].concat(SERIES.map(item => [item.id, item.label]));
   const POLE_OPTIONS = [['', 'Любое число полюсов']].concat([2, 4, 6, 8, 10, 12].map(p => [String(p), String(p)]));
+  /* Классы скорости: синхронная частота вращения при 50 Гц. Двухскоростные
+   * двигатели попадают в класс той скорости, к которой относятся их обороты. */
+  const SPEED_OPTIONS = [['', 'Любой класс скорости']].concat([
+    [3000, 'около 3000 об/мин (2p = 2)'],
+    [1500, 'около 1500 об/мин (2p = 4)'],
+    [1000, 'около 1000 об/мин (2p = 6)'],
+    [750, 'около 750 об/мин (2p = 8)'],
+    [600, 'около 600 об/мин (2p = 10)'],
+    [500, 'около 500 об/мин (2p = 12)']
+  ].map(([value, label]) => [String(value), label]));
   const CONNECTION_OPTIONS = [['Y', 'Y — звезда (U_ф = U_л/√3)'], ['D', 'Δ — треугольник (U_ф = U_л)']];
   const POLE_CHOICES = [2, 4, 6, 8, 10, 12, 16, 24].map(p => [String(p), String(p)]);
 
@@ -496,6 +546,7 @@
         ['query', 'Поиск по модели', '', '', 't'],
         ['series', 'Серия двигателя', '', '', SERIES_OPTIONS],
         ['poles', 'Число полюсов 2p', '', '', POLE_OPTIONS],
+        ['speed', 'Класс скорости', '', '', SPEED_OPTIONS],
         ['Pmin', 'Мощность от, кВт', 0, 'кВт'],
         ['Pmax', 'Мощность до, кВт (0 — без ограничения)', 0, 'кВт']
       ],
