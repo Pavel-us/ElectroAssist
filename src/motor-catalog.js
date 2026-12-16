@@ -788,7 +788,11 @@
 
   /* ---------------- Регистрация инструментов ------------------------------- */
   const SERIES_OPTIONS = [['', 'Все серии']].concat(SERIES.map(item => [item.id, item.label]));
-  const POLE_OPTIONS = [['', 'Любое число полюсов']].concat([2, 4, 6, 8, 10, 12].map(p => [String(p), String(p)]));
+  /* Число полюсов от 2 до 24: в каталоге встречаются 14, 18, 20 и 22 (лифтовые,
+   * двухскоростные, АОЛ2/АО2), поэтому список фильтра и списки в калькуляторах
+   * должны совпадать с тем, что реально приходит из каталога. */
+  const POLE_VALUES = Array.from({length: 12}, (unused, index) => 2 * (index + 1));
+  const POLE_OPTIONS = [['', 'Любое число полюсов']].concat(POLE_VALUES.map(p => [String(p), String(p)]));
   /* Классы скорости: синхронная частота вращения при 50 Гц. Двухскоростные
    * двигатели попадают в класс той скорости, к которой относятся их обороты. */
   const SPEED_OPTIONS = [['', 'Любой класс скорости']].concat([
@@ -800,7 +804,7 @@
     [500, 'около 500 об/мин (2p = 12)']
   ].map(([value, label]) => [String(value), label]));
   const CONNECTION_OPTIONS = [['Y', 'Y — звезда (U_ф = U_л/√3)'], ['D', 'Δ — треугольник (U_ф = U_л)']];
-  const POLE_CHOICES = [2, 4, 6, 8, 10, 12, 16, 24].map(p => [String(p), String(p)]);
+  const POLE_CHOICES = POLE_VALUES.map(p => [String(p), String(p)]);
 
   const TOOLS = [
     {

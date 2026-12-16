@@ -228,6 +228,51 @@ assert.deepEqual(catalog.tools.slice().sort(), WINDING_IDS.slice().sort(), 'мо
   assert.equal(tool.fn(vals(tool, { series: '__INVALID_ENUM_VALUE__' }))[0][3], 'bad', 'неизвестная серия отклонена');
 }
 
+/* ---------------- Фильтр по числу полюсов ---------------- */
+{
+  const tool = get('motor_catalog');
+  const field = tool.f.find(([key]) => key === 'poles');
+  assert.ok(field, 'в карточке каталога есть фильтр по числу полюсов');
+  /* Список должен покрывать все значения, которые встречаются в каталоге,
+   * иначе часть строк нельзя отобрать фильтром. */
+  const present = [...new Set(data.items.map(item => item.k).filter(k => k !== null && k !== undefined))]
+    .map(Number).sort((a, b) => a - b);
+  const options = field[4].map(option => option[0]).filter(Boolean).map(Number);
+  assert.deepEqual(options, present, 'список полюсов совпадает со значениями в каталоге');
+  assert.equal(options[0], 2, 'список начинается с 2p = 2');
+  assert.equal(options[options.length - 1], 24, 'список доходит до 2p = 24');
+
+  /* Каждая запись с числом полюсов отбирается своим значением фильтра. */
+  let sum = 0;
+  for (const poles of present){
+    const found = catalog.filterItems({ poles: String(poles) });
+    const expected = data.items.filter(item => Number(item.k) === poles).length;
+    assert.equal(found.length, expected, `2p = ${poles}: найдено ${found.length} из ${expected}`);
+    sum += found.length;
+  }
+  const withPoles = data.items.filter(item => item.k !== null && item.k !== undefined).length;
+  assert.equal(sum, withPoles, 'сумма по всем полюсам равна числу записей с числом полюсов');
+  assert.equal(catalog.filterItems({ poles: '' }).length, 754, 'пустой фильтр не ограничивает выборку');
+  assert.equal(catalog.filterItems({ poles: '15' }).length, 0, 'несуществующее число полюсов ничего не находит');
+
+  /* Калькуляторы принимают те же значения: иначе паспортное 2p из каталога
+   * молча подменялось бы первым пунктом списка. */
+  for (const id of ['winding_recalc_poles', 'winding_pitch_layout', 'winding_from_stator_geometry']){
+    const calc = get(id);
+    for (const [key] of calc.f.filter(field => ['p', 'p1', 'p2'].includes(field[0]))){
+      const list = calc.f.find(field => field[0] === key)[4].map(option => option[0]).map(Number);
+      assert.deepEqual(list, present, `${id}: список 2p в поле «${key}» совпадает с каталогом`);
+    }
+  }
+  const pitch = get('winding_pitch_layout');
+  const twoPole14 = data.items.find(item => Number(item.k) === 14 && item.Z);
+  assert.ok(twoPole14, 'в каталоге есть запись с 2p = 14');
+  const rows = pitch.fn(vals(pitch, { model: twoPole14.m, Z: twoPole14.Z, p: '14', layers: '2' }));
+  assert.equal(rows[0][3], undefined, `${twoPole14.m}: расчёт с 2p = 14 проходит без ошибки`);
+  close(value(rows, 0), twoPole14.Z / (3 * 14), 0.01, `${twoPole14.m}: q посчитан по 14 полюсам, а не по подставленным 4`);
+  close(value(rows, 1), twoPole14.Z / 14, 0.01, `${twoPole14.m}: диаметральный шаг посчитан по 14 полюсам`);
+}
+
 /* ---------------- Общая устойчивость ввода ---------------- */
 for (const id of WINDING_IDS) {
   const tool = get(id);
