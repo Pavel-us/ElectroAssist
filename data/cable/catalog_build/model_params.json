@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "version": "1.2.0",
+    "purpose": "Параметры расчётной модели кабеля. Значения не привязаны к изготовителю: это либо физические константы материалов, либо табличные нормы конструкции (толщина изоляции), либо типовые правила прокладки. Все числа редактируемы; после правки пересобрать каталог.",
+    "status": "engineering_defaults",
+    "verify": "Таблицы толщины изоляции и температурные пределы соответствуют типовым нормам МЭК 60502-1/-2 и ГОСТ 31996/22483; перед нормативным применением сверить с действующей редакцией.",
+    "notes_v1_1": "Добавлены lshz (безгалогенная композиция), таблица толщины оболочки и коэффициенты укладки жил для оценки OD.",
+    "notes_v1_2": "Добавлены биметалл (alpha 0,0040 1/К — инженерное допущение, R20 берётся из источника), изоляции pp (ε=2,2) и ptfe (ε=2,1) по спецификации заказчика; модель использует объявленные толщину изоляции, диаметр жилы и R20, если они есть в источнике."
+  },
+  "frequency_hz": 50,
+  "constants": {
+    "eps0_f_per_m": 8.854187817e-12,
+    "mu0_h_per_m": 1.2566370614e-06,
+    "rho20_ohm_mm2_per_m": {
+      "cu": 0.017241,
+      "al": 0.028264
+    },
+    "alpha_per_k": {
+      "cu": 0.00393,
+      "al": 0.00403,
+      "bimetal": 0.004
+    },
+    "k_fill_by_class": {
+      "1": 1.0,
+      "2": 0.78,
+      "5": 0.72,
+      "6": 0.72
+    },
+    "default_class_by_family_prefix": {
+      "sp_": "5",
+      "pwr_": "2",
+      "ctl_": "2",
+      "opt_": null
+    },
+    "default_conductor_material": "cu",
+    "default_insulation": "pvc"
+  },
+  "dielectric": {
+    "pvc": {
+      "eps_r": 3.5,
+      "range": [
+        3.0,
+        4.0
+      ],
+      "note": "ПВХ пластикат"
+    },
+    "xlpe": {
+      "eps_r": 2.3,
+      "range": [
+        2.2,
+        2.4
+      ],
+      "note": "сшитый полиэтилен"
+    },
+    "pe": {
+      "eps_r": 2.3,
+      "range": [
+        2.2,
+        2.4
+      ],
+      "note": "полиэтилен"
+    },
+    "epr": {
+      "eps_r": 2.6,
+      "range": [
+        2.4,
+        3.0
+      ],
+      "note": "этилен-пропиленовая резина"
+    },
+    "rubber": {
+      "eps_r": 4.0,
+      "range": [
+        3.5,
+        4.5
+      ],
+      "note": "резиновая изоляция"
+    },
+    "silicone": {
+      "eps_r": 3.0,
+      "range": [
+        2.8,
+        3.3
+      ],
+      "note": "кремнийорганическая резина"
+    },
+    "paper": {
+      "eps_r": 3.5,
+      "range": [
+        3.2,
+        3.8
+      ],
+      "note": "пропитанная бумажная изоляция"
+    },
+    "lshz": {
+      "eps_r": 2.4,
+      "range": [
+        2.2,
+        2.7
+      ],
+      "note": "безгалогенная полимерная композиция (полиолефиновая); принято по аналогии с PE"
+    },
+    "pp": {
+      "eps_r": 2.2,
+      "range": [
+        2.2,
+        2.4
+      ],
+      "note": "полипропиленовая (сополимер) изоляция; ε по спецификации заказчика"
+    },
+    "ptfe": {
+      "eps_r": 2.1,
+      "range": [
+        2.0,
+        2.2
+      ],
+      "note": "фторполимер (Ф-4МБ/FEP/PFA); ε по спецификации заказчика"
+    },
+    "tpe": {
+      "eps_r": 3.0,
+      "range": [
+        2.7,
+        3.4
+      ],
+      "note": "термоэластопласт (ТЭП)"
+    }
+  },
+  "insulation_thickness_mm": {
+    "lv": [
+      [
+        16,
+        0.7
+      ],
+      [
+        35,
+        0.9
+      ],
+      [
+        70,
+        1.0
+      ],
+      [
+        120,
+        1.1
+      ],
+      [
+        150,
+        1.4
+      ],
+      [
+        185,
+        1.6
+      ],
+      [
+        240,
+        1.7
+      ],
+      [
+        300,
+        1.8
+      ],
+      [
+        400,
+        2.0
+      ],
+      [
+        500,
+        2.2
+      ],
+      [
+        630,
+        2.4
+      ],
+      [
+        99999,
+        2.6
+      ]
+    ],
+    "mv_xlpe_6_10": [
+      [
+        99999,
+        3.4
+      ]
+    ],
+    "mv_xlpe_12_20": [
+      [
+        99999,
+        5.5
+      ]
+    ],
+    "mv_paper": [
+      [
+        99999,
+        4.5
+      ]
+    ],
+    "hv_xlpe": [
+      [
+        99999,
+        16.0
+      ]
+    ],
+    "note": "Номинальная толщина изоляции, мм; порог — «сечение не более». 6/10 кВ: 3.4; 12/20 кВ: 5.5; 64/110 кВ: 16; бумага 6–10 кВ: 4.5."
+  },
+  "screens_mm": {
+    "mv_conductor_screen": 0.8,
+    "mv_insulation_screen": 0.8
+  },
+  "shape_factors": {
+    "capacitance": {
+      "round": 1.0,
+      "sector": 0.22,
+      "flat": 0.7
+    },
+    "spacing": {
+      "round": 1.0,
+      "sector": 1.25,
+      "flat": 1.6
+    },
+    "note": "Эмпирические коэффициенты приведения формул для круглых жил к секторным и плоским. Откалиброваны по типовым данным (reference/typical_parameters.json): сектор 4-жильного кабеля с ПВХ даёт 0.22, погрешность 2–12%. Для плоских кабелей данных сверки нет — коэффициент ориентировочный."
+  },
+  "internal_inductance_term": 0.25,
+  "temperature_limits": {
+    "pvc": {
+      "conductor_max_c": 70,
+      "short_circuit_max_c": 160,
+      "temp_min_c": -50,
+      "temp_max_c": 70,
+      "temp_install_min_c": -15
+    },
+    "xlpe": {
+      "conductor_max_c": 90,
+      "short_circuit_max_c": 250,
+      "temp_min_c": -60,
+      "temp_max_c": 90,
+      "temp_install_min_c": -15
+    },
+    "paper": {
+      "conductor_max_c": 80,
+      "short_circuit_max_c": 200,
+      "temp_min_c": -50,
+      "temp_max_c": 80,
+      "temp_install_min_c": 0
+    },
+    "silicone": {
+      "conductor_max_c": 180,
+      "short_circuit_max_c": 350,
+      "temp_min_c": -60,
+      "temp_max_c": 180,
+      "temp_install_min_c": -30
+    },
+    "rubber": {
+      "conductor_max_c": 65,
+      "short_circuit_max_c": 150,
+      "temp_min_c": -40,
+      "temp_max_c": 65,
+      "temp_install_min_c": -15
+    },
+    "pe": {
+      "conductor_max_c": 70,
+      "short_circuit_max_c": 130,
+      "temp_min_c": -60,
+      "temp_max_c": 70,
+      "temp_install_min_c": -20
+    },
+    "lshz": {
+      "conductor_max_c": 70,
+      "short_circuit_max_c": 160,
+      "temp_min_c": -50,
+      "temp_max_c": 70,
+      "temp_install_min_c": -15
+    },
+    "pp": {
+      "conductor_max_c": 150,
+      "short_circuit_max_c": 250,
+      "temp_min_c": -50,
+      "temp_max_c": 150,
+      "temp_install_min_c": -15
+    },
+    "ptfe": {
+      "conductor_max_c": 250,
+      "short_circuit_max_c": 350,
+      "temp_min_c": -50,
+      "temp_max_c": 250,
+      "temp_install_min_c": -20
+    },
+    "tpe": {
+      "conductor_max_c": 90,
+      "short_circuit_max_c": 250,
+      "temp_min_c": -60,
+      "temp_max_c": 90,
+      "temp_install_min_c": -30
+    }
+  },
+  "short_circuit_k": {
+    "cu": {
+      "pvc": 115,
+      "xlpe": 143,
+      "lshz": 115
+    },
+    "al": {
+      "xlpe": 94,
+      "lshz": 76
+    },
+    "note": "Коэффициент k для I²t=k²S², A·с^0.5/мм². Заполнено только там, где значение есть в источнике (thermal_constants); остальные комбинации не оцениваются."
+  },
+  "bend_radius_factors": {
+    "power_single": {
+      "static": 15,
+      "dynamic": 25
+    },
+    "power_multi": {
+      "static": 10,
+      "dynamic": 20
+    },
+    "control": {
+      "static": 10,
+      "dynamic": 20
+    },
+    "flexible": {
+      "static": 5,
+      "dynamic": 10
+    },
+    "optical": {
+      "static": 10,
+      "dynamic": 20
+    },
+    "geophysical": {
+      "static": 6,
+      "dynamic": 12
+    },
+    "note": "Типовое правило: R = k·D. Для силовых одножильных 15D, многожильных 10D, гибких 5D, оптических 10D. Уточняется по ТУ и стандарту на конкретный тип."
+  },
+  "bend_group_by_family_prefix": {
+    "pwr_lv": "power_multi",
+    "pwr_mv": "power_single",
+    "pwr_hv": "power_single",
+    "pwr_aerial": "power_single",
+    "sp_geophysical": "geophysical",
+    "sp_appliance": "flexible",
+    "sp_thermostable": "flexible",
+    "sp_ship": "control",
+    "sp_mining": "flexible",
+    "ctl_": "control",
+    "opt_": "optical",
+    "sig_": "control",
+    "data_": "control"
+  },
+  "core_lay_factors": {
+    "1": 1.0,
+    "2": 2.0,
+    "3": 2.16,
+    "4": 2.41,
+    "5": 2.7,
+    "6": 3.0,
+    "7": 3.0,
+    "note": "D_core = d_изол · k(n) — геометрия плотной укладки n одинаковых круглых жил; для n>7 берётся sqrt(n)·1.05"
+  },
+  "sheath_thickness_mm": [
+    [
+      10,
+      1.0
+    ],
+    [
+      15,
+      1.2
+    ],
+    [
+      25,
+      1.4
+    ],
+    [
+      35,
+      1.6
+    ],
+    [
+      99999,
+      1.8
+    ]
+  ],
+  "sheath_thickness_note": "Типовые толщины наружной оболочки по диапазонам диаметра под оболочкой, мм; инженерное допущение для оценки OD (ГОСТ 31996 ориентирует 1,0–1,8 мм для ПВХ-оболочек)."
+}

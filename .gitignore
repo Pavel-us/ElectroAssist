@@ -11,6 +11,9 @@ src-tauri/gen/
 coverage/
 dist/
 build/
+# Кабельный каталог: выход сборки (npm run cable:build), в git не хранится
+data/cable/cable_catalog_v2/
+data/cable/cable_catalog_v2.xlsx
 /docs/TOOLS.md
 /docs/development/
 /.local-reports/
