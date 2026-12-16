@@ -133,6 +133,9 @@ function list(){
 }
 
 function openTool(id,pre){const A=window.EAToolAliases;cur=(A&&A.resolve(id,T))||T.find(t=>t.id===id);if(!cur)return;cur.v=vals(cur,pre);render();$('#app').classList.add('open');list();scrollTo(0,0)}
+/* Справочник обмотчика открывает калькуляторы из таблицы каталога: обработчик
+ * клика по карточке остаётся внутренним, наружу отдаётся только открытие. */
+window.openTool=openTool;
 function selH(k,op,val){let h='',g=null;for(const[a,b,gr]of op){const G=gr||null;if(G!==g){if(g)h+='</optgroup>';if(G)h+=`<optgroup label="${G}">`;g=G}h+=`<option value="${a}"${a==val?' selected':''}>${b}</option>`}if(g)h+='</optgroup>';return`<select data-k="${k}">${h}</select>`}
 function hp(t,k,l,u){const H=(window.HELP||{})[t.id]||{},K=window.KEYHELP||{};return H[k]||K[k]||('Вводится'+(u?' в '+u:'')+'; источник: паспорт, шильдик или замер')}
 // Общий реестр единиц для числовых полей. Коэффициент и смещение переводят выбранную
@@ -170,6 +173,7 @@ const UNIT_GROUPS={
  'Па':[['Па',1],['кПа',1000],['МПа',1e6],['бар',1e5],['psi',6894.757293168]],
  'Па·с':[['Па·с',1],['мПа·с',.001],['мкПа·с',1e-6]],
  '1/с':[['1/с',1],['1/мин',1/60]], '1/°C':[['1/°C',1]], 'ед./°C':[['ед./°C',1]], 'ед.·с':[['ед.·с',1]],
+ 'вит':[['вит',1]], 'пазов':[['пазов',1]],
  'пФ':[['пФ',1],['нФ',1000],['мкФ',1e6]],
  'Гн':[['Гн',1],['мГн',.001],['мкГн',1e-6]],
  'В RMS':[['В RMS',1],['мВ RMS',.001],['кВ RMS',1000]],
@@ -1107,7 +1111,8 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
   * перестроения панели в них могли остаться значения прежнего норматива. */
  refreshFieldVisibility();
  calc();
- if(window.EAPhaseLines)window.EAPhaseLines.mount(t)}
+ if(window.EAPhaseLines)window.EAPhaseLines.mount(t);
+ if(window.EAMotorCatalog)window.EAMotorCatalog.mount(t)}
 function calc(){const t=cur,v={...t.v};
  for(const[k,,d,u,op]of t.f){const e=$('#panel [data-k="'+k+'"]');if(!e)continue;let raw=typeof d==='boolean'?e.value==='true':op==='t'?e.value:(Array.isArray(op)&&typeof op[0][0]==='string'?e.value:N(e.value));if(typeof d!=='boolean'&&!Array.isArray(op)&&typeof raw==='number'&&u&&!(t.id==='rtd'&&['R','Rl'].includes(k))){const sel=(t.units||{})[k]||u,fac=unitFactor(u,sel);raw=raw*(fac[1]||1)+(fac[2]||0)}v[k]=raw}
  if(t.id==='resistance_temperature_correction'){

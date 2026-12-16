@@ -1650,6 +1650,11 @@ function fieldSpecActive(tool, v, spec) {
   return true;
 }
 
+// Справочник обмотчика подключается до защитных обёрток: его инструменты
+// должны получить общую защиту от NaN/Infinity и общие строки нормативных ссылок.
+// В браузере модуль уже загружен тегом <script> до core2.js.
+if (typeof module !== 'undefined' && typeof require === 'function') require('./motor-catalog.js');
+
 // Общая защита реестра: ни один инструмент не должен передавать NaN/Infinity в UI.
 // При ошибке не показываем частичный расчёт как результат; возвращаем диагностическое сообщение.
 for (const tool of T) {
