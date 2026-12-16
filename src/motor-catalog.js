@@ -412,10 +412,10 @@
        * месте. Фон — --sf, как у ячеек закреплённой колонки. */
       + '.mc-dialog{width:min(1180px,97vw);max-width:97vw;height:min(88vh,900px);max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--sf);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;display:flex;flex-direction:column}'
       + '.mc-dialog-head{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}'
-      + '.mc-dialog-title{min-width:0;flex:0 1 auto}'
+      + '.mc-dialog-title{min-width:0;flex:1 1 auto}'
       + '.mc-dialog-title h2{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.mc-dialog-title p{margin:2px 0 0;color:var(--mu);font-size:11.5px}'
-      + '.mc-dialog-head input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}'
+      + '.mc-dialog-title p{margin:2px 0 0;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mc-dialog-head input{flex:0 1 240px;min-width:120px;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}'
       + '.mc-dialog-close{flex:0 0 auto;font-size:16px;line-height:1;padding:4px 8px;background:transparent;border:0;color:var(--mu);cursor:pointer}'
       + '.mc-dialog .mc-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;margin:0;border:0;border-radius:0;padding:0}'
       + '.mc-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--mu)}'
