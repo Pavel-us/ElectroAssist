@@ -258,6 +258,27 @@ for (const id of WINDING_IDS.filter(x => x !== 'motor_catalog')) {
   assert.deepEqual(withModel, without, `${id}: модель не влияет на расчёт`);
 }
 
+/* ---------------- Разметка таблицы каталога ---------------- */
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor-catalog.js'), 'utf8');
+  /* Числовые заголовки должны нести тот же класс, что и значения, иначе
+   * подпись стоит слева, а число прижато вправо и «уезжает». */
+  const head = source.match(/const head = '<thead>[^;]+;/);
+  assert.ok(head, 'заголовок таблицы каталога собирается в одном месте');
+  const numericColumns = ['P, кВт', 'n, об/мин', 'I, А', 'U, В', 'Z', 'w', 'd, мм'];
+  for (const label of numericColumns) {
+    assert.ok(head[0].includes(`<th class="mc-num">${label}</th>`), `заголовок «${label}» выровнен как числовой столбец`);
+  }
+  for (const label of ['Модель', 'Серия', 'y', 'В калькуляторы']) {
+    assert.ok(head[0].includes(`<th>${label}</th>`), `заголовок «${label}» остаётся текстовым`);
+  }
+  assert.ok(source.includes('td.mc-num{text-align:right'), 'числовые ячейки выровнены вправо');
+  assert.ok(source.includes('position:sticky;left:0'), 'колонка модели закреплена при горизонтальной прокрутке');
+  assert.ok(source.includes('background:var(--sf,#fff)'), 'закреплённые ячейки используют фон панели, а не страницы');
+}
+
 /* ---------------- Научная запись каталога в журнал ---------------- */
 {
   const fs = require('node:fs');

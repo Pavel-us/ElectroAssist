@@ -374,12 +374,24 @@
     style.textContent = '.motor-catalog{margin-top:14px;border:1px solid var(--bd);border-radius:10px;padding:12px}'
       + '.motor-catalog h3{margin:0 0 6px;font-size:15px}'
       + '.motor-catalog .mc-scroll{max-height:420px;overflow:auto;margin-top:8px}'
-      + '.motor-catalog table{width:100%;border-collapse:collapse;font-size:12px}'
-      + '.motor-catalog th,.motor-catalog td{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;vertical-align:top}'
-      + '.motor-catalog th{position:sticky;top:0;background:var(--bg,#fff);font-weight:600}'
-      + '.motor-catalog td.mc-num{text-align:right;white-space:nowrap}'
-      + '.motor-catalog .mc-actions{display:flex;gap:4px;flex-wrap:wrap}'
-      + '.motor-catalog .mc-actions button{padding:1px 6px;font-size:11px}';
+      + '.motor-catalog table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}'
+      + '.motor-catalog th,.motor-catalog td{border-bottom:1px solid var(--bd);padding:3px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}'
+      /* Шапка закреплена по вертикали, колонка модели — по горизонтали: при
+       * прокрутке узкой панели подпись столбца остаётся над своими значениями,
+       * а строка не теряет модель. Фон закреплённых ячеек — фон панели (--sf),
+       * а не страницы (--bg), иначе колонка выглядит темнее остальной таблицы. */
+      + '.motor-catalog th{position:sticky;top:0;z-index:2;background:var(--sf,#fff);font-weight:600;white-space:nowrap}'
+      + '.motor-catalog th.mc-num,.motor-catalog td.mc-num{text-align:right;white-space:nowrap}'
+      /* Модель не переносится: иначе обозначение ломается по буквам и строка
+       * вырастает втрое. Длинные значения в остальных столбцах переносятся. */
+      + '.motor-catalog th:first-child,.motor-catalog td:first-child{position:sticky;left:0;z-index:1;background:var(--sf,#fff);box-shadow:1px 0 0 var(--bd);white-space:nowrap}'
+      + '.motor-catalog td:nth-child(2),.motor-catalog td:nth-child(8){white-space:nowrap}'
+      + '.motor-catalog th:first-child{z-index:3}'
+      /* Кнопки компактные и не переносятся по словам: четыре кнопки в столбце
+       * укладываются в две строки, а не растягивают строку таблицы вчетверо. */
+      + '.motor-catalog th:last-child,.motor-catalog td:last-child{min-width:142px}'
+      + '.motor-catalog .mc-actions{display:flex;gap:2px;flex-wrap:wrap}'
+      + '.motor-catalog .mc-actions button{padding:0 4px;font-size:10px;line-height:1.5;white-space:nowrap}';
     document.head.appendChild(style);
   }
 
@@ -417,7 +429,7 @@
     const filters = readFilters();
     const found = filterItems(filters);
     const limit = 200;
-    const head = '<thead><tr><th>Модель</th><th>Серия</th><th>P, кВт</th><th>n, об/мин</th><th>I, А</th><th>U, В</th><th>Z</th><th>y</th><th>w</th><th>d, мм</th><th>В калькуляторы</th></tr></thead>';
+    const head = '<thead><tr><th>Модель</th><th>Серия</th><th class="mc-num">P, кВт</th><th class="mc-num">n, об/мин</th><th class="mc-num">I, А</th><th class="mc-num">U, В</th><th class="mc-num">Z</th><th>y</th><th class="mc-num">w</th><th class="mc-num">d, мм</th><th>В калькуляторы</th></tr></thead>';
     if (!found.length) return `<p class="th">Ни одного двигателя не найдено. Измените фильтры выше.</p>`;
     const rows = found.slice(0, limit).map(rowHtml).join('');
     const note = found.length > limit ? `<p class="th">Показаны первые ${limit} из ${found.length}. Уточните фильтр.</p>` : '';
