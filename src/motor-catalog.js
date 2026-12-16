@@ -392,7 +392,6 @@
       + '.motor-catalog th:last-child,.motor-catalog td:last-child{min-width:142px}'
       + '.motor-catalog .mc-actions{display:flex;gap:2px;flex-wrap:wrap}'
       + '.motor-catalog .mc-actions button{padding:0 4px;font-size:10px;line-height:1.5;white-space:nowrap}'
-      + '.motor-catalog .mc-layout{margin:6px 0 0;text-align:right}'
       + '.motor-catalog .mc-layout button{font-size:11px;padding:2px 8px}'
       /* Карточный вид: пары «подпись — значение» в две колонки. */
       + '.motor-catalog .mc-cards{display:grid;gap:8px;margin-top:8px}'
@@ -406,7 +405,24 @@
       + '.motor-catalog .mc-card-pair b{font-weight:600;text-align:right;white-space:nowrap}'
       + '.motor-catalog .mc-card .mc-actions{margin-top:6px}'
       + '.motor-catalog .mc-card .mc-actions button{font-size:11px;padding:1px 6px}'
-      + '.motor-catalog .mc-card-note{margin:6px 0 0;color:var(--mu);font-size:11px}';
+      + '.motor-catalog .mc-card-note{margin:6px 0 0;color:var(--mu);font-size:11px}'
+      + '.motor-catalog .mc-layout{display:flex;gap:6px;justify-content:flex-end;margin:6px 0 0}'
+      /* Окно «Показать всё»: таблица в модальном диалоге. Диалог — flex-колонка,
+       * поэтому прокручивается только тело таблицы, а шапка и подвал остаются на
+       * месте. Фон — --sf, как у ячеек закреплённой колонки. */
+      + '.mc-dialog{width:min(1180px,97vw);max-width:97vw;height:min(88vh,900px);max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--sf);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;display:flex;flex-direction:column}'
+      + '.mc-dialog-head{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}'
+      + '.mc-dialog-title{min-width:0;flex:0 1 auto}'
+      + '.mc-dialog-title h2{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mc-dialog-title p{margin:2px 0 0;color:var(--mu);font-size:11.5px}'
+      + '.mc-dialog-head input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}'
+      + '.mc-dialog-close{flex:0 0 auto;font-size:16px;line-height:1;padding:4px 8px;background:transparent;border:0;color:var(--mu);cursor:pointer}'
+      + '.mc-dialog .mc-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;margin:0;border:0;border-radius:0;padding:0}'
+      + '.mc-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--mu)}'
+      + '.mc-dialog-foot button{font-size:12px;padding:3px 10px}'
+      + '@media(max-width:700px){.mc-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.mc-dialog-title p{display:none}}'
+      /* Возврат из калькулятора в то же окно каталога. */
+      + '.mc-return{position:fixed;right:14px;bottom:14px;z-index:60;font:inherit;font-size:12px;padding:6px 12px;border:1px solid var(--ac);border-radius:999px;background:var(--sf);color:var(--ac);box-shadow:0 8px 24px #0004;cursor:pointer}';
     document.head.appendChild(style);
   }
 
@@ -423,10 +439,18 @@
     return String(value ?? '').replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
   }
 
-  function rowHtml(item){
-    const actions = Object.keys(CALCULATOR_PREFILL)
+  function actionsHtml(item){
+    return Object.keys(CALCULATOR_PREFILL)
       .filter(id => prefillFor(id, item))
-      .map(id => `<button type="button" data-mc-open="${id}" data-mc-model="${esc(item.m)}">${CALCULATOR_LABEL[id]}</button>`);
+      .map(id => `<button type="button" data-mc-open="${id}" data-mc-model="${esc(item.m)}">${CALCULATOR_LABEL[id]}</button>`)
+      .join('');
+  }
+
+  function headHtml(){
+    return '<thead><tr><th>Модель</th><th>Серия</th><th class="mc-num">P, кВт</th><th class="mc-num">n, об/мин</th><th class="mc-num">I, А</th><th class="mc-num">U, В</th><th class="mc-num">Z</th><th>y</th><th class="mc-num">w</th><th class="mc-num">d, мм</th><th>В калькуляторы</th></tr></thead>';
+  }
+
+  function rowHtml(item){
     return `<tr><td><b>${esc(item.m)}</b></td>`
       + `<td>${esc(SERIES_LABEL.get(item.s) || item.s)}</td>`
       + `<td class="mc-num">${fmt(item.P, 3)}</td>`
@@ -437,7 +461,7 @@
       + `<td>${esc(item.y || '—')}</td>`
       + `<td class="mc-num">${item.w ?? '—'}</td>`
       + `<td class="mc-num">${item.d ? fmt(item.d, 3) : '—'}</td>`
-      + `<td><span class="mc-actions">${actions.join('') || '—'}</span></td></tr>`;
+      + `<td><span class="mc-actions">${actionsHtml(item) || '—'}</span></td></tr>`;
   }
 
   /* Вид каталога: таблица для широкой панели, карточки для узкой. Одиннадцать
@@ -461,10 +485,7 @@
   }
 
   function cardActions(item){
-    return Object.keys(CALCULATOR_PREFILL)
-      .filter(id => prefillFor(id, item))
-      .map(id => `<button type="button" data-mc-open="${id}" data-mc-model="${esc(item.m)}">${CALCULATOR_LABEL[id]}</button>`)
-      .join('');
+    return actionsHtml(item);
   }
 
   /* Пары «подпись — значение» в карточке: те же поля, что в таблице, плюс
@@ -505,18 +526,116 @@
     const found = filterItems(filters);
     const limit = 200;
     if (!found.length) return `<p class="th">Ни одного двигателя не найдено. Измените фильтры выше.</p>`;
-    const note = found.length > limit ? `<p class="th">Показаны первые ${limit} из ${found.length}. Уточните фильтр.</p>` : '';
+    const note = found.length > limit ? `<p class="th">Показаны первые ${limit} из ${found.length}. Откройте «Показать всё» или уточните фильтр.</p>` : '';
     const speed = num(filters.speed);
     const bySpeed = Number.isFinite(speed) && speed > 0 ? found.filter(item => Number(item.n) > 0).length : 0;
     const speedNote = Number.isFinite(speed) && speed > 0
       ? ` Класс ${fmt(speed, 0)} об/мин: по паспортным оборотам ${bySpeed}, по числу полюсов ${found.length - bySpeed}. Прочерк в столбце n — в источнике обороты не указаны.`
       : '';
-    const toggle = `<p class="mc-layout"><button type="button" data-mc-layout="${useCards() ? 'table' : 'cards'}">${useCards() ? 'Показать таблицей' : 'Показать карточками'}</button></p>`;
+    const toggle = `<p class="mc-layout"><button type="button" data-mc-layout="${useCards() ? 'table' : 'cards'}">${useCards() ? 'Показать таблицей' : 'Показать карточками'}</button>`
+      + '<button type="button" data-mc-all>Показать всё</button></p>';
     const intro = `<p class="th">Найдено: ${found.length}. Кнопки передают паспортные данные в калькуляторы обмотчика.${speedNote}</p>${note}`;
     if (useCards()) return `${intro}${toggle}${cardsHtml(found, limit)}`;
-    const head = '<thead><tr><th>Модель</th><th>Серия</th><th class="mc-num">P, кВт</th><th class="mc-num">n, об/мин</th><th class="mc-num">I, А</th><th class="mc-num">U, В</th><th class="mc-num">Z</th><th>y</th><th class="mc-num">w</th><th class="mc-num">d, мм</th><th>В калькуляторы</th></tr></thead>';
     const rows = found.slice(0, limit).map(rowHtml).join('');
-    return `${intro}${toggle}<div class="mc-scroll"><table>${head}<tbody>${rows}</tbody></table></div>`;
+    return `${intro}${toggle}<div class="mc-scroll"><table>${headHtml()}<tbody>${rows}</tbody></table></div>`;
+  }
+
+  /* ---------------- Окно «Показать всё» ----------------------------------- */
+  /* Окно показывает то же, что панель: найденное по фильтрам расчёта, а когда
+   * фильтры не заданы — весь каталог. Внутри есть свой поиск по модели и тот же
+   * предел в 200 строк с кнопкой «Показать ещё», чтобы окно открывалось быстро. */
+  const ALL_LIMIT = 200;
+  const allState = {search: '', limit: ALL_LIMIT, scroll: 0};
+  let allDialog = null;
+
+  function allFound(){
+    const found = filterItems(readFilters());
+    const query = fold(allState.search);
+    return query ? found.filter(item => fold(item.m).includes(query)) : found;
+  }
+
+  function allBodyHtml(){
+    const found = allFound();
+    if (!found.length){
+      return allState.search.trim()
+        ? '<p class="th">По этому запросу ничего не найдено. Очистите поиск в окне.</p>'
+        : '<p class="th">Ни одного двигателя не найдено. Измените фильтры в панели расчёта.</p>';
+    }
+    const rows = found.slice(0, allState.limit).map(rowHtml).join('');
+    return `<table>${headHtml()}<tbody>${rows}</tbody></table>`;
+  }
+
+  function allFootText(){
+    const found = allFound();
+    if (!found.length) return '';
+    const shown = Math.min(allState.limit, found.length);
+    return `Показаны ${shown} из ${found.length}`;
+  }
+
+  function paintAll(){
+    if (!allDialog) return;
+    const body = allDialog.querySelector('#mcAllBody');
+    const foot = allDialog.querySelector('#mcAllFoot');
+    const count = allDialog.querySelector('#mcAllCount');
+    const more = allDialog.querySelector('[data-mc-more]');
+    const found = allFound().length;
+    if (body) body.innerHTML = allBodyHtml();
+    if (foot) foot.textContent = allFootText();
+    if (count) count.textContent = `Строк: ${found} · серии АИР, 4А, 5А, 6А, АИРЕ, АИМ, МТ/МТК/МТФ, ЭЦВ, лифтовые, двухскоростные`;
+    if (more) more.hidden = found <= allState.limit;
+  }
+
+  function openAll(){
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    if (!allDialog){
+      allDialog = document.createElement('dialog');
+      allDialog.id = 'mcAllDialog';
+      allDialog.className = 'mc-dialog';
+      allDialog.innerHTML = '<div class="mc-dialog-head">'
+        + '<div class="mc-dialog-title"><h2>Каталог двигателей: паспорт и обмотка</h2><p id="mcAllCount"></p></div>'
+        + '<input type="search" id="mcAllSearch" placeholder="Поиск по модели в окне" autocomplete="off" aria-label="Поиск по модели в окне каталога">'
+        + '<button type="button" class="mc-dialog-close" data-mc-close aria-label="Закрыть окно каталога">✕</button>'
+        + '</div>'
+        + '<div class="motor-catalog mc-dialog-body" id="mcAllBody"></div>'
+        + '<div class="mc-dialog-foot"><span id="mcAllFoot"></span><button type="button" data-mc-more>Показать ещё</button></div>';
+      document.body.appendChild(allDialog);
+      allDialog.querySelector('#mcAllSearch').addEventListener('input', event => {
+        allState.search = event.target.value;
+        allState.limit = ALL_LIMIT;
+        const body = allDialog.querySelector('#mcAllBody');
+        if (body) body.scrollTop = 0;
+        paintAll();
+      });
+    }
+    const search = allDialog.querySelector('#mcAllSearch');
+    if (search) search.value = allState.search;
+    paintAll();
+    hideReturn();
+    if (!allDialog.open) allDialog.showModal();
+    const body = allDialog.querySelector('#mcAllBody');
+    if (body) body.scrollTop = allState.scroll || 0;
+  }
+
+  /* Кнопка возврата из калькулятора в то же окно каталога: без неё переход по
+   * кнопке «Шаг и зоны» закрывал бы окно насовсем. */
+  function showReturn(){
+    if (typeof document === 'undefined' || !document.body) return;
+    let button = document.getElementById('mcReturnButton');
+    if (!button){
+      button = document.createElement('button');
+      button.id = 'mcReturnButton';
+      button.type = 'button';
+      button.className = 'mc-return';
+      button.setAttribute('data-mc-return', '');
+      document.body.appendChild(button);
+    }
+    button.textContent = '← Вернуться в каталог';
+    button.hidden = false;
+  }
+  function hideReturn(){
+    const button = typeof document !== 'undefined' ? document.getElementById('mcReturnButton') : null;
+    if (button) button.hidden = true;
   }
 
   function renderTable(){
@@ -539,6 +658,9 @@
     if (!tool || tool.id !== 'motor_catalog') return;
     ensureStyle();
     bindEvents();
+    /* Открытие каталога обычным путём снимает кнопку возврата: возвращаться
+     * уже некуда, окно каталога закрыто. */
+    hideReturn();
     const results = document.querySelector('#res');
     if (!results) return;
     const old = document.getElementById('motorCatalogPanel');
@@ -578,6 +700,14 @@
     const item = ITEMS.find(entry => entry.m === model);
     const prefill = item ? prefillFor(id, item) : null;
     if (!prefill) return;
+    /* Переход из окна: запоминаем позицию, закрываем окно и оставляем кнопку
+     * возврата, чтобы к каталогу можно было вернуться одним нажатием. */
+    if (allDialog && allDialog.open){
+      const body = allDialog.querySelector('#mcAllBody');
+      allState.scroll = body ? body.scrollTop : 0;
+      allDialog.close();
+      showReturn();
+    }
     if (typeof window !== 'undefined' && typeof window.openTool === 'function') window.openTool(id, prefill);
   }
 
@@ -590,6 +720,30 @@
     listening = true;
     document.addEventListener('click', event => {
       if (!event.target || !event.target.closest) return;
+      if (event.target.closest('[data-mc-return]')){
+        event.preventDefault();
+        hideReturn();
+        openAll();
+        return;
+      }
+      if (event.target.closest('[data-mc-close]')){
+        event.preventDefault();
+        if (allDialog) allDialog.close();
+        return;
+      }
+      if (event.target.closest('[data-mc-more]')){
+        event.preventDefault();
+        allState.limit += ALL_LIMIT;
+        paintAll();
+        return;
+      }
+      if (event.target.closest('[data-mc-all]')){
+        event.preventDefault();
+        openAll();
+        return;
+      }
+      /* Выбор другого расчёта в списке делает возврат в каталог бессмысленным. */
+      if (event.target.closest('[data-o],.card')) hideReturn();
       const layoutButton = event.target.closest('[data-mc-layout]');
       if (layoutButton){
         event.preventDefault();
@@ -603,16 +757,25 @@
       openFromCatalog(button);
     });
     const filterSelector = '#panel [data-k="query"],#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="speed"],#panel [data-k="Pmin"],#panel [data-k="Pmax"]';
+    /* Фильтры панели действуют и на открытое окно: оно показывает ту же
+     * выборку, поэтому после каждой правки перерисовываются оба вида. */
+    const refresh = () => {
+      renderTable();
+      if (allDialog && allDialog.open){
+        allState.limit = ALL_LIMIT;
+        paintAll();
+      }
+    };
     document.addEventListener('input', event => {
       const target = event.target;
       if (!target || !target.matches || !target.matches(filterSelector)) return;
-      renderTable();
+      refresh();
     });
     document.addEventListener('change', event => {
       const target = event.target;
       if (!target || !target.matches) return;
       if (!target.matches('#panel [data-k="series"],#panel [data-k="poles"],#panel [data-k="speed"]')) return;
-      renderTable();
+      refresh();
     });
     /* Автоматический вид зависит от ширины панели: при изменении размера окна
      * или повороте экрана панель перерисовывается. Перерисовка отложена, иначе

@@ -264,8 +264,9 @@ for (const id of WINDING_IDS.filter(x => x !== 'motor_catalog')) {
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor-catalog.js'), 'utf8');
   /* Числовые заголовки должны нести тот же класс, что и значения, иначе
-   * подпись стоит слева, а число прижато вправо и «уезжает». */
-  const head = source.match(/const head = '<thead>[^;]+;/);
+   * подпись стоит слева, а число прижато вправо и «уезжает». Шапка собирается
+   * одной функцией, потому что её используют и панель, и окно «Показать всё». */
+  const head = source.match(/function headHtml\(\)\{\s*return '<thead>[\s\S]*?<\/thead>';/);
   assert.ok(head, 'заголовок таблицы каталога собирается в одном месте');
   const numericColumns = ['P, кВт', 'n, об/мин', 'I, А', 'U, В', 'Z', 'w', 'd, мм'];
   for (const label of numericColumns) {
@@ -277,6 +278,10 @@ for (const id of WINDING_IDS.filter(x => x !== 'motor_catalog')) {
   assert.ok(source.includes('td.mc-num{text-align:right'), 'числовые ячейки выровнены вправо');
   assert.ok(source.includes('position:sticky;left:0'), 'колонка модели закреплена при горизонтальной прокрутке');
   assert.ok(source.includes('background:var(--sf,#fff)'), 'закреплённые ячейки используют фон панели, а не страницы');
+  /* Окно «Показать всё» обязано использовать ту же шапку и те же строки, иначе
+   * таблица в окне разойдётся с таблицей панели. */
+  assert.ok(source.includes('function allBodyHtml()') && source.includes('${headHtml()}<tbody>'),
+    'окно «Показать всё» собирает таблицу из общих функций шапки и строки');
 }
 
 /* ---------------- Карточный вид для узкой панели ---------------- */
@@ -295,6 +300,35 @@ for (const id of WINDING_IDS.filter(x => x !== 'motor_catalog')) {
    * подробности, которые в таблицу не помещаются. */
   for (const label of ['Мощность', 'Обороты', 'Ток', 'Напряжение', 'Пазы Z', 'Шаг y', 'Витки w', 'Провод d'])
     assert.ok(source.includes(`['${label}'`), `карточка показывает поле «${label}»`);
+}
+
+/* ---------------- Окно «Показать всё» ---------------- */
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor-catalog.js'), 'utf8');
+  assert.ok(source.includes('function openAll()') && source.includes("allDialog.id = 'mcAllDialog'"),
+    'окно каталога создаётся отдельным диалогом');
+  assert.ok(source.includes('showModal()'), 'окно открывается модально, как справка Wiki');
+  assert.ok(source.includes("'<input type=\"search\" id=\"mcAllSearch\""), 'в окне есть собственный поиск по модели');
+  assert.ok(source.includes('fold(allState.search)') && source.includes('fold(item.m).includes(query)'),
+    'поиск в окне идёт по тому же правилу свёртки регистра, что и в панели');
+  assert.ok(source.includes('function allFound()') && source.includes('filterItems(readFilters())'),
+    'окно показывает найденное по фильтрам расчёта, а не всегда весь каталог');
+  /* Предел 200 строк и кнопка «Показать ещё» действуют и в окне. */
+  assert.ok(source.includes('const ALL_LIMIT = 200'), 'в окне тот же предел в 200 строк');
+  assert.ok(source.includes('allState.limit += ALL_LIMIT') && source.includes('data-mc-more'),
+    'кнопка «Показать ещё» увеличивает выборку на 200 строк');
+  assert.ok(source.includes('allState.limit = ALL_LIMIT;'), 'новый поиск и смена фильтра сбрасывают предел');
+  /* Возврат в каталог после перехода в калькулятор. */
+  assert.ok(source.includes('function showReturn()') && source.includes('function hideReturn()'),
+    'есть переход вперёд в калькулятор и возврат назад в каталог');
+  assert.ok(source.includes("button.textContent = '← Вернуться в каталог'"), 'кнопка возврата подписана');
+  assert.ok(source.includes('allState.scroll') && source.includes('body.scrollTop = allState.scroll'),
+    'позиция прокрутки окна восстанавливается при возврате');
+  assert.ok(source.includes('data-mc-return') && source.includes('data-mc-close'), 'закрытие и возврат — разные действия');
+  assert.ok(source.includes('.mc-dialog-head') && source.includes('position:sticky'),
+    'шапка окна закреплена: стили таблицы каталога действуют и внутри диалога');
 }
 
 /* ---------------- Научная запись каталога в журнал ---------------- */
