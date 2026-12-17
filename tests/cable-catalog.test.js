@@ -18,10 +18,10 @@ catalog.load(Object.assign({}, data, {variants: globalThis.EACableCatalogDataVar
 
 const info = catalog.info();
 assert.equal(info.schemaVersion, '2.8.0');
-assert.equal(info.products, 154);
-assert.equal(info.variants, 5063);
+assert.equal(info.products, 164);
+assert.equal(info.variants, 5231);
 assert.equal(info.families, 114);
-assert.equal(info.placeholders, 27);
+assert.equal(info.placeholders, 26);
 assert.equal(info.accessories, 62);
 
 // 1. Внешних ссылок в данных нет (требование offline-поставки).

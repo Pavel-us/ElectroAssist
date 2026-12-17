@@ -76,6 +76,7 @@ for (const p of db.products) {
 const pMap = new Map(db.products.map((p) => [p.product_id, p]));
 let fixedAmpacity = 0;
 let skippedShip = 0;
+let skippedSpecial = 0;
 for (const v of db.variants) {
   if (v.ampacity_table_id) continue;
   const p = pMap.get(v.product_id);
@@ -84,6 +85,10 @@ for (const v of db.variants) {
   if (p.category_id === 'ship') {
     // В базе нет tbl_gost_7866_2 — оставляем null, чтобы не создавать битовую ссылку.
     skippedShip++;
+  } else if (['mining', 'excavator', 'drilling'].includes(p.category_id)) {
+    // Гибкие горные/буровые кабели не подчиняются таблицам ПУЭ для стационарных
+    // кабелей с СПЭ/ПВХ; конкретную таблицу ставит импорт источника, иначе null.
+    skippedSpecial++;
   } else if (p.category_id === 'sip') {
     assignTable(v, 'tbl_pue_1_3_4');
   } else if (p.voltage_class === 'mv' || (v.voltage_rating_kv && v.voltage_rating_kv >= 6)) {
@@ -150,6 +155,11 @@ db.provenance = db.provenance.filter((pr) => {
 });
 const provRemoved = provBefore - db.provenance.length;
 
+// 7b. Чистка висячих ссылок variant_ampacity (после замены вариантов импортом).
+const vaBefore = (db.variant_ampacity || []).length;
+db.variant_ampacity = (db.variant_ampacity || []).filter((row) => validV.has(row.variant_id));
+const vaRemoved = vaBefore - db.variant_ampacity.length;
+
 // 8. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
 //    validate_cable_db.py; самооценка «passed_with_documented_coverage_limits»
 //    из базы убрана: она разошлась с фактическими массивами.
@@ -171,5 +181,7 @@ console.log(`- Дозаполнено sheath_material (KG1K): ${filledSheath}`);
 console.log(`- Дозаполнено ampacity_table_id: ${fixedAmpacity}`);
 console.log(`- Дозаполнено neutral_section_mm2: ${filledNeutral}`);
 console.log(`- Пропущено судовых вариантов (нет tbl_gost_7866_2): ${skippedShip}`);
+console.log(`- Пропущено горных/буровых вариантов без явной таблицы токов: ${skippedSpecial}`);
 console.log(`- Удалено висячих ссылок provenance: ${provRemoved}`);
+console.log(`- Удалено висячих ссылок variant_ampacity: ${vaRemoved}`);
 console.log(`- Использованные таблицы: ${Array.from(usedTables).sort().join(', ') || '(нет)'}`);
