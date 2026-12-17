@@ -640,7 +640,6 @@ PLACEHOLDER_PRODUCT = {
     "marking": "КГ1К-90",
     "brand": "Геофизический кабель/провод",
     "manufacturer": "не указан",
-    "country": None,
     "category_id": "geophysical",
     "product_type": "special",
     "conductor_material": "cu",

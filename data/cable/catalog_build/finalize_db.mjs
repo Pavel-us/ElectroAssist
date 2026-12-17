@@ -4,11 +4,12 @@
  *
  * Шаги (идемпотентны, повторный запуск ничего не меняет):
  *   1. дедупликация variant_id и product_tags;
- *   2. дозаполнение sheath_material у КГ1К;
- *   3. назначение ampacity_table_id по материалу/классу напряжения (только null);
- *   4. сечение нейтрали по конфигурации жил (только силовые, только null);
- *   5. чистка висячих ссылок provenance;
- *   6. пересчёт счётчиков db.validation по фактическим массивам.
+ *   2. удаление мёртвого поля products[*].country (страна в db.manufacturers);
+ *   3. дозаполнение sheath_material у КГ1К;
+ *   4. назначение ampacity_table_id по материалу/классу напряжения (только null);
+ *   5. сечение нейтрали по конфигурации жил (только силовые, только null);
+ *   6. чистка висячих ссылок provenance;
+ *   7. пересчёт счётчиков db.validation по фактическим массивам.
  *
  * Порядок конвейера:
  *   db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py
@@ -52,7 +53,17 @@ for (const t of db.product_tags) {
 const dupTags = db.product_tags.length - tMap.size;
 db.product_tags = Array.from(tMap.values());
 
-// 3. Заполнение sheath_material у КГ1К
+// 3. Мёртвое поле products[*].country: всегда null, сборка его не читает.
+//    Страна изготовителя хранится в db.manufacturers (с country_source_id).
+let removedCountry = 0;
+for (const p of db.products) {
+  if (Object.prototype.hasOwnProperty.call(p, 'country')) {
+    delete p.country;
+    removedCountry++;
+  }
+}
+
+// 4. Заполнение sheath_material у КГ1К
 let filledSheath = 0;
 for (const p of db.products) {
   if (p.product_id.startsWith('prd_kg1k_') && !p.sheath_material) {
@@ -61,7 +72,7 @@ for (const p of db.products) {
   }
 }
 
-// 4. Выравнивание ampacity_table_id в базовых силовых вариантах
+// 5. Выравнивание ampacity_table_id в базовых силовых вариантах
 const pMap = new Map(db.products.map((p) => [p.product_id, p]));
 let fixedAmpacity = 0;
 let skippedShip = 0;
@@ -85,7 +96,7 @@ for (const v of db.variants) {
   if (v.ampacity_table_id) fixedAmpacity++;
 }
 
-// 5. Сечение нейтрали по конфигурации жил.
+// 6. Сечение нейтрали по конфигурации жил.
 //    Только силовые кабели и только однозначные конфигурации:
 //    4×S / 5×S (S — фазное), 3×S+1×Sn, 3×S+2×Sn. Заполняем только null.
 const EQUAL_CONFIG = /^(\d+)[×x](\d+(?:[.,]\d+)?)(?:мс)?$/;
@@ -128,7 +139,7 @@ for (const v of db.variants) {
   });
 }
 
-// 6. Очистка висячих ссылок в provenance
+// 7. Очистка висячих ссылок в provenance
 const validV = new Set(db.variants.map((v) => v.variant_id));
 const validP = new Set(db.products.map((p) => p.product_id));
 const provBefore = db.provenance.length;
@@ -139,7 +150,7 @@ db.provenance = db.provenance.filter((pr) => {
 });
 const provRemoved = provBefore - db.provenance.length;
 
-// 7. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
+// 8. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
 //    validate_cable_db.py; самооценка «passed_with_documented_coverage_limits»
 //    из базы убрана: она разошлась с фактическими массивами.
 db.validation = {
@@ -155,6 +166,7 @@ fs.writeFileSync(outFile, `${JSON.stringify(db, null, 1)}\n`, 'utf8');
 console.log(`Сохранено в ${outFile}`);
 console.log(`- Удалено дублей variants: ${dupVariants}`);
 console.log(`- Удалено дублей product_tags: ${dupTags}`);
+console.log(`- Удалено устаревшее поле products.country: ${removedCountry}`);
 console.log(`- Дозаполнено sheath_material (KG1K): ${filledSheath}`);
 console.log(`- Дозаполнено ampacity_table_id: ${fixedAmpacity}`);
 console.log(`- Дозаполнено neutral_section_mm2: ${filledNeutral}`);

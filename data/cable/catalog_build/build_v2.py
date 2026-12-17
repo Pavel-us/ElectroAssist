@@ -16,12 +16,31 @@ import collections
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
 
 SCHEMA_VERSION = "2.8.0"
 RELEASE_DATE = "2026-12-15"
+
+
+def build_timestamp():
+    """Время сборки для audit/*.json.
+
+    Манифест хеширует audit/migration_report.json, поэтому текущее время
+    делало сборку невоспроизводимой. Дату берём из SOURCE_DATE_EPOCH
+    (стандартный способ для воспроизводимых сборок), по умолчанию —
+    из RELEASE_DATE.
+    """
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch:
+        try:
+            value = int(epoch)
+        except ValueError:
+            raise SystemExit("SOURCE_DATE_EPOCH должен быть целым числом секунд Unix")
+        return datetime.datetime.fromtimestamp(value, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return RELEASE_DATE + "T00:00:00Z"
 
 SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "cable_db.json")
 OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "cable_catalog_v2")
@@ -1643,7 +1662,7 @@ counts = {
 }
 
 report = {
-    "generated_at": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z",
+    "generated_at": build_timestamp(),
     "source": {"file": SRC.name, "schema_version": db.get("schema_version"), "counts": {
         "products": len(products_v1), "variants": len(variants_v1), "ampacity_rows": len(db["ampacity_rows"]),
         "provenance": len(prov_v1), "sources": len(sources_v1)}},
