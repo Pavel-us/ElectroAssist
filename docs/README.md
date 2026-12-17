@@ -36,7 +36,7 @@
 - [`ADVANCED_MODE_AUDIT.md`](ADVANCED_MODE_AUDIT.md) — входные данные для
   генераторов классификации требований ТЗ.
 - [`NORMATIVE_CALCULATION_INTEGRATION_AUDIT_R64.md`](NORMATIVE_CALCULATION_INTEGRATION_AUDIT_R64.md)
-  и [`PROJECT_AUDIT_2026-10-22-r3.md`](PROJECT_AUDIT_2026-10-22-r3.md) —
+  и [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) —
   результаты генераторов аудита.
 - `ADVANCED_MODE_AUDIT.md` оставлен как исходный документ, который используют
   генераторы требований и матрицы ТЗ.
