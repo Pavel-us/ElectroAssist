@@ -410,17 +410,30 @@
       /* Окно «Показать всё»: таблица в модальном диалоге. Диалог — flex-колонка,
        * поэтому прокручивается только тело таблицы, а шапка и подвал остаются на
        * месте. Фон — --sf, как у ячеек закреплённой колонки. */
-      + '.mc-dialog{width:min(1180px,97vw);max-width:97vw;height:min(88vh,900px);max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--sf);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;display:flex;flex-direction:column}'
-      + '.mc-dialog-head{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}'
+      + '.mc-dialog{width:min(1180px,97vw);height:min(88vh,900px);max-width:97vw;max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--bg);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;box-sizing:border-box}'
+      + '.mc-dialog::backdrop{background:#101827bb;backdrop-filter:blur(3px)}'
+      + '.mc-dialog-shell{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100%;min-height:0;background:var(--bg)}'
+      + '.mc-dialog-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}'
       + '.mc-dialog-title{min-width:0;flex:1 1 auto}'
-      + '.mc-dialog-title h2{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.mc-dialog-title p{margin:2px 0 0;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.mc-dialog-head input{flex:0 1 240px;min-width:120px;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}'
-      + '.mc-dialog-close{flex:0 0 auto;font-size:16px;line-height:1;padding:4px 8px;background:transparent;border:0;color:var(--mu);cursor:pointer}'
-      + '.mc-dialog .mc-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;margin:0;border:0;border-radius:0;padding:0}'
-      + '.mc-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--mu)}'
-      + '.mc-dialog-foot button{font-size:12px;padding:3px 10px}'
-      + '@media(max-width:700px){.mc-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.mc-dialog-title p{display:none}}'
+      + '.mc-dialog-title h2{margin:0;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mc-dialog-title p{margin:3px 0 0;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mc-dialog-close{flex:0 0 auto;min-width:38px;min-height:38px;padding:4px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:16px;line-height:1;cursor:pointer}'
+      + '.mc-dialog-close:hover{border-color:var(--ac)}'
+      + '.mc-dialog-search{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+      + '.mc-dialog-search input{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}'
+      + '.mc-dialog .mc-dialog-body{min-height:0;overflow:auto;margin:0;border:0;border-radius:0;padding:14px clamp(12px,2vw,20px) 20px;background:var(--bg)}'
+      + '.mc-dialog .motor-catalog{margin:0;border:0;border-radius:0}'
+      + '.mc-dialog .motor-catalog table{font-size:13px}'
+      + '.mc-dialog .motor-catalog th,.mc-dialog .motor-catalog td{padding:8px 10px;vertical-align:top;border-bottom:1px solid var(--bd)}'
+      + '.mc-dialog .motor-catalog th{background:var(--bg);color:var(--mu);font-weight:600}'
+      + '.mc-dialog .motor-catalog th:first-child,.mc-dialog .motor-catalog td:first-child{background:var(--bg)}'
+      + '.mc-dialog .motor-catalog tbody tr:last-child td{border-bottom:0}'
+      + '.mc-dialog .motor-catalog .mc-actions{gap:4px}'
+      + '.mc-dialog .motor-catalog .mc-actions button{font-size:11.5px;line-height:1.35;padding:3px 8px;border-radius:7px;white-space:nowrap}'
+      + '.mc-dialog .mc-dialog-body .th{font-size:13px;line-height:1.5;padding:16px 2px}'
+      + '.mc-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--bd);background:var(--sf);font-size:12px;color:var(--mu)}'
+      + '.mc-dialog-foot button{font-size:12px;padding:7px 12px;border-radius:8px}'
+      + '@media(max-width:700px){.mc-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.mc-dialog-head{padding:10px 12px;gap:8px}.mc-dialog-title h2{font-size:17px}.mc-dialog-title p{display:none}.mc-dialog-close{margin-left:auto}.mc-dialog-search{padding:8px 10px}.mc-dialog-search input{padding:8px 10px}.mc-dialog .mc-dialog-body{padding:10px 10px 16px}.mc-dialog .motor-catalog th,.mc-dialog .motor-catalog td{padding:6px 7px;font-size:12px}.mc-dialog-foot{padding:8px 12px}}'
       /* Возврат из калькулятора в то же окно каталога. */
       + '.mc-return{position:fixed;right:14px;bottom:14px;z-index:60;font:inherit;font-size:12px;padding:6px 12px;border:1px solid var(--ac);border-radius:999px;background:var(--sf);color:var(--ac);box-shadow:0 8px 24px #0004;cursor:pointer}';
     document.head.appendChild(style);
@@ -577,7 +590,7 @@
     const found = allFound().length;
     if (body) body.innerHTML = allBodyHtml();
     if (foot) foot.textContent = allFootText();
-    if (count) count.textContent = `Строк: ${found} · серии АИР, 4А, 5А, 6А, АИРЕ, АИМ, МТ/МТК/МТФ, ЭЦВ, лифтовые, двухскоростные`;
+    if (count) count.textContent = `Найдено моделей: ${found} · серии АИР, 4А, 5А, 6А, АИРЕ, АИМ, МТ/МТК/МТФ, ЭЦВ, лифтовые, двухскоростные`;
     if (more) more.hidden = found <= allState.limit;
   }
 
@@ -588,13 +601,17 @@
       allDialog = document.createElement('dialog');
       allDialog.id = 'mcAllDialog';
       allDialog.className = 'mc-dialog';
-      allDialog.innerHTML = '<div class="mc-dialog-head">'
+      allDialog.innerHTML = '<div class="mc-dialog-shell">'
+        + '<div class="mc-dialog-head">'
         + '<div class="mc-dialog-title"><h2>Каталог двигателей: паспорт и обмотка</h2><p id="mcAllCount"></p></div>'
-        + '<input type="search" id="mcAllSearch" placeholder="Поиск по модели в окне" autocomplete="off" aria-label="Поиск по модели в окне каталога">'
         + '<button type="button" class="mc-dialog-close" data-mc-close aria-label="Закрыть окно каталога">✕</button>'
         + '</div>'
+        + '<div class="mc-dialog-search">'
+        + '<input type="search" id="mcAllSearch" placeholder="Поиск по модели в окне" autocomplete="off" aria-label="Поиск по модели в окне каталога">'
+        + '</div>'
         + '<div class="motor-catalog mc-dialog-body" id="mcAllBody"></div>'
-        + '<div class="mc-dialog-foot"><span id="mcAllFoot"></span><button type="button" data-mc-more>Показать ещё</button></div>';
+        + '<div class="mc-dialog-foot"><span id="mcAllFoot"></span><button type="button" data-mc-more>Показать ещё</button></div>'
+        + '</div>';
       document.body.appendChild(allDialog);
       allDialog.querySelector('#mcAllSearch').addEventListener('input', event => {
         allState.search = event.target.value;
