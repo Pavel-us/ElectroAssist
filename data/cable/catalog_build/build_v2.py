@@ -88,19 +88,6 @@ PRODUCT_FAMILY = {
     "prd_samonesushchiy_opticheskiy_kabel_okabel": "opt_aerial_adss",
 }
 
-MANUFACTURERS = {
-    "ВЭКЗ": ("mfr_vekz", None),
-    "Prysmian": ("mfr_prysmian", "IT"),
-    "Элкаб": ("mfr_elkab", "RU"),
-    "Севкабель": ("mfr_sevkabel", "RU"),
-    "Камкабель": ("mfr_kamkabel", "RU"),
-    "GE Group": ("mfr_ge_group", None),
-    "СКТ-Г": ("mfr_skt_g", "RU"),
-    "LAPP": ("mfr_lapp", "DE"),
-    "TEBAOFLEX": ("mfr_tebaoflex", None),
-    "ОКабель": ("mfr_okabel", "RU"),
-}
-
 SHEATH_MAP = {
     "ПВХ пластикат": "pvc",
     "ПВХ пластикат (шланг Шв)": "pvc",
@@ -786,11 +773,21 @@ for a in dict_v1:
 # --------------------------------------------------------------------------
 
 manufacturers = []
-for name, (mid, country) in MANUFACTURERS.items():
-    manufacturers.append(
-        {"manufacturer_id": mid, "name": name, "aliases": [], "country": country, "status": "provisional"}
-    )
-mfr_by_name = {m["name"]: m["manufacturer_id"] for m in manufacturers}
+for m in db.get("manufacturers") or []:
+    manufacturers.append({
+        "manufacturer_id": m["manufacturer_id"],
+        "name": m["name"],
+        "aliases": list(m.get("aliases") or []),
+        "country": m.get("country"),
+        "status": m.get("status") or "provisional",
+    })
+if not manufacturers:
+    raise SystemExit("db.manufacturers пуст: реестр изготовителей — обязательный раздел базы")
+
+mfr_by_name = {}
+for m in manufacturers:
+    for name in [m["name"]] + m["aliases"]:
+        mfr_by_name[name] = m["manufacturer_id"]
 
 # --------------------------------------------------------------------------
 # Источники
@@ -854,9 +851,9 @@ for p in products_v1:
     mfr = p.get("manufacturer")
     mid = mfr_by_name.get(mfr)
     if mfr and mfr != "не указан" and not mid:
-        mid = "mfr_" + re.sub(r"[^a-z0-9]+", "_", mfr.lower()).strip("_")
-        manufacturers.append({"manufacturer_id": mid, "name": mfr, "aliases": [], "country": None, "status": "provisional"})
-        mfr_by_name[mfr] = mid
+        # Реестр в базе — единственный источник ID. Молча придумывать mfr_* нельзя:
+        # иначе один и тот же изготовитель получит разные ID в разных выгрузках.
+        raise SystemExit("изготовитель %r отсутствует в db.manufacturers (%s)" % (mfr, pid))
     fam = PRODUCT_FAMILY.get(pid) or p.get("family_id")
     if fam is None:
         raise SystemExit("no family mapping for %s" % pid)
@@ -1107,11 +1104,9 @@ accessories = []
 def accessory_mfr(name):
     if not name:
         return None
-    if name in mfr_by_name:
-        return mfr_by_name[name]
-    mid = "mfr_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-    manufacturers.append({"manufacturer_id": mid, "name": name, "aliases": [], "country": None, "status": "provisional"})
-    mfr_by_name[name] = mid
+    mid = mfr_by_name.get(name)
+    if not mid:
+        raise SystemExit("изготовитель арматуры %r отсутствует в db.manufacturers" % name)
     return mid
 
 

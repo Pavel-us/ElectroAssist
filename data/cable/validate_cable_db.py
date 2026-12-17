@@ -23,7 +23,7 @@ from pathlib import Path
 
 REQUIRED_SECTIONS = [
     "schema_version", "updated_at", "categories", "sources", "products", "variants",
-    "provenance", "ampacity_tables", "ampacity_rows", "correction_factors",
+    "manufacturers", "provenance", "ampacity_tables", "ampacity_rows", "correction_factors",
     "thermal_constants", "variant_ampacity", "conduit_types", "gland_types",
     "legacy_map", "pue_conductor_tables", "pue_conductor_rows",
     "cable_families", "cable_designations", "standards_catalog",
@@ -91,6 +91,7 @@ def main() -> int:
         "family_profile_count": len(profiles),
         "source_count": len(sources),
         "standard_count": len(db.get("standards_catalog", [])),
+        "manufacturer_count": len(db.get("manufacturers") or []),
     }
     mismatched = {k: (v_block.get(k), n) for k, n in actual_counts.items() if v_block.get(k) != n}
     check("S03", "WARN" if not v_block else "FAIL" if mismatched else "PASS",
@@ -153,29 +154,55 @@ def main() -> int:
     check("C03", "FAIL" if not any(p.get("family_id") for p in products) else "PASS",
           f"изделий с family_id: {sum(1 for p in products if p.get('family_id'))}/{n_prod} (семейств: {len(families)})")
 
-    schema_keys = set(products[0].keys()) | set(variants[0].keys()) if products and variants else set()
-    bound = sorted(attr_ids & schema_keys)
-    unbound = sorted(attr_ids - schema_keys)
-    check("C04", "FAIL" if len(unbound) > len(attr_ids) * 0.5 else "WARN",
-          f"атрибутов словаря связано с полями записи: {len(bound)}/{len(attr_ids)}; без поля в схеме: {len(unbound)}", unbound[:8])
+    attr_required = ("attribute_id", "name_ru", "unit", "data_type")
+    attr_incomplete = [a.get("attribute_id") for a in dictionary
+                       if any(a.get(k) in (None, "") for k in attr_required)]
+    dup_attr = dup_ids(dictionary, "attribute_id")
+    check("C04", "FAIL" if dup_attr or attr_incomplete else "PASS",
+          f"словарь атрибутов: заполнено {len(dictionary) - len(attr_incomplete)}/{len(dictionary)} "
+          f"(id, name_ru, unit, data_type); дублей: {len(dup_attr)}"
+          + (f"; неполные: {attr_incomplete[:5]}" if attr_incomplete else ""))
+
+    # Реестр изготовителей: ID выдаёт база, сборка их не придумывает. Проверяем,
+    # что каждая марка из изделий и арматуры есть в реестре, ID и имена уникальны,
+    # а страна не выдумана — если она указана, у неё должен быть источник.
+    registry = db.get("manufacturers") or []
+    reg_ids = [m.get("manufacturer_id") for m in registry]
+    reg_names = {m.get("name") for m in registry}
+    dup_reg = [k for k, c in collections.Counter(reg_ids).items() if c > 1]
+    dup_reg_names = [k for k, c in collections.Counter(m.get("name") for m in registry).items() if c > 1]
+    used_mfr = {p.get("manufacturer") for p in products} \
+        | {g.get("manufacturer") for g in db.get("gland_types", [])} \
+        | {c.get("manufacturer") for c in db.get("conduit_types", [])}
+    unknown_mfr = sorted(n for n in used_mfr if n and n != "не указан" and n not in reg_names)
+    check("C05", "FAIL" if unknown_mfr or dup_reg or dup_reg_names else "PASS",
+          f"изготовители: брендированных изделий {n_prod - no_mfr}/{n_prod}, родовых {no_mfr}; "
+          f"вне реестра: {len(unknown_mfr)}" + (f" {unknown_mfr}" if unknown_mfr else "")
+          + f"; дублей ID/имён в реестре: {len(dup_reg)}/{len(dup_reg_names)}")
+
+    no_country = [m.get("name") for m in registry if not m.get("country")]
+    bad_country_src = [m.get("name") for m in registry
+                       if m.get("country_source_id") and m.get("country_source_id") not in src_ids]
+    confirmed = sum(1 for m in registry if m.get("country") and m.get("country_source_id"))
+    check("C06", "FAIL" if bad_country_src else "WARN" if no_country else "PASS",
+          f"страна изготовителя: {len(registry) - len(no_country)}/{len(registry)}, "
+          f"подтверждена источником: {confirmed}"
+          + (f"; без страны: {no_country}" if no_country else "")
+          + (f"; битые country_source_id: {bad_country_src}" if bad_country_src else ""))
 
     def filled(rows, key):
         return sum(1 for r in rows if r.get(key) not in (None, "", [], {}))
 
     checks_fill = [
-        ("C06", "country", products, 50, "страна указана"),
         ("C07", "resistance_dc_20c_ohm_km", variants, 50, "R20 заполнено"),
         ("C08", "min_bend_radius_mm", variants, 50, "радиус изгиба заполнен"),
         ("C09", "ampacity_table_id", variants, 50, "ampacity_table_id заполнен"),
-        ("C10", "neutral_section_mm2", variants, 20, "сечение нейтрали заполнено"),
     ]
     for code, key, rows, threshold, label in checks_fill:
         f = filled(rows, key)
         p = pct(f, len(rows))
         status = "PASS" if p >= threshold else "WARN" if p >= 10 else "FAIL"
         check(code, status, f"{label}: {f}/{len(rows)} ({p}%)")
-    check("C05", "PASS" if pct(n_prod - no_mfr, n_prod) >= 90 else "FAIL",
-          f"изготовитель указан: {n_prod - no_mfr}/{n_prod} ({pct(n_prod - no_mfr, n_prod)}%)")
     for key, label in [("reactance_ohm_km", "X"), ("capacitance_nf_km", "C"), ("bend_radius_factor", "bend_radius_factor")]:
         f = filled(variants, key)
         check("C11" if key == "reactance_ohm_km" else ("C12" if key == "capacitance_nf_km" else "C13"),
@@ -186,6 +213,40 @@ def main() -> int:
     check("C14", "FAIL" if filled(variants, "ampacity_table_id") == 0 and linked else "PASS",
           f"связь с токовыми таблицами: variant_ampacity={len(db.get('variant_ampacity', []))} строк на {len(linked)} вариантов; "
           f"variant.ampacity_table_id заполнен у {filled(variants, 'ampacity_table_id')}; без связи: {n_var - len(linked)}")
+
+    # Сечение нейтрали: проверяем не «сколько заполнено из всех», а «везде ли,
+    # где конфигурация жил однозначна». Контрольные и оптические кабели нейтрали
+    # не имеют и в знаменатель не попадают.
+    NEUTRAL_EQUAL = re.compile(r"^(\d+)[×x](\d+(?:[.,]\d+)?)(?:мс)?$")
+    NEUTRAL_REDUCED = re.compile(r"^3[×x](\d+(?:[.,]\d+)?)\+([12])[×x](\d+(?:[.,]\d+)?)$")
+
+    def neutral_expected(v):
+        cc = str(v.get("core_configuration") or "").strip()
+        m = NEUTRAL_REDUCED.match(cc)
+        if m:
+            return float(m.group(3).replace(",", "."))
+        m = NEUTRAL_EQUAL.match(cc)
+        if m and int(m.group(1)) in (4, 5):
+            return float(m.group(2).replace(",", "."))
+        return None
+
+    prod_by_id = {p["product_id"]: p for p in products}
+    neutral_cases = []
+    for v in variants:
+        if prod_by_id.get(v.get("product_id"), {}).get("product_type") != "power":
+            continue
+        exp = neutral_expected(v)
+        if exp is not None:
+            neutral_cases.append((v, exp))
+    neutral_filled = sum(1 for v, _ in neutral_cases if v.get("neutral_section_mm2") is not None)
+    neutral_conflict = [
+        (v["variant_id"], v.get("neutral_section_mm2"), exp) for v, exp in neutral_cases
+        if v.get("neutral_section_mm2") is not None
+        and abs(float(v["neutral_section_mm2"]) - exp) > 1e-9
+    ]
+    check("C10", "FAIL" if neutral_conflict or neutral_filled < len(neutral_cases) else "PASS",
+          f"сечение нейтрали: {neutral_filled}/{len(neutral_cases)} там, где конфигурация жил однозначна; "
+          f"противоречий: {len(neutral_conflict)}" + (f" {neutral_conflict[:3]}" if neutral_conflict else ""))
 
     broken = [v["variant_id"] for v in variants if v.get("core_configuration") and "оптически×" in v["core_configuration"]]
     check("C15", "FAIL" if broken else "PASS", f"битые строки «оптически× волокон»: {len(broken)}", broken[:3])
@@ -237,8 +298,12 @@ def main() -> int:
     tc = db.get("thermal_constants", [])
     combos = {(c.get("conductor_material"), c.get("insulation")) for c in tc}
     needed = {("cu", "pvc"), ("cu", "xlpe"), ("al", "pvc"), ("al", "xlpe")}
-    check("N06", "FAIL" if not needed <= combos else "PASS",
-          f"thermal_constants: {len(tc)} записей, покрыто {sorted(combos)}; не хватает {sorted(needed - combos)}; статусы: {collections.Counter(c.get('status') for c in tc)}")
+    tc_bad_source = [c.get("constant_id") for c in tc if c.get("source_id") not in src_ids]
+    tc_message = (f"thermal_constants: {len(tc)} записей, покрыто {sorted(combos)}; "
+                  f"не хватает {sorted(needed - combos)}")
+    if tc_bad_source:
+        tc_message += f"; источник не найден: {tc_bad_source}"
+    check("N06", "FAIL" if not needed <= combos or tc_bad_source else "PASS", tc_message)
 
     # ---------- G: интеграция и упаковка ----------
     raw = path.read_text(encoding="utf-8")

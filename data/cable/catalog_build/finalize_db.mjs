@@ -6,8 +6,9 @@
  *   1. дедупликация variant_id и product_tags;
  *   2. дозаполнение sheath_material у КГ1К;
  *   3. назначение ampacity_table_id по материалу/классу напряжения (только null);
- *   4. чистка висячих ссылок provenance;
- *   5. пересчёт счётчиков db.validation по фактическим массивам.
+ *   4. сечение нейтрали по конфигурации жил (только силовые, только null);
+ *   5. чистка висячих ссылок provenance;
+ *   6. пересчёт счётчиков db.validation по фактическим массивам.
  *
  * Порядок конвейера:
  *   db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py
@@ -84,7 +85,50 @@ for (const v of db.variants) {
   if (v.ampacity_table_id) fixedAmpacity++;
 }
 
-// 5. Очистка висячих ссылок в provenance
+// 5. Сечение нейтрали по конфигурации жил.
+//    Только силовые кабели и только однозначные конфигурации:
+//    4×S / 5×S (S — фазное), 3×S+1×Sn, 3×S+2×Sn. Заполняем только null.
+const EQUAL_CONFIG = /^(\d+)[×x](\d+(?:[.,]\d+)?)(?:мс)?$/;
+const REDUCED_CONFIG = /^3[×x](\d+(?:[.,]\d+)?)\+([12])[×x](\d+(?:[.,]\d+)?)$/;
+function neutralFromConfig(cores, config) {
+  const reduced = REDUCED_CONFIG.exec(config || '');
+  if (reduced) return Number(reduced[3].replace(',', '.'));
+  const equal = EQUAL_CONFIG.exec(config || '');
+  if (equal && (Number(equal[1]) === 4 || Number(equal[1]) === 5)) {
+    return Number(equal[2].replace(',', '.'));
+  }
+  return null;
+}
+let provSeq = db.provenance.reduce((max, pr) => {
+  const m = /^prv_(\d+)$/.exec(pr.provenance_id || '');
+  return m ? Math.max(max, Number(m[1])) : max;
+}, 0);
+let filledNeutral = 0;
+for (const v of db.variants) {
+  if (v.neutral_section_mm2 != null) continue;
+  const p = pMap.get(v.product_id);
+  if (!p || p.product_type !== 'power') continue;
+  const section = neutralFromConfig(v.cores, v.core_configuration);
+  if (section == null || !Number.isFinite(section) || section <= 0) continue;
+  v.neutral_section_mm2 = section;
+  filledNeutral++;
+  provSeq += 1;
+  db.provenance.push({
+    provenance_id: `prv_${String(provSeq).padStart(6, '0')}`,
+    entity_type: 'variant',
+    entity_id: v.variant_id,
+    field_group: 'construction',
+    source_id: 'src_calc_model',
+    locator: 'сечение нейтрали по конфигурации жил',
+    status: 'provisional',
+    checked_date: db.updated_at,
+    notes: null,
+    basis: 'rule',
+    formula: `N = Sn из «${v.core_configuration}» (4/5 жил равного сечения или 3+Snn)`,
+  });
+}
+
+// 6. Очистка висячих ссылок в provenance
 const validV = new Set(db.variants.map((v) => v.variant_id));
 const validP = new Set(db.products.map((p) => p.product_id));
 const provBefore = db.provenance.length;
@@ -95,7 +139,7 @@ db.provenance = db.provenance.filter((pr) => {
 });
 const provRemoved = provBefore - db.provenance.length;
 
-// 6. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
+// 7. Счётчики в validation — только факты. Вердикт PASS/WARN/FAIL даёт
 //    validate_cable_db.py; самооценка «passed_with_documented_coverage_limits»
 //    из базы убрана: она разошлась с фактическими массивами.
 db.validation = {
@@ -103,6 +147,7 @@ db.validation = {
   family_profile_count: (db.family_profiles || []).length,
   source_count: (db.sources || []).length,
   standard_count: (db.standards_catalog || []).length,
+  manufacturer_count: (db.manufacturers || []).length,
   note: 'Счётчики пересчитаны finalize_db.mjs по фактическим массивам; вердикт даёт validate_cable_db.py.',
 };
 
@@ -112,6 +157,7 @@ console.log(`- Удалено дублей variants: ${dupVariants}`);
 console.log(`- Удалено дублей product_tags: ${dupTags}`);
 console.log(`- Дозаполнено sheath_material (KG1K): ${filledSheath}`);
 console.log(`- Дозаполнено ampacity_table_id: ${fixedAmpacity}`);
+console.log(`- Дозаполнено neutral_section_mm2: ${filledNeutral}`);
 console.log(`- Пропущено судовых вариантов (нет tbl_gost_7866_2): ${skippedShip}`);
 console.log(`- Удалено висячих ссылок provenance: ${provRemoved}`);
 console.log(`- Использованные таблицы: ${Array.from(usedTables).sort().join(', ') || '(нет)'}`);
