@@ -7,6 +7,8 @@
 ## Запуск и сопровождение
 
 - [`../README.md`](../README.md) — описание, возможности и сборка приложения.
+- [`../data/cable/README.md`](../data/cable/README.md) — кабельный каталог: база, источники, сборка JSON-модулей и SQLite, проверки.
+- [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) — актуальная сводка реестра инструментов (239 расчётных + 5 диагностических = 244).
 - [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и ручные проверки.
 - [`MAINTAINER.md`](MAINTAINER.md), [`PUBLICATION_CHECKLIST.md`](PUBLICATION_CHECKLIST.md)
   и [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — GitHub, релизы и правила изменений.
