@@ -14,6 +14,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Кабельный конвейер и воспроизводимость
+        run: |
+          npm run cable:rebuild
+          npm run cable:validate
+          cp data/cable/cable_catalog_v2/manifest.json /tmp/cable-manifest-1.json
+          npm run cable:build
+          cmp /tmp/cable-manifest-1.json data/cable/cable_catalog_v2/manifest.json
+          git diff --exit-code -- data/cable/db src/cable-catalog-data-core.js src/cable-catalog-data-variants.js src/cable-catalog-reference.js
       - name: Системные зависимости
         run: |
           sudo apt-get update
