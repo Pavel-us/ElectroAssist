@@ -1,7 +1,8 @@
 /* ElectroAssist — дополнительные блоки под результатами расчётов:
- * нормативная основа, близкие кабели из каталога и близкие электродвигатели.
- * Расчётные функции T.fn() не изменяются: блоки строятся в UI по значениям
- * полей и строкам результата, данные каталогов загружаются лениво. */
+ * нормативная основа, близкие кабели и электродвигатели из каталогов,
+ * тепловые реле и пускатели. Расчётные функции T.fn() не изменяются:
+ * блоки строятся в UI по значениям полей и строкам результата, данные
+ * каталогов загружаются лениво. */
 (function(root, factory){
   const api = factory(root);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -12,6 +13,7 @@
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebydrop', 'cablelength']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select']);
+  const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select']);
 
   function esc(value){
     return String(value === null || value === undefined ? '' : value)
@@ -32,6 +34,12 @@
       if (row && re.test(String(row[0] || '')) && typeof row[1] === 'number' && Number.isFinite(row[1])) return row[1];
     }
     return null;
+  }
+  function rowText(rows, re){
+    for (const row of rows || []) {
+      if (row && re.test(String(row[0] || '')) && row[1] !== null && row[1] !== undefined && String(row[1]).trim()) return String(row[1]).trim();
+    }
+    return '';
   }
 
   function ensureStyle(){
@@ -420,6 +428,167 @@
     }
   }
 
+  /* ------------------------------------- пускатели и тепловые реле (каталог) */
+
+  function protectionCriteria(t, v, rows){
+    if (!t || !PROTECTION_TOOLS.has(t.id)) return null;
+    v = v || {};
+    for (const row of rows || []) {
+      if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return null;
+    }
+    if (t.id === 'thermal_relay_select') {
+      const current = rowNumber(rows, /^Ток двигателя/) || num(v.I);
+      if (!(current > 0)) return null;
+      const rawK = num(v.k);
+      const factor = rawK >= 1 && rawK <= 1.3 ? rawK : 1.05;
+      const setting = rowNumber(rows, /^Требуемая уставка/) || Math.round(current * factor * 1000) / 1000;
+      const status = ['verified', 'partially_verified', 'all'].indexOf(String(v.st || '')) >= 0 ? String(v.st) : 'verified';
+      const manufacturer = String(v.mfr || 'all') || 'all';
+      return {kind: 'thermal', current, factor, setting, manufacturer, status, toolId: t.id};
+    }
+    if (t.id === 'motor_starter_select') {
+      const current = rowNumber(rows, /^Ток для выбора теплового реле/) || rowNumber(rows, /^Расчётный номинальный ток/) || num(v.I);
+      if (!(current > 0)) return null;
+      const relaySetting = rowNumber(rows, /^Расчётная уставка теплового реле/) || current;
+      const contactor = rowNumber(rows, /^Предварительно выбранный номинал контактора/);
+      const relayRange = rowText(rows, /^Подходящий диапазон регулировки теплового реле/);
+      const tripClass = rowText(rows, /^Класс срабатывания реле/);
+      const category = rowText(rows, /^Категория применения/);
+      let factor = relaySetting / current;
+      if (!(factor >= 1 && factor <= 1.3)) factor = 1;
+      return {kind: 'starter', current, factor, setting: relaySetting, contactor, relayRange, tripClass, category, manufacturer: 'all', status: 'verified', toolId: t.id};
+    }
+    if (t.id === 'motor_reversing_starter') {
+      const contactor = rowNumber(rows, /^Номинал каждого контактора/) || num(v.I);
+      if (!(contactor > 0)) return null;
+      return {kind: 'reversing', current: contactor, factor: 1, setting: contactor, contactor, relayRange: '', tripClass: '', category: rowText(rows, /^Категория/), manufacturer: 'all', status: 'verified', toolId: t.id};
+    }
+    return null;
+  }
+
+  function relayCandidates(api, criteria){
+    if (!api || typeof api.selectRelays !== 'function' || !criteria) return null;
+    const result = api.selectRelays(criteria.current, {
+      factor: criteria.factor, manufacturer: criteria.manufacturer || 'all',
+      status: criteria.status || 'verified', limit: 7
+    });
+    return result && result.ok ? result : null;
+  }
+
+  function relayTableHtml(result, api, criteria){
+    if (!result || !Array.isArray(result.candidates) || !result.candidates.length) {
+      const setting = criteria && criteria.setting ? ` для уставки ${fmt(criteria.setting, 3)} А` : '';
+      return `<div class="rb-empty">В каталоге нет записей${setting} при выбранном фильтре статуса и производителя. Проверьте фильтр или паспорт реле.</div>`;
+    }
+    const rowsMeta = typeof api.relayRows === 'function' ? api.relayRows() : [];
+    const rowMap = new Map((rowsMeta || []).map(item => [item.id, item]));
+    const rows = result.candidates.map(candidate => {
+      const meta = typeof api.statusMeta === 'function' ? api.statusMeta(candidate.status) : {label: candidate.status || '—'};
+      const range = candidate.range ? `${fmt(candidate.range[0], 3)}…${fmt(candidate.range[1], 3)}` : '—';
+      const rowInfo = rowMap.get(candidate.rowId);
+      const trip = candidate.trippingClass || (rowInfo && Array.isArray(rowInfo.tripClass) ? rowInfo.tripClass.join(', ') : '') || '—';
+      const flags = (candidate.covers === 'current' ? ' · покрывает только Iном' : '')
+        + (candidate.lifecycle === 'discontinued' ? ' · снято с производства' : '');
+      return `<tr><td>${esc(candidate.manufacturer || '')}</td><td><b>${esc(candidate.model || '')}</b></td>`
+        + `<td class="rb-num">${esc(range)}</td><td>${esc(trip)}</td>`
+        + `<td>${esc(meta.label || '')}${esc(flags)}${candidate.note ? '<br><small>' + esc(candidate.note) + '</small>' : ''}</td>`
+        + `<td>${esc(candidate.article || '—')}</td></tr>`;
+    }).join('');
+    const shown = result.candidates.length;
+    const total = result.total > shown ? ` Показаны первые ${shown} из ${result.total}; уточните производителя или ток.` : '';
+    return `<p class="rb-note">Найдено записей: ${result.total}${total} Диапазон уставки должен включать ${fmt(result.setting, 3)} А.</p>`
+      + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Производитель</th><th>Модель</th>'
+      + '<th class="rb-num">Диапазон, А</th><th>Класс</th><th>Статус</th><th>Артикул</th></tr></thead><tbody>'
+      + rows + '</tbody></table></div>';
+  }
+
+  function protectionSummary(criteria){
+    if (criteria.kind === 'thermal') {
+      const statusLabel = criteria.status === 'all' ? 'все записи'
+        : criteria.status === 'partially_verified' ? 'подтверждённые и частично' : 'только подтверждённые';
+      const mfr = criteria.manufacturer && criteria.manufacturer !== 'all' ? ` · ${criteria.manufacturer}` : '';
+      return `I = ${fmt(criteria.current, 2)} А · уставка ${fmt(criteria.setting, 2)} А · ${statusLabel}${mfr}`;
+    }
+    const parts = [`I = ${fmt(criteria.current, 2)} А`];
+    if (criteria.contactor) parts.push(`контактор ≈ ${fmt(criteria.contactor, 1)} А`);
+    if (criteria.kind === 'starter') {
+      if (criteria.relayRange) parts.push(`реле ${criteria.relayRange}`);
+      else parts.push(`реле ${fmt(criteria.setting, 2)} А`);
+    }
+    return parts.join(' · ');
+  }
+
+  function protectionBodyHtml(api, criteria){
+    const result = relayCandidates(api, criteria);
+    let intro = '';
+    if (criteria.kind === 'thermal') {
+      intro = `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя ${fmt(criteria.current, 2)} А, требуемая уставка ${fmt(criteria.setting, 2)} А (${fmt(criteria.factor, 2)}·Iном). Это справочные варианты для повторной проверки, а не автоматический выбор: сверяйте диапазон уставки, класс расцепления и артикул с паспортом реле.</p>`;
+    } else {
+      const contactorText = criteria.contactor ? `${fmt(criteria.contactor, 1)} А` : 'не определён';
+      const relayText = `ток ${fmt(criteria.current, 2)} А, уставка ${fmt(criteria.setting, 2)} А`
+        + (criteria.relayRange ? `, диапазон расчёта ${esc(criteria.relayRange)}` : '')
+        + (criteria.tripClass ? `, класс ${esc(criteria.tripClass)}` : '');
+      intro = `<p class="rb-note"><b>Пускатель:</b> предварительный номинал контактора ${esc(contactorText)} по встроенному типовому ряду. Каталожные модели контакторов в базе отсутствуют — подбирайте конкретный контактор по каталогу изготовителя и проверяйте совместимость с тепловым реле. <b>Тепловое реле:</b> ${esc(relayText)}.</p>`;
+    }
+    const table = relayTableHtml(result, api, criteria);
+    return intro + table
+      + '<p class="rb-note">Каталожные записи приведены со статусом подтверждения; перед применением сверяйте паспорт, схему включения и координацию с пускателем. Подбор не заменяет проверку изготовителя.</p>';
+  }
+
+  let protectionWaiters = null;
+  function ensureProtectionData(callback){
+    const bridge = root.EAProtectionDevices;
+    if (bridge && typeof bridge.ready === 'function' && bridge.ready()) { callback(bridge); return; }
+    if (typeof require === 'function') {
+      let api = bridge;
+      try {
+        if (!api) api = require('./protection-devices.js');
+        if (!api || !api.ready || !api.ready()) require('./protection-devices-data.js');
+        if (!api && root.EAProtectionDevices) api = root.EAProtectionDevices;
+        callback(api && api.ready && api.ready() ? api : null);
+      } catch (_) { callback(null); }
+      return;
+    }
+    if (typeof document === 'undefined') { callback(null); return; }
+    if (protectionWaiters) { protectionWaiters.push(callback); return; }
+    protectionWaiters = [callback];
+    const finish = ok => {
+      const list = protectionWaiters || [];
+      protectionWaiters = null;
+      const api = ok && root.EAProtectionDevices && root.EAProtectionDevices.ready && root.EAProtectionDevices.ready()
+        ? root.EAProtectionDevices : null;
+      list.forEach(fn => { try { fn(api); } catch (error) { console.error(error); } });
+    };
+    const script = document.createElement('script');
+    script.src = 'protection-devices-data.js';
+    script.async = true;
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }
+
+  function appendProtectionBlock(host, t, v, rows){
+    const criteria = protectionCriteria(t, v, rows);
+    if (!criteria) return;
+    const details = document.createElement('details');
+    details.className = 'rb-block rb-protection';
+    details.open = true;
+    const title = criteria.kind === 'thermal' ? 'Тепловые реле из каталога' : 'Пускатель и тепловое реле';
+    details.innerHTML = `<summary>${title}<small>${esc(protectionSummary(criteria))}</small></summary>`
+      + '<div class="rb-body"><div class="rb-empty">Загрузка каталога аппаратов защиты…</div></div>';
+    host.appendChild(details);
+    const body = details.querySelector('.rb-body');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) {
+        body.innerHTML = '<div class="rb-empty">Каталог аппаратов защиты не загружен: откройте подбор теплового реле или обновите страницу.</div>';
+        return;
+      }
+      try { body.innerHTML = protectionBodyHtml(api, criteria); }
+      catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить подбор: ${esc(error && error.message || error)}</div>`; }
+    });
+  }
+
   /* --------------------------------------------------------------- рендер */
 
   function render(t, v, rows, host){
@@ -435,6 +604,7 @@
       if (norm) wrap.insertAdjacentHTML('beforeend', norm.html);
     } catch (error) { console.error(error); }
     try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendProtectionBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
@@ -451,6 +621,8 @@
 
   return {
     render, normativeBlock, cableCriteria, rankRelatedCables, fromIndex,
-    motorCriteria, rankRelatedMotors, ensureStyle
+    motorCriteria, rankRelatedMotors, protectionCriteria, relayCandidates,
+    relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
+    ensureStyle
   };
 });

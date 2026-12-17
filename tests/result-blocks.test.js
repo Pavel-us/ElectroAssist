@@ -69,6 +69,72 @@ assert.ok(Math.abs(motors[0].P - 15) <= Math.min(2, motors[motors.length - 1]?.P
 const byCurrent = blocks.rankRelatedMotors(motorData.items, {currentA: 18}, 5);
 assert.ok(byCurrent.length > 0 && byCurrent[0].I > 0);
 
+/* 4b. Тепловые реле и пускатели: критерии из строк результата, каталог и
+ * ленивая загрузка базы защиты. Строки T.fn() не меняются. */
+const thermalCriteria = blocks.protectionCriteria(
+  {id: 'thermal_relay_select'},
+  {I: 18, k: 1.05, mfr: 'ABB', st: 'verified'},
+  [['Ток двигателя', 18, 'А'], ['Требуемая уставка 1,05·Iном', 18.9, 'А']]
+);
+assert.deepEqual(thermalCriteria && [thermalCriteria.kind, thermalCriteria.current, thermalCriteria.factor, thermalCriteria.setting, thermalCriteria.manufacturer, thermalCriteria.status],
+  ['thermal', 18, 1.05, 18.9, 'ABB', 'verified']);
+assert.equal(blocks.protectionCriteria({id: 'thermal_relay_select'}, {I: 0}, [['Ошибка ввода', 'Ток > 0', '', 'bad']]), null);
+const starterCriteria = blocks.protectionCriteria(
+  {id: 'motor_starter_select'},
+  {P: 7.5},
+  [
+    ['Ток для выбора теплового реле', 14.48, 'А', 'ok'],
+    ['Расчётная уставка теплового реле', 14.48, 'А'],
+    ['Предварительно выбранный номинал контактора', 18, 'А', 'ok'],
+    ['Подходящий диапазон регулировки теплового реле', '12…18 А', '', 'ok'],
+    ['Класс срабатывания реле', '10A', ''],
+    ['Категория применения', 'AC-3', '']
+  ]
+);
+assert.deepEqual(starterCriteria && [starterCriteria.kind, starterCriteria.current, starterCriteria.factor, starterCriteria.contactor, starterCriteria.relayRange, starterCriteria.tripClass],
+  ['starter', 14.48, 1, 18, '12…18 А', '10A']);
+const reversingCriteria = blocks.protectionCriteria(
+  {id: 'motor_reversing_starter'},
+  {I: 12}, [['Номинал каждого контактора по току', 12, 'А', 'warn']]
+);
+assert.equal(reversingCriteria && reversingCriteria.kind, 'reversing');
+assert.equal(blocks.protectionCriteria({id: 'motor_mpcb_select'}, {I: 18}, []), null);
+
+let loadedProtection = null;
+blocks.ensureProtectionData(api => { loadedProtection = api; });
+assert.ok(loadedProtection && loadedProtection.ready(), 'база защиты лениво загружается для блока');
+const relayResult = blocks.relayCandidates(loadedProtection, thermalCriteria);
+assert.ok(relayResult && relayResult.candidates.length > 0);
+assert.ok(relayResult.candidates.every(c => String(c.manufacturer).toUpperCase().includes('ABB')));
+const relayHtml = blocks.relayTableHtml(relayResult, loadedProtection, thermalCriteria);
+assert.ok(relayHtml.includes('Диапазон') && relayHtml.includes('ABB') && relayHtml.includes('18,9'));
+assert.ok(!/https?:\/\//.test(relayHtml), 'блок реле без внешних ссылок');
+const starterResult = blocks.relayCandidates(loadedProtection, starterCriteria);
+assert.ok(starterResult && starterResult.candidates.length > 0);
+assert.ok(starterResult.candidates.every(c => c.status === 'verified' && c.range[0] <= starterCriteria.setting && c.range[1] >= starterCriteria.setting));
+const starterBody = blocks.protectionBodyHtml(loadedProtection, starterCriteria);
+assert.ok(starterBody.includes('Каталожные модели контакторов в базе отсутствуют'), 'честно указано отсутствие каталога контакторов');
+assert.ok(starterBody.includes('Тепловое реле') && /TF42|РТТ|РТЛ|NR2|LRD/.test(starterBody));
+assert.ok(!/https?:\/\//.test(starterBody));
+const thermalBody = blocks.protectionBodyHtml(loadedProtection, thermalCriteria);
+assert.ok(thermalBody.includes('Тепловые реле из каталога') && /TF42|TA25DU|РТТ|NR2/.test(thermalBody));
+assert.ok(blocks.protectionSummary(thermalCriteria).includes('18,9'));
+assert.ok(blocks.protectionSummary(starterCriteria).includes('контактор'));
+
+/* Интеграция с реальными результатами T.fn(): блок строится на штатных
+ * значениях, а строки результата остаются прежними. */
+const core = require(path.join(src, 'core2.js'));
+for (const id of ['motor_starter_select', 'thermal_relay_select', 'motor_reversing_starter']) {
+  const tool = core.T.find(t => t.id === id);
+  const values = core.vals(tool);
+  const rows = tool.fn(values);
+  const criteria = blocks.protectionCriteria(tool, values, rows);
+  assert.ok(criteria, id + ': критерии блока защиты определены');
+  const body = blocks.protectionBodyHtml(loadedProtection, criteria);
+  assert.ok(/<table class="rb-table">/.test(body), id + ': таблица тепловых реле построена');
+  assert.ok(!/https?:\/\//.test(body));
+}
+
 /* 5. Нормативный блок строится по данным движка и не содержит ссылок. */
 const savedN = globalThis.EANormative;
 const savedTP = globalThis.EANormativeToolProfiles;
@@ -92,4 +158,4 @@ assert.ok(ui.includes('EAResultBlocks.render(t,v,r,'), 'калькулятор �
 assert.ok(/<script src="result-blocks\.js" defer><\/script>/.test(html), 'result-blocks.js подключён с defer');
 assert.ok(/<script src="cable-catalog-index\.js" defer><\/script>/.test(html) === false, 'индекс кабелей не загружается статически');
 
-console.log('Блоки под результатами: нормативная основа, близкие кабели и двигатели — PASS');
+console.log('Блоки под результатами: нормативная основа, близкие кабели, двигатели, тепловые реле и пускатели — PASS');
