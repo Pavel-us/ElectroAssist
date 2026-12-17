@@ -24,7 +24,7 @@ jobs:
           npm run cable:sqlite
           cmp /tmp/cable-manifest-1.json data/cable/cable_catalog_v2/manifest.json
           cmp /tmp/cable-sqlite-1.sqlite data/cable/cable_catalog.sqlite
-          git diff --exit-code -- data/cable/db src/cable-catalog-data-core.js src/cable-catalog-data-variants.js src/cable-catalog-reference.js
+          git diff --exit-code -- data/cable/db src/cable-catalog-data-core.js src/cable-catalog-data-variants.js src/cable-catalog-reference.js src/cable-catalog-index.js
       - name: Системные зависимости
         run: |
           sudo apt-get update

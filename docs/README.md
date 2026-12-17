@@ -11,6 +11,7 @@
 - [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) — актуальная сводка реестра инструментов (241 расчётный + 5 диагностических = 246).
 - [`PROTECTION_DEVICES.md`](PROTECTION_DEVICES.md) — база аппаратов защиты: состав, API, инструменты и ограничения.
 - [`DIAGNOSTICS_DATA.md`](DIAGNOSTICS_DATA.md) — диагностические коды: исходник, схема, ленивая загрузка и проверки.
+- [`RESULT_BLOCKS.md`](RESULT_BLOCKS.md) — блоки под результатами: нормативная основа, близкие кабели и электродвигатели.
 - [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и ручные проверки.
 - [`MAINTAINER.md`](MAINTAINER.md), [`PUBLICATION_CHECKLIST.md`](PUBLICATION_CHECKLIST.md)
   и [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — GitHub, релизы и правила изменений.

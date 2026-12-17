@@ -14,7 +14,7 @@
 | `catalog_build/build_v2.py` | ETL: `db/cable_db.json` → `cable_catalog_v2/` (бандл, модули, аудит, манифест) | да |
 | `catalog_build/finalize_db.mjs` | завершающий шаг: дедупликация, чистка устаревших полей, броня КГ1К, таблицы токов, сечение нейтрали, чистка провенанса, счётчики `validation` | да |
 | `catalog_build/enrich_v3.py` … `enrich_v8.mjs` | история наполнения; **не входит** в конвейер — повторный прогон меняет данные (см. ниже) | да |
-| `catalog_build/emit_app_modules.py` | `cable_catalog_v2/` → три модуля данных для `src/` (веб и Node-тесты) | да |
+| `catalog_build/emit_app_modules.py` | `cable_catalog_v2/` → модули данных для `src/`: `data-core`, `data-variants`, `reference`, `cable-catalog-index.js` | да |
 | `catalog_build/build_sqlite.py` | `cable_catalog_v2/` → `cable_catalog.sqlite` (нормализованный read-model для Tauri, FTS5, без провенанса и URL) | да |
 | `catalog_build/*.json` | `model_params.json`, `typical_parameters.json` — параметры расчётной модели | да |
 | `catalog_build/cable_model.py` | электрическая модель: R20, Rac, X0, радиус изгиба, оценка диаметра | да |
@@ -24,6 +24,7 @@
 | `cable_catalog_v2.schema.json` | JSON Schema бандла | да |
 | `cable_catalog_v2/` | выход сборки: бандл 18 МБ, модули, аудит, манифест | **нет** (`.gitignore`) |
 | `cable_catalog.sqlite` | выход сборки: read-model 18 МБ (gzip ~2,1 МБ), встраивается в Tauri-бинарник | **нет** (`.gitignore`) |
+| `src/cable-catalog-index.js` | компактный индекс для блока «Близкие кабели» под расчётами (ленивая загрузка в вебе) | да (генерируется `cable:app`) |
 | `CHANGELOG.md`, `cable_db_findings*.csv` | история версий и перечень находок аудита базы | да |
 
 Модули в `src/` (`cable-catalog.js`, `cable-catalog-data-core.js`,

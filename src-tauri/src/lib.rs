@@ -67,6 +67,31 @@ struct Snapshot {
     records: Vec<PanelRecord>,
 }
 
+#[derive(Serialize)]
+struct RelatedRecord {
+    vid: String,
+    pid: String,
+    m: String,
+    fam: String,
+    #[serde(rename = "catId")]
+    cat_id: Option<String>,
+    cat: Option<String>,
+    mat: Option<String>,
+    ins: Option<String>,
+    cls: Option<String>,
+    cores: Option<i64>,
+    sec: f64,
+    ukv: Option<f64>,
+    od: Option<f64>,
+    mass: Option<f64>,
+    r20: Option<f64>,
+    x: Option<f64>,
+    k: Option<f64>,
+    tmax: Option<f64>,
+    display: Option<String>,
+    std: String,
+}
+
 fn open_catalog() -> Result<Connection, String> {
     let mut conn = Connection::open_in_memory().map_err(|e| format!("SQLite: {}", e))?;
     conn.deserialize_bytes(MAIN_DB, CATALOG_DB)
@@ -184,6 +209,95 @@ fn build_snapshot(conn: &Connection) -> Result<String, String> {
     serde_json::to_string(&snapshot).map_err(|e| format!("кабельный каталог: {}", e))
 }
 
+fn related_records(
+    conn: &Connection,
+    section: Option<f64>,
+    mat: Option<&str>,
+    ins: Option<&str>,
+    cores: Option<i64>,
+    ukv: Option<f64>,
+    limit: i64,
+) -> Result<Vec<RelatedRecord>, String> {
+    let limit = limit.clamp(1, 200);
+    let sql = r#"
+        SELECT v.variant_id, p.product_id, p.marking, f.name_ru, p.category_id,
+               COALESCE(c.name_ru, p.category_id), p.conductor_material, p.insulation,
+               p.conductor_class, v.cores, v.cross_section_mm2, v.u_kv, v.od_mm,
+               v.mass_kg_km, v.r20_ohm_km, v.x_ohm_km, p.k_a_sqrt_s_mm2,
+               p.conductor_max_c, v.config_display,
+               COALESCE((SELECT group_concat(s.document, ', ')
+                         FROM json_each(p.data_json, '$.standard_refs') je
+                         JOIN standard s ON s.standard_id = je.value), '')
+        FROM variant v
+        JOIN product p ON p.product_id = v.product_id
+        JOIN family f ON f.family_id = p.family_id
+        LEFT JOIN category c ON c.category_id = p.category_id
+        WHERE v.cross_section_mm2 IS NOT NULL
+          AND (?1 IS NULL OR p.conductor_material = ?1)
+          AND (?2 IS NULL OR p.insulation = ?2)
+          AND (?3 IS NULL OR v.cores = ?3)
+          AND (?4 IS NULL OR v.u_kv IS NULL OR ABS(v.u_kv - ?4) <= 0.001)
+          AND (?5 IS NULL OR (v.cross_section_mm2 >= ?5 * 0.5 AND v.cross_section_mm2 <= ?5 * 2.5))
+        ORDER BY CASE WHEN ?5 IS NOT NULL AND v.cross_section_mm2 >= ?5 THEN 0 ELSE 1 END,
+                 ABS(v.cross_section_mm2 - COALESCE(?5, 0)),
+                 p.marking, v.cores, v.cross_section_mm2
+        LIMIT ?6
+    "#;
+    let mut stmt = conn.prepare(sql).map_err(|e| format!("кабельный каталог: {}", e))?;
+    let rows = stmt
+        .query_map(rusqlite::params![mat, ins, cores, ukv, section, limit], |row| {
+            Ok(RelatedRecord {
+                vid: row.get(0)?,
+                pid: row.get(1)?,
+                m: row.get(2)?,
+                fam: row.get(3)?,
+                cat_id: row.get(4)?,
+                cat: row.get(5)?,
+                mat: row.get(6)?,
+                ins: row.get(7)?,
+                cls: row.get(8)?,
+                cores: row.get(9)?,
+                sec: row.get(10)?,
+                ukv: row.get(11)?,
+                od: row.get(12)?,
+                mass: row.get(13)?,
+                r20: row.get(14)?,
+                x: row.get(15)?,
+                k: row.get(16)?,
+                tmax: row.get(17)?,
+                display: row.get(18)?,
+                std: row.get(19)?,
+            })
+        })
+        .map_err(|e| format!("кабельный каталог: {}", e))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format!("кабельный каталог: {}", e))?;
+    Ok(rows)
+}
+
+#[tauri::command]
+fn cable_catalog_related(
+    state: State<'_, CatalogState>,
+    section: Option<f64>,
+    mat: Option<String>,
+    ins: Option<String>,
+    cores: Option<i64>,
+    ukv: Option<f64>,
+    limit: Option<i64>,
+) -> Result<String, String> {
+    let conn = state.conn.lock().map_err(|_| "кабельный каталог: сбой блокировки".to_string())?;
+    let rows = related_records(
+        &conn,
+        section,
+        mat.as_deref(),
+        ins.as_deref(),
+        cores,
+        ukv,
+        limit.unwrap_or(80),
+    )?;
+    serde_json::to_string(&rows).map_err(|e| format!("кабельный каталог: {}", e))
+}
+
 #[tauri::command]
 fn cable_catalog_info(state: State<'_, CatalogState>) -> Result<Value, String> {
     let conn = state.conn.lock().map_err(|_| "кабельный каталог: сбой блокировки".to_string())?;
@@ -218,7 +332,7 @@ pub fn run() {
             conn: Mutex::new(conn),
             snapshot: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![cable_catalog_info, cable_catalog_records])
+        .invoke_handler(tauri::generate_handler![cable_catalog_info, cable_catalog_records, cable_catalog_related])
         .run(tauri::generate_context!())
         .expect("ошибка запуска приложения");
 }
@@ -301,4 +415,16 @@ mod tests {
         assert!(records.iter().all(|r| r.get("provenance").is_none()));
         assert!(records.iter().all(|r| r.get("notes").is_none()));
     }
+    #[test]
+    fn related_records_returns_nearby_sections() {
+        let conn = open_catalog().unwrap();
+        let rows = related_records(&conn, Some(2.5), Some("cu"), Some("pvc"), None, None, 50).unwrap();
+        assert!(!rows.is_empty());
+        assert!(rows.iter().all(|r| r.mat.as_deref() == Some("cu") && r.ins.as_deref() == Some("pvc")));
+        for r in rows.iter().take(5) {
+            assert!(r.sec >= 1.25 && r.sec <= 6.25, "сечение кандидата рядом с 2.5: {}", r.sec);
+            assert!(!r.m.is_empty());
+        }
+    }
 }
+
