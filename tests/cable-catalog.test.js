@@ -18,8 +18,8 @@ catalog.load(Object.assign({}, data, {variants: globalThis.EACableCatalogDataVar
 
 const info = catalog.info();
 assert.equal(info.schemaVersion, '2.8.0');
-assert.equal(info.products, 1578);
-assert.equal(info.variants, 32230);
+assert.equal(info.products, 1588);
+assert.equal(info.variants, 32259);
 assert.equal(info.families, 114);
 assert.equal(info.placeholders, 51);
 assert.equal(info.accessories, 62);

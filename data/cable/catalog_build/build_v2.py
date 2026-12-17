@@ -112,6 +112,7 @@ SHEATH_MAP = {
     "ПВХ пластикат (шланг Шв)": "pvc",
     "ПВХ пластикат пониженной горючести": "pvc_low_fire",
     "Полиэтилен (усиленная оболочка, у)": "pe",
+    "Полиэтилен": "pe",
     "Свинцовая (С)": "lead",
     "Алюминиевая (А)": "al",
     "Алюминиевая (А) + шланг ПВХ (Шв)": "al_pvc",
@@ -689,6 +690,9 @@ def ensure_standard(doc):
     system = "ГОСТ" if doc.startswith("ГОСТ") else "DIN" if doc.startswith("DIN") else "HD" if doc.startswith("HD") else "other"
     slug = doc.lower().replace("гост", "gost").replace("остальные", "")
     slug = re.sub(r"[^a-z0-9]+", "_", slug).strip("_")
+    if not slug:
+        # Документ без латинских цифр/букв (например, «ТУ» без номера): ID по хешу.
+        slug = "doc_" + hashlib.sha1(doc.encode("utf-8")).hexdigest()[:8]
     sid = "std_" + slug
     if sid in std_by_doc.values():
         sid = sid + "_ref"

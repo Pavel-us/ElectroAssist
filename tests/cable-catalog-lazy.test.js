@@ -48,8 +48,8 @@ assert.equal(panel.summary({})[0][0], 'Каталог загружается', '
 
 run('cable-catalog-data-variants.js');
 appended[0].onload();
-assert.equal(panel.items().length, 32230, 'после загрузки типоразмеров реестр собран полностью');
+assert.equal(panel.items().length, 32259, 'после загрузки типоразмеров реестр собран полностью');
 assert.equal(panel.items().filter(item => item.m === 'ВВГ-П').length > 0, true, 'исполнения доступны панели');
-assert.equal(sandbox.EACableCatalog.info().variants, 32230, 'API каталога использует загруженные типоразмеры');
+assert.equal(sandbox.EACableCatalog.info().variants, 32259, 'API каталога использует загруженные типоразмеры');
 
 console.log('Ленивая загрузка типоразмеров кабельного каталога — PASS');
