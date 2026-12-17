@@ -1,0 +1,935 @@
+/* ElectroAssist — кабельный каталог v2 как расчётный инструмент.
+ *
+ * Каталог (cable-catalog.js + модули данных) — источник паспортных данных:
+ * марка, материал и класс жилы, изоляция, число жил и сечение, напряжение,
+ * наружный диаметр, масса, R₂₀/X расчётной модели и коэффициент K.
+ * Допустимый длительный ток каталог не хранит: он берётся из нормативного
+ * движка (EANormative.ampacityTable) по активному профилю — IEC или ПУЭ.
+ *
+ * Модуль подключён до защитных обёрток core2.js, как справочник обмотчика:
+ * инструмент получает общую защиту от NaN/Infinity и общие строки ссылок.
+ * Фильтры — это поля инструмента, поэтому таблица каталога читает их из формы
+ * расчёта, а кнопки строки передают исполнение в кабельные расчёты.
+ */
+(function(root, factory){
+  const core = (typeof module !== 'undefined' && typeof require === 'function') ? require('./core.js') : null;
+  const registry = core ? core.T : (typeof T !== 'undefined' ? T : null);
+  const api = factory(root, registry);
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.EACableCatalogPanel = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function(root, T){
+  'use strict';
+
+  /* ---------------- Справочники предметной области ------------------------ */
+  const MATERIAL_LABEL = {cu: 'Медь', al: 'Алюминий', bimetal: 'Биметалл', none: '—'};
+  const INSULATION_LABEL = {
+    pvc: 'ПВХ', xlpe: 'СПЭ', lshz: 'ПВХ пониженного дымообразования', paper: 'Бумажная пропитанная',
+    rubber: 'Резина', tpe: 'ТПЭ', pp: 'ПП', ptfe: 'ПТФЭ', pe: 'ПЭ', silicone: 'Кремнийорганическая', none: '—'
+  };
+  /* Изоляция каталога → колонка нормативной таблицы и значение поля insul
+   * кабельных расчётов. В таблицы B.52 входят только термопластик (ПВХ) и
+   * термореактивная изоляция (СПЭ/ЭПР). Подменять ТПЭ, ПЭ, ПП и силикон на
+   * СПЭ нельзя: у них другая допустимая температура жилы. ПТФЭ, бумажная
+   * и кремнийорганическая изоляция в нормативные таблицы не входят. */
+  const INSULATION_STD = {pvc: 'PVC', lshz: 'PVC', xlpe: 'XLPE', rubber: 'EPR'};
+  const INSULATION_KEY = {pvc: 'pvc', lshz: 'pvc', xlpe: 'xlpe'};
+  const MATERIAL_KEY = {cu: 'cu', al: 'al'};
+
+  /* Способы прокладки. Письма IEC — ссылочные методы Приложения B; ПУЭ задаёт
+   * только «воздух» и «землю». Метод действует только в своём профиле: чужой
+   * метод не сводится к ближайшему, иначе ток был бы взят из другой таблицы. */
+  const IEC_METHODS = [
+    ['A1', 'A1 — провод в трубе в теплоизолированной стене'],
+    ['A2', 'A2 — кабель в трубе в теплоизолированной стене'],
+    ['B1', 'B1 — провод в трубе на стене'],
+    ['B2', 'B2 — кабель в трубе или коробе на стене'],
+    ['C', 'C — открыто на поверхности'],
+    ['D1', 'D1 — кабель в трубе в земле'],
+    ['D2', 'D2 — кабель непосредственно в земле'],
+    ['E', 'E — многожильный кабель в свободном воздухе']
+  ];
+  const PUE_METHODS = [
+    ['pue-air', 'ПУЭ: воздух (табл. 1.3.6, 1.3.7)'],
+    ['pue-ground', 'ПУЭ: земля (табл. 1.3.6, 1.3.7)']
+  ];
+  const METHOD_OPTIONS = [['', 'Не выбрано (C для IEC, воздух для ПУЭ)']]
+    .concat(IEC_METHODS.map(item => [item[0], item[1], 'IEC 60364-5-52, Приложение B']))
+    .concat(PUE_METHODS.map(item => [item[0], item[1], 'ПУЭ-7, гл. 1.3']));
+  const METHOD_IDS = new Set(METHOD_OPTIONS.map(item => item[0]));
+  const PUE_CONDITION = {'pue-air': 'air', 'pue-ground': 'ground'};
+  const IEC_METHOD_IDS = new Set(IEC_METHODS.map(item => item[0]));
+  /* Выбранный способ прокладки действует только в своём профиле. Пустое поле
+   * означает принятый в профиле по умолчанию: C для IEC, воздух для ПУЭ.
+   * Метод другого профиля не сводится молча к ближайшему: ток не показывается. */
+  function effectiveMethod(method, currentProfile){
+    const value = String(method || '');
+    const kind = currentProfile || profile();
+    if (!value) return kind === 'pue' ? 'pue-air' : 'C';
+    if (kind === 'pue') return value === 'pue-air' || value === 'pue-ground' ? value : null;
+    return IEC_METHOD_IDS.has(value) ? value : null;
+  }
+
+  /* Подписи категорий заданы статически: список вариантов поля строится при
+   * загрузке модуля, когда данные каталога ещё не подключены. */
+  const CATEGORY_LABEL = {
+    power: 'Силовые кабели и провода',
+    power_lv: 'Силовые НН',
+    power_mv: 'Силовые СН',
+    power_hv: 'Силовые ВН',
+    flexible: 'Гибкие силовые',
+    sip: 'СИП (воздушные линии)',
+    bare: 'Неизолированные провода',
+    control: 'Контрольные',
+    instrumentation: 'КИПиА',
+    thermocouple: 'Термопарные',
+    compensating: 'Компенсационные',
+    signal: 'Сигнальные и интерфейсные',
+    coaxial: 'Коаксиальные',
+    rf: 'Радиочастотные',
+    optical: 'Оптические',
+    optical_indoor: 'Оптические внутренние',
+    optical_outdoor: 'Оптические наружные',
+    optical_armoured: 'Оптические бронированные',
+    optical_self_supporting: 'Оптические самонесущие',
+    optical_submarine: 'Оптические подводные',
+    special: 'Специальные',
+    ship: 'Судовые',
+    offshore: 'Морские / offshore',
+    mining: 'Шахтные',
+    excavator: 'Экскаваторные',
+    drilling: 'Буровые',
+    well: 'Скважинные / погружные',
+    geophysical: 'Геофизические / каротажные',
+    heat_resistant: 'Термостойкие (силикон, фторполимер)',
+    welding: 'Сварочные',
+    railway: 'Железнодорожные',
+    automotive: 'Автомобильные',
+    robotics: 'Роботизированные',
+    drag_chain: 'Для кабельных цепей',
+    submersible: 'Погружные насосные',
+    special_industrial: 'Специальные промышленные'
+  };
+  const CATEGORY_IDS = Object.keys(CATEGORY_LABEL);
+  const CATEGORY_OPTIONS = [['', 'Все категории']]
+    .concat(CATEGORY_IDS.map(id => [id, CATEGORY_LABEL[id]]));
+  const MATERIAL_OPTIONS = [['', 'Любой материал'], ['cu', 'Медь'], ['al', 'Алюминий'], ['bimetal', 'Биметалл']];
+  const INSULATION_OPTIONS = [['', 'Любая изоляция'], ['pvc', 'ПВХ'], ['xlpe', 'СПЭ'], ['lshz', 'ПВХ пониженного дымообразования'], ['rubber', 'Резина'], ['pe', 'ПЭ'], ['paper', 'Бумажная пропитанная']];
+  const CORES_OPTIONS = [['', 'Любое число жил'], ['1', '1 жила'], ['2', '2 жилы'], ['3', '3 жилы'], ['4', '4 жилы'], ['5', '5 и более']];
+
+  const num = value => {
+    if (typeof value === 'number') return value;
+    if (value === null || value === undefined || value === '') return NaN;
+    return Number(String(value).replace(',', '.'));
+  };
+  const fmt = (value, digits = 2) => (typeof value === 'number' && Number.isFinite(value))
+    ? value.toLocaleString('ru', {maximumFractionDigits: digits})
+    : '—';
+  const esc = value => String(value === null || value === undefined ? '' : value)
+    .replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+  const error = message => [['Ошибка ввода', message, '', 'bad']];
+
+  /* ---------------- Доступ к данным --------------------------------------- */
+  /* Каталог и данные читаются лениво: в браузере теги <script> уже загружены,
+   * в Node модули подключаются при первом обращении. Так подключение панели
+   * не тянет 7 МБ данных в каждый тест, который грузит реестр инструментов. */
+  function catalog(){
+    if (root && root.EACableCatalog) return root.EACableCatalog;
+    if (typeof require === 'function') {
+      try { return require('./cable-catalog.js'); } catch (_) { return null; }
+    }
+    return null;
+  }
+  function dataCore(){
+    return (root && root.EACableCatalogDataCore) || null;
+  }
+  let ready = false;
+  function ensureData(){
+    if (ready) return true;
+    const api = catalog();
+    if (!api) return false;
+    if (typeof require === 'function' && !dataCore()) {
+      try {
+        require('./cable-catalog-data-core.js');
+        require('./cable-catalog-data-variants.js');
+        require('./cable-catalog-reference.js');
+      } catch (_) { return false; }
+    }
+    try {
+      api.info();
+      ready = true;
+    } catch (_) { ready = false; }
+    return ready;
+  }
+  function profile(){
+    const N = root && root.EANormative;
+    return (N && N.state && N.state.profile) || 'iec';
+  }
+  function normative(){
+    return (root && root.EANormative) || null;
+  }
+
+  /* ---------------- Реестр исполнений ------------------------------------- */
+  /* Записи строятся один раз: 5063 исполнения в 154 изделиях. Производные
+   * поля подняты наверх, чтобы фильтрация не ходила по вложенным объектам. */
+  let records = null;
+  function buildRecords(){
+    const out = [];
+    const api = catalog();
+    if (!api) return out;
+    let products = [];
+    try { products = api.products(); } catch (_) { return out; }
+    const core = dataCore();
+    const categories = new Map();
+    if (core && Array.isArray(core.categories)) for (const item of core.categories) categories.set(item.category_id, item);
+    for (const product of products) {
+      const family = (() => { try { return api.family(product.family_id); } catch (_) { return null; } })();
+      const construction = product.construction || {};
+      const ratings = product.ratings || {};
+      const category = categories.get(product.category_id);
+      const familyName = family && family.names ? family.names.ru : product.family_id;
+      const categoryName = category && category.names ? category.names.ru : product.category_id;
+      /* Категории образуют дерево, поэтому фильтр по «Силовым НН» должен
+       * находить и записи подкатегорий: сохраняем всю цепочку предков. */
+      const ancestry = [];
+      let cursor = product.category_id;
+      const guard = new Set();
+      while (cursor && !guard.has(cursor)) {
+        guard.add(cursor);
+        ancestry.push(cursor);
+        const node = categories.get(cursor);
+        cursor = node ? node.parent_id : null;
+      }
+      let variants = [];
+      try { variants = api.variants(product.product_id); } catch (_) { variants = []; }
+      for (const variant of variants) {
+        const config = variant.core_configuration || {};
+        const electrical = variant.electrical || {};
+        const dims = variant.dimensions || {};
+        const section = num(variant.cross_section_mm2);
+        const cores = num(variant.cores);
+        const ukv = variant.voltage ? num(variant.voltage.u_kv) : NaN;
+        out.push({
+          vid: variant.variant_id,
+          pid: product.product_id,
+          m: product.marking,
+          fam: familyName,
+          catId: product.category_id,
+          catPath: ancestry,
+          cat: categoryName,
+          mat: construction.conductor_material || null,
+          ins: construction.insulation || null,
+          cls: construction.conductor_class || null,
+          cores: Number.isFinite(cores) && cores > 0 ? cores : null,
+          sec: Number.isFinite(section) && section > 0 ? section : null,
+          ukv: Number.isFinite(ukv) ? ukv : null,
+          od: Number.isFinite(num(dims.od_mm)) ? num(dims.od_mm) : null,
+          mass: Number.isFinite(num(variant.mass_kg_km)) ? num(variant.mass_kg_km) : null,
+          r20: Number.isFinite(num(electrical.r20_ohm_km)) ? num(electrical.r20_ohm_km) : null,
+          x: Number.isFinite(num(electrical.x_ohm_km)) ? num(electrical.x_ohm_km) : null,
+          k: Number.isFinite(num(ratings.k_a_sqrt_s_mm2)) ? num(ratings.k_a_sqrt_s_mm2) : null,
+          tmax: Number.isFinite(num(ratings.conductor_max_c)) ? num(ratings.conductor_max_c) : null,
+          display: config.display || null
+        });
+      }
+    }
+    out.sort((a, b) => String(a.m).localeCompare(String(b.m), 'ru')
+      || (a.sec || 0) - (b.sec || 0)
+      || (a.cores || 0) - (b.cores || 0));
+    return out;
+  }
+  function items(){
+    if (!records) {
+      if (!ensureData()) return [];
+      records = buildRecords();
+    }
+    return records;
+  }
+
+  /* ---------------- Допустимый ток из нормативного движка ------------------ */
+  /* Контекст таблицы зависит только от материала, изоляции, числа жил и
+   * способа прокладки, поэтому таблица считается один раз на комбинацию:
+   * иначе 200 отрисованных строк пересобирали бы её на каждую строку. */
+  const izCache = new Map();
+  function contextFor(record, method){
+    if (!record) return null;
+    const mat = record.mat === 'al' ? 'al' : record.mat === 'cu' ? 'cu' : null;
+    const ins = INSULATION_STD[record.ins] || null;
+    if (!mat || !ins) return null;
+    const cores = record.cores || 3;
+    const loaded = Math.min(cores, 3);
+    if (profile() === 'pue') {
+      const condition = PUE_CONDITION[method];
+      if (!condition) return null;
+      if (cores === 1) {
+        /* ПУЭ 1.3.6/1.3.7 не содержит одножильного кабеля в земле. */
+        if (condition === 'ground') return null;
+        return {installMethod: 'pue-air-single-core', cores: cores, coreCount: cores, loadedConductors: 1, ph: 3, install: 'air'};
+      }
+      const three = loaded >= 3;
+      if (condition === 'ground') return {installMethod: three ? 'pue-ground-three-core' : 'pue-ground-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'ground'};
+      return {installMethod: three ? 'pue-air-three-core' : 'pue-air-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'air'};
+    }
+    /* Профиль IEC: движок строит таблицы B.52.2–B.52.5 для двух и трёх
+     * нагруженных проводников, поэтому одножильный кабель и методы F/G здесь
+     * не поддерживаются — это ограничение данных, а не результат. */
+    if (!IEC_METHOD_IDS.has(method)) return null;
+    if (cores === 1) return null;
+    return {
+      installMethod: method,
+      coreCount: cores,
+      loadedConductors: loaded,
+      insulation: ins,
+      cableType: 'multi-core',
+      cableRatedVoltage: '750',
+      ph: loaded >= 2 ? 3 : 1,
+      install: method === 'D1' || method === 'D2' ? 'ground' : 'air'
+    };
+  }
+  /* Метод приводится к действующему в профиле до построения контекста: метод
+   * другого профиля даёт null и, следовательно, прочерк вместо подмены. */
+  function izTable(record, method){
+    const N = normative();
+    if (!N || typeof N.ampacityTable !== 'function') return {table: null, origin: 'unsupported', context: null};
+    const resolved = effectiveMethod(method, profile());
+    if (!resolved) return {table: null, origin: 'unsupported', context: null};
+    const ctx = contextFor(record, resolved);
+    if (!ctx) return {table: null, origin: 'unsupported', context: null};
+    const key = [profile(), resolved, record.mat, record.ins, record.cores].join('|');
+    if (izCache.has(key)) return izCache.get(key);
+    let table = null, origin = 'unsupported';
+    try {
+      table = N.ampacityTable(record.mat, ctx) || null;
+      origin = typeof N.ampacityOrigin === 'function' ? N.ampacityOrigin(record.mat, ctx) : 'unsupported';
+    } catch (_) { table = null; origin = 'unsupported'; }
+    const entry = {table: table, origin: origin, context: ctx};
+    izCache.set(key, entry);
+    return entry;
+  }
+  /* Прочерк означает, что в выбранном профиле нет строки для этого сочетания
+   * условий, а не что ток равен нулю. */
+  function izFor(record, method){
+    const result = {value: null, origin: 'unsupported', label: ''};
+    if (!record || record.sec === null) return result;
+    const found = izTable(record, method);
+    result.origin = found.origin;
+    if (!found.table) return result;
+    const raw = found.table[String(record.sec)];
+    if (!Number.isFinite(raw)) return result;
+    result.value = raw;
+    const N = normative();
+    if (N && typeof N.ampacitySourceLabel === 'function') {
+      try {
+        result.label = N.ampacitySourceLabel({
+          material: record.mat,
+          installMethod: found.context.installMethod,
+          coreCount: record.cores,
+          loadedConductors: found.context.loadedConductors,
+          insulation: INSULATION_STD[record.ins],
+          ph: 3,
+          install: found.context.install
+        });
+      } catch (_) { result.label = ''; }
+    }
+    return result;
+  }
+
+  /* ---------------- Фильтры ------------------------------------------------ */
+  const state = {query: '', cat: '', mat: '', ins: '', cores: '', secMin: '', secMax: '', ukv: '', method: ''};
+  function fold(value){
+    return String(value === null || value === undefined ? '' : value)
+      .toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+  function filterItems(filters){
+    const f = filters || state;
+    const query = fold(f.query);
+    const cat = String(f.cat || '');
+    const mat = String(f.mat || '');
+    const ins = String(f.ins || '');
+    const cores = String(f.cores || '');
+    const secMin = num(f.secMin), secMax = num(f.secMax), ukv = num(f.ukv);
+    const hasMin = Number.isFinite(secMin) && secMin > 0;
+    const hasMax = Number.isFinite(secMax) && secMax > 0;
+    const hasU = Number.isFinite(ukv) && ukv > 0;
+    return items().filter(record => {
+      if (cat && !(record.catPath || [record.catId]).includes(cat)) return false;
+      if (mat && record.mat !== mat) return false;
+      if (ins && record.ins !== ins) return false;
+      if (cores) {
+        const wanted = num(cores);
+        if (wanted >= 5 ? !(record.cores >= 5) : record.cores !== wanted) return false;
+      }
+      if (hasMin && !(record.sec >= secMin)) return false;
+      if (hasMax && !(record.sec <= secMax)) return false;
+      if (hasU && !(record.ukv <= ukv)) return false;
+      if (query) {
+        const hay = fold(record.m + ' ' + record.fam + ' ' + (record.display || ''));
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------------- Передача данных в расчёты ----------------------------- */
+  /* Каждый расчёт получает только те поля, которые он принимает. Значения
+   * приводятся к его собственным вариантам; если хотя бы одного значения нет,
+   * кнопка не показывается — иначе расчёт открылся бы с пустыми данными. */
+  const PREFILL = {
+    cableparams: {
+      label: 'R, X и ΔU',
+      build: record => ({S: record.sec, mat: record.mat, X: record.x})
+    },
+    cablelength: {
+      label: 'Длина по ΔU',
+      build: record => ({S: record.sec, mat: record.mat})
+    },
+    cablethermal: {
+      label: 'Термостойкость',
+      build: record => ({S: record.sec, K: record.k})
+    },
+    cable_gland_select: {
+      label: 'Подбор ввода',
+      build: record => ({d: record.od})
+    },
+    conduitfill: {
+      label: 'Заполнение канала',
+      build: record => ({d1: record.od})
+    },
+    cablemulti: {
+      label: 'Комплексный подбор',
+      build: record => ({mat: record.mat, insul: INSULATION_KEY[record.ins], K: record.k})
+    },
+    cable_sizing_full: {
+      label: 'Подбор IEC/ПУЭ',
+      build: (record, method) => {
+        const cores = record.cores >= 5 ? 5 : record.cores;
+        const values = {
+          mat: record.mat,
+          cores: cores,
+          insulation: INSULATION_STD[record.ins],
+          k: record.k
+        };
+        /* Метод и число нагруженных проводников передаются только когда они
+         * помещаются в собственные варианты расчёта и действуют в профиле. */
+        if (record.cores <= 5) values.loaded = Math.min(record.cores, 3);
+        if (method && IEC_METHOD_IDS.has(method) && profile() === 'iec') values.method = method;
+        return values;
+      }
+    },
+    cable_ampacity_correct: {
+      label: 'Допустимый ток',
+      build: (record, method) => ({S: record.sec, mat: record.mat, Iz0: izFor(record, method).value})
+    }
+  };
+  const TOOL_ORDER = Object.keys(PREFILL);
+
+  function prefillFor(toolId, record, method){
+    const entry = PREFILL[toolId];
+    if (!entry || !record) return null;
+    /* Сырой способ прокладки передаётся как есть: пустое поле означает
+     * принятый в профиле по умолчанию, а метод другого профиля даёт прочерк
+     * только в расчётах, которым нужен допустимый ток. Остальные расчёты
+     * получают паспортные данные исполнения, как и раньше. */
+    const values = entry.build(record, String(method || ''));
+    /* Материал жилы передаётся только в те расчёты, где он есть в вариантах:
+     * биметалл и изделия без жилы (оптика) в такие расчёты не подставляются. */
+    if (values.mat !== undefined && !MATERIAL_KEY[values.mat]) return null;
+    for (const value of Object.values(values)) {
+      if (value === null || value === undefined || value === '') return null;
+      if (typeof value === 'number' && !Number.isFinite(value)) return null;
+    }
+    return values;
+  }
+  function prefillKeys(toolId, record, method){
+    const values = prefillFor(toolId, record, method);
+    return values ? Object.keys(values) : [];
+  }
+
+  /* ---------------- Сводка инструмента ------------------------------------ */
+  function summary(v){
+    const secMin = num(v.secMin), secMax = num(v.secMax), ukv = num(v.ukv);
+    const blank = value => value === '' || value === null || value === undefined;
+    for (const [key, label, value] of [['secMin', 'Сечение от', secMin], ['secMax', 'Сечение до', secMax], ['ukv', 'Напряжение до', ukv]]) {
+      if (blank(v[key])) continue;
+      if (!Number.isFinite(value)) return error(`Поле «${label}» должно быть числом.`);
+      if (value < 0) return error(`Поле «${label}» не может быть отрицательным.`);
+    }
+    if (secMin > 0 && secMax > 0 && secMin > secMax) {
+      return error('Нижняя граница сечения больше верхней.');
+    }
+    const method = String(v.method || '');
+    if (method && !METHOD_IDS.has(method)) {
+      return error('Способ прокладки выбирается из списка.');
+    }
+    if (v.method && !effectiveMethod(method, profile())) {
+      return error(profile() === 'pue'
+        ? 'В профиле ПУЭ действуют только способы прокладки ПУЭ: выберите «воздух» или «землю».'
+        : 'В профиле IEC действуют только методы IEC 60364-5-52: выберите метод A1…E.');
+    }
+    if (!ensureData()) {
+      return [['Каталог не загружен', 'Модуль данных кабельного каталога не подключён. Откройте каталог в приложении, где загружены файлы кабельных данных.', '', 'bad']];
+    }
+    const all = items();
+    const found = filterItems(v);
+    const rows = [
+      ['Исполнений в каталоге', all.length, 'шт'],
+      ['Изделий в каталоге', new Set(all.map(record => record.pid)).size, 'шт'],
+      ['Найдено по фильтру', found.length, 'шт']
+    ];
+    if (!found.length) {
+      rows.push(['Статус поиска', 'Ничего не найдено', '', 'warn']);
+      rows.push(['Что изменить', 'Проверьте марку, категорию, материал и изоляцию жилы, число жил, диапазон сечения и напряжения.', '']);
+      return rows;
+    }
+    const materials = [...new Set(found.map(record => MATERIAL_LABEL[record.mat] || record.mat || '—'))];
+    rows.push(['Материалы жил в выборке', materials.join(', '), '']);
+    const categories = [...new Set(found.map(record => record.cat).filter(Boolean))];
+    rows.push(['Категории в выборке', categories.slice(0, 6).join(', ') + (categories.length > 6 ? ` и ещё ${categories.length - 6}` : ''), '']);
+    const sections = found.map(record => record.sec).filter(Number.isFinite);
+    if (sections.length) rows.push(['Сечения в выборке', `${fmt(Math.min(...sections), 3)}…${fmt(Math.max(...sections), 3)} мм²`, '']);
+    const coreCounts = [...new Set(found.map(record => record.cores).filter(value => Number.isFinite(value)))].sort((a, b) => a - b);
+    if (coreCounts.length) rows.push(['Число жил в выборке', coreCounts.join(', '), '']);
+    const resolved = effectiveMethod(method, profile());
+    const methodLabel = resolved
+      ? (METHOD_OPTIONS.find(item => item[0] === resolved) || ['', resolved])[1]
+      : 'не применяется в выбранном профиле';
+    rows.push(['Нормативный профиль', profile() === 'pue' ? 'ПУЭ-7, гл. 1.3' : 'IEC 60364-5-52:2009', '']);
+    rows.push(['Способ прокладки для тока', methodLabel, '', resolved ? '' : 'warn']);
+    let withIz = 0;
+    for (const record of found) if (izFor(record, method).value !== null) withIz += 1;
+    rows.push(['Есть допустимый ток в профиле', `${withIz} из ${found.length}`, '', withIz ? '' : 'warn']);
+    for (const record of found.slice(0, 25)) {
+      const iz = izFor(record, method).value;
+      const parts = [];
+      if (record.display) parts.push(record.display);
+      if (record.ukv !== null) parts.push(`${fmt(record.ukv, 2)} кВ`);
+      if (record.od !== null) parts.push(`Ø ${fmt(record.od, 1)} мм`);
+      if (iz !== null) parts.push(`${fmt(iz, 0)} А`);
+      rows.push([record.m, parts.join(' · '), '']);
+    }
+    if (found.length > 25) {
+      rows.push(['Показаны первые 25 из ' + found.length, 'Уточните фильтр или откройте «Показать всё» в панели каталога.', '']);
+    }
+    return rows;
+  }
+
+  /* ---------------- Инструмент в реестре ---------------------------------- */
+  const TOOL = {
+    id: 'cable_catalog',
+    s: 'cab',
+    w: 1,
+    n: 'Каталог кабелей: исполнения и данные для расчёта',
+    y: 'каталог кабелей проводов ввг h07rn-f кг кспв сип оптический изоляция жила сечение наружный диаметр масса r20 сопротивление допустимый ток ampacity подбор',
+    f: [
+      ['query', 'Поиск по марке, семейству или обозначению', '', '', 't'],
+      ['cat', 'Категория кабеля', '', '', CATEGORY_OPTIONS],
+      ['mat', 'Материал жилы', '', '', MATERIAL_OPTIONS],
+      ['ins', 'Изоляция', '', '', INSULATION_OPTIONS],
+      ['cores', 'Число жил', '', '', CORES_OPTIONS],
+      ['secMin', 'Сечение от, мм²', 0, 'мм²'],
+      ['secMax', 'Сечение до, мм² (0 — без ограничения)', 0, 'мм²'],
+      ['ukv', 'Напряжение до, кВ (0 — без ограничения)', 0, 'кВ'],
+      ['method', 'Способ прокладки для допустимого тока', '', '', METHOD_OPTIONS]
+    ],
+    fn: summary,
+    th: 'Каталог собран из паспортных данных изготовителей и нормативной таксономии: марка, материал и класс жилы, изоляция, число жил и сечение, номинальное напряжение, наружный диаметр, масса, расчётные R₂₀ и X, коэффициент K для термической стойкости. Допустимый длительный ток в каталоге не хранится: он берётся из нормативного движка по выбранному профилю и способу прокладки. Прочерк в столбце тока означает, что в таблицах выбранного профиля нет строки для этого сочетания материала, изоляции, числа жил и условий прокладки; значение не подставляется и не экстраполируется. R₂₀ и X относятся к расчётной модели каталога и должны сверяться с паспортом изготовителя для конкретной партии.',
+    t: [
+      [{query: 'марка-которой-нет'}, 2, 0, 0],
+      [{secMin: 900}, 3, 'Ничего не найдено', 0],
+      [{secMin: 95, secMax: 16}, 0, 'Нижняя граница сечения больше верхней.', 0]
+    ]
+  };
+
+  if (Array.isArray(T)) {
+    const known = new Set(T.map(tool => tool && tool.id));
+    for (const tool of [TOOL]) if (!known.has(tool.id)) T.push(tool);
+  }
+
+  /* ---------------- Панель ------------------------------------------------- */
+  const STYLE_ID = 'cableCatalogStyle';
+  function ensureStyle(){
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = '.cable-catalog{margin-top:14px;border:1px solid var(--bd);border-radius:10px;padding:12px}'
+      + '.cable-catalog h3{margin:0 0 6px;font-size:15px}'
+      + '.cable-catalog .cc-scroll{max-height:420px;overflow:auto;margin-top:8px}'
+      + '.cable-catalog table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}'
+      + '.cable-catalog th,.cable-catalog td{border-bottom:1px solid var(--bd);padding:3px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}'
+      + '.cable-catalog th{position:sticky;top:0;z-index:2;background:var(--sf,#fff);font-weight:600;white-space:nowrap}'
+      + '.cable-catalog th.cc-num,.cable-catalog td.cc-num{text-align:right;white-space:nowrap}'
+      + '.cable-catalog th:first-child,.cable-catalog td:first-child{position:sticky;left:0;z-index:1;background:var(--sf,#fff);box-shadow:1px 0 0 var(--bd);white-space:nowrap}'
+      + '.cable-catalog th:first-child{z-index:3}'
+      + '.cable-catalog th:last-child,.cable-catalog td:last-child{min-width:126px}'
+      + '.cable-catalog .cc-actions{display:flex;gap:2px;flex-wrap:wrap}'
+      + '.cable-catalog .cc-actions button{padding:0 4px;font-size:10px;line-height:1.5;white-space:nowrap}'
+      + '.cable-catalog .cc-layout{display:flex;gap:6px;justify-content:flex-end;margin:6px 0 0}'
+      + '.cable-catalog .cc-layout button{font-size:11px;padding:2px 8px}'
+      + '.cable-catalog .cc-cards{display:grid;gap:8px;margin-top:8px}'
+      + '.cable-catalog .cc-card{border:1px solid var(--bd);border-radius:9px;padding:8px 10px}'
+      + '.cable-catalog .cc-card header{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:6px}'
+      + '.cable-catalog .cc-card header b{font-size:13px}'
+      + '.cable-catalog .cc-card header span{color:var(--mu);font-size:11px;text-align:right}'
+      + '.cable-catalog .cc-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:2px 10px}'
+      + '.cable-catalog .cc-card-pair{display:flex;gap:6px;justify-content:space-between;font-size:11.5px;line-height:1.5}'
+      + '.cable-catalog .cc-card-pair span{color:var(--mu)}'
+      + '.cable-catalog .cc-card-pair b{font-weight:600;text-align:right;white-space:nowrap}'
+      + '.cable-catalog .cc-card .cc-actions{margin-top:6px}'
+      + '.cable-catalog .cc-card .cc-actions button{font-size:11px;padding:1px 6px}'
+      + '.cable-catalog .cc-card-note{margin:6px 0 0;color:var(--mu);font-size:11px}'
+      + '.cc-dialog{width:min(1180px,97vw);max-width:97vw;height:min(88vh,900px);max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--sf);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;display:flex;flex-direction:column}'
+      + '.cc-dialog-head{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}'
+      + '.cc-dialog-title{min-width:0;flex:1 1 auto}'
+      + '.cc-dialog-title h2{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.cc-dialog-title p{margin:2px 0 0;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.cc-dialog-head input{flex:0 1 240px;min-width:120px;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}'
+      + '.cc-dialog-close{flex:0 0 auto;font-size:16px;line-height:1;padding:4px 8px;background:transparent;border:0;color:var(--mu);cursor:pointer}'
+      + '.cc-dialog .cc-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;margin:0;border:0;border-radius:0;padding:0}'
+      + '.cc-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--mu)}'
+      + '.cc-dialog-foot button{font-size:12px;padding:3px 10px}'
+      + '.cc-return{position:fixed;right:14px;bottom:14px;z-index:60;font:inherit;font-size:12px;padding:6px 12px;border:1px solid var(--ac);border-radius:999px;background:var(--sf);color:var(--ac);box-shadow:0 8px 24px #0004;cursor:pointer}'
+      + '@media(max-width:700px){.cc-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.cc-dialog-title p{display:none}}';
+    document.head.appendChild(style);
+  }
+
+  function readFilters(){
+    const read = key => {
+      if (typeof document === 'undefined') return '';
+      const field = document.querySelector('#panel [data-k="' + key + '"]');
+      return field ? field.value : '';
+    };
+    return {
+      query: read('query'), cat: read('cat'), mat: read('mat'), ins: read('ins'), cores: read('cores'),
+      secMin: read('secMin'), secMax: read('secMax'), ukv: read('ukv'), method: read('method')
+    };
+  }
+
+  function actionsHtml(record){
+    const method = readFilters().method;
+    return TOOL_ORDER
+      .filter(id => prefillFor(id, record, method))
+      .map(id => `<button type="button" data-cc-open="${id}" data-cc-variant="${esc(record.vid)}">${esc(PREFILL[id].label)}</button>`)
+      .join('');
+  }
+
+  function headHtml(){
+    return '<thead><tr><th>Марка</th><th>Семейство</th><th class="cc-num">Жил</th><th class="cc-num">S, мм²</th>'
+      + '<th class="cc-num">U, кВ</th><th class="cc-num">Ø, мм</th><th class="cc-num">R₂₀, Ом/км</th>'
+      + '<th class="cc-num">Iz, А</th><th>В расчёт</th></tr></thead>';
+  }
+
+  function rowHtml(record, method){
+    const iz = izFor(record, method).value;
+    return `<tr><td><b>${esc(record.m)}</b></td>`
+      + `<td>${esc(record.fam)}</td>`
+      + `<td class="cc-num">${record.cores === null ? '—' : record.cores}</td>`
+      + `<td class="cc-num">${fmt(record.sec, 3)}</td>`
+      + `<td class="cc-num">${record.ukv === null ? '—' : fmt(record.ukv, 2)}</td>`
+      + `<td class="cc-num">${fmt(record.od, 1)}</td>`
+      + `<td class="cc-num">${fmt(record.r20, 3)}</td>`
+      + `<td class="cc-num">${iz === null ? '—' : fmt(iz, 0)}</td>`
+      + `<td><span class="cc-actions">${actionsHtml(record) || '—'}</span></td></tr>`;
+  }
+
+  let layout = 'auto';
+  const CARD_WIDTH = 560;
+  function autoCards(){
+    if (typeof document !== 'undefined') {
+      const host = document.getElementById('cableCatalogTable');
+      if (host && host.clientWidth > 0) return host.clientWidth < CARD_WIDTH;
+    }
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(max-width:760px)').matches;
+  }
+  function useCards(){
+    if (layout === 'cards') return true;
+    if (layout === 'table') return false;
+    return autoCards();
+  }
+  function cardHtml(record, method){
+    const iz = izFor(record, method);
+    const pairs = [
+      ['Жил', record.cores === null ? '—' : String(record.cores)],
+      ['Сечение', record.sec === null ? '—' : `${fmt(record.sec, 3)} мм²`],
+      ['Напряжение', record.ukv === null ? '—' : `${fmt(record.ukv, 2)} кВ`],
+      ['Наружный Ø', record.od === null ? '—' : `${fmt(record.od, 1)} мм`],
+      ['R₂₀', record.r20 === null ? '—' : `${fmt(record.r20, 3)} Ом/км`],
+      ['X', record.x === null ? '—' : `${fmt(record.x, 3)} Ом/км`],
+      ['Масса', record.mass === null ? '—' : `${fmt(record.mass, 1)} кг/км`],
+      ['Iz', iz.value === null ? '—' : `${fmt(iz.value, 0)} А`],
+      ['Материал', MATERIAL_LABEL[record.mat] || '—'],
+      ['Изоляция', INSULATION_LABEL[record.ins] || '—'],
+      ['Класс жилы', record.cls || '—'],
+      ['T жилы', record.tmax === null ? '—' : `${fmt(record.tmax, 0)} °C`]
+    ];
+    const body = pairs.map(([label, value]) =>
+      `<div class="cc-card-pair"><span>${esc(label)}</span><b>${esc(String(value))}</b></div>`).join('');
+    const actions = actionsHtml(record);
+    return `<article class="cc-card" data-cc-card="${esc(record.vid)}">`
+      + `<header><b>${esc(record.m)}</b><span>${esc(record.display || record.fam)}</span></header>`
+      + `<div class="cc-card-grid">${body}</div>`
+      + (actions ? `<div class="cc-actions">${actions}</div>` : '<p class="cc-card-note">Для этой строки нет полного набора данных: расчёт не заполняется.</p>')
+      + '</article>';
+  }
+
+  const PAGE = 200;
+  const ALL_LIMIT = 200;
+  const allState = {search: '', limit: ALL_LIMIT, scroll: 0};
+  let allDialog = null;
+  let mounted = false;
+
+  function methodNote(method){
+    if (!normative()) return ' Нормативный движок не загружен: допустимый ток не рассчитывается.';
+    if (!effectiveMethod(method, profile())) {
+      return profile() === 'pue'
+        ? ' Выбран способ прокладки IEC, а активен профиль ПУЭ: допустимый ток не подставляется. Выберите воздух или землю.'
+        : ' Выбран способ прокладки ПУЭ, а активен профиль IEC: допустимый ток не подставляется. Выберите метод IEC.';
+    }
+    if (profile() === 'pue') return ' Допустимый ток — ПУЭ-7, гл. 1.3 (табл. 1.3.6, 1.3.7).';
+    return ' Допустимый ток — IEC 60364-5-52:2009, Приложение B, выбранный ссылочный метод.';
+  }
+
+  function tableHtml(){
+    if (!ensureData()) return '<p class="th">Данные кабельного каталога не загружены.</p>';
+    const filters = readFilters();
+    const method = filters.method;
+    const found = filterItems(filters);
+    if (!found.length) return '<p class="th">Ни одного исполнения не найдено. Измените фильтры выше.</p>';
+    const note = found.length > PAGE ? `<p class="th">Показаны первые ${PAGE} из ${found.length}. Откройте «Показать всё» или уточните фильтр.</p>` : '';
+    const toggle = `<p class="cc-layout"><button type="button" data-cc-layout="${useCards() ? 'table' : 'cards'}">${useCards() ? 'Показать таблицей' : 'Показать карточками'}</button>`
+      + '<button type="button" data-cc-all>Показать всё</button></p>';
+    const intro = `<p class="th">Найдено: ${found.length}. Кнопка строки передаёт данные исполнения в поля соответствующего расчёта.${methodNote(filters.method)}</p>${note}`;
+    if (useCards()) {
+      const cards = found.slice(0, PAGE).map(record => cardHtml(record, method)).join('');
+      return `${intro}${toggle}<div class="cc-cards">${cards}</div>`;
+    }
+    const rows = found.slice(0, PAGE).map(record => rowHtml(record, method)).join('');
+    return `${intro}${toggle}<div class="cc-scroll"><table>${headHtml()}<tbody>${rows}</tbody></table></div>`;
+  }
+
+  function allFound(){
+    const found = filterItems(readFilters());
+    const query = fold(allState.search);
+    return query ? found.filter(record => fold(record.m + ' ' + record.fam + ' ' + (record.display || '')).includes(query)) : found;
+  }
+  function allBodyHtml(){
+    const filters = readFilters();
+    const found = allFound();
+    if (!found.length) {
+      return allState.search.trim()
+        ? '<p class="th">По этому запросу ничего не найдено. Очистите поиск в окне.</p>'
+        : '<p class="th">Ни одного исполнения не найдено. Измените фильтры в панели расчёта.</p>';
+    }
+    const method = filters.method;
+    const rows = found.slice(0, allState.limit).map(record => rowHtml(record, method)).join('');
+    return `<table>${headHtml()}<tbody>${rows}</tbody></table>`;
+  }
+  function paintAll(){
+    if (!allDialog) return;
+    const body = allDialog.querySelector('#ccAllBody');
+    const foot = allDialog.querySelector('#ccAllFoot');
+    const count = allDialog.querySelector('#ccAllCount');
+    const more = allDialog.querySelector('[data-cc-more]');
+    const found = allFound().length;
+    if (body) body.innerHTML = allBodyHtml();
+    if (foot) foot.textContent = found ? `Показаны ${Math.min(allState.limit, found)} из ${found}` : '';
+    if (count) count.textContent = `Исполнений: ${found}`;
+    if (more) more.hidden = found <= allState.limit;
+  }
+  function openAll(){
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    if (!allDialog) {
+      allDialog = document.createElement('dialog');
+      allDialog.id = 'ccAllDialog';
+      allDialog.className = 'cc-dialog';
+      allDialog.innerHTML = '<div class="cc-dialog-head">'
+        + '<div class="cc-dialog-title"><h2>Каталог кабелей: исполнения и данные для расчёта</h2><p id="ccAllCount"></p></div>'
+        + '<input type="search" id="ccAllSearch" placeholder="Поиск по марке в окне" autocomplete="off" aria-label="Поиск по марке в окне каталога">'
+        + '<button type="button" class="cc-dialog-close" data-cc-close aria-label="Закрыть окно каталога">✕</button>'
+        + '</div>'
+        + '<div class="cable-catalog cc-dialog-body" id="ccAllBody"></div>'
+        + '<div class="cc-dialog-foot"><span id="ccAllFoot"></span><button type="button" data-cc-more>Показать ещё</button></div>';
+      document.body.appendChild(allDialog);
+      const search = allDialog.querySelector('#ccAllSearch');
+      if (search) search.addEventListener('input', event => {
+        allState.search = event.target.value;
+        allState.limit = ALL_LIMIT;
+        const body = allDialog.querySelector('#ccAllBody');
+        if (body) body.scrollTop = 0;
+        paintAll();
+      });
+    }
+    const search = allDialog.querySelector('#ccAllSearch');
+    if (search) search.value = allState.search;
+    paintAll();
+    if (!allDialog.open) allDialog.showModal();
+    const body = allDialog.querySelector('#ccAllBody');
+    if (body) body.scrollTop = allState.scroll || 0;
+  }
+
+  function renderTable(){
+    if (typeof document === 'undefined' || !mounted) return;
+    const host = document.getElementById('cableCatalogTable');
+    if (!host) return;
+    host.innerHTML = tableHtml();
+  }
+
+  function panelHtml(){
+    return `<section class="cable-catalog" id="cableCatalogPanel">`
+      + '<h3>Каталог кабелей: исполнения и данные для расчёта</h3>'
+      + '<p class="th">Фильтры задаются полями расчёта. Таблица показывает исполнения каталога и передаёт паспортные данные в кабельные расчёты: сечение, материал и изоляцию, наружный диаметр, R₂₀/X и коэффициент K. Допустимый ток берётся из нормативного движка для выбранного способа прокладки.</p>'
+      + '<div id="cableCatalogTable"></div>'
+      + '</section>';
+  }
+
+  function mount(tool){
+    if (typeof document === 'undefined') return;
+    if (!tool || tool.id !== TOOL.id) { mounted = false; return; }
+    ensureStyle();
+    bindEvents();
+    /* Открытие каталога обычным путём снимает кнопку возврата: возвращаться
+     * уже некуда, окно каталога закрыто. */
+    hideReturn();
+    mounted = true;
+    const results = document.querySelector('#res');
+    if (!results) return;
+    const old = document.getElementById('cableCatalogPanel');
+    if (old) old.remove();
+    results.insertAdjacentHTML('afterend', panelHtml());
+    renderTable();
+  }
+
+  /* Кнопка возврата: после перехода в расчёт фильтры каталога сохраняются,
+   * поэтому возврат открывает каталог с той же выборкой. */
+  function showReturn(filters){
+    if (typeof document === 'undefined' || !document.body) return;
+    let button = document.getElementById('ccReturnButton');
+    if (!button) {
+      button = document.createElement('button');
+      button.id = 'ccReturnButton';
+      button.type = 'button';
+      button.className = 'cc-return';
+      button.setAttribute('data-cc-return', '');
+      document.body.appendChild(button);
+    }
+    button.textContent = '← Вернуться в каталог';
+    button.hidden = false;
+    button.__filters = filters || null;
+  }
+  function hideReturn(){
+    const button = typeof document !== 'undefined' ? document.getElementById('ccReturnButton') : null;
+    if (button) button.hidden = true;
+  }
+  function returnToCatalog(button){
+    hideReturn();
+    const filters = (button && button.__filters) || null;
+    if (typeof window !== 'undefined' && typeof window.openTool === 'function') window.openTool(TOOL.id, filters || {});
+  }
+
+  function openFromCatalog(target){
+    const id = target.getAttribute('data-cc-open');
+    const vid = target.getAttribute('data-cc-variant');
+    const record = items().find(entry => entry.vid === vid);
+    const filters = readFilters();
+    const prefill = record ? prefillFor(id, record, filters.method) : null;
+    if (!prefill) return;
+    if (allDialog && allDialog.open) {
+      const body = allDialog.querySelector('#ccAllBody');
+      allState.scroll = body ? body.scrollTop : 0;
+      allDialog.close();
+    }
+    showReturn(filters);
+    if (typeof window !== 'undefined' && typeof window.openTool === 'function') window.openTool(id, prefill);
+  }
+
+  let listening = false;
+  function bindEvents(){
+    if (listening || typeof document === 'undefined' || !document.addEventListener) return;
+    listening = true;
+    const filterSelector = '#panel [data-k="query"],#panel [data-k="cat"],#panel [data-k="mat"],#panel [data-k="ins"],#panel [data-k="cores"],#panel [data-k="secMin"],#panel [data-k="secMax"],#panel [data-k="ukv"],#panel [data-k="method"]';
+    const refresh = () => {
+      renderTable();
+      if (allDialog && allDialog.open) {
+        allState.limit = ALL_LIMIT;
+        paintAll();
+      }
+    };
+    document.addEventListener('input', event => {
+      const target = event.target;
+      if (!target || !target.matches || !target.matches(filterSelector)) return;
+      if (!mounted) return;
+      refresh();
+    });
+    document.addEventListener('change', event => {
+      const target = event.target;
+      if (!target || !target.matches || !target.matches(filterSelector)) return;
+      if (!mounted) return;
+      refresh();
+    });
+    document.addEventListener('click', event => {
+      if (!event.target || !event.target.closest) return;
+      if (event.target.closest('[data-cc-return]')) {
+        event.preventDefault();
+        returnToCatalog(event.target.closest('[data-cc-return]'));
+        return;
+      }
+      if (event.target.closest('[data-cc-close]')) {
+        event.preventDefault();
+        if (allDialog) allDialog.close();
+        return;
+      }
+      if (event.target.closest('[data-cc-more]')) {
+        event.preventDefault();
+        allState.limit += ALL_LIMIT;
+        paintAll();
+        return;
+      }
+      if (event.target.closest('[data-cc-all]')) {
+        event.preventDefault();
+        openAll();
+        return;
+      }
+      const layoutButton = event.target.closest('[data-cc-layout]');
+      if (layoutButton) {
+        event.preventDefault();
+        layout = layoutButton.getAttribute('data-cc-layout') === 'cards' ? 'cards' : 'table';
+        renderTable();
+        return;
+      }
+      if (event.target.closest('[data-o],.card')) hideReturn();
+      const button = event.target.closest('[data-cc-open]');
+      if (!button) return;
+      event.preventDefault();
+      openFromCatalog(button);
+    });
+    /* Ширина панели меняется вместе с окном и открытым списком расчётов:
+     * перерисовка отложена, иначе 200 карточек собирались бы на каждый пиксель. */
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      let pending = 0;
+      window.addEventListener('resize', () => {
+        if (layout !== 'auto' || !mounted) return;
+        clearTimeout(pending);
+        pending = setTimeout(renderTable, 150);
+      });
+    }
+  }
+
+  return {
+    tools: [TOOL.id],
+    tool: TOOL,
+    prefill: PREFILL,
+    prefillTools: TOOL_ORDER,
+    items: items,
+    filterItems: filterItems,
+    izFor: izFor,
+    contextFor: contextFor,
+    prefillFor: prefillFor,
+    prefillKeys: prefillKeys,
+    summary: summary,
+    mount: mount,
+    state: state,
+    profile: profile,
+    methodOptions: METHOD_OPTIONS
+  };
+});

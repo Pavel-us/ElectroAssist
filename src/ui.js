@@ -1112,7 +1112,8 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  refreshFieldVisibility();
  calc();
  if(window.EAPhaseLines)window.EAPhaseLines.mount(t);
- if(window.EAMotorCatalog)window.EAMotorCatalog.mount(t)}
+ if(window.EAMotorCatalog)window.EAMotorCatalog.mount(t);
+ if(window.EACableCatalogPanel)window.EACableCatalogPanel.mount(t)}
 function calc(){const t=cur,v={...t.v};
  for(const[k,,d,u,op]of t.f){const e=$('#panel [data-k="'+k+'"]');if(!e)continue;let raw=typeof d==='boolean'?e.value==='true':op==='t'?e.value:(Array.isArray(op)&&typeof op[0][0]==='string'?e.value:N(e.value));if(typeof d!=='boolean'&&!Array.isArray(op)&&typeof raw==='number'&&u&&!(t.id==='rtd'&&['R','Rl'].includes(k))){const sel=(t.units||{})[k]||u,fac=unitFactor(u,sel);raw=raw*(fac[1]||1)+(fac[2]||0)}v[k]=raw}
  if(t.id==='resistance_temperature_correction'){

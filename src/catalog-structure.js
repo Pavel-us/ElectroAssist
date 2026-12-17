@@ -29,7 +29,7 @@
       {name:"Потери, КПД и параллельная работа", ids:Object.freeze(["trafo_perf", "transformer_parallel_compat"])}
     ])},
     {key:"cab", title:"Кабели, провода и шины", subsections:Object.freeze([
-      {name:"Комплексный подбор и проверка", ids:Object.freeze(["cablemulti", "cablebybreaker", "cablebywire", "cablebydrop", "cable_sizing_full", "cable_protect"])},
+      {name:"Комплексный подбор и проверка", ids:Object.freeze(["cable_catalog", "cablemulti", "cablebybreaker", "cablebywire", "cablebydrop", "cable_sizing_full", "cable_protect"])},
       {name:"Падение напряжения и параметры линии", ids:Object.freeze(["cablelength", "cableparams", "distributed"])},
       {name:"Ток КЗ и термическая стойкость", ids:Object.freeze(["cablesc", "cablethermal", "network_sc", "cable_max_length_ik"])},
       {name:"Ток нейтрали и гармоники", ids:Object.freeze(["neutral"])},
