@@ -2081,4 +2081,9 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
 
 
 if(typeof module!=='undefined')module.exports=Object.assign({},C,{T,fieldActive,fieldOptions,toolProfile});
-})(typeof module!=='undefined'?require('./core.js'):{T,N,fm,eng,NE43});
+/* В браузере core2.js — отдельный classic script: T, N, fm, eng, NE43 и earho
+ * уже объявлены в глобальной области core.js. Заглушка обязана повторять весь
+ * набор имён, которые IIFE деструктурирует: пропущенное имя (earho) затеняло
+ * настоящую функцию и валило кабельные расчёты в браузере, хотя в Node
+ * require('./core.js') отдавал полный экспорт и тесты проходили. */
+})(typeof module!=='undefined'?require('./core.js'):{T,N,fm,eng,NE43,earho});
