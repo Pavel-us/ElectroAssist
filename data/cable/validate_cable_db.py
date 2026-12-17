@@ -266,6 +266,24 @@ def main() -> int:
     check("C18", "WARN" if len(des_systems) <= 1 else "PASS",
           f"системы обозначений в справочнике: {sorted(des_systems)}; связь с изделиями/семействами отсутствует")
 
+    # покрытие приоритетных семейств типоразмерами (КИПиА, сигнальные, горные,
+    # буровые, судовые, силовые, ...): семья считается покрытой, если у неё есть
+    # хотя бы одно изделие с типоразмерами.
+    priority_cats = {
+        "instrumentation", "thermocouple", "compensating", "signal", "control",
+        "coaxial", "rf", "mining", "excavator", "drilling", "geophysical", "well",
+        "submersible", "ship", "offshore", "heat_resistant", "welding", "railway",
+        "automotive", "special_industrial", "power_lv", "power_mv", "power_hv",
+    }
+    fams_prio = [f["family_id"] for f in families if f.get("category_id") in priority_cats]
+    var_families = {p.get("family_id") for p in products if p["product_id"] in var_products}
+    fams_cov = sorted(fid for fid in fams_prio if fid in var_families)
+    fams_empty = sorted(fid for fid in fams_prio if fid not in var_families)
+    check("C19", "PASS" if not fams_empty else "WARN",
+          f"покрытие приоритетных семейств типоразмерами: {len(fams_cov)}/{len(fams_prio)} "
+          f"({pct(len(fams_cov), len(fams_prio))}%); без типоразмеров: {len(fams_empty)}"
+          + (f" {fams_empty[:12]}" if fams_empty else ""))
+
     # ---------- N: нормативные таблицы ----------
     rows_by_table = collections.Counter(a["table_id"] for a in amp_rows)
     empty_tables = [t["table_id"] for t in amp_tables if rows_by_table.get(t["table_id"], 0) == 0]
