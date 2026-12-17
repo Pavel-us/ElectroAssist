@@ -4,7 +4,8 @@
   "version": "0.6.0",
   "identifier": "app.electroassist",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "../dist/desktop",
+    "beforeBuildCommand": "npm run app:prepare"
   },
   "app": {
     "withGlobalTauri": true,

@@ -19,8 +19,11 @@ jobs:
           npm run cable:rebuild
           npm run cable:validate
           cp data/cable/cable_catalog_v2/manifest.json /tmp/cable-manifest-1.json
+          cp data/cable/cable_catalog.sqlite /tmp/cable-sqlite-1.sqlite
           npm run cable:build
+          npm run cable:sqlite
           cmp /tmp/cable-manifest-1.json data/cable/cable_catalog_v2/manifest.json
+          cmp /tmp/cable-sqlite-1.sqlite data/cable/cable_catalog.sqlite
           git diff --exit-code -- data/cable/db src/cable-catalog-data-core.js src/cable-catalog-data-variants.js src/cable-catalog-reference.js
       - name: Системные зависимости
         run: |
@@ -30,4 +33,4 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: npm run app:prepare && cargo test --manifest-path src-tauri/Cargo.toml

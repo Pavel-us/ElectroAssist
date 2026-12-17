@@ -14,13 +14,16 @@
 | `catalog_build/build_v2.py` | ETL: `db/cable_db.json` → `cable_catalog_v2/` (бандл, модули, аудит, манифест) | да |
 | `catalog_build/finalize_db.mjs` | завершающий шаг: дедупликация, чистка устаревших полей, броня КГ1К, таблицы токов, сечение нейтрали, чистка провенанса, счётчики `validation` | да |
 | `catalog_build/enrich_v3.py` … `enrich_v8.mjs` | история наполнения; **не входит** в конвейер — повторный прогон меняет данные (см. ниже) | да |
-| `catalog_build/emit_app_modules.py` | `cable_catalog_v2/` → три модуля данных для `src/` | да |
+| `catalog_build/emit_app_modules.py` | `cable_catalog_v2/` → три модуля данных для `src/` (веб и Node-тесты) | да |
+| `catalog_build/build_sqlite.py` | `cable_catalog_v2/` → `cable_catalog.sqlite` (нормализованный read-model для Tauri, FTS5, без провенанса и URL) | да |
 | `catalog_build/*.json` | `model_params.json`, `typical_parameters.json` — параметры расчётной модели | да |
 | `catalog_build/cable_model.py` | электрическая модель: R20, Rac, X0, радиус изгиба, оценка диаметра | да |
 | `validate_cable_db.py` | проверки исходной базы (структура, целостность, интеграция с приложением) | да |
 | `validate_catalog_v2.py` | проверки готового комплекта (схема, инварианты, провенанс, контрольные суммы) | да |
+| `validate_catalog_sqlite.py` | проверки SQLite: счётчики, FK, FTS5, индексы, паритет реестра панели со всеми 32 230 исполнениями | да |
 | `cable_catalog_v2.schema.json` | JSON Schema бандла | да |
 | `cable_catalog_v2/` | выход сборки: бандл 18 МБ, модули, аудит, манифест | **нет** (`.gitignore`) |
+| `cable_catalog.sqlite` | выход сборки: read-model 18 МБ (gzip ~2,1 МБ), встраивается в Tauri-бинарник | **нет** (`.gitignore`) |
 | `CHANGELOG.md`, `cable_db_findings*.csv` | история версий и перечень находок аудита базы | да |
 
 Модули в `src/` (`cable-catalog.js`, `cable-catalog-data-core.js`,
@@ -33,17 +36,36 @@
 npm run cable:finalize   # db/cable_db.json: дедуп, таблицы токов, счётчики validation (на месте)
 npm run cable:build      # db/cable_db.json → data/cable/cable_catalog_v2/
 npm run cable:app        # cable_catalog_v2/ → src/cable-catalog-data-*.js
+npm run cable:sqlite     # cable_catalog_v2/ → data/cable/cable_catalog.sqlite (Tauri)
 npm run cable:xlsx       # cable_catalog_v2/ → cable_catalog_v2.xlsx
-npm run cable:validate   # проверки исходной базы и собранного комплекта
+npm run cable:validate   # проверки исходной базы, комплекта и SQLite
 npm run cable:test       # контракт и API каталога (node tests/cable-catalog.test.js)
-npm run cable:rebuild    # finalize → build → app
+npm run cable:rebuild    # finalize → build → app → sqlite
+npm run app:prepare      # dist/desktop без 37 МБ JSON-модулей (для Tauri)
 ```
 
-Рабочий конвейер: `db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py`.
+Рабочий конвейер: `db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py + build_sqlite.py`.
 `finalize_db.mjs` идемпотентен: повторный запуск не меняет ни байта.
 Сборка детерминирована: `generated_at` в `audit/migration_report.json` берётся из
 `SOURCE_DATE_EPOCH` (по умолчанию — дата `RELEASE_DATE`), поэтому повторный
-`cable:build` даёт байт в байт тот же `manifest.json`.
+`cable:build` даёт байт в байт тот же `manifest.json`, а `cable:sqlite` — тот же
+`cable_catalog.sqlite` (SHA-256 проверяется в CI).
+
+### SQLite в приложении
+
+- Tauri-приложение читает кабельный каталог из встроенной SQLite-базы: байты
+  подключаются `include_bytes!` и открываются read-only zero-copy через
+  `rusqlite::Connection::deserialize_bytes`. Копировать файл из APK, давать права
+  на запись или загружать что-то отдельно не нужно — одинаково на десктопе и Android.
+- Команды Rust: `cable_catalog_info` (счётчики, версия схемы) и `cable_catalog_records`
+  (компактный снимок реестра исполнений для панели; кешируется в памяти).
+- `src/cable-catalog-panel.js` при наличии `window.__TAURI__` берёт данные из
+  SQLite, иначе (веб GitHub Pages, Node-тесты) — из JSON-модулей `src/`, которые
+  грузятся лениво (`cable-catalog-data-core.js`, затем `cable-catalog-data-variants.js`).
+- `npm run app:prepare` собирает `dist/desktop` без `cable-catalog-data-core.js` и
+  `cable-catalog-data-variants.js` — в APK/exe не попадают 37 МБ JSON.
+- Провенанс, заметки и внешние ссылки в SQLite не входят; источник истины —
+  по-прежнему `db/cable_db.json` + `sources/*.json`.
 
 ### Слои enrich_v3…v8
 
@@ -66,17 +88,18 @@ npm run cable:rebuild    # finalize → build → app
 |---|---|
 | `validate_cable_db.py` (исходная база) | **PASS 27, WARN 14, FAIL 0** |
 | `validate_catalog_v2.py` (собранный комплект) | **PASS 15, WARN 3, FAIL 0** (WARN — полнота атрибутов 64%, 51 заготовка) |
-| `tests/cable-catalog.test.js`, `tests/cable-catalog-lazy.test.js` | **PASS** (1578 изделий, 32 230 исполнений, 114 семейств; ленивая загрузка типоразмеров) |
+| `validate_catalog_sqlite.py` (SQLite read-model) | **PASS 8, WARN 0, FAIL 0** (паритет 32 230 из 32 230 исполнений, FTS5, FK, индексы) |
+| `tests/cable-catalog.test.js`, `tests/cable-catalog-lazy.test.js`, `tests/cable-catalog-web-lazy.test.js`, `tests/cable-catalog-panel.test.js`, `tests/cable-catalog-sql.test.js` | **PASS** (1578 изделий, 32 230 исполнений, 114 семейств; ленивая загрузка JSON в вебе и SQL-снимок Tauri) |
 
 FAIL нет. Оставшиеся WARN — это неполнота и ограничения данных, а не дефекты сборки:
 
-- `C01`/`C02` — 1506 изделий из 1557 с типоразмерами; 26 заготовок без изготовителя
+- `C01`/`C02` — 1578 изделий из 1629 с типоразмерами (96,9%); 26 заготовок без изготовителя
   и без типоразмеров (родовые марки ГОСТ/ТУ идут без изготовителя — правило `V01`);
 - `C06` — страна изготовителя есть у 14 из 16, подтверждена источником у 7;
   без страны `RUICHI` и `EKF`;
 - `C07` — `resistance_dc_20c_ohm_km` заполнено у 15,5% (у кабелей Спецкабеля
   сопротивление берётся из электрических таблиц не всегда, а модель считает его
-  по классу жилы); `C08` — радиус изгиба 85,7% (у горных/буровых без данных);
+  по классу жилы); `C08` — радиус изгиба 84,4% (у горных/буровых без данных);
 - `C16` — 5 марок с одинаковым обозначением (различаются изготовителем/конструкцией);
 - `C17`/`C18` — 65 стандартов изделий отсутствуют в `standards_catalog`, система
   обозначений `HAR/CENELEC` не связана с изделиями;
@@ -85,8 +108,8 @@ FAIL нет. Оставшиеся WARN — это неполнота и огра
 - `N01`/`N02`/`N03`/`N05` — 2 пустые таблицы поправок, строки только ПУЭ 1.3.x
   (IEC 60364-5-52 не заполнен), 351 строка `rubber` дублирует `pvc`;
 - `G02` — база 56,9 МБ (основной вес — варианты и провенанс);
-- `V01`/`V02`/`V05` — провенанс на 97% черновой (`provisional`: 37 827,
-  `verified`: 839, `needs_source`: 132), задействовано 34 из 97 источников,
+- `V01`/`V02`/`V05` — провенанс на 98% черновой (`provisional`: 40 156,
+  `verified`: 839, `needs_source`: 132), задействовано 39 из 101 источника,
   4 стандарта без `source_id`.
 
 Статусы источников сверяются со словарём из 8 значений (`SOURCE_STATUSES` в

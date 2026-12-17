@@ -14,6 +14,10 @@ build/
 # Кабельный каталог: выход сборки (npm run cable:build), в git не хранится
 data/cable/cable_catalog_v2/
 data/cable/cable_catalog_v2.xlsx
+data/cable/cable_catalog.sqlite
+data/cable/cable_catalog.sqlite-journal
+data/cable/cable_catalog.sqlite-wal
+data/cable/cable_catalog.sqlite-shm
 /docs/TOOLS.md
 /docs/development/
 /.local-reports/

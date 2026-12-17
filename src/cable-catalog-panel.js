@@ -143,19 +143,91 @@
   function dataCore(){
     return (root && root.EACableCatalogDataCore) || null;
   }
+  /* Tauri-приложение отдаёт компактный реестр исполнений из встроенной
+   * SQLite-базы командой cable_catalog_records. Веб-сборка и Node-тесты
+   * продолжают читать JSON-модули данных из src/. */
+  function tauriInvoke(){
+    const tauri = root && root.__TAURI__;
+    if (tauri && tauri.core && typeof tauri.core.invoke === 'function') return tauri.core.invoke.bind(tauri.core);
+    return null;
+  }
   let ready = false;
   let variantsState = 'idle';
-  function loadVariants(){
-    if (variantsState === 'loading' || variantsState === 'ready') return;
-    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
-      variantsState = 'failed';
-      return;
-    }
+  let sqlRecords = null;
+
+  function finishSqlSnapshot(payload){
+    const data = typeof payload === 'string' ? JSON.parse(payload) : payload;
+    if (!data || !Array.isArray(data.records)) throw new Error('CableCatalog SQL: нет реестра исполнений');
+    const categories = new Map();
+    for (const category of data.categories || []) categories.set(category.category_id, category);
+    const ancestry = new Map();
+    const catPath = catId => {
+      if (catId === null || catId === undefined || catId === '') return [];
+      if (ancestry.has(catId)) return ancestry.get(catId);
+      const chain = [];
+      const guard = new Set();
+      let cursor = catId;
+      while (cursor && !guard.has(cursor)) {
+        guard.add(cursor);
+        chain.push(cursor);
+        const node = categories.get(cursor);
+        cursor = node ? node.parent_id : null;
+      }
+      ancestry.set(catId, chain);
+      return chain;
+    };
+    const out = data.records.map(record => Object.assign({}, record, {catPath: catPath(record.catId)}));
+    out.sort((a, b) => String(a.m).localeCompare(String(b.m), 'ru')
+      || (a.sec || 0) - (b.sec || 0)
+      || (a.cores || 0) - (b.cores || 0));
+    sqlRecords = out;
+    ready = true;
+  }
+
+  function loadSqlSnapshot(){
+    const invoke = tauriInvoke();
+    if (!invoke) { variantsState = 'failed'; return; }
     variantsState = 'loading';
+    let pending;
+    try { pending = invoke('cable_catalog_records'); }
+    catch (_) { variantsState = 'failed'; return; }
+    Promise.resolve(pending).then(payload => {
+      try {
+        finishSqlSnapshot(payload);
+        variantsState = 'ready';
+      } catch (_) {
+        sqlRecords = null;
+        ready = false;
+        variantsState = 'failed';
+      }
+      records = null;
+      if (mounted) {
+        renderTable();
+        /* Пересчёт сводки имеет смысл только пока открыт каталог: после
+         * возврата на главную панель уже очищена, а cur равен null. */
+        if (typeof root.calc === 'function' && typeof document !== 'undefined' && document.getElementById('cableCatalogPanel')) root.calc();
+      }
+    }, () => {
+      variantsState = 'failed';
+      sqlRecords = null;
+      ready = false;
+      records = null;
+      if (mounted) renderTable();
+    });
+  }
+
+  function injectScript(src, onload, onerror){
     const script = document.createElement('script');
-    script.src = 'cable-catalog-data-variants.js';
+    script.src = src;
     script.async = true;
-    script.onload = () => {
+    script.onload = onload;
+    script.onerror = onerror;
+    (document.head || document.body || document.documentElement).appendChild(script);
+    return script;
+  }
+
+  function loadVariantsScript(){
+    injectScript('cable-catalog-data-variants.js', () => {
       variantsState = 'ready';
       const api = catalog();
       const data = dataCore();
@@ -179,16 +251,37 @@
          * возврата на главную панель уже очищена, а cur равен null. */
         if (typeof root.calc === 'function' && typeof document !== 'undefined' && document.getElementById('cableCatalogPanel')) root.calc();
       }
-    };
-    script.onerror = () => {
+    }, () => {
       variantsState = 'failed';
       records = null;
       if (mounted) renderTable();
-    };
-    (document.head || document.body || document.documentElement).appendChild(script);
+    });
+  }
+
+  function loadVariants(){
+    if (variantsState === 'loading' || variantsState === 'ready') return;
+    if (tauriInvoke()) { loadSqlSnapshot(); return; }
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      variantsState = 'failed';
+      return;
+    }
+    variantsState = 'loading';
+    if (!dataCore()) {
+      injectScript('cable-catalog-data-core.js', () => loadVariantsScript(), () => {
+        variantsState = 'failed';
+        records = null;
+        if (mounted) renderTable();
+      });
+      return;
+    }
+    loadVariantsScript();
   }
   function ensureData(){
     if (ready) return true;
+    if (tauriInvoke()) {
+      if (variantsState === 'idle') loadVariants();
+      return false;
+    }
     const api = catalog();
     if (!api) return false;
     if (typeof require === 'function') {
@@ -200,7 +293,10 @@
         } catch (_) { return false; }
       }
     } else {
-      if (!dataCore()) return false;
+      if (!dataCore()) {
+        if (variantsState === 'idle') loadVariants();
+        return false;
+      }
       if (!root.EACableCatalogDataVariants) {
         if (variantsState === 'idle') loadVariants();
         return false;
@@ -292,6 +388,7 @@
   function items(){
     if (!records) {
       if (!ensureData()) return [];
+      if (sqlRecords) return sqlRecords;
       records = buildRecords();
     }
     return records;
