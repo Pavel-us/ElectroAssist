@@ -1,0 +1,412 @@
+/* ElectroAssist — API базы аппаратов защиты.
+ *
+ * Собственная база программы (data/protection-devices/protection_devices_db.json).
+ * Модуль не знает про DOM: читает EAProtectionDevicesData и отдаёт выборки и
+ * строки результата в формате расчётов ([подпись, значение, единица, тон]).
+ * Данные подключаются лениво (protection-devices-data.js) или передаются в load().
+ */
+(function(root, factory){
+  const api = factory(root);
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.EAProtectionDevices = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function(root){
+  'use strict';
+  let state = null;
+
+  const STATUS = {
+    verified: {label: 'подтверждено', tone: 'ok', rank: 3},
+    partially_verified: {label: 'подтверждено частично', tone: 'warn', rank: 2},
+    not_confirmed: {label: 'не подтверждено', tone: 'bad', rank: 1},
+    reference_only: {label: 'справочно', tone: 'warn', rank: 1},
+    classification_only: {label: 'классификация', tone: 'warn', rank: 1},
+    engineering_guideline: {label: 'инженерное правило', tone: 'warn', rank: 1},
+    calculated: {label: 'расчёт по формуле', tone: 'ok', rank: 2},
+    requires_verification: {label: 'требует проверки', tone: 'warn', rank: 1}
+  };
+
+  function num(value){ return typeof value === 'number' && isFinite(value) ? value : NaN; }
+  function pos(value){ const x = num(value); return isFinite(x) && x > 0; }
+  function fmt(value, digits){
+    const x = num(value);
+    if (!isFinite(x)) return '—';
+    const d = digits == null ? 3 : digits;
+    return String(Number(x.toFixed(d))).replace('.', ',');
+  }
+  function norm(value){
+    return String(value == null ? '' : value).toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+  function row(label, value, unit, tone){ return [label, value, unit == null ? '' : unit, tone || '']; }
+
+  function load(data){
+    if (!data) throw new Error('ProtectionDevices: данные не переданы');
+    const catalogs = data.catalogs || {};
+    const thermal = catalogs.thermal_relays || {};
+    const ranges = thermal.ranges || [];
+    const entries = [];
+    const byRange = new Map();
+    ranges.forEach(function(item){
+      byRange.set(item.id, item);
+      (item.models || []).forEach(function(entry){
+        entries.push({
+          rowId: item.id, minA: item.min_a, maxA: item.max_a,
+          manufacturer: entry.manufacturer, model: entry.model,
+          baseModel: entry.base_model || entry.model,
+          status: entry.status, range: entry.range_a || null,
+          rangeBasis: entry.range_basis || null, rowFit: entry.row_fit || null,
+          note: entry.note || null, lifecycle: entry.lifecycle || null,
+          replacements: entry.replacements || null,
+          sourceKey: entry.source_key || null, verificationDate: entry.verification_date || null,
+          evidence: entry.evidence || null, article: entry.catalog_article || null,
+          trippingClass: entry.catalog_tripping_class || null,
+          discontinuedDate: entry.discontinued_date || null
+        });
+      });
+    });
+    state = {
+      data: data,
+      reference: data.reference || {},
+      thermal: thermal,
+      ranges: ranges,
+      byRange: byRange,
+      entries: entries,
+      mpcb: catalogs.mpcb || {},
+      summary: thermal.summary || {},
+      mpcbSummary: (catalogs.mpcb || {}).summary || {}
+    };
+    return state;
+  }
+
+  function ensure(){
+    if (state) return state;
+    let data = root && root.EAProtectionDevicesData;
+    if (!data && typeof require === 'function') {
+      require('./protection-devices-data.js');
+      data = root && root.EAProtectionDevicesData;
+    }
+    if (!data) throw new Error('ProtectionDevices: загрузите protection-devices-data.js');
+    return load(data);
+  }
+  function loaded(){ return !!state; }
+  function ready(){ return !!(root && root.EAProtectionDevicesData); }
+
+  function info(){
+    const s = ensure();
+    return {
+      schemaVersion: s.data.schema_version,
+      module: s.data.module,
+      ranges: s.ranges.length,
+      entries: s.entries.length,
+      uniqueModels: s.summary.unique_models_count || null,
+      statuses: s.summary.statuses || null,
+      rowFit: s.summary.row_fit_summary || null,
+      sources: (s.thermal.sources || []).map(function(item){ return item.key; }),
+      mpcb: {families: (s.mpcb.families || []).length, ranges: (s.mpcb.ranges || []).length}
+    };
+  }
+
+  function statusMeta(status){
+    const key = String(status || '');
+    return STATUS[key] || {label: key || 'статус не указан', tone: 'warn', rank: 0};
+  }
+  function statusLabel(status){ return statusMeta(status).label; }
+
+  /* -------------------------------------------------------- тепловые реле */
+
+  function relayEntries(){ return ensure().entries.slice(); }
+
+  function relayRows(){
+    const s = ensure();
+    return s.ranges.map(function(item){
+      return {
+        id: item.id, minA: item.min_a, maxA: item.max_a,
+        powerKw: item.approx_power_380_kw, tripClass: item.trip_classes || [],
+        models: item.models_by_manufacturer || {}
+      };
+    });
+  }
+
+  function selectRelays(currentA, options){
+    const s = ensure();
+    const o = options || {};
+    if (!pos(currentA)) return {ok: false, error: 'Номинальный ток двигателя должен быть больше нуля', candidates: []};
+    const factor = o.factor == null ? 1.05 : num(o.factor);
+    if (!isFinite(factor) || factor < 1 || factor > 1.3) return {ok: false, error: 'Коэффициент уставки должен быть в пределах 1,0…1,3', candidates: []};
+    const mode = o.status == null ? 'verified' : String(o.status);
+    const allow = mode === 'all' ? ['verified', 'partially_verified', 'not_confirmed']
+      : mode === 'partially_verified' ? ['verified', 'partially_verified']
+      : mode === 'verified' ? ['verified'] : null;
+    if (!allow) return {ok: false, error: 'Неизвестный фильтр статуса: допустимо verified, partially_verified или all', candidates: []};
+    const mfr = o.manufacturer == null || o.manufacturer === 'all' ? null : String(o.manufacturer);
+    const setting = Math.round(currentA * factor * 1000) / 1000;
+    const row = s.ranges.find(function(item){ return currentA >= item.min_a && currentA <= item.max_a; }) || null;
+    const found = s.entries.filter(function(entry){
+      if (!entry.range || allow.indexOf(entry.status) < 0) return false;
+      if (mfr && entry.manufacturer !== mfr) return false;
+      return entry.range[0] <= setting && entry.range[1] >= setting;
+    }).map(function(entry){ return Object.assign({}, entry, {covers: 'setting', width: entry.range[1] - entry.range[0]}); });
+    const loose = s.entries.filter(function(entry){
+      if (!entry.range || allow.indexOf(entry.status) < 0) return false;
+      if (mfr && entry.manufacturer !== mfr) return false;
+      if (entry.range[0] <= setting && entry.range[1] >= setting) return false;
+      return entry.range[0] <= currentA && entry.range[1] >= currentA;
+    }).map(function(entry){ return Object.assign({}, entry, {covers: 'current', width: entry.range[1] - entry.range[0]}); });
+    const candidates = found.concat(loose).sort(function(a, b){
+      const ra = statusMeta(a.status).rank, rb = statusMeta(b.status).rank;
+      if (ra !== rb) return rb - ra;
+      const da = a.lifecycle === 'discontinued' ? 1 : 0, db = b.lifecycle === 'discontinued' ? 1 : 0;
+      if (da !== db) return da - db;
+      if (a.covers !== b.covers) return a.covers === 'setting' ? -1 : 1;
+      if (a.width !== b.width) return a.width - b.width;
+      return (a.manufacturer + a.model).localeCompare(b.manufacturer + b.model, 'ru');
+    }).slice(0, Math.max(1, o.limit || 5));
+    return {ok: true, current: currentA, factor: factor, setting: setting, row: row, candidates: candidates,
+      total: found.length + loose.length, exact: found.length};
+  }
+
+  function relayResultRows(currentA, options){
+    const o = options || {};
+    const result = selectRelays(currentA, o);
+    if (!result.ok) return [row('Ошибка ввода', result.error, '', 'bad')];
+    const rows = [
+      row('Ток двигателя', currentA, 'А'),
+      row('Требуемая уставка ' + fmt(result.factor, 2) + '·Iном', result.setting, 'А'),
+      row('Строка матрицы', result.row ? result.row.id + ' А' : 'вне диапазонов матрицы', '', result.row ? '' : 'warn'),
+      row('Найдено моделей', result.total, '')
+    ];
+    if (!result.candidates.length){
+      rows.push(row('Подбор', 'в каталогах нет записи с подтверждённым диапазоном для этой уставки', '', 'warn'));
+      rows.push(row('Что делать', 'проверьте ток шильдика, класс расцепления и диапазон по паспорту конкретного реле', '', 'warn'));
+      return rows;
+    }
+    result.candidates.forEach(function(entry, index){
+      const meta = statusMeta(entry.status);
+      const range = fmt(entry.range[0], 3) + '…' + fmt(entry.range[1], 3) + ' А';
+      const suffix = entry.covers === 'setting' ? '' : ' (диапазон покрывает только Iном)';
+      const life = entry.lifecycle === 'discontinued' ? ' · снято с производства' : '';
+      const article = entry.article ? ' · арт. ' + entry.article : '';
+      rows.push(row('Вариант ' + (index + 1) + ': ' + entry.model,
+        range + ' · ' + meta.label + life + article + suffix, '', meta.tone));
+    });
+    const best = result.candidates[0];
+    rows.push(row('Статус данных', statusLabel(best.status) + (best.sourceKey ? ' · источник ' + best.sourceKey : ''), '', statusMeta(best.status).tone));
+    if (best.note) rows.push(row('Примечание к записи', best.note, '', 'warn'));
+    rows.push(row('Проверка', 'диапазон уставки и класс расцепления сверить с паспортом выбранного реле', '', 'warn'));
+    return rows;
+  }
+
+  /* ------------------------------------------------------ автоматы и кривые */
+
+  function mcb(){
+    const ref = ensure().reference;
+    const cb = ref.circuit_breakers || {};
+    const section = cb.mcb || {};
+    const curves = section.trip_curves_reference || {};
+    const list = [];
+    ['B', 'C', 'D', 'K', 'Z'].forEach(function(key){
+      const item = curves[key];
+      if (!item) return;
+      const match = String(item.magnetic_trip_multiplier_in || '').match(/(\d+(?:[.,]\d+)?)\s*[–\-—]\s*(\d+(?:[.,]\d+)?)/);
+      list.push({
+        curve: key,
+        min: match ? Number(match[1].replace(',', '.')) : null,
+        max: match ? Number(match[2].replace(',', '.')) : null,
+        load: item.typical_load || '',
+        status: curves.data_status || null,
+        sourceKey: curves.source_key || null
+      });
+    });
+    return {
+      poles: section.poles || [], ratedCurrents: section.rated_currents_in_a || [], curves: list,
+      breakingCapacity: section.breaking_capacity_kn_reference || [],
+      conventionalTripping: section.conventional_tripping_reference || null
+    };
+  }
+
+  function mcbCurvesFor(kp, margin){
+    const x = num(kp), m = margin == null ? 1.2 : num(margin);
+    if (!pos(x) || !pos(m)) return [];
+    return mcb().curves.filter(function(curve){
+      return curve.min != null && curve.min * m <= x && x <= curve.max;
+    });
+  }
+
+  /* ------------------------------------------------------------------ УЗО */
+
+  function rcd(){
+    const ref = ensure().reference;
+    const section = ref.residual_current || {};
+    return {
+      types: section.types || [],
+      sensitivities: section.sensitivities_ma || [],
+      rules: section.selection_rules || [],
+      verification: section.manufacturer_verification || null
+    };
+  }
+
+  function rcdSelect(options){
+    const o = options || {};
+    const current = String(o.currentType || 'ac');
+    const purpose = String(o.purpose || 'people');
+    if (['ac', 'pulsating', 'smooth'].indexOf(current) < 0) return {ok: false, error: 'Неизвестная форма дифференциального тока'};
+    if (['people', 'fire', 'equipment'].indexOf(purpose) < 0) return {ok: false, error: 'Неизвестное назначение защиты'};
+    const type = current === 'ac' ? 'AC' : current === 'pulsating' ? 'A' : 'B';
+    const data = rcd();
+    const verifiedTypes = [];
+    ((data.verification && data.verification.sources) || []).forEach(function(source){
+      (source.types || []).forEach(function(t){ if (verifiedTypes.indexOf(t) < 0) verifiedTypes.push(t); });
+    });
+    const sensitivity = purpose === 'people' ? 30 : purpose === 'fire' ? 300 : 300;
+    const confirmed = type === 'B' ? false : verifiedTypes.some(function(t){ return t === type || t.indexOf(type) === 0; });
+    return {ok: true, type: type, sensitivity: sensitivity, purpose: purpose, currentType: current,
+      selectivity: !!o.selectivity, verifiedTypes: verifiedTypes, confirmed: confirmed};
+  }
+
+  function rcdResultRows(options){
+    const result = rcdSelect(options);
+    if (!result.ok) return [row('Ошибка ввода', result.error, '', 'bad')];
+    const rows = [
+      row('Уставка IΔn', result.sensitivity, 'мА', result.purpose === 'people' ? 'ok' : ''),
+      row('Тип УЗО', result.type, '', result.confirmed ? 'ok' : 'warn'),
+      row('Подтверждение типа каталогом', result.confirmed
+        ? 'тип ' + result.type + ' подтверждён: ' + result.verifiedTypes.join(', ')
+        : 'тип ' + result.type + ' в базе только описан, каталогом не подтверждён — сверьте с паспортом',
+        '', result.confirmed ? 'ok' : 'warn'),
+      row('Назначение', result.purpose === 'people' ? 'защита от поражения током' : result.purpose === 'fire' ? 'защита от возгорания из-за токов утечки' : 'защита оборудования', '')
+    ];
+    if (result.purpose === 'people') rows.push(row('Условие', 'для розеточных цепей до 20 А — не более 30 мА; для особых помещений — 10 мА', '', 'warn'));
+    if (result.selectivity) rows.push(row('Селективность', 'верхнее УЗО: большее IΔn и/или выдержка времени (тип S)', '', ''));
+    rows.push(row('Проверка', 'ток утечки цепи не более 1/3 IΔn; тип — по фактическому преобразователю нагрузки', '', 'warn'));
+    return rows;
+  }
+
+  /* ----------------------------------------------------------------- УЗИП */
+
+  function spd(){
+    const ref = ensure().reference;
+    const section = ref.surge_protective || {};
+    return {
+      types: section.types || [],
+      parameters: section.key_parameters_reference || null,
+      ranges: section.reference_ranges || null,
+      rules: section.selection_rules || []
+    };
+  }
+
+  function spdTypeFor(exposure){
+    const key = String(exposure || '');
+    if (key === 'direct') return 'Type 1';
+    if (key === 'distribution') return 'Type 2';
+    if (key === 'terminal') return 'Type 3';
+    return null;
+  }
+
+  /* ----------------------------------------------------- АЗД / MPCB (каталог) */
+
+  function mpcb(){
+    const s = ensure();
+    const section = s.mpcb || {};
+    return {
+      families: section.families || [],
+      ranges: section.ranges || [],
+      rules: section.selection_rules || [],
+      count: (section.ranges || []).length
+    };
+  }
+
+  function parseRange(text){
+    const match = String(text || '').replace(',', '.').match(/(\d+(?:\.\d+)?)\s*[–\-—]\s*(\d+(?:\.\d+)?)/);
+    return match ? [Number(match[1]), Number(match[2])] : null;
+  }
+
+  function selectMpcb(currentA, options){
+    const o = options || {};
+    if (!pos(currentA)) return {ok: false, error: 'Ток двигателя должен быть больше нуля', candidates: []};
+    const section = mpcb();
+    const mfr = o.manufacturer == null || o.manufacturer === 'all' ? null : String(o.manufacturer);
+    const icu = o.icu == null ? null : num(o.icu);
+    if (icu != null && !(isFinite(icu) && icu >= 0)) return {ok: false, error: 'Отключающая способность должна быть неотрицательным числом', candidates: []};
+    const candidates = section.ranges.filter(function(item){
+      const range = parseRange(item.setting_range_a);
+      if (!range) return false;
+      if (mfr && item.manufacturer !== mfr) return false;
+      return range[0] <= currentA && range[1] >= currentA;
+    }).map(function(item){
+      const range = parseRange(item.setting_range_a);
+      return {
+        manufacturer: item.manufacturer, series: item.series, model: item.model,
+        range: range, tripClass: item.tripping_class, icu: item.icu_400v_ka == null ? null : item.icu_400v_ka,
+        ics: item.ics_400v_ka == null ? null : item.ics_400v_ka,
+        article: item.article || null,
+        status: item.status || 'requires_verification', sourceKey: item.source_key || null
+      };
+    }).filter(function(item){ return icu == null || item.icu == null || item.icu >= icu; })
+      .sort(function(a, b){
+        if (a.range[1] - a.range[0] !== b.range[1] - b.range[0]) return (a.range[1] - a.range[0]) - (b.range[1] - b.range[0]);
+        return (a.manufacturer + a.model).localeCompare(b.manufacturer + b.model, 'ru');
+      });
+    return {ok: true, current: currentA, candidates: candidates, total: candidates.length, icu: icu};
+  }
+
+  function mpcbResultRows(currentA, options){
+    const o = options || {};
+    const result = selectMpcb(currentA, o);
+    if (!result.ok) return [row('Ошибка ввода', result.error, '', 'bad')];
+    const rows = [row('Ток двигателя', currentA, 'А'), row('Найдено в каталоге', result.total, '')];
+    if (!result.candidates.length){
+      rows.push(row('Подбор', 'в каталоге нет аппарата с диапазоном, включающим этот ток', '', 'warn'));
+      return rows;
+    }
+    result.candidates.slice(0, 5).forEach(function(item, index){
+      const meta = statusMeta(item.status);
+      rows.push(row('Вариант ' + (index + 1) + ': ' + item.model,
+        item.manufacturer + ' ' + item.series + ', ' + fmt(item.range[0], 2) + '…' + fmt(item.range[1], 2) + ' А, класс ' + (item.tripClass || '—')
+        + (item.icu == null ? ', Icu не указан' : ', Icu ' + item.icu + ' кА') + (item.article ? ', арт. ' + item.article : '') + ' · ' + meta.label,
+        '', meta.tone));
+    });
+    if (o.icu != null) rows.push(row('Проверка Icu', 'отключающая способность не ниже ожидаемого тока КЗ ' + fmt(o.icu, 2) + ' кА', '', 'warn'));
+    rows.push(row('Проверка', 'диапазон уставки и класс расцепления сверить с паспортом аппарата; пусковой ток — по таблице производителя', '', 'warn'));
+    return rows;
+  }
+
+  /* ------------------------------------------------------------ предохранители */
+
+  function fuses(){
+    const ref = ensure().reference;
+    const section = ref.fuses || {};
+    return {
+      classes: section.classes || [], formFactors: section.form_factors || [],
+      nhRows: section.nh_gg_reference_rows || [], rules: section.selection_rules || [],
+      structure: section.iec_60269_structure || null
+    };
+  }
+
+  function fuseCableCheck(ib, inNominal, iz){
+    const a = num(ib), b = num(inNominal), c = num(iz);
+    if (!pos(a) || !pos(b) || !pos(c)) return {ok: false, error: 'Ток нагрузки, номинал вставки и допустимый ток кабеля должны быть больше нуля'};
+    return {ok: true, passed: a <= b && b <= c, ib: a, in: b, iz: c};
+  }
+
+  function standards(){
+    const ref = ensure().data.normative_references || {};
+    return (ref.standards || []).concat(ref.installation_rules || []);
+  }
+
+  function search(query){
+    const s = ensure();
+    const q = norm(query);
+    if (!q) return [];
+    const parts = q.split(' ');
+    return s.entries.filter(function(entry){
+      const hay = norm([entry.model, entry.baseModel, entry.manufacturer, entry.rowId].join(' '));
+      return parts.every(function(part){ return hay.indexOf(part) >= 0; });
+    }).slice(0, 50);
+  }
+
+  return {
+    load, loaded, ready, info, statusMeta, statusLabel, statuses: STATUS,
+    relayEntries, relayRows, selectRelays, relayResultRows,
+    mcb, mcbCurvesFor, rcd, rcdSelect, rcdResultRows, spd, spdTypeFor,
+    mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
+    standards, search, fmt
+  };
+});

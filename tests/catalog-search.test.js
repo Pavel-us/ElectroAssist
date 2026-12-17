@@ -28,7 +28,7 @@ assert.ok(lightning.some(tool => tool.id === 'spd_check'), 'tag ID lightning fin
 assert.ok(lightning.some(tool => tool.id === 'spd_select'), 'tag ID lightning finds the SPD selector');
 
 const protection = T.filter(tool => search.matches(tool, '', { section: 'prot' }));
-assert.equal(protection.length, 19, 'section filter returns all 19 protection tools');
+assert.equal(protection.length, 21, 'section filter returns all 21 protection tools');
 assert.ok(protection.every(tool => tool.s === 'prot'), 'section filter never leaks another section');
 
 const subsection = T.filter(tool => search.matches(tool, '', { section: 'mot', subsection: 'Пуск, пускатели и коммутация' }));

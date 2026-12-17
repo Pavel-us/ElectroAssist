@@ -44,8 +44,8 @@
     {key:"prot", title:"Электрическая защита и безопасность", subsections:Object.freeze([
       {name:"УЗИП и защита от перенапряжений", ids:Object.freeze(["mov", "spd_select", "spd_check"])},
       {name:"Заземление и молниезащита", ids:Object.freeze(["earth", "lightning_protection_screen", "vl_earthing_limit_pue", "earth_electrode_min_pue", "nec_egc_250_122"])},
-      {name:"Защита от поражения током: УЗО и петля КЗ", ids:Object.freeze(["loop", "loop2", "uzosel", "uzotest"])},
-      {name:"Аппараты защиты и координация", ids:Object.freeze(["mcb", "motor_mpcb_select", "motor_fuse_select", "motor_coordination_check", "selectivity_check", "mccb_calibration_csa_5_16"])},
+      {name:"Защита от поражения током: УЗО и петля КЗ", ids:Object.freeze(["loop", "loop2", "uzosel", "uzotest", "rcd_type_select"])},
+      {name:"Аппараты защиты и координация", ids:Object.freeze(["mcb", "motor_mpcb_select", "motor_fuse_select", "motor_coordination_check", "selectivity_check", "mccb_calibration_csa_5_16", "thermal_relay_select"])},
       {name:"Электробезопасность и специальные зоны", ids:Object.freeze(["fire_zone_ip_pue"])}
     ])},
     {key:"kip", title:"КИПиА — датчики и измерения", subsections:Object.freeze([

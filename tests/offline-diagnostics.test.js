@@ -3,11 +3,13 @@ const root=path.resolve(__dirname,'..');
 const core=fs.readFileSync(path.join(root,'src/core.js'),'utf8');
 const core2=fs.readFileSync(path.join(root,'src/core2.js'),'utf8');
 const diag=fs.readFileSync(path.join(root,'src/diagnostics.js'),'utf8');
+const diagData=fs.readFileSync(path.join(root,'src/diagnostics-data.js'),'utf8');
+const diagAll=diag+'\n'+diagData;
 const html=fs.readFileSync(path.join(root,'src/index.html'),'utf8');
 const wiki=fs.readFileSync(path.join(root,'src/wiki.js'),'utf8');
 assert(/<script src="diagnostics\.js"[^>]*><\/script>/.test(html),'diagnostic database must load locally');
 assert(!/https?:\/\//i.test(diag),'diagnostics source must not embed external URLs');
-const sandbox={window:{},console};vm.createContext(sandbox);vm.runInContext(core+'\n'+core2+'\n'+diag+'\nwindow.__T=T;window.__SEC=SEC;',sandbox);
+const sandbox={window:{},console};vm.createContext(sandbox);vm.runInContext(core+'\n'+core2+'\n'+diagData+'\n'+diag+'\nwindow.__T=T;window.__SEC=SEC;',sandbox);
 const tools=sandbox.window.__T.filter(t=>t.s==='faults');
 assert.equal(tools.length,5,'five diagnostic workflows should be registered');
 assert(sandbox.window.__SEC.faults,'diagnostics section metadata must remain registered');
@@ -37,7 +39,7 @@ assert(ui.includes("cur.v.catalog='';cur.v.catalogDismissed=true;render()"),'bac
 assert(ui.includes('diagnostic-record')&&ui.includes('Причина:')&&ui.includes('Проверки:')&&ui.includes('Безопасность:')&&!ui.includes('Источник:'),'full model catalog must render complete error cards with cause, checks and safety, without external source citations');
 assert(ui.includes("t.v.searchMode==='maker'"),'manufacturer-first mode must reveal equipment selectors without requiring a code');
 assert(diag.indexOf("['code','Код ошибки / сообщение'") < diag.indexOf("['maker','Производитель'"),'error code must be entered before equipment selectors');
-assert(diag.includes('SINAMICS G120')&&diag.includes('Altivar ATV320')&&diag.includes('SIMATIC S7-1500'),'equipment selector should include offline manufacturer/model families');
+assert(diagAll.includes('SINAMICS G120')&&diagAll.includes('Altivar ATV320')&&diagAll.includes('SIMATIC S7-1500'),'equipment selector should include offline manufacturer/model families');
 assert(ui.includes("(t.v.searchMode==='maker'||String(t.v.code||'').trim())?'':'display:none'"),'manufacturer/model dropdown visibility must persist after rerender when code is present');
 assert(ui.includes("e.target.dataset.k==='code'&&cur&&cur.s==='faults'"),'entering an error code should reveal equipment selectors');
 

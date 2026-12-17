@@ -132,7 +132,30 @@ function list(){
  L.querySelectorAll('details[data-ak]').forEach(d=>{if(!raw&&Object.prototype.hasOwnProperty.call(accordionState,d.dataset.ak))d.open=accordionState[d.dataset.ak]});
 }
 
-function openTool(id,pre){const A=window.EAToolAliases;cur=(A&&A.resolve(id,T))||T.find(t=>t.id===id);if(!cur)return;cur.v=vals(cur,pre);render();$('#app').classList.add('open');list();scrollTo(0,0)}
+const LAZY_LOADING={};
+function ensureLazyData(spec,done){
+ if(!spec||!spec.script||typeof document==='undefined'||typeof require==='function'){done(true);return}
+ if(spec.global&&window[spec.global]){done(true);return}
+ if(LAZY_LOADING[spec.script]){LAZY_LOADING[spec.script].push(done);return}
+ LAZY_LOADING[spec.script]=[done];
+ const script=document.createElement('script');script.src=spec.script;script.async=true;
+ const finish=ok=>{const list=LAZY_LOADING[spec.script]||[];delete LAZY_LOADING[spec.script];list.forEach(fn=>{try{fn(ok)}catch(error){console.error(error)}})};
+ script.onload=()=>finish(true);script.onerror=()=>finish(false);
+ (document.head||document.body||document.documentElement).appendChild(script);
+}
+function openTool(id,pre){
+ const A=window.EAToolAliases,tool=(A&&A.resolve(id,T))||T.find(t=>t.id===id);if(!tool)return;
+ const spec=tool.lazyData;
+ if(spec&&spec.script&&typeof document!=='undefined'&&typeof require!=='function'&&!(spec.global&&window[spec.global])){
+  cur=tool;cur.v=vals(cur,pre);
+  const P=document.querySelector('#panel');
+  if(P){P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${normEsc(tool.n)}</h2></div><p class="th" id="lazyDataState">Загрузка базы данных…</p>`;const back=P.querySelector('#bk');if(back)back.addEventListener('click',()=>{cur=null;document.querySelector('#app').classList.remove('open');list()});}
+  const app=document.querySelector('#app');if(app)app.classList.add('open');list();scrollTo(0,0);
+  ensureLazyData(spec,ok=>{if(cur!==tool)return;if(!ok){const host=document.querySelector('#panel');if(host)host.innerHTML='<div class="row bad"><span>Не удалось загрузить данные</span><b>Проверьте файл '+normEsc(spec.script)+'</b></div>';return;}render();});
+  return;
+ }
+ cur=tool;cur.v=vals(cur,pre);render();$('#app').classList.add('open');list();scrollTo(0,0)
+}
 /* Справочник обмотчика открывает калькуляторы из таблицы каталога: обработчик
  * клика по карточке остаётся внутренним, наружу отдаётся только открытие. */
 window.openTool=openTool;

@@ -21,7 +21,7 @@ const WINDING_IDS = ['motor_catalog', 'winding_wire_parallel', 'winding_slot_fil
   'winding_recalc_poles', 'winding_pitch_layout', 'winding_length_copper_r20', 'winding_from_stator_geometry'];
 
 /* ---------------- Регистрация ---------------- */
-assert.equal(T.length, 239, 'реестр содержит 230 базовых инструментов, 8 инструментов справочника обмотчика и инструмент кабельного каталога');
+assert.equal(T.length, 241, 'реестр содержит 241 расчётный инструмент, включая справочник обмотчика, кабельный каталог и аппараты защиты');
 for (const id of WINDING_IDS) {
   const tool = get(id);
   assert.ok(tool, `${id} зарегистрирован`);
