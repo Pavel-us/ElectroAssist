@@ -77,7 +77,7 @@ PRODUCT_FAMILY = {
     "prd_sip_2a_kamkabel": "pwr_aerial_sip",
     "prd_sip_4_kamkabel": "pwr_aerial_sip",
     "prd_sip_5_kamkabel": "pwr_aerial_sip",
-    "prd_knrk_sevkabel": "sp_ship_control",
+    "prd_knrk_sevkabel": "sp_ship_power",
     "prd_kge_ge_group": "sp_mining",
     "prd_kg1k_0_35_50_150_skt_g": "sp_geophysical",
     "prd_kg1k_0_5_55_150_skt_g": "sp_geophysical",
@@ -130,6 +130,9 @@ SHEATH_MAP = {
 
 def suggest_family(p):
     """Предлагает семейство для заготовки по категории и обозначению марки."""
+    fid = p.get("family_id")
+    if fid and any(f["family_id"] == fid for f in db.get("cable_families", [])):
+        return fid, "high"
     cat = p["category_id"]
     m = (p["marking"] or "").upper()
     if cat == "power_lv":

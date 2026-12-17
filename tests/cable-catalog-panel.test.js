@@ -35,8 +35,8 @@ assert.equal(structure.CALCULATION_IDS.filter(id => id === 'cable_catalog').leng
 
 /* 2. Данные каталога читаются целиком. */
 const items = panel.items();
-assert.equal(items.length, 31627, 'реестр исполнений собран из всех вариантов каталога');
-assert.equal(new Set(items.map(item => item.pid)).size, 1506, 'реестр покрывает все изделия каталога');
+assert.equal(items.length, 32230, 'реестр исполнений собран из всех вариантов каталога');
+assert.equal(new Set(items.map(item => item.pid)).size, 1578, 'реестр покрывает все изделия каталога');
 assert.ok(items.every(item => typeof item.m === 'string' && item.m), 'у каждого исполнения есть марка');
 
 /* 3. Фильтры: сечение, число жил, материал и вложенные категории. */
