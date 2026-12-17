@@ -5,7 +5,7 @@ const core2=fs.readFileSync(path.join(root,'src/core2.js'),'utf8');
 const diag=fs.readFileSync(path.join(root,'src/diagnostics.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'src/index.html'),'utf8');
 const wiki=fs.readFileSync(path.join(root,'src/wiki.js'),'utf8');
-assert(html.includes('<script src="diagnostics.js"></script>'),'diagnostic database must load locally');
+assert(/<script src="diagnostics\.js"[^>]*><\/script>/.test(html),'diagnostic database must load locally');
 assert(!/https?:\/\//i.test(diag),'diagnostics source must not embed external URLs');
 const sandbox={window:{},console};vm.createContext(sandbox);vm.runInContext(core+'\n'+core2+'\n'+diag+'\nwindow.__T=T;window.__SEC=SEC;',sandbox);
 const tools=sandbox.window.__T.filter(t=>t.s==='faults');

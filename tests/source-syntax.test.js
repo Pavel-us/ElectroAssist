@@ -18,7 +18,7 @@ assert.ok(files.length>=40,`expected the full source set, got ${files.length} fi
 /* Файлы, которые подключаются тегами <script> в src/index.html, должны быть
  * перечислены здесь: так новый файл нельзя забыть ни в странице, ни в проверке. */
 const html=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
-const loaded=new Set([...html.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map(m=>m[1]));
+const loaded=new Set([...html.matchAll(/<script src="([^"]+\.js)"[^>]*><\/script>/g)].map(m=>m[1]));
 assert.ok(loaded.size>=30,`index.html loads the script bundle, got ${loaded.size} entries`);
 
 for(const name of files){

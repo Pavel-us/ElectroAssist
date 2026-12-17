@@ -193,7 +193,7 @@ formValues.mat = '';
 /* 10. Порядок загрузки: панель подключается до защитных обёрток core2.js. */
 const src = path.join(__dirname, '..', 'src');
 const html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
-const at = name => html.indexOf('<script src="' + name + '"></script>');
+const at = name => html.indexOf('<script src="' + name + '"');
 assert.ok(at('cable-catalog-panel.js') > 0, 'панель каталога подключена в index.html');
 assert.ok(at('cable-catalog-panel.js') < at('core2.js'), 'панель подключена до core2.js');
 const core2 = fs.readFileSync(path.join(src, 'core2.js'), 'utf8');

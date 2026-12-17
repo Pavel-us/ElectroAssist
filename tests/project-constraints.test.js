@@ -32,5 +32,12 @@ assert(/Расчётных инструментов<\/span><b>'\+calc/.test(abou
 assert(/Диагностических сценариев<\/span><b>'\+diag/.test(about), 'About window must display the diagnostic scenario count');
 assert(/Всего инструментов<\/span><b>'\+T\.length/.test(about), 'About window must display the total tool registry count');
 assert(/\/discussions/.test(about) && /\/issues\/new\/choose/.test(about), 'About window must link to Discussions and issue creation');
+/* CSP запрещает встроенные скрипты, поэтому в index.html не должно быть
+ * inline <script>, а все подключаемые файлы идут с defer. */
+assert(typeof tauri.app?.security?.csp === 'string' && /default-src 'self'/.test(tauri.app.security.csp), 'Tauri CSP must be enabled');
+assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'index.html must not contain inline scripts');
+const scriptTags = [...html.matchAll(/<script src="[^"]+"[^>]*><\/script>/g)].map(m => m[0]);
+assert(scriptTags.length >= 30, 'index.html loads the script bundle');
+assert(scriptTags.every(tag => /\bdefer\b/.test(tag)), 'all external scripts must use defer');
 
 console.log(`Project constraints: version ${pkg.version} consistent across files; no active Modbus device I/O; reference calculators retained — PASS`);

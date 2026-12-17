@@ -4,7 +4,7 @@ const ui=fs.readFileSync(path.join(root,'src/ui.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'src/index.html'),'utf8');
 const wiki=fs.readFileSync(path.join(root,'src/wiki.js'),'utf8');
 assert(!html.includes('id="wiki"'),'Wiki should not add a global header button');
-assert(html.includes('<script src="wiki.js"></script>'),'offline wiki script must be loaded');
+assert(/<script src="wiki\.js"[^>]*><\/script>/.test(html),'offline wiki script must be loaded');
 assert(!ui.includes('class="wiki-help" data-wiki-topic='),'section and subgroup headings must not have extra help icons');
 assert(ui.includes('data-wiki-tool="${t.id}"'),'calculator heading must link to detailed Wiki article');
 assert(wiki.includes('data-wiki-calc="${esc(t.id)}">Открыть этот калькулятор'),'Wiki tool page must expose a button that opens the calculator itself');

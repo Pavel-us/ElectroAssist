@@ -129,9 +129,10 @@
   const error = message => [['Ошибка ввода', message, '', 'bad']];
 
   /* ---------------- Доступ к данным --------------------------------------- */
-  /* Каталог и данные читаются лениво: в браузере теги <script> уже загружены,
-   * в Node модули подключаются при первом обращении. Так подключение панели
-   * не тянет 7 МБ данных в каждый тест, который грузит реестр инструментов. */
+  /* Каталог и данные читаются лениво: ядро и справочник подключены в
+   * index.html, типоразмеры (5,8 МБ) догружаются скриптом при первом
+   * открытии каталога. В Node модули подключаются при первом обращении.
+   * Так подключение панели не тянет мегабайты данных в каждый тест. */
   function catalog(){
     if (root && root.EACableCatalog) return root.EACableCatalog;
     if (typeof require === 'function') {
@@ -143,16 +144,67 @@
     return (root && root.EACableCatalogDataCore) || null;
   }
   let ready = false;
+  let variantsState = 'idle';
+  function loadVariants(){
+    if (variantsState === 'loading' || variantsState === 'ready') return;
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      variantsState = 'failed';
+      return;
+    }
+    variantsState = 'loading';
+    const script = document.createElement('script');
+    script.src = 'cable-catalog-data-variants.js';
+    script.async = true;
+    script.onload = () => {
+      variantsState = 'ready';
+      const api = catalog();
+      const data = dataCore();
+      const variants = root && root.EACableCatalogDataVariants;
+      if (!api || !data || !variants) {
+        variantsState = 'failed';
+        renderTable();
+        return;
+      }
+      try {
+        api.load(Object.assign({}, data, {variants: variants.variants || []}), root.EACableCatalogReference || null);
+        ready = true;
+      } catch (_) {
+        ready = false;
+        variantsState = 'failed';
+      }
+      records = null;
+      if (mounted) {
+        renderTable();
+        /* Пересчёт сводки имеет смысл только пока открыт каталог: после
+         * возврата на главную панель уже очищена, а cur равен null. */
+        if (typeof root.calc === 'function' && typeof document !== 'undefined' && document.getElementById('cableCatalogPanel')) root.calc();
+      }
+    };
+    script.onerror = () => {
+      variantsState = 'failed';
+      records = null;
+      if (mounted) renderTable();
+    };
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }
   function ensureData(){
     if (ready) return true;
     const api = catalog();
     if (!api) return false;
-    if (typeof require === 'function' && !dataCore()) {
-      try {
-        require('./cable-catalog-data-core.js');
-        require('./cable-catalog-data-variants.js');
-        require('./cable-catalog-reference.js');
-      } catch (_) { return false; }
+    if (typeof require === 'function') {
+      if (!dataCore() || !root.EACableCatalogDataVariants || !root.EACableCatalogReference) {
+        try {
+          require('./cable-catalog-data-core.js');
+          require('./cable-catalog-data-variants.js');
+          require('./cable-catalog-reference.js');
+        } catch (_) { return false; }
+      }
+    } else {
+      if (!dataCore()) return false;
+      if (!root.EACableCatalogDataVariants) {
+        if (variantsState === 'idle') loadVariants();
+        return false;
+      }
     }
     try {
       api.info();
@@ -466,7 +518,12 @@
         : 'В профиле IEC действуют только методы IEC 60364-5-52: выберите метод A1…E.');
     }
     if (!ensureData()) {
-      return [['Каталог не загружен', 'Модуль данных кабельного каталога не подключён. Откройте каталог в приложении, где загружены файлы кабельных данных.', '', 'bad']];
+      if (variantsState === 'loading') {
+        return [['Каталог загружается', 'Типоразмеры кабельного каталога загружаются, расчёт обновится автоматически.', '', 'warn']];
+      }
+      return [['Каталог не загружен', variantsState === 'failed'
+        ? 'Не удалось загрузить файл типоразмеров кабельного каталога.'
+        : 'Модуль данных кабельного каталога не подключён. Откройте каталог в приложении, где загружены файлы кабельных данных.', '', 'bad']];
     }
     const all = items();
     const found = filterItems(v);
@@ -690,7 +747,11 @@
   }
 
   function tableHtml(){
-    if (!ensureData()) return '<p class="th">Данные кабельного каталога не загружены.</p>';
+    if (!ensureData()) {
+      if (variantsState === 'loading') return '<p class="th">Загрузка типоразмеров кабельного каталога…</p>';
+      if (variantsState === 'failed') return '<p class="th">Не удалось загрузить данные кабельного каталога.</p>';
+      return '<p class="th">Данные кабельного каталога не загружены.</p>';
+    }
     const filters = readFilters();
     const method = filters.method;
     const found = filterItems(filters);

@@ -17,7 +17,7 @@ const vm = require('node:vm');
 const SRC = path.join(__dirname, '..', 'src');
 const read = name => fs.readFileSync(path.join(SRC, name), 'utf8');
 const html = read('index.html');
-const order = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]
+const order = [...html.matchAll(/<script src="([^"]+)"[^>]*><\/script>/g)]
   .map(match => match[1])
   /* ui.js, journal.js и pilot.js при загрузке трогают разметку страницы;
    * расчётный реестр от них не зависит. */

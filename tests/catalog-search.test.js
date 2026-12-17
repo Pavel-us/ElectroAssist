@@ -57,7 +57,8 @@ assert.ok(ui.includes('function catalogFilterBar()'), 'catalog exposes a filter 
 assert.ok(ui.includes('data-filter="section"') && ui.includes('data-filter="subsection"'), 'section and subsection selects are rendered');
 assert.ok(ui.includes('data-filter-tag="${tag.id}"'), 'all controlled tags are rendered as filter chips');
 assert.ok(ui.includes('window.EACatalogSearch') && ui.includes('S.matches(t,q,catalogFilters)'), 'calculator list uses the shared search model');
-assert.ok(html.includes('<script src="catalog-search.js"></script>') && html.includes('<script src="catalog-relations.js"></script>'), 'search and relation modules are loaded offline');
+assert.match(html, /<script src="catalog-search\.js"[^>]*><\/script>/);
+assert.match(html, /<script src="catalog-relations\.js"[^>]*><\/script>/, 'search and relation modules are loaded offline');
 assert.ok(ui.includes('catalogTagSummary(t.id)') && ui.includes('toolTagsBlock(t)'), 'tags are visible on cards and in the calculator panel');
 assert.ok(wiki.includes('window.EACatalogRelations') && wiki.includes('window.EACatalogSearch'), 'Wiki uses curated relations and ID/tag search');
 
