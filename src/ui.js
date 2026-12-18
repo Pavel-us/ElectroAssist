@@ -31,6 +31,7 @@ function updateNormButton(){
 }
 function refreshAfterNormChange(){if(cur&&cur.v)delete cur.v.normProfile;updateNormButton();if(cur)render();else list()}
 function goHome(){
+ if(window.EAPueReader&&typeof window.EAPueReader.closeScreen==='function')window.EAPueReader.closeScreen();
  cur=null;favoritesOnly=false;searchSnapshot=null;lastQuery='';catalogFilters={section:'',subsection:'',tags:[]};
  const q=$('#q');if(q)q.value='';
  const fav=$('#favnav');if(fav)fav.textContent='★ Избранное';

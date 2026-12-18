@@ -150,28 +150,30 @@ function highlightSnippet(text, query){
 }
 
 let dlg = null, state = null, history = [], histIndex = -1;
+let screenOpen = false, restoreScroll = 0, openerEl = null, docHooksAttached = false;
 function ensureStyle(){
   if (typeof document === 'undefined' || document.getElementById('pueReaderStyle')) return;
   const st = document.createElement('style');
   st.id = 'pueReaderStyle';
-  st.textContent = '.pue-reader-dialog{width:min(1280px,98vw);height:min(92vh,960px);max-width:98vw;max-height:94vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--bg);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;box-sizing:border-box}'
-    + '.pue-reader-dialog::backdrop{background:#101827bb;backdrop-filter:blur(3px)}'
-    + '.pue-reader-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100%;min-height:0;background:var(--bg)}'
-    + '.pue-reader-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+  st.textContent = 'body.pue-mode{overflow:hidden}'
+    + '.pue-screen{position:fixed;left:0;right:0;bottom:0;top:0;z-index:4;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg);color:var(--tx)}'
+    + '.pue-screen[hidden]{display:none}'
+    + '.pue-reader-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);flex:1 1 auto;height:100%;min-height:0;width:100%;background:var(--bg)}'
+    + '.pue-reader-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,3vw,24px);border-bottom:1px solid var(--bd);background:var(--sf)}'
     + '.pue-reader-navbtns{display:flex;gap:4px;flex:0 0 auto}'
     + '.pue-navarrow{min-width:34px;min-height:34px;padding:4px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:15px;line-height:1;cursor:pointer}'
     + '.pue-navarrow:disabled{opacity:.35;cursor:default}'
-    + '.pue-backtool{flex:0 0 auto;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--ac);font:inherit;font-size:12px;font-weight:600;cursor:pointer}'
-    + '.pue-backtool:hover{background:color-mix(in srgb,var(--ac) 12%,var(--bg))}'
-    + '.pue-reader-title{min-width:0;flex:1 1 auto}.pue-reader-title h2{margin:0;font-size:19px;line-height:1.25}.pue-reader-title p{margin:3px 0 0;font-size:12px;color:var(--mu)}'
-    + '.pue-reader-close{flex:0 0 auto;min-width:38px;min-height:38px;padding:4px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:16px;cursor:pointer}'
-    + '.pue-reader-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 16px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--sf) 65%,var(--bg));font-size:12px}'
+    + '.pue-backtool,.pue-exitbtn{flex:0 0 auto;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--ac);font:inherit;font-size:12px;font-weight:600;cursor:pointer}'
+    + '.pue-backtool:hover,.pue-exitbtn:hover{background:color-mix(in srgb,var(--ac) 12%,var(--bg))}'
+    + '.pue-exitbtn{color:var(--tx);background:var(--sf)}'
+    + '.pue-reader-title{min-width:0;flex:1 1 180px}.pue-reader-title h2{margin:0;font-size:19px;line-height:1.25}.pue-reader-title p{margin:3px 0 0;font-size:12px;color:var(--mu)}'
+    + '.pue-reader-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px clamp(12px,3vw,24px);border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--sf) 65%,var(--bg));font-size:12px}'
     + '.pue-reader-crumbs:empty{display:none}'
     + '.pue-crumb{border:0;background:transparent;color:var(--ac);padding:2px 3px;font:inherit;font-size:12px;cursor:pointer;border-radius:5px}'
     + '.pue-crumb:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}'
     + '.pue-crumb-active{color:var(--tx);font-weight:600;padding:2px 3px}'
     + '.pue-crumb-sep{color:var(--mu)}'
-    + '.pue-reader-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+    + '.pue-reader-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px clamp(12px,3vw,24px);border-bottom:1px solid var(--bd);background:var(--sf)}'
     + '.pue-reader-tools input[type="search"]{flex:1 1 240px;min-width:0;padding:8px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}'
     + '.pue-reader-tools select,.pue-reader-tools button{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px}'
     + '.pue-reader-tools label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mu);white-space:nowrap}'
@@ -181,8 +183,8 @@ function ensureStyle(){
     + '.pue-reader-nav button{display:block;width:100%;text-align:left;border:0;border-radius:7px;background:transparent;color:var(--tx);padding:6px 8px;margin:1px 0;font-size:12px;line-height:1.35;cursor:pointer}'
     + '.pue-reader-nav button:hover,.pue-reader-nav button.active{background:color-mix(in srgb,var(--ac) 13%,var(--sf));color:var(--ac)}'
     + '.pue-reader-nav button small{display:block;color:var(--mu);font-size:10.5px;font-weight:400}'
-    + '.pue-reader-content{min-width:0;overflow:auto;padding:18px clamp(14px,3vw,32px) 36px;line-height:1.55;overflow-wrap:anywhere}'
-    + '.pue-reader-content h2{font-size:22px;margin:0 0 8px}.pue-reader-content h3{font-size:16px;margin:20px 0 8px}.pue-reader-content h4{font-size:14px;margin:16px 0 6px}'
+    + '.pue-reader-content{min-width:0;overflow:auto;padding:20px clamp(14px,4vw,40px) 48px;line-height:1.55;overflow-wrap:anywhere}'
+    + '.pue-reader-content h2{font-size:23px;margin:0 0 8px}.pue-reader-content h3{font-size:16px;margin:20px 0 8px}.pue-reader-content h4{font-size:14px;margin:16px 0 6px}'
     + '.pue-p{margin:7px 0;font-size:14px}.pue-p:target,.pue-highlight{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:5px;padding:4px 5px;margin-left:-5px}'
     + '.pue-table-wrap{margin:12px 0 16px;border:1px solid var(--bd);border-radius:9px;overflow:auto;background:var(--sf)}'
     + '.pue-table-cap{padding:8px 10px;font-weight:600;font-size:13px;border-bottom:1px solid var(--bd);background:var(--bg)}'
@@ -202,8 +204,38 @@ function ensureStyle(){
     + '.pue-result mark{background:color-mix(in srgb,var(--wn) 35%,transparent);color:var(--tx);border-radius:3px}'
     + '.pue-note{border-left:4px solid var(--ac);background:var(--sf);padding:9px 11px;margin:10px 0;font-size:12.5px;border-radius:7px}'
     + '.pue-reader-content .pue-tools-line{font-size:11.5px;color:var(--mu);margin:6px 0 0}'
-    + '@media(max-width:760px){.pue-reader-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(110px,24vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 28px}.pue-reader-head{padding:9px 11px;gap:6px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}.pue-backtool{padding:6px 8px;font-size:11px}.pue-navarrow{min-width:30px;min-height:30px}.pue-reader-crumbs{padding:6px 10px}}';
+    + '@media(max-width:760px){.pue-reader-head{padding:8px 10px;gap:6px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}.pue-backtool,.pue-exitbtn{padding:6px 8px;font-size:11px}.pue-navarrow{min-width:30px;min-height:30px}.pue-reader-crumbs{padding:6px 10px}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(90px,20vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 30px}}';
   document.head.appendChild(st);
+}
+function positionScreen(){
+  if (!dlg || !screenOpen || !dlg.style) return;
+  let top = 0;
+  try {
+    const h = document.querySelector && document.querySelector('body > header, header');
+    if (h && typeof h.getBoundingClientRect === 'function') {
+      const r = h.getBoundingClientRect();
+      top = Math.max(0, Math.round(r.bottom || r.height || 0));
+    } else if (h && typeof h.offsetHeight === 'number') {
+      top = Math.max(0, h.offsetHeight);
+    }
+  } catch (e) {}
+  const val = top + 'px';
+  if (typeof dlg.style.setProperty === 'function') dlg.style.setProperty('top', val);
+  else dlg.style.top = val;
+}
+function attachDocHooks(){
+  if (docHooksAttached || typeof document === 'undefined' || !document.addEventListener) return;
+  docHooksAttached = true;
+  document.addEventListener('keydown', e => {
+    if (!screenOpen || e.key !== 'Escape') return;
+    if (document.querySelector && document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    closeScreen();
+  }, true);
+  document.addEventListener('input', e => {
+    if (!screenOpen || !e.target || e.target.id !== 'q') return;
+    closeScreen();
+  }, true);
 }
 function chapterOptionsHtml(){
   const idx = index();
@@ -213,18 +245,22 @@ function fillChapterOptions(){
   const select = dlg && dlg.querySelector('#pueReaderChapter');
   if (select) select.innerHTML = chapterOptionsHtml();
 }
-function ensureDialog(){
+function ensureScreen(){
   if (dlg || typeof document === 'undefined') return dlg;
   ensureStyle();
-  dlg = document.createElement('dialog');
-  dlg.id = 'pueReaderDialog';
-  dlg.className = 'pue-reader-dialog';
+  dlg = document.createElement('section');
+  dlg.id = 'pueReaderScreen';
+  dlg.className = 'pue-screen';
+  dlg.hidden = true;
+  dlg.setAttribute('role', 'region');
+  dlg.setAttribute('aria-label', 'ПУЭ — Правила устройства электроустановок');
+  dlg.setAttribute('tabindex', '-1');
   dlg.innerHTML = '<div class="pue-reader-shell">'
     + '<div class="pue-reader-head">'
     + '<div class="pue-reader-navbtns"><button type="button" class="pue-navarrow" id="pueReaderBack" title="Назад (Alt+←)" aria-label="Назад" disabled>←</button><button type="button" class="pue-navarrow" id="pueReaderForward" title="Вперёд (Alt+→)" aria-label="Вперёд" disabled>→</button></div>'
     + '<div class="pue-reader-title"><h2>ПУЭ — Правила устройства электроустановок</h2><p id="pueReaderSub"></p></div>'
     + '<button type="button" class="pue-backtool" id="pueReaderBackTool" hidden>← К пунктам расчёта</button>'
-    + '<button type="button" class="pue-reader-close" data-pue-close aria-label="Закрыть ПУЭ">✕</button></div>'
+    + '<button type="button" class="pue-exitbtn" id="pueReaderExit" title="Вернуться в приложение">← В приложение</button></div>'
     + '<div class="pue-reader-crumbs" id="pueReaderCrumbs" aria-label="Навигация по ПУЭ"></div>'
     + '<div class="pue-reader-tools"><input id="pueReaderSearch" type="search" placeholder="Поиск: 2.3.40 или слова, например «сечение заземл»" autocomplete="off" aria-label="Поиск по ПУЭ">'
     + '<select id="pueReaderChapter" aria-label="Глава">' + chapterOptionsHtml() + '</select>'
@@ -234,11 +270,6 @@ function ensureDialog(){
     + '<div class="pue-reader-body"><nav class="pue-reader-nav" id="pueReaderNav" aria-label="Содержание ПУЭ"></nav><article class="pue-reader-content" id="pueReaderContent"></article></div>'
     + '</div>';
   document.body.appendChild(dlg);
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('click', e => {
-    const b = e.target && e.target.closest && e.target.closest('[data-pue-close]');
-    if (b) { e.preventDefault(); dlg.close(); }
-  });
   const search = dlg.querySelector('#pueReaderSearch');
   const chapterSel = dlg.querySelector('#pueReaderChapter');
   const onlyBound = dlg.querySelector('#pueReaderBound');
@@ -246,9 +277,11 @@ function ensureDialog(){
   const backBtn = dlg.querySelector('#pueReaderBack');
   const fwdBtn = dlg.querySelector('#pueReaderForward');
   const backToolBtn = dlg.querySelector('#pueReaderBackTool');
+  const exitBtn = dlg.querySelector('#pueReaderExit');
   if (backBtn) backBtn.addEventListener('click', () => back());
   if (fwdBtn) fwdBtn.addEventListener('click', () => forward());
   if (backToolBtn) backToolBtn.addEventListener('click', () => backToTool());
+  if (exitBtn) exitBtn.addEventListener('click', () => closeScreen());
   let timer = null;
   const runSearch = () => {
     const q = search.value.trim();
@@ -296,6 +329,10 @@ function ensureDialog(){
     if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); forward(); }
   });
+  attachDocHooks();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', positionScreen);
+  }
   return dlg;
 }
 function renderNav(active){
@@ -343,6 +380,7 @@ function updateControls(){
   const backBtn = dlg.querySelector('#pueReaderBack');
   const fwdBtn = dlg.querySelector('#pueReaderForward');
   const backToolBtn = dlg.querySelector('#pueReaderBackTool');
+  const exitBtn = dlg.querySelector('#pueReaderExit');
   const crumbs = dlg.querySelector('#pueReaderCrumbs');
   if (backBtn) backBtn.disabled = histIndex <= 0;
   if (fwdBtn) fwdBtn.disabled = histIndex >= history.length - 1;
@@ -355,6 +393,12 @@ function updateControls(){
       const t = history[ti];
       backToolBtn.title = 'Назад к пунктам расчёта' + (t && t.title ? ' «' + t.title + '»' : '');
     }
+  }
+  if (exitBtn) {
+    const fromTool = history[0] && history[0].mode === 'tool';
+    exitBtn.textContent = fromTool ? '← К расчёту' : '← В приложение';
+    exitBtn.title = fromTool ? 'Вернуться к результату расчёта' : 'Вернуться в приложение';
+    exitBtn.setAttribute('aria-label', exitBtn.title);
   }
   if (!crumbs) return;
   if (!cur) { crumbs.innerHTML = ''; return; }
@@ -629,13 +673,22 @@ function open(opts){
   if (typeof document === 'undefined') return;
   const idx = index();
   if (!idx) return;
-  ensureDialog();
+  ensureScreen();
   const o = opts || {};
+  if (!screenOpen) {
+    try { openerEl = document.activeElement || null; } catch (e) { openerEl = null; }
+    restoreScroll = (typeof window !== 'undefined' && typeof window.scrollY === 'number') ? window.scrollY : 0;
+    if (document.body && document.body.classList) document.body.classList.add('pue-mode');
+    try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = true; } catch (e) {}
+    dlg.hidden = false;
+    screenOpen = true;
+    positionScreen();
+    if (typeof dlg.focus === 'function') { try { dlg.focus({preventScroll: true}); } catch (e) {} }
+  }
   const sub = dlg.querySelector('#pueReaderSub');
   if (sub) sub.textContent = (idx.meta && (idx.meta.edition || '')) + ' · действующие главы 6-го и 7-го изданий';
   const search = dlg.querySelector('#pueReaderSearch');
   if (search) search.value = '';
-  if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
   history = [];
   histIndex = -1;
   let view;
@@ -649,12 +702,28 @@ function open(opts){
   histIndex = 0;
   renderCurrent();
 }
+function closeScreen(){
+  if (!dlg || !screenOpen) return false;
+  screenOpen = false;
+  dlg.hidden = true;
+  if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.remove('pue-mode');
+  try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = false; } catch (e) {}
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    try { window.scrollTo(0, restoreScroll); } catch (e) {}
+  }
+  if (openerEl && typeof openerEl.focus === 'function') { try { openerEl.focus({preventScroll: true}); } catch (e) {} }
+  return true;
+}
 // Global click hooks: "ПУЭ" card in references, buttons in calculation results and panels.
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => {
     const t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#pueReaderDialog')) return;
+    if (t.closest('#pueReaderScreen')) return;
+    if (screenOpen) {
+      const hb = t.closest('body > header button, header button');
+      if (hb && hb.id !== 'th') { closeScreen(); }
+    }
     if (t.closest('[data-pue-reader]')) { e.preventDefault(); open({}); return; }
     const tool = t.closest('[data-pue-tool]');
     if (tool) {
@@ -675,7 +744,8 @@ root.EAPueReader = {
   open, openForTool: (id, title) => open({tool: id, toolTitle: title}),
   openChapter: (cid, anchor) => open({chapter: cid, anchor: anchor}),
   navigate: (view, opts) => go(view, opts),
-  back, forward, backToTool,
+  back, forward, backToTool, closeScreen,
+  isOpen: () => screenOpen,
   canBack: () => histIndex > 0,
   canForward: () => histIndex < history.length - 1,
   searchSync, ensureSection, ensureSearch, tokenPrefix, sectionOfChapter, chapterMeta

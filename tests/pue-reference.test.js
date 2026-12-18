@@ -81,7 +81,7 @@ class El {
   }
   set innerHTML(v){
     this._html = String(v);
-    if (this.tagName === 'dialog') {
+    if (this.tagName === 'dialog' || this.tagName === 'section') {
       this._map.clear();
       for (const m of this._html.matchAll(/id="([^"]+)"/g)) { const c = new El('div'); c.id = m[1]; this._map.set(m[1], c); }
     }
@@ -121,7 +121,12 @@ global.document = {
   querySelector(){ return null; }
 };
 R.open({tool: 'cable_sizing_full', toolTitle: 'Полный подбор кабеля'});
-const dlgEl = named.get('pueReaderDialog');
+assert.equal(R.isOpen(), true);
+assert.equal(document.body.classList.contains('pue-mode'), true, 'приложение скрыто под полноэкранным ПУЭ');
+const dlgEl = named.get('pueReaderScreen');
+assert.ok(dlgEl && dlgEl.hidden === false, 'экран ПУЭ показан');
+const exitBtn = dlgEl.querySelector('#pueReaderExit');
+assert.equal(exitBtn.textContent, '← К расчёту', 'из расчёта возврат подписан явно');
 const content = dlgEl.querySelector('#pueReaderContent');
 const crumbs = dlgEl.querySelector('#pueReaderCrumbs');
 const backBtn = dlgEl.querySelector('#pueReaderBack');
@@ -181,6 +186,11 @@ assert.equal(backTool.hidden, true);
 // Хлебные крошки и оглавление.
 R.open({});
 assert.match(content.innerHTML, /Правила устройства электроустановок/);
+assert.equal(exitBtn.textContent, '← В приложение', 'из справки возврат в приложение');
+assert.equal(R.closeScreen(), true);
+assert.equal(R.isOpen(), false);
+assert.equal(dlgEl.hidden, true);
+assert.equal(document.body.classList.contains('pue-mode'), false);
 R.navigate({mode: 'chapter', chapter: '1.3', anchor: null, scroll: 0});
 assert.match(content.innerHTML, /id="pue-t-1\.3\.6"/);
 R.back();
