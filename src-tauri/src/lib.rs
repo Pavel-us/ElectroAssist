@@ -347,13 +347,13 @@ mod tests {
         let conn = open_catalog().expect("встроенная база открывается");
         assert_eq!(read_schema_version(&conn).unwrap(), "2.8.0");
         let counts = read_counts(&conn).unwrap();
-        assert_eq!(counts.products, 1588);
-        assert_eq!(counts.variants, 32259);
+        assert_eq!(counts.products, 1593);
+        assert_eq!(counts.variants, 32280);
         assert_eq!(counts.families, 114);
         assert_eq!(counts.categories, 36);
         assert_eq!(counts.placeholders, 51);
-        assert_eq!(counts.accessories, 62);
-        assert_eq!(counts.standards, 295);
+        assert_eq!(counts.accessories, 186);
+        assert_eq!(counts.standards, 296);
         assert!(conn
             .execute("DELETE FROM meta WHERE key = 'generator'", [])
             .is_err());
@@ -389,7 +389,7 @@ mod tests {
         assert_eq!(parsed["schema_version"], "2.8.0");
         assert_eq!(parsed["categories"].as_array().unwrap().len(), 36);
         let records = parsed["records"].as_array().unwrap();
-        assert_eq!(records.len(), 32259);
+        assert_eq!(records.len(), 32280);
         let vvg = records
             .iter()
             .find(|r| r["vid"] == "var_vvg_na_3_2_5_0_66")
