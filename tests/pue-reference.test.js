@@ -69,8 +69,8 @@ assert.equal(V.panelHtml(T.find(t => t.id === 'cable_sizing_full'), 'iec'), '', 
 assert.equal(V.panelHtml(T.find(t => t.id === 'cable_sizing_full'), 'vde'), '', 'ПУЭ скрыт при VDE');
 assert.equal(V.panelHtml(T.find(t => t.id === 'indmeas'), 'pue'), '', 'нет привязок — нет панели');
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
-assert.match(ui, /const selectedNormative=toolProfile\|\|\(window\.EANormative&&window\.EANormative\.state&&window\.EANormative\.state\.profile\)/);
-assert.match(ui, /selectedNormative==='pue'&&window\.EAPueReferenceView/);
+assert.match(ui, /norm-context norm-context-compact/, 'в полях оставлена компактная строка выбора норм');
+assert.ok(!/numericLinksHtml|pueReqHtml|iecReqHtml|tableBindingHtml|norm-result-warning/.test(ui), 'старые дублирующие нормативные блоки убраны из ui.js');
 
 // --- Навигация читалки: возврат к пунктам расчёта, история и сохранение прокрутки ---
 const named = new Map();

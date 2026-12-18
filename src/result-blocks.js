@@ -98,7 +98,22 @@
       + '.rb-dialog-foot button{font-size:12px;padding:7px 12px;border-radius:8px}'
       + '.rb-norm-list{margin:6px 0 0;padding-left:20px;font-size:12px;line-height:1.5}'
       + '.rb-norm-list li{margin:4px 0}'
+      + '.rb-norm-list li small{display:block;color:var(--mu);font-size:11px;line-height:1.4}'
       + '.rb-norm-list .rb-missing{color:var(--er)}'
+      + '.rb-norm-statusline{border:1px solid var(--bd);border-radius:10px;background:var(--sf);padding:8px 12px;font-size:12.5px;line-height:1.5;color:var(--mu);text-align:left}'
+      + '.rb-norm-statusline b{color:var(--tx)}'
+      + '.rb-norm-badge{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid currentColor;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}'
+      + '.rb-norm-badge-warn{color:var(--wn)}'
+      + '.rb-norm-badge-bad{color:var(--er)}'
+      + '.rb-norm-sub{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--tx)}'
+      + '.rb-norm-pue-line{margin:10px 0 0;font-size:12.5px}'
+      + '.rb-norm-pue-line .pue-link,.rb-pue-table-link{font-size:11.5px;padding:3px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--ac);cursor:pointer;white-space:normal;text-align:left}'
+      + '.rb-pue-table-link{font-size:11px;padding:2px 6px;white-space:nowrap}'
+      + '.rb-norm-iec{margin-top:8px}.rb-norm-iec .pue-panel{margin:8px 0 0}'
+      + '.rb-norm-tables{margin:10px 0 0;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg)}'
+      + '.rb-norm-tables>summary{cursor:pointer;font-size:12.5px;color:var(--tx)}'
+      + '.rb-norm-tables-body{font-size:12px;line-height:1.45;margin-top:6px;overflow-x:auto}'
+      + '.rb-norm-tables-body p{margin:8px 0 4px}.rb-norm-tables-body ul{padding-left:18px;margin:5px 0}'
       + '@media(max-width:700px){.rb-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.rb-dialog-head{padding:10px 12px}.rb-dialog-tools{padding:8px 10px}.rb-dialog-foot{padding:8px 12px}}'
       + '@media(max-width:600px){.rb-block>summary{font-size:12.5px}.rb-table th,.rb-table td{padding:5px 6px}}';
     document.head.appendChild(style);
@@ -106,7 +121,59 @@
 
   /* ------------------------------------------------------ нормативная основа */
 
-  function normativeBlock(t, v){
+  function normClassLabel(cls){
+    return cls === 'linked' ? 'связан с нормативом'
+      : cls === 'norm-free' ? 'нормативно не нормируется'
+      : cls === 'gap' ? 'пробел нормативного источника'
+      : cls === 'unclassified' ? 'классификация не выполнена' : 'нормативная основа';
+  }
+  function withProfile(profileId, fn){
+    const TP = root.EANormativeToolProfiles;
+    if (!profileId || !TP || typeof TP.setActiveProfile !== 'function') return fn();
+    TP.setActiveProfile(profileId);
+    try { return fn(); } finally { TP.setActiveProfile(null); }
+  }
+  function pueSummary(t, profileId){
+    if (profileId !== 'pue' || !t) return null;
+    const idx = root.EAPueIndex;
+    if (!idx) return null;
+    const links = (idx.links && idx.links[t.id]) || [];
+    const chapters = (idx.chapterLinks && idx.chapterLinks[t.id]) || [];
+    if (!links.length && !chapters.length) return null;
+    return {
+      paragraphs: links.filter(x => x[0] === 'p').length,
+      tables: links.filter(x => x[0] === 't').length,
+      linkCount: links.length,
+      chapterCount: chapters.length
+    };
+  }
+  function tableSummary(t, profileId){
+    let links = [];
+    try {
+      links = withProfile(profileId, () => (root.EANormativeLinks && typeof root.EANormativeLinks.linksFor === 'function' ? root.EANormativeLinks.linksFor(t) : [])) || [];
+    } catch (error) { links = []; }
+    const tables = [];
+    const seen = new Set();
+    const push = (standard, table, title) => {
+      const key = String(standard || '') + '|' + String(table || '') + '|' + String(title || '');
+      if (seen.has(key)) return;
+      seen.add(key);
+      tables.push({standard: standard || '', table: String(table || ''), title: title || ''});
+    };
+    for (const l of links) {
+      if (!l) continue;
+      if (l.kind === 'table' && l.table) push(l.table.standard, l.table.table, l.table.title);
+      else if (l.kind === 'ampacity-list') {
+        for (const it of (l.items || [])) {
+          const id = String(it.id || '').replace(/^PUE-/, '');
+          push('ПУЭ, гл. 1.3', id, it.title || '');
+        }
+      }
+    }
+    return {links, tables};
+  }
+  /* Нормативная сводка для блока под результатом и для записи журнала/протокола. */
+  function normativeFor(t, v){
     if (!t || t.s === 'faults') return null;
     const N = root.EANormative;
     if (!N) return null;
@@ -123,36 +190,80 @@
       try { cls = N.normativeClass(t); } catch (_) { cls = null; }
     }
     if (!status && !cls) return null;
-    const classLabel = cls === 'linked' ? 'связан с нормативом'
-      : cls === 'norm-free' ? 'нормативно не нормируется'
-      : cls === 'gap' ? 'пробел нормативного источника'
-      : cls === 'unclassified' ? 'классификация не выполнена' : 'нормативная основа';
+    const profileId = (status && status.profileId) || (v && v.normProfile) || (N.state && N.state.profile) || '';
     const profile = (status && status.profile && status.profile.label) || '';
-    const standards = (status && Array.isArray(status.standards)) ? status.standards : [];
-    const requirements = (status && Array.isArray(status.requirements)) ? status.requirements : [];
-    const message = (status && status.message) || '';
-    const revision = (status && status.revision) || '';
+    const standards = (status && Array.isArray(status.standards) ? status.standards : []).map(q => ({
+      standard: q.standard || '', scope: q.scope || '', clauses: q.clauses || '',
+      embedded: q.embedded || '', missing: !!q.missing, url: q.url || ''
+    }));
+    const requirements = (status && Array.isArray(status.requirements) ? status.requirements : [])
+      .map(q => (q && (q.label || q)) || '').filter(Boolean);
+    const tableData = tableSummary(t, profileId);
+    const pue = pueSummary(t, profileId);
+    return {
+      profile, profileId, cls: cls || '', classLabel: normClassLabel(cls),
+      message: (status && status.message) || '',
+      revision: (status && status.revision) || '',
+      mode: (status && status.mode) || '',
+      manualTable: !!(status && status.manualTable),
+      manualCriteria: !!(status && status.manualCriteria),
+      available: status && status.available !== undefined ? !!status.available : true,
+      gap: !!(status && status.gap),
+      requirements, standards,
+      tables: tableData.tables,
+      tableCount: tableData.tables.length,
+      pue
+    };
+  }
+  function normativeBlock(t, v){
+    const data = normativeFor(t, v);
+    if (!data) return null;
+    const missing = data.standards.filter(q => q.missing);
+    const badges = [];
+    if (data.manualTable || data.manualCriteria) badges.push('<span class="rb-norm-badge rb-norm-badge-warn">ручные данные</span>');
+    if (data.gap || missing.length) badges.push('<span class="rb-norm-badge rb-norm-badge-bad">результат не подтверждён: стандарт отсутствует в базе</span>');
+    if (!data.available) badges.push('<span class="rb-norm-badge rb-norm-badge-bad">норматив не реализован</span>');
+    const statusLine = `<div class="rb-norm-statusline"><b>Нормативная основа:</b> ${esc(data.profile || 'профиль не выбран')} · ${esc(data.classLabel)}${badges.length ? ' ' + badges.join(' ') : ''}</div>`;
     let body = '';
-    if (message) body += `<p class="rb-note">${esc(message)}</p>`;
-    if (revision) body += `<p class="rb-note">Редакция встроенных данных: ${esc(revision)}.</p>`;
-    if (status && (status.manualTable || status.manualCriteria)) {
-      body += `<p class="rb-note">В расчёте используются пользовательские данные${status.manualTable ? ': таблица допустимого тока' : ''}${status.manualCriteria ? (status.manualTable ? '; ' : ': ') + 'дополнительные критерии' : ''}.</p>`;
+    if (data.message) body += `<p class="rb-note">${esc(data.message)}</p>`;
+    if (data.revision) body += `<p class="rb-note">Редакция встроенных данных: ${esc(data.revision)}.</p>`;
+    if (data.mode || data.manualTable || data.manualCriteria) {
+      const modeLabel = data.mode === 'database' ? 'автоматически доступные данные' : data.mode === 'manual' ? 'ручной ввод' : data.mode === 'mixed' ? 'смешанный' : '';
+      const manual = [data.manualTable ? 'используется ваша таблица допустимого тока' : '', data.manualCriteria ? 'используются ваши дополнительные критерии' : ''].filter(Boolean).join('; ');
+      body += `<p class="rb-note">${esc([modeLabel ? 'Режим данных: ' + modeLabel : '', manual].filter(Boolean).join('. ') + '.')}</p>`;
     }
-    if (requirements.length) {
-      body += `<p class="rb-note"><b>Затрагиваемые проверки:</b> ${esc(requirements.map(q => q.label || q).join('; '))}.</p>`;
+    if (data.requirements.length) {
+      body += `<p class="rb-norm-sub">Затрагиваемые проверки</p><p class="rb-note">${esc(data.requirements.join('; '))}.</p>`;
     }
-    if (standards.length) {
-      body += '<ul class="rb-norm-list">' + standards.map(q =>
-        `<li class="${q.missing ? 'rb-missing' : ''}"><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.missing ? ' — в базе отсутствует, результат не подтверждён' : ''}${/ПУЭ/i.test(String(q.standard || '')) ? ' <button type="button" data-pue-tool="' + esc(t.id) + '" data-pue-title="' + esc(t.n || '') + '">Открыть в ПУЭ</button>' : ''}</li>`
+    if (data.standards.length) {
+      body += '<p class="rb-norm-sub">Нормативные документы</p><ul class="rb-norm-list">' + data.standards.map(q =>
+        `<li class="${q.missing ? 'rb-missing' : ''}"><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.missing ? ' — в базе отсутствует, результат не подтверждён' : ''}${q.url ? ' <a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">Официальный источник/издатель</a>' : ''}</li>`
       ).join('') + '</ul>';
     }
-    if (root.EAPueIndex && ((root.EAPueIndex.links && root.EAPueIndex.links[t.id] && root.EAPueIndex.links[t.id].length) || (root.EAPueIndex.chapterLinks && root.EAPueIndex.chapterLinks[t.id] && root.EAPueIndex.chapterLinks[t.id].length))) {
-      body += '<p class="rb-note"><button type="button" data-pue-tool="' + esc(t.id) + '" data-pue-title="' + esc(t.n || '') + '">Открыть требования ПУЭ к расчёту</button></p>';
+    if (data.pue) {
+      const counts = data.pue.paragraphs + ' п.' + (data.pue.tables ? ', ' + data.pue.tables + ' табл.' : '');
+      body += `<p class="rb-norm-pue-line"><button type="button" class="pue-link rb-norm-pue-open" data-pue-tool="${esc(t.id)}" data-pue-title="${esc(t.n || '')}">Требования ПУЭ: ${counts} — открыть</button></p>`;
+    }
+    if (data.profileId === 'iec' && root.EAIecReferenceView && typeof root.EAIecReferenceView.panelHtml === 'function') {
+      try {
+        const iecHtml = root.EAIecReferenceView.panelHtml(t, 'iec');
+        if (iecHtml) body += `<div class="rb-norm-iec">${iecHtml}</div>`;
+      } catch (error) { console.error(error); }
+    }
+    const tableData = tableSummary(t, data.profileId);
+    if (tableData.tables.length) {
+      let tablesHtml = '';
+      try {
+        tablesHtml = withProfile(data.profileId, () => (root.EANormativeLinks && typeof root.EANormativeLinks.renderBody === 'function' ? root.EANormativeLinks.renderBody(t) : ''));
+      } catch (error) { tablesHtml = ''; }
+      if (tablesHtml) {
+        body += `<details class="rb-norm-tables"><summary><b>Числовые таблицы, используемые в расчёте</b> (${tableData.tables.length})</summary><div class="rb-norm-tables-body">${tablesHtml}</div></details>`;
+      }
     }
     body += '<p class="rb-note">Нормативная справка приведена для выбранного профиля; перед применением сверяйте действующую редакцию документа, пункт/таблицу и условия конкретной установки.</p>';
     return {
-      cls, classLabel,
-      html: `<details class="rb-block rb-normative"><summary>Нормативная основа: ${esc(profile || 'профиль не выбран')} · ${esc(classLabel)}</summary><div class="rb-body">${body}</div></details>`
+      cls: data.cls, classLabel: data.classLabel, data,
+      html: statusLine + `<details class="rb-block rb-normative"><summary><b>Нормативная справка</b></summary><div class="rb-body">${body}</div></details>`
     };
   }
 
@@ -2994,7 +3105,7 @@
   }
 
   return {
-    render, normativeBlock, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, normativeBlock, normativeFor, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,

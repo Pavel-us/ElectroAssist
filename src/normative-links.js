@@ -362,13 +362,22 @@ function extraRows(id,v,res){
 function renderTable(t){const th=`<tr><th></th>${t.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`;const tr=t.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');return `<table class="norm-link-table"><thead>${th}</thead><tbody>${tr}</tbody></table>`}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function crossNotes(L){const items=L.filter(l=>l.kind==='table'&&CROSS[l.id]).map(l=>`<li>табл. ${esc(l.table.table)}: ${esc(CROSS[l.id].text)}</li>`);return items.length?`<p><b>Сверка с независимым источником:</b></p><ul>${items.join('')}</ul>`:''}
-function renderHtml(tool){
- const L=linksFor(tool);if(!L.length)return '';
- const parts=L.map(l=>{if(l.kind==='ampacity-list')return `<p><b>${esc(l.label)}</b> (значения встроены в «Способ прокладки по выбранному нормативу»):</p><ul>${l.items.map(i=>`<li>${esc(i.title)} </li>`).join('')}</ul>`;
-  return `<p><b>${esc(l.label)}</b> — ${esc(l.table.standard)}, табл. ${esc(l.table.table)}: ${esc(l.table.title)}</p>${renderTable(l.table)}`}).join('');
- return `<details class="norm-numeric-links"><summary><b>Числовые нормативные таблицы, подключённые к расчёту</b></summary>${parts}${crossNotes(L)}</details>`;
+function pueTableLinks(standard,table){
+ if(!/ПУЭ/i.test(String(standard||'')))return '';
+ const refs=String(table||'').match(/\d+\.\d+\.\d+/g)||[];
+ return [...new Set(refs)].map(n=>` <button type="button" class="rb-pue-table-link" data-pue-chapter="${n.split('.').slice(0,2).join('.')}" data-pue-anchor="${n}">ПУЭ табл. ${n}</button>`).join('');
 }
-const api={CROSS,kPhaseIEC,tnDisconnectTimeIEC,peMinSectionIEC,TABLES,linksFor,extraRows,renderHtml,kProtectiveInCable,peMinSection,tnDisconnectTime,economicDensity,voltageFactorC,ampacityTableList,REVIEW};
+function renderBody(tool){
+ const L=linksFor(tool);if(!L.length)return '';
+ const parts=L.map(l=>{if(l.kind==='ampacity-list')return `<p><b>${esc(l.label)}</b> (значения встроены в «Способ прокладки по выбранному нормативу»):</p><ul>${l.items.map(i=>{const ref=String(i.id||'').replace(/^PUE-/,'');const link=/^\d+\.\d+\.\d+$/.test(ref)?pueTableLinks('ПУЭ',ref):'';return `<li>${esc(i.title)}${link}</li>`}).join('')}</ul>`;
+  return `<p><b>${esc(l.label)}</b> — ${esc(l.table.standard)}, табл. ${esc(l.table.table)}: ${esc(l.table.title)}${pueTableLinks(l.table.standard,l.table.table)}</p>${renderTable(l.table)}`}).join('');
+ return parts+crossNotes(L);
+}
+function renderHtml(tool){
+ const body=renderBody(tool);if(!body)return '';
+ return `<details class="norm-numeric-links"><summary><b>Числовые нормативные таблицы, подключённые к расчёту</b></summary>${body}</details>`;
+}
+const api={CROSS,kPhaseIEC,tnDisconnectTimeIEC,peMinSectionIEC,TABLES,linksFor,extraRows,renderBody,renderHtml,kProtectiveInCable,peMinSection,tnDisconnectTime,economicDensity,voltageFactorC,ampacityTableList,REVIEW};
 root.EANormativeLinks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
