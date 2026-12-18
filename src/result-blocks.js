@@ -1724,6 +1724,11 @@
           section: 'Примеры нагрузок', key: a.type || '—', value: a.loads || '',
           status: a.status || 'transcribed'
         });
+        for (const x of r.series || []) items.push({
+          section: 'Серии УЗО EKF', key: x.series || '—',
+          value: `${x.type || '—'} · ${(x.poles || []).join(', ') || '—'} · In ${x.rated_current_a || '—'} А · IΔn ${(x.sensitivity_ma || []).join('/') || '—'} мА · тип ${(x.types || []).join('/') || '—'}${x.icn_ka != null ? ' · ' + fmt(x.icn_ka, 1) + ' кА' : ''}`,
+          note: x.note || '', status: x.status || 'transcribed'
+        });
         for (const rule of r.rules || []) items.push({
           section: 'Правила выбора', key: rule.rule_id || '—', value: rule.text || '',
           note: rule.warning || '', status: rule.data_status || 'engineering_guideline'

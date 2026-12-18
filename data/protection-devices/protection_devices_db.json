@@ -1945,6 +1945,345 @@
      "verification_date": "2026-12-18",
      "status": "transcribed"
     }
+   ],
+   "manufacturer_series": [
+    {
+     "manufacturer": "EKF",
+     "series": "Автоматические выключатели дифференциального тока DVA-6 до 40А EKF AVERES (Диф.автомат)",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N"
+     ],
+     "rated_current_a": "6–40",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A"
+     ],
+     "curves": [
+      "B",
+      "C",
+      "D"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 152,
+     "sample_article": "rcbo6-1pn-10B-100-ac-av",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 152 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Выключатели дифференциального тока DV до 100А EKF AVERES (УЗО)",
+     "type": "УЗО (RCCB)",
+     "poles": [
+      "2P",
+      "4P"
+     ],
+     "rated_current_a": "25–100",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A",
+      "AC"
+     ],
+     "curves": [],
+     "icn_ka": 10.0,
+     "articles_count": 81,
+     "sample_article": "rccb-2-100-100-a-av",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 81 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Дифференциальные автоматы АД-2, АД-4 (S) до 63А EKF PROXIMA",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "2P",
+      "4P"
+     ],
+     "rated_current_a": "6–63",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [],
+     "curves": [
+      "B",
+      "C"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 56,
+     "sample_article": "DA2-10-30-pro",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 56 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Дифференциальные автоматы АВДТ до 63А EKF PROXIMA",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N"
+     ],
+     "rated_current_a": "6–63",
+     "sensitivity_ma": [
+      10,
+      30,
+      100
+     ],
+     "types": [
+      "A"
+     ],
+     "curves": [
+      "B",
+      "C"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 29,
+     "sample_article": "DA63-10-30",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 29 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Дифференциальные автоматы АД-32 до 63А EKF PROXIMA",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N",
+      "3P"
+     ],
+     "rated_current_a": "6–63",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A",
+      "AC"
+     ],
+     "curves": [
+      "B",
+      "C"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 80,
+     "sample_article": "DA32-10-30-a-pro",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 80 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Автоматические выключатели дифференциального тока АД-12 до 63А  Basic",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N"
+     ],
+     "rated_current_a": "10–63",
+     "sensitivity_ma": [
+      30
+     ],
+     "types": [],
+     "curves": [
+      "C"
+     ],
+     "icn_ka": 4.5,
+     "articles_count": 8,
+     "sample_article": "DA12-10-30-bas",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 8 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Устройства защитного отключения (УЗО) ВД-100 до 100А EKF PROXIMA",
+     "type": "УЗО (RCCB)",
+     "poles": [
+      "2P",
+      "4P"
+     ],
+     "rated_current_a": "16–100",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "AC"
+     ],
+     "curves": [],
+     "icn_ka": 6.0,
+     "articles_count": 52,
+     "sample_article": "elcb-2-100-100-em-pro",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 52 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Устройства защитного отключения (УЗО) ВДТ-40 до 63А Basic",
+     "type": "УЗО (RCCB)",
+     "poles": [
+      "2P",
+      "4P"
+     ],
+     "rated_current_a": "16–63",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [],
+     "curves": [],
+     "icn_ka": 4.5,
+     "articles_count": 17,
+     "sample_article": "elcb-4-63-300e-sim",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 17 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Устройство защитного отключения (УЗО) ВД-100N до 100А EKF PROXIMA",
+     "type": "УЗО (RCCB)",
+     "poles": [
+      "2P",
+      "4P"
+     ],
+     "rated_current_a": "16–100",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A",
+      "AC"
+     ],
+     "curves": [],
+     "icn_ka": 6.0,
+     "articles_count": 125,
+     "sample_article": "E1026MS100100",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 125 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Автоматические выключатели дифференциального тока АВДТ-63N до 63А PROXIMA EKF",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N",
+      "3P"
+     ],
+     "rated_current_a": "6–63",
+     "sensitivity_ma": [
+      10,
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A",
+      "AC"
+     ],
+     "curves": [
+      "B",
+      "C"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 245,
+     "sample_article": "D63N26E10B10",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 245 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Автоматические выключатели дифференциального тока DVA-10 до 63А EKF AVERES (Диф.автомат)",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N"
+     ],
+     "rated_current_a": "6–40",
+     "sensitivity_ma": [
+      30,
+      100,
+      300
+     ],
+     "types": [
+      "A"
+     ],
+     "curves": [
+      "B",
+      "C",
+      "D"
+     ],
+     "icn_ka": 10.0,
+     "articles_count": 142,
+     "sample_article": "rcbo10-1pn-10B-100-ac-av",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 142 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "Автоматические выключатели дифференциального тока АВДТ-63M до 40А малогабаритные (1 мод.) PROXIMA EKF",
+     "type": "Дифференциальный автомат (RCBO)",
+     "poles": [
+      "1P+N"
+     ],
+     "rated_current_a": "6–40",
+     "sensitivity_ma": [
+      10,
+      30,
+      100
+     ],
+     "types": [
+      "A",
+      "AC"
+     ],
+     "curves": [
+      "B",
+      "C"
+     ],
+     "icn_ka": 6.0,
+     "articles_count": 39,
+     "sample_article": "D636EA10B30",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "По XLSX-прайсу EKF от 18.12.2026: 39 артикулов; исполнения электронные/электромеханические и типы AC/A указаны в наименованиях артикулов."
+    }
    ]
   },
   "surge_protective": {
@@ -3075,6 +3414,510 @@
      "verification_date": "2026-12-18",
      "status": "transcribed",
      "note": "Imax 80 кА; UL 1449 / IEC 61643-1 (AC), UL 497B (dataline)."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-B/1P In 30кА 440В с сигн. EKF",
+     "poles": "1P",
+     "iimp_ka": null,
+     "in_ka": "30",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-b1",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-B/2P In 30кА 440В с сигн. EKF",
+     "poles": "2P",
+     "iimp_ka": null,
+     "in_ka": "30",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-b2",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-B/3P In 30кА 440В с сигн. EKF",
+     "poles": "3P",
+     "iimp_ka": null,
+     "in_ka": "30",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-b3",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-B/4P In 30кА 440В с сигн. EKF",
+     "poles": "4P",
+     "iimp_ka": null,
+     "in_ka": "30",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-b4",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-C/1P In 20кА 440В с сигн. EKF",
+     "poles": "1P",
+     "iimp_ka": null,
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-c1",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-C/2P In 20кА 440В с сигн. EKF",
+     "poles": "2P",
+     "iimp_ka": null,
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-c2",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-C/3P In 20кА 440В с сигн. EKF",
+     "poles": "3P",
+     "iimp_ka": null,
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-c3",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-C/4P In 20кА 440В с сигн. EKF",
+     "poles": "4P",
+     "iimp_ka": null,
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-c4",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-D/1P In 5кА 275В с сигн. EKF",
+     "poles": "1P",
+     "iimp_ka": null,
+     "in_ka": "5",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "opv-d1",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-D/2P In 5кА 275В с сигн. EKF",
+     "poles": "2P",
+     "iimp_ka": null,
+     "in_ka": "5",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "opv-d2",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-D/3P In 5кА 275В с сигн. EKF",
+     "poles": "3P",
+     "iimp_ka": null,
+     "in_ka": "5",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "opv-d3",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "УЗИП ОПВ (EKF)",
+     "model": "Ограничитель импульсных напряжений ОПВ-D/4P In 5кА 275В с сигн. EKF",
+     "poles": "4P",
+     "iimp_ka": null,
+     "in_ka": "5",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "opv-d4",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "Сменный модуль УЗИП",
+     "model": "Сменный модуль к ОПВ-B In-30кА 440В с сигнализацией EKF",
+     "poles": null,
+     "iimp_ka": null,
+     "in_ka": "30",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-b-module",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "Сменный модуль УЗИП",
+     "model": "Сменный модуль к ОПВ-C In-20кА 440В с сигнализацией EKF",
+     "poles": null,
+     "iimp_ka": null,
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "440",
+     "article": "opv-c-module",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОПВ",
+     "type": "Сменный модуль УЗИП",
+     "model": "Сменный модуль к ОПВ-D In-5кА 275В с сигнализацией EKF",
+     "poles": null,
+     "iimp_ka": null,
+     "in_ka": "5",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "opv-d-module",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Класс 1 Iimp 25kA (10/350μs) 1P EKF",
+     "poles": "1P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-1p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Класс 1 Iimp 25kA (10/350μs) 2P EKF",
+     "poles": "2P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-2p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Класс 1 Iimp 25kA (10/350μs) 3P EKF",
+     "poles": "3P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-3p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Класс 1 Iimp 25kA (10/350μs) 4P EKF",
+     "poles": "4P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-4p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Тип 1 Iimp 25kA (10/350μs) 1P EKF",
+     "poles": "1P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-25-1p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс 1",
+     "type": "Type 1",
+     "model": "Устройство защиты от импульсных перенапряжений Тип 1 Iimp 25kA (10/350μs) 2P EKF",
+     "poles": "2P",
+     "iimp_ka": "25",
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "spd-t1-25-2p",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Сменный модуль УЗИП",
+     "model": "Сменный модуль к УЗИП Т1+Т2 EKF",
+     "poles": null,
+     "iimp_ka": null,
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "OV12-module",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Type 1+2",
+     "model": "Устройство защиты от импульсных перенапряжений Т1+Т2; Iimp-12,5kA; In-20kA; Uc-275В; 1+0 EKF",
+     "poles": "1+0",
+     "iimp_ka": "12.5",
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "OV12-1-501",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Type 1+2",
+     "model": "Устройство защиты от импульсных перенапряжений Т1+Т2; Iimp-12,5kA; In-20kA; Uc-275В; 1+1 EKF",
+     "poles": "1+1",
+     "iimp_ka": "12.5",
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "OV12-11-505",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Type 1+2",
+     "model": "Устройство защиты от импульсных перенапряжений Т1+Т2; Iimp-12,5kA; In-20kA; Uc-275В; 3+0 EKF",
+     "poles": "3+0",
+     "iimp_ka": "12.5",
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "OV12-3-503",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Type 1+2",
+     "model": "Устройство защиты от импульсных перенапряжений Т1+Т2; Iimp-12,5kA; In-20kA; Uc-275В; 3+1 EKF",
+     "poles": "3+1",
+     "iimp_ka": "12.5",
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "OV12-31-506",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "УЗИП Класс I+II",
+     "type": "Type 1+2",
+     "model": "Устройство защиты от импульсных перенапряжений Т1+Т2; Iimp-12,5kA; In-20kA; Uc-275В; 4+0 EKF",
+     "poles": "4+0",
+     "iimp_ka": "12.5",
+     "in_ka": "20",
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": "275",
+     "article": "OV12-4-504",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "ОЗИП",
+     "type": "УЗИП специального назначения",
+     "model": "Ограничитель импульсных напряжений ОИН 1Р In=5kA Un=275B Imax=12,5kA EKF",
+     "poles": null,
+     "iimp_ka": null,
+     "in_ka": null,
+     "imax_ka": null,
+     "up_kv": null,
+     "un_v": null,
+     "uc_v": null,
+     "article": "opv-oin",
+     "source_key": "ekf_pricelist_2026_12_18",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": "Параметры извлечены из наименования артикула XLSX-прайса EKF; сверять по паспорту серии."
     }
    ]
   },

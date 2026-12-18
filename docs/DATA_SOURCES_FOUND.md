@@ -7,7 +7,8 @@
 - Дополнительно перенесены: ABB AF09…AF370 (19 контакторов), серии MCB Schneider Acti9 iC60 и ABB S200/S200M/S200P, 15 моделей УЗИП ABB OVR, Mersen NH aM 690 В (размеры 4/4a), примеры нагрузок УЗО Hager, вводы Amphenol EX-20 (18 размеров).
 - Дополнительно перенесены: вводы Fortisflex MGM/PGM (42 исполнения), Ex-вводы PFLITSCH blueglobe (11 размеров) и LevelEx (14 размеров), Ex-оболочки ROSE IG (18 размеров), MCCB ABB Tmax XT1–T5 (29 сочетаний), УЗИП Phoenix Contact FLT-CP-PLUS (6 моделей).
 - Дополнительно перенесены по `ElectroAssist_Catalogs_and_Mirrors.docx`: Eaton Ex-CELL (41 размер) и CEAG GHG 64 (11 размеров), Eaton SPD (2 модели), Rockwell Bulletin 4983 (18 моделей), Schneider ComPacT NSX/NSXm (серии в MCCB).
-- EKF: использован XLSX прайс-лист от 18.12.2026 (18 серий MCB AV/ВА 47 с артикулами, номиналами, кривыми и Icn); CSV/XML-API и ETIM-атрибуты требуют отдельного разбора.
+- EKF: использован XLSX прайс-лист от 18.12.2026 (18 серий MCB, 12 серий УЗО/АВДТ, 28 позиций УЗИП); CSV/XML-API и ETIM-атрибуты требуют отдельного разбора.
+- RUICHI: использован XLSX прайс-лист 18.12.2026 (раздел «Кабельные вводы», 35 уникальных сочетаний резьба/диаметр/материал); PDF не дал текстового слоя, HTML-каталог доступен.
 - Rockwell configurator API `/api/Product/4983-DD24/cutsheet` отдаёт HTML cut sheet, не JSON; использована брошюра 4983-br001.
 - RUICHI PDF не дал текстового слоя, зеркало Calameo требует отдельной загрузки. Eaton SPD manual (Crescent) и Tekdok NSX отдали 403; использованы DigiKey CDN и RS CDN.
 - ГОСТ 839-2019, Приложение А, таблицы А.1–А.2 — провода М (13 сечений) и А (21 сечение) добавлены в `src/vl-conductors-reference.js` (всего 78 записей с АС, АЖ/АН и ПС).

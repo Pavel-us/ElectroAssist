@@ -115,11 +115,14 @@ assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.se
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.manufacturer === 'EKF' && /AV-6/.test(x.series) && x.icn_ka === 6 && x.curves.includes('B')));
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.manufacturer === 'EKF' && x.no_thermal_release));
 assert.equal(data.reference.residual_current.application_examples.length, 4);
-assert.equal(data.reference.surge_protective.manufacturer_series.length, 53);
+assert.equal(data.reference.residual_current.manufacturer_series.length, 12, 'серии УЗО/АВДТ EKF из XLSX-прайса');
+assert.ok(data.reference.residual_current.manufacturer_series.some(x => x.manufacturer === 'EKF' && /DVA-6/.test(x.series) && x.poles.includes('1P+N')));
+assert.equal(data.reference.surge_protective.manufacturer_series.length, 81);
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.model === 'OVR T2 40 275 P' && x.imax_ka === '40' && x.article === '2CTB803851R2300'));
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'ABB Furse' && x.model === 'ESP 415T1/25/TNS' && x.iimp_ka === '25'));
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'Phoenix Contact' && x.model === 'FLT-CP-PLUS-3S-350' && x.iimp_ka === '100'));
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'Eaton' && x.model === 'SPD160480D3B' && x.imax_ka === '160 на фазу'));
+assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'EKF' && x.article === 'spd-t1-1p' && x.type === 'Type 1'));
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'Rockwell Automation' && x.model === '4983-DH300-50' && x.iimp_ka === '50'));
 assert.equal(data.reference.fuses.nh_am_series.length, 9);
 assert.ok(data.reference.fuses.nh_am_series.some(x => x.article === 'NH4AAM69V1000-8' && x.rated_current_a === 1000 && x.uac_v === 690));

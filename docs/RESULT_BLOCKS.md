@@ -49,7 +49,7 @@
    - `motor_fuse_select` — справочник предохранителей: классы gG/aM/aR, форм-факторы, ряд NH gG, правила выбора и структура IEC 60269.
    - `mcb` — кривые расцепления B/C/D/K/Z, ряд номиналов, отключающая способность, условное расцепление, правила выбора MCB, серии Schneider iC60 / ABB S200 / EKF AV и ВА 47 и справочные серии MCCB ABB Tmax XT / Schneider ComPacT NSX.
    - `selectivity_check` — методы и критерии селективности, нормативная база из базы аппаратов защиты.
-   - `spd_select`, `spd_check` — типы УЗИП, параметры, справочные ряды, правила выбора и 53 модели производителей (ABB OVR, ABB Furse, Phoenix Contact, Eaton SPD, Rockwell 4983).
+   - `spd_select`, `spd_check` — типы УЗИП, параметры, справочные ряды, правила выбора и 81 модель производителей (ABB OVR, ABB Furse, Phoenix Contact, Eaton SPD, Rockwell 4983, EKF).
    - `rcd_type_select`, `uzosel`, `uzotest` — типы УЗО, уставки IΔn и правила выбора.
    - `cablethermal` — кабели из каталога по термической стойкости `k·S ≥ Iк·√t` с колонкой «Семейство» и фильтрами.
    Все эти таблицы имеют статусы `reference_only`, `classification_only`, `engineering_guideline`, `requires_verification` или `transcribed` (перенесено из источника), показываемые в колонке «Статус»; они не выдаются за подтверждённые данные изготовителя без проверки по первоисточнику.

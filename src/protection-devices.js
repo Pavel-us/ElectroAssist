@@ -251,6 +251,7 @@
       sensitivities: section.sensitivities_ma || [],
       rules: section.selection_rules || [],
       applications: section.application_examples || [],
+      series: section.manufacturer_series || [],
       verification: section.manufacturer_verification || null
     };
   }

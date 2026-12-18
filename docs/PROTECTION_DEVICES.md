@@ -46,7 +46,8 @@ node tests/protection-devices.test.js
 - `reference.circuit_breakers.mcb.manufacturer_series`: 26 серий: Schneider Acti9 iC60A/N/H/L/LMA, ABB S200/S200M/S200P и 18 серий EKF (AV-6/AV-10/AV-125, ВА 47-63/47-100/47-125/47-29, включая DC и исполнения без теплового расцепителя) по прайс-листу EKF от 18.12.2026.
 - `reference.circuit_breakers.mccb.manufacturer_series`: 31 позиция MCCB: 29 сочетаний ABB Tmax XT1–XT5 и ComPacT NSX/NSXm (Iu/Icu по каталогам Tmax XT и ComPacT NSX).
 - `reference.residual_current.application_examples`: примеры нагрузок для типов AC/A/F/B по Hager RCD Selection.
-- `reference.surge_protective.manufacturer_series`: 53 модели УЗИП: 15 моделей ABB OVR, 12 ABB Furse ESP 415T1/240T1, 6 Phoenix Contact FLT-CP-PLUS, 2 Eaton SPD и 18 Rockwell Bulletin 4983 с Uc, Up, Iimp/Imax/In и артикулами.
+- `reference.residual_current.manufacturer_series`: 12 серий УЗО/АВДТ EKF (DVA-6/10, DV, ВД-100/ВД-100N, ВДТ-40, АД-2/4/12/32, АВДТ-63/63N/63M) по XLSX-прайсу от 18.12.2026: тип RCBO/RCCB, полюса, In, IΔn, типы AC/A, кривые, Icn, число артикулов.
+- `reference.surge_protective.manufacturer_series`: 81 модель УЗИП: 15 ABB OVR, 12 ABB Furse ESP 415T1/240T1, 6 Phoenix Contact FLT-CP-PLUS, 2 Eaton SPD, 18 Rockwell Bulletin 4983 и 28 EKF (ОПВ, УЗИП Класс 1/I+II, специального назначения) с Uc/Un, Iimp/Imax/In и артикулами.
 - `reference.fuses.nh_am_series`: 9 предохранителей Mersen NH aM 690 В (размеры 4 и 4a, 400…1000 А, 120 кА).
 Все новые записи имеют статус `transcribed`, `source_key` и дату; блоки `mcb`, `spd_select/check`, `motor_fuse_select`, `rcd_type_select` показывают их в окне «Показать ещё».
 
@@ -71,7 +72,8 @@ node tests/protection-devices.test.js
 - Phoenix Contact. Surge protection for power supplies / FLASHTRAB compact PLUS (52005654-01_EN, зеркало): <https://www.soselectronic.com/a_info/resource/Phoenix/52005654-01_EN.pdf>.
 - Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: <https://us.mersen.com/sites/default/files/medias/PIM/files/DS-NH-fuse-links-aM-690VAC-top-indicator-live-gripping-lugs-size-4-4a-EN.pdf>.
 - Hager. RCD Selection: <https://assets.hager.com/step-content/P/HA_79103159/Document/std.lang.all/RCD%20Selection.pdf>.
-- EKF. Прайс-лист 2026-12-18 (XLSX, официальная выгрузка): <https://api.ekfgroup.com/storage/prices/ekf_pricelist_2026-12-18.xlsx> (18 серий MCB, артикулы, номиналы, кривые, Icn).
+- EKF. Прайс-лист 2026-12-18 (XLSX, официальная выгрузка): <https://api.ekfgroup.com/storage/prices/ekf_pricelist_2026-12-18.xlsx> (18 серий MCB, 12 серий УЗО/АВДТ, 28 позиций УЗИП; артикулы, номиналы, кривые, Icn, IΔn, Iimp/In/Uc).
+- RUICHI (РУ Электроникс). Прайс-лист 18.12.2026 (XLSX): <https://ruelectronics.com/upload/catalog.xlsx> (35 уникальных сочетаний кабельных вводов RUICHI с резьбой, диапазоном диаметра и материалом).
 - ABB. SACE Tmax XT T1–T5 catalog (EN), зеркало: <https://www.elektric.cz/files/uploads/upload/01%20Kompaktni%20a%20vzduchove%20vykonove%20jistice/01%20KATALOGY/01%20KOMPAKTANI%20JISTICE%20TMAX/Katalog_SACE_Tmax%20T1-T5_EN.pdf>.
 - Eaton. SPD datasheets SPD160480D3B и SPD250400Y4B (DigiKey CDN): <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_109819.pdf>, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_251041.pdf>.
 - Rockwell Automation. Bulletin 4983 Surge & Filter Protection brochure (Routeco CDN): <https://che-routeco.mo.cloudinary.net/PRODUCT/DOCUMENT/PictureServer/Default.aspx/4983-br001_-en-p.pdf>.
