@@ -150,7 +150,7 @@ function highlightSnippet(text, query){
 }
 
 let dlg = null, state = null, history = [], histIndex = -1;
-let screenOpen = false, restoreScroll = 0, openerEl = null, docHooksAttached = false;
+let screenOpen = false, displayMode = null, hostScreen = null, hostDialog = null, restoreScroll = 0, openerEl = null, docHooksAttached = false;
 function ensureStyle(){
   if (typeof document === 'undefined' || document.getElementById('pueReaderStyle')) return;
   const st = document.createElement('style');
@@ -158,6 +158,9 @@ function ensureStyle(){
   st.textContent = 'body.pue-mode{overflow:hidden}'
     + '.pue-screen{position:fixed;left:0;right:0;bottom:0;top:0;z-index:4;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg);color:var(--tx)}'
     + '.pue-screen[hidden]{display:none}'
+    + '.pue-reader-dialog{width:min(1180px,97vw);height:min(88vh,900px);max-width:97vw;max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--bg);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;box-sizing:border-box;margin:auto}'
+    + '.pue-reader-dialog::backdrop{background:#101827bb;backdrop-filter:blur(3px)}'
+    + '.pue-reader-dialog .pue-reader-shell{height:100%;width:100%}'
     + '.pue-reader-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);flex:1 1 auto;height:100%;min-height:0;width:100%;background:var(--bg)}'
     + '.pue-reader-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(12px,3vw,24px);border-bottom:1px solid var(--bd);background:var(--sf)}'
     + '.pue-reader-navbtns{display:flex;gap:4px;flex:0 0 auto}'
@@ -204,11 +207,11 @@ function ensureStyle(){
     + '.pue-result mark{background:color-mix(in srgb,var(--wn) 35%,transparent);color:var(--tx);border-radius:3px}'
     + '.pue-note{border-left:4px solid var(--ac);background:var(--sf);padding:9px 11px;margin:10px 0;font-size:12.5px;border-radius:7px}'
     + '.pue-reader-content .pue-tools-line{font-size:11.5px;color:var(--mu);margin:6px 0 0}'
-    + '@media(max-width:760px){.pue-reader-head{padding:8px 10px;gap:6px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}.pue-backtool,.pue-exitbtn{padding:6px 8px;font-size:11px}.pue-navarrow{min-width:30px;min-height:30px}.pue-reader-crumbs{padding:6px 10px}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(90px,20vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 30px}}';
+    + '@media(max-width:760px){.pue-reader-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0}.pue-reader-head{padding:8px 10px;gap:6px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}.pue-backtool,.pue-exitbtn{padding:6px 8px;font-size:11px}.pue-navarrow{min-width:30px;min-height:30px}.pue-reader-crumbs{padding:6px 10px}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(90px,20vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 30px}}';
   document.head.appendChild(st);
 }
 function positionScreen(){
-  if (!dlg || !screenOpen || !dlg.style) return;
+  if (!hostScreen || !screenOpen || displayMode !== 'screen' || !hostScreen.style) return;
   let top = 0;
   try {
     const h = document.querySelector && document.querySelector('body > header, header');
@@ -220,20 +223,21 @@ function positionScreen(){
     }
   } catch (e) {}
   const val = top + 'px';
-  if (typeof dlg.style.setProperty === 'function') dlg.style.setProperty('top', val);
-  else dlg.style.top = val;
+  if (typeof hostScreen.style.setProperty === 'function') hostScreen.style.setProperty('top', val);
+  else hostScreen.style.top = val;
 }
 function attachDocHooks(){
   if (docHooksAttached || typeof document === 'undefined' || !document.addEventListener) return;
   docHooksAttached = true;
   document.addEventListener('keydown', e => {
     if (!screenOpen || e.key !== 'Escape') return;
-    if (document.querySelector && document.querySelector('dialog[open]')) return;
+    const openDlg = document.querySelector && document.querySelector('dialog[open]');
+    if (openDlg && openDlg.id !== 'pueReaderDialog') return;
     e.preventDefault();
     closeScreen();
   }, true);
   document.addEventListener('input', e => {
-    if (!screenOpen || !e.target || e.target.id !== 'q') return;
+    if (!screenOpen || displayMode !== 'screen' || !e.target || e.target.id !== 'q') return;
     closeScreen();
   }, true);
 }
@@ -245,18 +249,14 @@ function fillChapterOptions(){
   const select = dlg && dlg.querySelector('#pueReaderChapter');
   if (select) select.innerHTML = chapterOptionsHtml();
 }
-function ensureScreen(){
+function ensureShell(){
   if (dlg || typeof document === 'undefined') return dlg;
   ensureStyle();
-  dlg = document.createElement('section');
-  dlg.id = 'pueReaderScreen';
-  dlg.className = 'pue-screen';
-  dlg.hidden = true;
-  dlg.setAttribute('role', 'region');
-  dlg.setAttribute('aria-label', 'ПУЭ — Правила устройства электроустановок');
+  dlg = document.createElement('div');
+  dlg.id = 'pueReaderShell';
+  dlg.className = 'pue-reader-shell';
   dlg.setAttribute('tabindex', '-1');
-  dlg.innerHTML = '<div class="pue-reader-shell">'
-    + '<div class="pue-reader-head">'
+  dlg.innerHTML = '<div class="pue-reader-head">'
     + '<div class="pue-reader-navbtns"><button type="button" class="pue-navarrow" id="pueReaderBack" title="Назад (Alt+←)" aria-label="Назад" disabled>←</button><button type="button" class="pue-navarrow" id="pueReaderForward" title="Вперёд (Alt+→)" aria-label="Вперёд" disabled>→</button></div>'
     + '<div class="pue-reader-title"><h2>ПУЭ — Правила устройства электроустановок</h2><p id="pueReaderSub"></p></div>'
     + '<button type="button" class="pue-backtool" id="pueReaderBackTool" hidden>← К пунктам расчёта</button>'
@@ -267,9 +267,7 @@ function ensureScreen(){
     + '<label><input type="checkbox" id="pueReaderBound"> только связанные с расчётами</label>'
     + '<label><input type="checkbox" id="pueReaderTables"> только таблицы</label>'
     + '<button type="button" id="pueReaderHome">Оглавление</button></div>'
-    + '<div class="pue-reader-body"><nav class="pue-reader-nav" id="pueReaderNav" aria-label="Содержание ПУЭ"></nav><article class="pue-reader-content" id="pueReaderContent"></article></div>'
-    + '</div>';
-  document.body.appendChild(dlg);
+    + '<div class="pue-reader-body"><nav class="pue-reader-nav" id="pueReaderNav" aria-label="Содержание ПУЭ"></nav><article class="pue-reader-content" id="pueReaderContent"></article></div>';
   const search = dlg.querySelector('#pueReaderSearch');
   const chapterSel = dlg.querySelector('#pueReaderChapter');
   const onlyBound = dlg.querySelector('#pueReaderBound');
@@ -335,6 +333,29 @@ function ensureScreen(){
   }
   return dlg;
 }
+function ensureDialogHost(){
+  if (hostDialog || typeof document === 'undefined') return hostDialog;
+  hostDialog = document.createElement('dialog');
+  hostDialog.id = 'pueReaderDialog';
+  hostDialog.className = 'pue-reader-dialog';
+  hostDialog.setAttribute('aria-label', 'ПУЭ — Правила устройства электроустановок');
+  hostDialog.addEventListener('cancel', e => { e.preventDefault(); closeScreen(); });
+  hostDialog.addEventListener('click', e => { if (e.target === hostDialog) closeScreen(); });
+  hostDialog.addEventListener('close', () => { if (displayMode === 'modal') finishClose(); });
+  document.body.appendChild(hostDialog);
+  return hostDialog;
+}
+function ensureScreenHost(){
+  if (hostScreen || typeof document === 'undefined') return hostScreen;
+  hostScreen = document.createElement('section');
+  hostScreen.id = 'pueReaderScreen';
+  hostScreen.className = 'pue-screen';
+  hostScreen.hidden = true;
+  hostScreen.setAttribute('role', 'region');
+  hostScreen.setAttribute('aria-label', 'ПУЭ — Правила устройства электроустановок');
+  document.body.appendChild(hostScreen);
+  return hostScreen;
+}
 function renderNav(active){
   const nav = dlg && dlg.querySelector('#pueReaderNav');
   const idx = index();
@@ -395,9 +416,9 @@ function updateControls(){
     }
   }
   if (exitBtn) {
-    const fromTool = history[0] && history[0].mode === 'tool';
-    exitBtn.textContent = fromTool ? '← К расчёту' : '← В приложение';
-    exitBtn.title = fromTool ? 'Вернуться к результату расчёта' : 'Вернуться в приложение';
+    const modal = displayMode === 'modal';
+    exitBtn.textContent = modal ? '← К расчёту' : '← В приложение';
+    exitBtn.title = modal ? 'Вернуться к результату расчёта' : 'Вернуться в приложение';
     exitBtn.setAttribute('aria-label', exitBtn.title);
   }
   if (!crumbs) return;
@@ -673,17 +694,35 @@ function open(opts){
   if (typeof document === 'undefined') return;
   const idx = index();
   if (!idx) return;
-  ensureScreen();
+  ensureShell();
   const o = opts || {};
+  const wantModal = o.modal !== undefined ? !!o.modal : !!o.tool;
+  const wantMode = wantModal ? 'modal' : 'screen';
   if (!screenOpen) {
     try { openerEl = document.activeElement || null; } catch (e) { openerEl = null; }
     restoreScroll = (typeof window !== 'undefined' && typeof window.scrollY === 'number') ? window.scrollY : 0;
-    if (document.body && document.body.classList) document.body.classList.add('pue-mode');
-    try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = true; } catch (e) {}
-    dlg.hidden = false;
-    screenOpen = true;
-    positionScreen();
+    if (wantMode === 'modal') {
+      const host = ensureDialogHost();
+      host.appendChild(dlg);
+      displayMode = 'modal';
+      screenOpen = true;
+      if (typeof host.showModal === 'function') { try { host.showModal(); } catch (e) { host.setAttribute('open', ''); } }
+      else host.setAttribute('open', '');
+    } else {
+      const host = ensureScreenHost();
+      host.appendChild(dlg);
+      displayMode = 'screen';
+      screenOpen = true;
+      if (document.body && document.body.classList) document.body.classList.add('pue-mode');
+      try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = true; } catch (e) {}
+      host.hidden = false;
+      positionScreen();
+    }
     if (typeof dlg.focus === 'function') { try { dlg.focus({preventScroll: true}); } catch (e) {} }
+  } else if (displayMode !== wantMode) {
+    closeScreen();
+    open(opts);
+    return;
   }
   const sub = dlg.querySelector('#pueReaderSub');
   if (sub) sub.textContent = (idx.meta && (idx.meta.edition || '')) + ' · действующие главы 6-го и 7-го изданий';
@@ -702,16 +741,29 @@ function open(opts){
   histIndex = 0;
   renderCurrent();
 }
-function closeScreen(){
-  if (!dlg || !screenOpen) return false;
+function finishClose(){
+  if (!screenOpen) return;
+  const mode = displayMode;
   screenOpen = false;
-  dlg.hidden = true;
-  if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.remove('pue-mode');
-  try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = false; } catch (e) {}
-  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-    try { window.scrollTo(0, restoreScroll); } catch (e) {}
+  displayMode = null;
+  if (mode === 'screen') {
+    if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.remove('pue-mode');
+    try { const appEl = document.querySelector && document.querySelector('#app'); if (appEl) appEl.inert = false; } catch (e) {}
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      try { window.scrollTo(0, restoreScroll); } catch (e) {}
+    }
   }
   if (openerEl && typeof openerEl.focus === 'function') { try { openerEl.focus({preventScroll: true}); } catch (e) {} }
+}
+function closeScreen(){
+  if (!dlg || !screenOpen) return false;
+  if (displayMode === 'modal' && hostDialog) {
+    if (hostDialog.open && typeof hostDialog.close === 'function') { try { hostDialog.close(); } catch (e) {} }
+    finishClose();
+  } else {
+    if (hostScreen) hostScreen.hidden = true;
+    finishClose();
+  }
   return true;
 }
 // Global click hooks: "ПУЭ" card in references, buttons in calculation results and panels.
@@ -719,30 +771,30 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => {
     const t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#pueReaderScreen')) return;
-    if (screenOpen) {
+    if (t.closest('#pueReaderScreen, #pueReaderDialog')) return;
+    if (screenOpen && displayMode === 'screen') {
       const hb = t.closest('body > header button, header button');
       if (hb && hb.id !== 'th') { closeScreen(); }
     }
-    if (t.closest('[data-pue-reader]')) { e.preventDefault(); open({}); return; }
+    if (t.closest('[data-pue-reader]')) { e.preventDefault(); open({modal: false}); return; }
     const tool = t.closest('[data-pue-tool]');
     if (tool) {
       e.preventDefault();
       const id = tool.getAttribute('data-pue-tool');
       const title = tool.getAttribute('data-pue-title') || tool.getAttribute('data-tool-title') || '';
-      open({tool: id, toolTitle: title});
+      open({tool: id, toolTitle: title, modal: true});
       return;
     }
     const goEl = t.closest('[data-pue-chapter][data-pue-anchor]');
     if (goEl) {
       e.preventDefault();
-      open({chapter: goEl.getAttribute('data-pue-chapter'), anchor: goEl.getAttribute('data-pue-anchor') || null});
+      open({chapter: goEl.getAttribute('data-pue-chapter'), anchor: goEl.getAttribute('data-pue-anchor') || null, modal: true});
     }
   }, true);
 }
 root.EAPueReader = {
-  open, openForTool: (id, title) => open({tool: id, toolTitle: title}),
-  openChapter: (cid, anchor) => open({chapter: cid, anchor: anchor}),
+  open, openForTool: (id, title) => open({tool: id, toolTitle: title, modal: true}),
+  openChapter: (cid, anchor) => open({chapter: cid, anchor: anchor, modal: true}),
   navigate: (view, opts) => go(view, opts),
   back, forward, backToTool, closeScreen,
   isOpen: () => screenOpen,

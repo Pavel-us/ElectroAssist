@@ -81,7 +81,7 @@ class El {
   }
   set innerHTML(v){
     this._html = String(v);
-    if (this.tagName === 'dialog' || this.tagName === 'section') {
+    if (this.tagName === 'dialog' || this.tagName === 'section' || String(this.className || '').includes('pue-reader-shell')) {
       this._map.clear();
       for (const m of this._html.matchAll(/id="([^"]+)"/g)) { const c = new El('div'); c.id = m[1]; this._map.set(m[1], c); }
     }
@@ -111,6 +111,8 @@ class El {
   }
   querySelectorAll(sel){ return sel === '.pue-highlight' ? [...this._map.values()].filter(el => el.classList.contains('pue-highlight')) : []; }
   setAttribute(k, v){ this[k] = v; }
+  showModal(){ this.open = true; }
+  close(){ this.open = false; }
   scrollTo(){ this.scrollTop = 0; }
 }
 global.document = {
@@ -122,16 +124,21 @@ global.document = {
 };
 R.open({tool: 'cable_sizing_full', toolTitle: 'Полный подбор кабеля'});
 assert.equal(R.isOpen(), true);
-assert.equal(document.body.classList.contains('pue-mode'), true, 'приложение скрыто под полноэкранным ПУЭ');
-const dlgEl = named.get('pueReaderScreen');
-assert.ok(dlgEl && dlgEl.hidden === false, 'экран ПУЭ показан');
-const exitBtn = dlgEl.querySelector('#pueReaderExit');
+// Из расчёта ПУЭ открывается модальным окном (как вики), приложение не скрывается.
+const dialogEl = named.get('pueReaderDialog');
+assert.ok(dialogEl && dialogEl.open === true, 'из расчёта открыто модальное окно ПУЭ');
+assert.equal(dialogEl.className, 'pue-reader-dialog');
+assert.equal(document.body.classList.contains('pue-mode'), false, 'под модальным окном приложение остаётся на месте');
+assert.equal(named.get('pueReaderScreen'), undefined, 'полноэкранный контейнер ещё не создан');
+const shellEl = named.get('pueReaderShell');
+assert.ok(shellEl, 'оболочка читалки создана');
+const exitBtn = shellEl.querySelector('#pueReaderExit');
 assert.equal(exitBtn.textContent, '← К расчёту', 'из расчёта возврат подписан явно');
-const content = dlgEl.querySelector('#pueReaderContent');
-const crumbs = dlgEl.querySelector('#pueReaderCrumbs');
-const backBtn = dlgEl.querySelector('#pueReaderBack');
-const fwdBtn = dlgEl.querySelector('#pueReaderForward');
-const backTool = dlgEl.querySelector('#pueReaderBackTool');
+const content = shellEl.querySelector('#pueReaderContent');
+const crumbs = shellEl.querySelector('#pueReaderCrumbs');
+const backBtn = shellEl.querySelector('#pueReaderBack');
+const fwdBtn = shellEl.querySelector('#pueReaderForward');
+const backTool = shellEl.querySelector('#pueReaderBackTool');
 assert.match(content.innerHTML, /требования к расчёту/);
 assert.equal(R.canBack(), false);
 assert.equal(R.canForward(), false);
@@ -184,13 +191,19 @@ assert.match(content.innerHTML, /требования к расчёту/);
 assert.equal(backTool.hidden, true);
 
 // Хлебные крошки и оглавление.
-R.open({});
+R.open({modal: false});
 assert.match(content.innerHTML, /Правила устройства электроустановок/);
+const screenEl = named.get('pueReaderScreen');
+assert.ok(screenEl && screenEl.hidden === false, 'справочник открывается полноэкранным разделом');
+assert.equal(document.body.classList.contains('pue-mode'), true, 'рабочая область скрыта под экраном ПУЭ');
+assert.equal(dialogEl.open, false, 'модальное окно закрыто при переходе в полноэкранный режим');
 assert.equal(exitBtn.textContent, '← В приложение', 'из справки возврат в приложение');
 assert.equal(R.closeScreen(), true);
 assert.equal(R.isOpen(), false);
-assert.equal(dlgEl.hidden, true);
+assert.equal(screenEl.hidden, true);
 assert.equal(document.body.classList.contains('pue-mode'), false);
+// Карточка справочника открывает полноэкранный раздел явно.
+assert.match(fs.readFileSync(path.join(src, 'pue-reader.js'), 'utf8'), /\[data-pue-reader\][^}]*open\(\{modal: false\}\)/s);
 R.navigate({mode: 'chapter', chapter: '1.3', anchor: null, scroll: 0});
 assert.match(content.innerHTML, /id="pue-t-1\.3\.6"/);
 R.back();
