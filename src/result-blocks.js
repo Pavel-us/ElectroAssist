@@ -15,6 +15,7 @@
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
   const TRANSFORMER_TOOLS = new Set(['trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'control_transformer_select', 'transformer_winding', 'transformer_turns']);
+  const VFD_TOOLS = new Set(['vfd', 'vfdreactor', 'vfd_filter_select']);
 
   function esc(value){
     return String(value === null || value === undefined ? '' : value)
@@ -63,6 +64,7 @@
       + '.rb-table th{color:var(--mu);font-weight:600;white-space:nowrap;background:var(--bg)}'
       + '.rb-table tbody tr:last-child td{border-bottom:0}'
       + '.rb-table td.rb-num,.rb-table th.rb-num{text-align:right;white-space:nowrap}'
+      + '.rb-table.rb-table-fixed{table-layout:fixed}.rb-table.rb-table-fixed th,.rb-table.rb-table-fixed td{overflow-wrap:anywhere}'
       + '.rb-table td:first-child{white-space:normal}'
       + '.rb-table button{font-size:11px;padding:2px 7px;border-radius:7px;white-space:nowrap}'
       + '.rb-empty{padding:10px 0;color:var(--mu);font-size:13px}'
@@ -386,9 +388,10 @@
     if (!facet || !selected || !selected.size) return items;
     return items.filter(item => selected.has(facetValue(item, facet)));
   }
-  function tableHtml(items, columns, rowHtml){
+  function tableHtml(items, columns, rowHtml, fixed){
     const head = columns.map(c => `<th${c.num ? ' class="rb-num"' : ''}>${esc(c.label)}</th>`).join('');
-    return '<div class="rb-scroll"><table class="rb-table"><thead><tr>' + head + '</tr></thead><tbody>'
+    const cols = columns.some(c => c.width) ? '<colgroup>' + columns.map(c => '<col' + (c.width ? ` style="width:${esc(c.width)}"` : '') + '>').join('') + '</colgroup>' : '';
+    return '<div class="rb-scroll"><table class="rb-table' + (fixed ? ' rb-table-fixed' : '') + '">' + cols + '<thead><tr>' + head + '</tr></thead><tbody>'
       + items.map(rowHtml).join('') + '</tbody></table></div>';
   }
   function listCountText(shown, closeTotal, allTotal){
@@ -411,7 +414,7 @@
     const preview = base.slice(0, previewLimit);
     const hasMore = state.items.length > preview.length;
     body.innerHTML = (state.note || '')
-      + tableHtml(preview, state.columns, state.rowHtml)
+      + tableHtml(preview, state.columns, state.rowHtml, state.fixedLayout)
       + `<div class="rb-list-foot"><span>${esc(listCountText(preview.length, base.length, state.items.length))}</span>`
       + (hasMore ? '<button type="button" class="rb-more" data-rb-more>Показать ещё</button>' : '') + '</div>';
   }
@@ -531,7 +534,7 @@
     const found = filteredDialogItems();
     const shown = found.slice(0, resultDialogState.limit);
     const body = resultDialog.querySelector('#rbDialogBody');
-    body.innerHTML = shown.length ? tableHtml(shown, st.columns, st.rowHtml)
+    body.innerHTML = shown.length ? tableHtml(shown, st.columns, st.rowHtml, st.fixedLayout)
       : '<div class="rb-empty">По этому запросу ничего не найдено. Измените поиск или фильтр.</div>';
     const foot = resultDialog.querySelector('#rbDialogFoot');
     foot.textContent = found.length ? `Показаны ${shown.length} из ${found.length}` : '';
@@ -1239,6 +1242,96 @@
     });
   }
 
+  /* ------------------------------------- ЧРП (каталог) */
+
+  function vfdCriteria(t, v, rows){
+    if (!t || !VFD_TOOLS.has(t.id)) return null;
+    for (const row of rows || []) {
+      if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return null;
+    }
+    const o = v || {};
+    if (t.id === 'vfd') {
+      const powerKw = num(o.Pn);
+      if (!(powerKw > 0)) return null;
+      return {toolId: t.id, powerKw, voltageV: 400, factor: 1.05};
+    }
+    if (t.id === 'vfdreactor') {
+      const motorP = num(o.motorP), motorI = num(o.motorI), U = num(o.U);
+      let powerKw = motorP;
+      if (!(powerKw > 0) && motorI > 0 && U > 0) powerKw = Math.sqrt(3) * U * motorI * 0.85 / 1000;
+      if (!(powerKw > 0)) return null;
+      return {toolId: t.id, powerKw, voltageV: U > 0 ? U : 400, factor: 1.05, currentA: motorI > 0 ? motorI : null};
+    }
+    if (t.id === 'vfd_filter_select') {
+      const I = num(o.I);
+      if (!(I > 0)) return null;
+      return {toolId: t.id, powerKw: null, voltageV: 400, factor: 1, currentA: I};
+    }
+    return null;
+  }
+  function appendVfdCatalogBlock(host, t, v, rows){
+    const cr = vfdCriteria(t, v, rows);
+    if (!cr) return;
+    const summaryParts = [];
+    if (cr.powerKw > 0) summaryParts.push(`P ≈ ${fmt(cr.powerKw, 2)} кВт`);
+    if (cr.currentA > 0) summaryParts.push(`I ≈ ${fmt(cr.currentA, 2)} А`);
+    summaryParts.push(`${fmt(cr.voltageV, 0)} В`);
+    const summary = summaryParts.join(' · ');
+    const body = makeBlock(host, 'rb-vfd-catalog', 'ЧРП из каталога: ориентировочный ток и подтверждённые позиции', summary, 'Загрузка каталога ЧРП…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">Каталог аппаратов защиты и ЧРП не загружен: обновите страницу.</div>'; return; }
+      try {
+        let res, items = [], note = '';
+        if (cr.powerKw > 0) {
+          res = api.selectVfd(cr.powerKw, {voltageV: cr.voltageV, factor: cr.factor, currentA: cr.currentA != null ? cr.currentA : undefined});
+        } else {
+          const required = cr.currentA * cr.factor;
+          const cat = api.selectVfdCatalog({voltageV: cr.voltageV, minCurrent: required, status: 'verified'});
+          res = {ok: true, powerKw: null, voltageV: cr.voltageV, factor: cr.factor, motorCurrentA: cr.currentA, requiredCurrentA: required, candidates: cat.candidates, total: cat.total, catalogTotal: cat.totalAll};
+        }
+        if (!res || !res.ok) {
+          body.innerHTML = `<div class="rb-empty">${esc(res && res.error || 'Не удалось выполнить подбор ЧРП')}</div>`;
+          return;
+        }
+        items = res.candidates || [];
+        const required = res.requiredCurrentA;
+        const families = typeof api.vfdFamilies === 'function' ? api.vfdFamilies() : [];
+        const emptyFamilies = families.filter(f => !f.catalog_rows).map(f => f.manufacturer);
+        note = `<p class="rb-note"><b>ЧРП из каталога:</b> ${esc(summary)}. Ориентировочный ток двигателя ${fmt(res.motorCurrentA, 2)} А; с коэффициентом запаса ${fmt(res.factor, 2)} требуемый выходной ток ЧРП ${fmt(required, 2)} А. Найдено подтверждённых позиций: ${res.total} из ${res.catalogTotal} (Siemens G120C, Delta C2000 Plus, Dastech D12-S2).`
+          + (emptyFamilies.length ? ` Без подтверждённых позиционных таблиц остаются: ${esc(emptyFamilies.join(', '))}.` : '')
+          + ' Ток по расчётной таблице ориентировочный (cos φ и КПД — инженерные допущения); проверяйте перегрузочный режим, дерейтинг и защиту входной цепи по паспорту привода.</p>';
+        if (!items.length) {
+          body.innerHTML = note + '<div class="rb-empty">В подтверждённом каталоге нет ЧРП с требуемым током при этом напряжении. Проверьте напряжение, ток и режим перегрузки; для остальных семейств позиционные таблицы не переносились.</div>';
+          return;
+        }
+        const close = cr.powerKw > 0
+          ? items.filter(x => x.rated_power_kw > 0 && Math.abs(x.rated_power_kw - cr.powerKw) / Math.max(x.rated_power_kw, cr.powerKw) <= 0.35)
+          : items;
+        paintListBlock(body, {
+          title: 'ЧРП из каталога: ориентировочный ток и подтверждённые позиции', summary,
+          subtitle: `${summary} · требуемый ток ${fmt(required, 2)} А · найдено ${res.total}`,
+          note, dialogNote: note, fixedLayout: true,
+          columns: [
+            {label: 'Производитель', width: '12%'}, {label: 'Серия', width: '14%'}, {label: 'Модель', width: '20%'},
+            {label: 'P, кВт', width: '6%', num: true}, {label: 'I вых, А', width: '6%', num: true}, {label: 'U, В', width: '5%', num: true},
+            {label: 'Перегрузка', width: '18%'}, {label: 'Артикул', width: '12%'}, {label: 'Статус', width: '7%'}
+          ],
+          rowHtml: c => `<tr><td>${esc(c.manufacturer || '')}</td><td>${esc(c.series || '')}</td><td><b>${esc(c.model || '')}</b></td>`
+            + `<td class="rb-num">${fmt(c.rated_power_kw, 2)}</td><td class="rb-num">${fmt(c.rated_output_current_a, 1)}</td><td class="rb-num">${fmt(c.supply_voltage_v, 0)}</td>`
+            + `<td>${esc(c.overload_mode || '—')}</td><td>${esc(c.article || '—')}</td><td>${esc(api.statusLabel ? api.statusLabel(c.status) : c.status)}</td></tr>`,
+          items, closeItems: close,
+          facet: {label: 'Производитель', valueOf: c => c.manufacturer || 'Не указано'},
+          searchText: c => [c.manufacturer, c.series, c.model, c.rated_power_kw, c.rated_output_current_a, c.supply_voltage_v, c.overload_mode, c.article, c.status].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по производителю, серии, модели, артикулу…',
+          emptyText: 'Подходящих позиций ЧРП в каталоге нет.'
+        });
+      } catch (error) {
+        body.innerHTML = `<div class="rb-empty">Не удалось построить блок ЧРП: ${esc(error && error.message || error)}</div>`;
+      }
+    });
+  }
+
   /* ------------------------------------- трансформаторы (справочник) */
 
   function transformerCriteria(t, v, rows){
@@ -1390,14 +1483,14 @@
         /* 1. Подтверждённые изделия из PDF-каталогов. */
         if (verifiedBody) {
           const items = api.rankVerified(cr);
-          const note = `<p class="rb-note"><b>Подтверждённые изделия:</b> ${esc(summary)}. Записи перенесены из каталожных PDF со статусом «подтверждено»; указаны только извлечённые обозначение, мощность/класс и напряжение. Перед применением сверяйте полные данные с актуальной редакцией документа. Для отбора по мощности показаны изделия с номиналом не ниже введённого; «только близкие» — ближайшие по мощности и напряжению.</p>`;
+          const note = `<p class="rb-note"><b>Подтверждённые изделия:</b> ${esc(summary)}. Записи перенесены из каталожных PDF со статусом «подтверждено»; указаны только извлечённые обозначение, мощность/класс и напряжение. Перед применением сверяйте полные данные с актуальной редакцией документа. Для отбора по мощности показаны изделия с номиналом не ниже введённого; «только близкие» — ближайшие по мощности и напряжению. <button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="verified" data-rb-query="">Открыть весь справочник</button></p>`;
           paintListBlock(verifiedBody, {
             title: 'Трансформаторы из каталога: подтверждённые изделия', summary,
             subtitle: `${summary} · подтверждённые изделия (${items.length})`,
-            note, dialogNote: note,
+            note, dialogNote: note, fixedLayout: true,
             columns: [
-              {label: 'Обозначение'}, {label: 'Бренд / изготовитель'}, {label: 'Серия'}, {label: 'Категория'},
-              {label: 'Мощность / класс'}, {label: 'Напряжение, кВ'}, {label: 'Статус'}
+              {label: 'Обозначение', width: '15%'}, {label: 'Бренд / изготовитель', width: '16%'}, {label: 'Серия', width: '8%'}, {label: 'Категория', width: '16%'},
+              {label: 'Мощность / класс', width: '9%'}, {label: 'Напряжение, кВ', width: '9%'}, {label: 'Статус', width: '13%'}, {label: '', width: '14%'}
             ],
             rowHtml: p => {
               const brand = p.manufacturer || p.brand || '—';
@@ -1405,7 +1498,8 @@
                 + `<td>${esc(p.series || '')}</td><td>${esc(p.category || '')}</td>`
                 + `<td class="rb-num">${esc(p.parameters && p.parameters.power_or_class != null ? p.parameters.power_or_class : '—')}</td>`
                 + `<td>${esc(p.parameters && p.parameters.voltage_kv ? p.parameters.voltage_kv : '—')}</td>`
-                + `<td>${esc(status(p.status))}</td></tr>`;
+                + `<td>${esc(status(p.status))}</td>`
+                + `<td><button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="verified" data-rb-query="${esc(p.designation || '')}">В каталог</button></td></tr>`;
             },
             items, closeItems: items.filter(x => x.close),
             facet: {label: 'Бренд / изготовитель', valueOf: p => p.manufacturer || p.brand || 'Не указано'},
@@ -1417,19 +1511,20 @@
         /* 2. Справочный реестр серий и моделей (типовые шаблоны). */
         if (referenceBody) {
           const items = api.rankModels(cr);
-          const note = `<p class="rb-note"><b>Реестр серий и моделей:</b> ${esc(summary)}. Записи имеют статус «справочно»: обозначения сформированы по шаблонам серий, параметры — типовые ориентиры (catalog_template_typical), а не паспортные данные. Отбор по параметрам выполнен по правилам категорий; решение о применении принимает пользователь после сверки с каталогом производителя.</p>`;
+          const note = `<p class="rb-note"><b>Реестр серий и моделей:</b> ${esc(summary)}. Записи имеют статус «справочно»: обозначения сформированы по шаблонам серий, параметры — типовые ориентиры (catalog_template_typical), а не паспортные данные. Отбор по параметрам выполнен по правилам категорий; решение о применении принимает пользователь после сверки с каталогом производителя. <button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="reference" data-rb-query="">Открыть весь справочник</button></p>`;
           paintListBlock(referenceBody, {
             title: 'Трансформаторы: серии и модели (справочно)', summary,
             subtitle: `${summary} · справочный реестр (${items.length})`,
-            note, dialogNote: note,
+            note, dialogNote: note, fixedLayout: true,
             columns: [
-              {label: 'Обозначение'}, {label: 'Бренд'}, {label: 'Серия'}, {label: 'Категория'},
-              {label: 'Параметры (типовой ориентир)'}, {label: 'Статус'}
+              {label: 'Обозначение', width: '15%'}, {label: 'Бренд', width: '11%'}, {label: 'Серия', width: '8%'}, {label: 'Категория', width: '14%'},
+              {label: 'Параметры (типовой ориентир)', width: '32%'}, {label: 'Статус', width: '12%'}, {label: '', width: '8%'}
             ],
             rowHtml: m => `<tr><td><b>${esc(m.model || '')}</b></td><td>${esc(m.brand || '')}</td>`
               + `<td>${esc(m.series || '')}</td><td>${esc(m.category || '')}</td>`
               + `<td>${esc(transformerParamText(m))}</td>`
-              + `<td>${esc(status(m.status))}<br><small>${esc(m.parameter_origin || '')}</small></td></tr>`,
+              + `<td>${esc(status(m.status))}<br><small>${esc(m.parameter_origin || '')}</small></td>`
+              + `<td><button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="reference" data-rb-query="${esc(m.model || '')}">В каталог</button></td></tr>`,
             items, closeItems: items.filter(x => x.close),
             facet: {label: 'Бренд', valueOf: m => m.brand || 'Не указано'},
             searchText: m => [m.model, m.brand, m.series, m.category, transformerParamText(m), status(m.status), m.parameter_origin, m.designation_source].join(' '),
@@ -1444,8 +1539,8 @@
           paintListBlock(factsBody, {
             title: 'Трансформаторы: подтверждённые факты по семействам', summary: `${cr.category || 'все категории'} · фактов: ${facts.length}`,
             subtitle: `${summary} · факты по семействам (${facts.length})`,
-            note, dialogNote: note,
-            columns: [{label: 'Бренд'}, {label: 'Серия'}, {label: 'Категория'}, {label: 'Факт'}, {label: 'Параметры'}, {label: 'Статус'}],
+            note, dialogNote: note, fixedLayout: true,
+            columns: [{label: 'Бренд', width: '12%'}, {label: 'Серия', width: '10%'}, {label: 'Категория', width: '15%'}, {label: 'Факт', width: '37%'}, {label: 'Параметры', width: '16%'}, {label: 'Статус', width: '10%'}],
             rowHtml: f => `<tr><td>${esc(f.brand || '')}</td><td><b>${esc(f.series || '')}</b></td><td>${esc(f.category || '')}</td>`
               + `<td>${esc(f.fact || '')}${f.scope_note ? '<br><small>' + esc(f.scope_note) + '</small>' : ''}</td>`
               + `<td>${esc(Object.entries(f.parameters || {}).map(([k, val]) => k + ': ' + val).join('; '))}</td>`
@@ -2763,6 +2858,7 @@
     try { appendCableThermalCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendTransformerBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendVfdCatalogBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
@@ -2780,7 +2876,10 @@
       event.preventDefault();
       const id = button.getAttribute('data-rb-open-tool');
       const query = button.getAttribute('data-rb-query') || '';
-      if (typeof root.openTool === 'function') root.openTool(id, {query});
+      const layer = button.getAttribute('data-rb-layer');
+      const pre = {query};
+      if (layer) pre.layer = layer;
+      if (typeof root.openTool === 'function') root.openTool(id, pre);
     });
   }
 
@@ -2791,7 +2890,7 @@
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
     recordsFromIndex, fireList, armorLabel, screenLabel, facetValue, uniqueFacets, filterByFacets,
     instrumentCriteria, routingCriteria, wireRefCriteria,
-    transformerCriteria, transformerParamText, ensureTransformerData,
+    transformerCriteria, transformerParamText, ensureTransformerData, vfdCriteria,
     selectGlands, selectConduits, ensureCableIndex, ensureCableReference, ensureStyle
   };
 });

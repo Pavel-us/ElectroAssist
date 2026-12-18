@@ -73,6 +73,7 @@
       mpcb: catalogs.mpcb || {},
       contactors: catalogs.contactors || {},
       coordination: catalogs.coordination_tables || {},
+      vfd: data.variable_frequency_drives || {},
       summary: thermal.summary || {},
       mpcbSummary: (catalogs.mpcb || {}).summary || {}
     };
@@ -103,7 +104,13 @@
       statuses: s.summary.statuses || null,
       rowFit: s.summary.row_fit_summary || null,
       sources: (s.thermal.sources || []).map(function(item){ return item.key; }),
-      mpcb: {families: (s.mpcb.families || []).length, ranges: (s.mpcb.ranges || []).length}
+      mpcb: {families: (s.mpcb.families || []).length, ranges: (s.mpcb.ranges || []).length},
+      vfd: {
+        voltageClasses: (s.vfd.voltage_classes || []).length,
+        referenceRows: ((s.vfd.generic_selection_reference || {}).rows || []).length,
+        families: ((s.vfd.manufacturer_catalogs || {}).families || []).length,
+        catalogRows: ((s.vfd.manufacturer_catalogs || {}).catalog_ranges || []).length
+      }
     };
   }
 
@@ -425,6 +432,125 @@
     }).map(function(t){ return Object.assign({}, t, {sourceKeys: [t.source_key || '']}); });
   }
 
+  /* ------------------------------------------------------------ ЧРП / VFD */
+
+  const VFD_VOLTAGE_FIELDS = {220: 'motor_current_a_220v', 380: 'motor_current_a_380v', 400: 'motor_current_a_400v', 690: 'motor_current_a_690v'};
+  function vfdSection(){ return ensure().vfd || {}; }
+  function vfdVoltageClasses(){ return (vfdSection().voltage_classes || []).slice(); }
+  function vfdReferenceRows(options){
+    const o = options || {};
+    const voltageV = Number(o.voltageV != null ? o.voltageV : (o.voltage != null ? o.voltage : 400));
+    const field = VFD_VOLTAGE_FIELDS[voltageV];
+    if (!field) return [];
+    const rows = ((vfdSection().generic_selection_reference || {}).rows) || [];
+    return rows.map(function(row){
+      return Object.assign({}, row, {voltageV: voltageV, current_a: row[field]});
+    });
+  }
+  function vfdFamilies(){
+    return (((vfdSection().manufacturer_catalogs || {}).families) || []).slice();
+  }
+  function vfdCatalogRows(){
+    return (((vfdSection().manufacturer_catalogs || {}).catalog_ranges) || []).slice();
+  }
+  function vfdCatalogRow(row){
+    const v = row.verification || {};
+    return Object.assign({}, row, {
+      status: row.data_status || 'verified',
+      sourceKey: row.source_key || v.source_key || null,
+      verificationDate: v.verification_date || null,
+      evidence: v.evidence || null
+    });
+  }
+  function vfdVoltageTarget(voltageV){
+    const v = Number(voltageV);
+    if (!isFinite(v)) return null;
+    if (v === 380) return 400;
+    if (v === 230) return 220;
+    return v;
+  }
+  function selectVfdCatalog(options){
+    const o = options || {};
+    const rows = vfdCatalogRows().map(vfdCatalogRow);
+    const status = o.status == null ? 'verified' : String(o.status);
+    const voltage = o.voltageV != null ? vfdVoltageTarget(o.voltageV) : null;
+    const minCurrent = num(o.minCurrent != null ? o.minCurrent : o.currentA);
+    const powerMin = num(o.powerMin), powerMax = num(o.powerMax);
+    const q = norm(o.query);
+    const manufacturer = norm(o.manufacturer);
+    const series = norm(o.series);
+    const list = rows.filter(function(row){
+      if (status !== 'all' && row.status !== status) return false;
+      if (voltage != null && Number(row.supply_voltage_v) !== voltage) return false;
+      if (manufacturer && norm(row.manufacturer) !== manufacturer) return false;
+      if (series && norm(row.series) !== series) return false;
+      if (isFinite(minCurrent) && minCurrent > 0 && !(row.rated_output_current_a >= minCurrent - 1e-9)) return false;
+      if (isFinite(powerMin) && powerMin > 0 && !(row.rated_power_kw >= powerMin - 1e-9)) return false;
+      if (isFinite(powerMax) && powerMax > 0 && !(row.rated_power_kw <= powerMax + 1e-9)) return false;
+      if (q) {
+        const hay = norm([row.manufacturer, row.series, row.model, row.article, row.overload_mode, row.rated_power_kw, row.rated_output_current_a, row.supply_voltage_v].join(' '));
+        if (!q.split(' ').filter(Boolean).every(function(part){ return hay.indexOf(part) >= 0; })) return false;
+      }
+      return true;
+    }).sort(function(a, b){
+      return Number(a.supply_voltage_v) - Number(b.supply_voltage_v)
+        || Number(a.rated_power_kw) - Number(b.rated_power_kw)
+        || Number(a.rated_output_current_a) - Number(b.rated_output_current_a)
+        || String(a.manufacturer).localeCompare(String(b.manufacturer), 'ru')
+        || String(a.overload_mode).localeCompare(String(b.overload_mode), 'ru');
+    });
+    return {ok: true, candidates: list, total: list.length, totalAll: rows.length};
+  }
+  function selectVfd(powerKw, options){
+    const o = options || {};
+    const S = num(powerKw);
+    if (!isFinite(S) || S < 0.18 || S > 500) return {ok: false, error: 'Мощность ЧРП должна быть в диапазоне 0,18…500 кВт'};
+    const voltageV = o.voltageV != null ? Number(o.voltageV) : 400;
+    if (!VFD_VOLTAGE_FIELDS[voltageV]) return {ok: false, error: 'Напряжение сети должно быть 220, 380, 400 или 690 В'};
+    const factor = o.factor != null ? num(o.factor) : 1.05;
+    if (!(factor >= 1 && factor <= 1.3)) return {ok: false, error: 'Коэффициент запаса должен быть от 1,0 до 1,3'};
+    const givenCurrent = o.currentA != null ? num(o.currentA) : NaN;
+    if (o.currentA != null && !(givenCurrent > 0)) return {ok: false, error: 'Ток двигателя должен быть больше нуля'};
+    const refRows = vfdReferenceRows({voltageV: voltageV});
+    const ref = refRows.find(function(row){ return Math.abs(row.rated_power_kw - S) < 1e-9; })
+      || refRows.find(function(row){ return row.rated_power_kw >= S; })
+      || refRows[refRows.length - 1] || null;
+    const motorCurrent = isFinite(givenCurrent) && givenCurrent > 0 ? givenCurrent : (ref ? ref.current_a : NaN);
+    if (!isFinite(motorCurrent) || motorCurrent <= 0) return {ok: false, error: 'Нет расчётной строки для заданной мощности и напряжения'};
+    const requiredCurrent = motorCurrent * factor;
+    const catalog = selectVfdCatalog({
+      voltageV: voltageV, minCurrent: requiredCurrent,
+      manufacturer: o.manufacturer, series: o.series, status: o.status || 'verified'
+    });
+    return {
+      ok: true, powerKw: S, referencePowerKw: ref ? ref.rated_power_kw : null, voltageV: voltageV,
+      factor: factor, motorCurrentA: motorCurrent, requiredCurrentA: requiredCurrent,
+      referenceRow: ref, candidates: catalog.candidates, total: catalog.total, catalogTotal: catalog.totalAll,
+      currentSource: isFinite(givenCurrent) && givenCurrent > 0 ? 'motor_current_input' : 'reference_table',
+      note: 'Расчётный ток ориентировочный (cos φ и КПД — инженерные допущения); подбор вести по каталогу привода с проверкой перегрузочного режима, дерейтинга и входной защиты.'
+    };
+  }
+  function vfdResultRows(powerKw, options){
+    const res = selectVfd(powerKw, options);
+    if (!res.ok) return [['Ошибка ввода', res.error, '', 'bad']];
+    const rows = [
+      ['Мощность двигателя / ЧРП', res.powerKw, 'кВт'],
+      ['Напряжение сети', res.voltageV, 'В'],
+      ['Ориентировочный ток двигателя', res.motorCurrentA, 'А'],
+      ['Коэффициент запаса k_I', res.factor, ''],
+      ['Требуемый выходной ток ЧРП', res.requiredCurrentA, 'А', 'warn'],
+      ['Подтверждённые позиции каталога', res.total ? (res.total + ' из ' + res.catalogTotal + ' по каталогу') : 'нет позиций с требуемым током и напряжением', '', res.total ? 'ok' : 'warn']
+    ];
+    if (res.total) {
+      res.candidates.slice(0, 3).forEach(function(c, i){
+        rows.push(['Каталог ' + (i + 1) + ': ' + c.manufacturer + ' ' + c.series, c.model + ' · ' + c.rated_power_kw + ' кВт · ' + c.rated_output_current_a + ' А · ' + c.supply_voltage_v + ' В · ' + c.overload_mode + (c.article ? ' · ' + c.article : ''), '', 'ok']);
+      });
+    }
+    rows.push(['Ограничение', res.note, '', 'warn']);
+    return rows;
+  }
+  function vfdDerating(){ return (vfdSection().derating_reference || {}).items || []; }
+
   /* ------------------------------------------------------------ предохранители */
 
   function fuses(){
@@ -466,6 +592,8 @@
     relayEntries, relayRows, selectRelays, relayResultRows,
     mcb, mcbCurvesFor, rcd, rcdSelect, rcdResultRows, spd, spdTypeFor,
     mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
+    vfdVoltageClasses, vfdReferenceRows, vfdFamilies, vfdCatalogRows, vfdCatalogRow,
+    selectVfdCatalog, selectVfd, vfdResultRows, vfdDerating,
     selectivity, coordinationGuidelines, contactors, selectContactors, coordinationTables,
     standards, search, fmt
   };

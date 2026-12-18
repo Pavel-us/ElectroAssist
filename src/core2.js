@@ -1664,6 +1664,8 @@ if (typeof module !== 'undefined' && typeof require === 'function') require('./m
 // (около 7 МБ) модуль читает лениво при первом обращении, поэтому реестр
 // инструментов грузится без них.
 if (typeof module !== 'undefined' && typeof require === 'function') require('./cable-catalog-panel.js');
+// Справочник трансформаторов: регистрация инструмента до защитных обёрток.
+if (typeof module !== 'undefined' && typeof require === 'function') require('./transformer-catalog-panel.js');
 
 // Общая защита реестра: ни один инструмент не должен передавать NaN/Infinity в UI.
 // При ошибке не показываем частичный расчёт как результат; возвращаем диагностическое сообщение.

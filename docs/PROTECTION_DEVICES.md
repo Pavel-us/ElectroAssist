@@ -32,6 +32,43 @@
 
 Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата, а также блок «Контакторы из каталога» (IEK КМИ/ПМ12, КЭАЗ OptiStart K-F/K-AF и ABB AF); совместимость с конкретным реле и координацию проверяйте по таблицам изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
 
+## ЧРП (VFD) из релиза v3.2.0
+
+В базу добавлен раздел `variable_frequency_drives`, перенесённый из релиза
+`ElectroAssist_Protection_Devices_Database_v3.2.0.json` (без замены остальных
+разделов нашей базы):
+
+- `voltage_classes`: 4 класса — 1~220, 3~220, 3~380/400, 3~690 В;
+- `generic_selection_reference`: 33 расчётные строки мощности 0,18…500 кВт с
+  ориентировочным током для 220/380/400/690 В; cos φ и КПД заданы диапазонами
+  как `engineering_guideline`, строки — `calculated`;
+- `parameter_definitions`: 6 параметров подбора и перегрузочной способности;
+- `manufacturer_catalogs`: 113 подтверждённых позиций (`verified`, `source_key`,
+  дата и выдержка): Siemens SINAMICS G120C — 42 (LO/HO, 400 В), Delta C2000 Plus —
+  67 (220/400/690 В, HD), Dastech D12-S2 — 4 (1~220 В); 8 семейств, из них 5 без
+  позиционных таблиц (ABB ACS550/ACS880, Schneider Altivar, Eaton PowerXL, IEK IFD,
+  EKF EKFdrive) со статусом `requires_verification`; 3 источника;
+- `selection_rules` (5 правил) и `derating_reference` (4 инженерных правила
+  дерейтинга).
+
+API:
+
+```js
+pd.vfdVoltageClasses();                       // 4 класса напряжения
+pd.vfdReferenceRows({voltageV: 400});         // 33 строки мощность -> ток
+pd.vfdFamilies();                             // 8 семейств, включая requires_verification
+pd.vfdCatalogRows();                          // 113 подтверждённых позиций
+pd.selectVfd(7.5, {voltageV: 400});           // ток по таблице × 1,05 и кандидаты с I >= Iтреб
+pd.selectVfdCatalog({voltageV: 400, minCurrent: 16}); // выборка по каталогу
+pd.vfdResultRows(7.5, {voltageV: 400});       // строки результата
+pd.vfdDerating();                             // правила дерейтинга
+```
+
+Под результатами `vfd`, `vfdreactor` и `vfd_filter_select` выводится блок
+«ЧРП из каталога: ориентировочный ток и подтверждённые позиции» (превью 7 строк,
+окно «Показать ещё» с поиском и фасетом производителя). Для 380 В каталог
+сопоставляется с классом 400 В, для 230 В — с 220 В.
+
 ## Сборка и проверки
 
 ```bash

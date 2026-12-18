@@ -188,7 +188,7 @@ assert.ok(catalog.search('РТЛ-1001').length > 0);
 /* 6. Инструменты, теги, структура и ленивая загрузка. */
 const core = require(path.join(src, 'core2.js'));
 const T = core.T;
-assert.equal(T.length, 241, 'реестр расчётных инструментов: 239 + 2 новых');
+assert.equal(T.length, 242, 'реестр расчётных инструментов: 239 + 2 новых + справочник трансформаторов');
 for (const id of ['thermal_relay_select', 'rcd_type_select', 'motor_mpcb_select']) {
   const tool = T.find(t => t.id === id);
   assert.ok(tool, id + ' зарегистрирован');
@@ -235,4 +235,50 @@ assert.ok(protSearch.some(r => String(r[0]).includes('Найдено локал�
 const diagTool = core.T.find(t => t.id === 'fault_vfd');
 assert.ok(diagTool && diagTool.lazyData && diagTool.lazyData.script === 'diagnostics-data.js', 'диагностика грузит данные лениво');
 
-console.log('База аппаратов защиты и диагностические коды: 32 диапазона / 271 реле, 206 MPCB, 16 карточек защиты, API и ленивая загрузка — PASS');
+/* 8. ЧРП из релиза v3.2.0: расчётная таблица, каталог 113 позиций, API и блок. */
+const vfd = data.variable_frequency_drives;
+assert.ok(vfd && vfd.voltage_classes.length === 4, '4 класса напряжения ЧРП');
+assert.equal(vfd.parameter_definitions.length, 6);
+assert.equal(vfd.generic_selection_reference.rows.length, 33, '33 расчётные строки тока/мощности');
+assert.equal(vfd.manufacturer_catalogs.catalog_ranges.length, 113, '113 подтверждённых позиций ЧРП');
+const vfdByMfr = {};
+for (const row of vfd.manufacturer_catalogs.catalog_ranges) {
+  vfdByMfr[row.manufacturer] = (vfdByMfr[row.manufacturer] || 0) + 1;
+  assert.equal(row.data_status, 'verified');
+  assert.ok(row.source_key && row.verification && row.verification.verification_date === '2026-12-18', 'у позиции ЧРП есть провенанс');
+  assert.ok(row.rated_power_kw > 0 && row.rated_output_current_a > 0 && [220, 400, 690].includes(row.supply_voltage_v));
+}
+assert.deepEqual(vfdByMfr, {Siemens: 42, 'Delta Electronics': 67, Dastech: 4});
+assert.equal(vfd.manufacturer_catalogs.families.length, 8);
+assert.equal(vfd.manufacturer_catalogs.families.filter(f => f.catalog_rows === 0 && f.data_status === 'requires_verification').length, 5);
+assert.equal(vfd.derating_reference.items.length, 4);
+const vfdInfo = catalog.info().vfd;
+assert.deepEqual(vfdInfo, {voltageClasses: 4, referenceRows: 33, families: 8, catalogRows: 113});
+assert.equal(catalog.vfdVoltageClasses().length, 4);
+assert.equal(catalog.vfdReferenceRows({voltageV: 400}).length, 33);
+assert.ok(catalog.vfdReferenceRows({voltageV: 400}).every(r => typeof r.current_a === 'number' && r.current_a > 0));
+assert.equal(catalog.vfdReferenceRows({voltageV: 999}).length, 0);
+const vfdSel = catalog.selectVfd(7.5, {voltageV: 400});
+assert.ok(vfdSel.ok && vfdSel.total > 0);
+assert.ok(vfdSel.candidates.every(c => c.status === 'verified' && c.supply_voltage_v === 400 && c.rated_output_current_a >= vfdSel.requiredCurrentA - 1e-9 && c.source_key));
+assert.ok(vfdSel.candidates.some(c => c.manufacturer === 'Siemens' && c.series === 'SINAMICS G120C' && /LO/.test(c.overload_mode)));
+assert.ok(vfdSel.candidates.some(c => c.manufacturer === 'Delta Electronics' && c.series === 'VFD-C2000 Plus'));
+assert.equal(catalog.selectVfd(7.5, {voltageV: 999}).ok, false);
+assert.equal(catalog.selectVfd(0, {voltageV: 400}).ok, false);
+assert.equal(catalog.selectVfd(7.5, {voltageV: 400, factor: 2}).ok, false);
+const vfd220 = catalog.selectVfd(0.75, {voltageV: 220});
+assert.ok(vfd220.ok && vfd220.candidates.some(c => c.manufacturer === 'Dastech'));
+const vfd690 = catalog.selectVfd(18.5, {voltageV: 690});
+assert.ok(vfd690.ok && vfd690.candidates.every(c => c.supply_voltage_v === 690));
+const vfdRows = catalog.vfdResultRows(7.5, {voltageV: 400});
+assert.equal(vfdRows[0][0], 'Мощность двигателя / ЧРП');
+assert.ok(vfdRows.some(r => r[0] === 'Требуемый выходной ток ЧРП' && typeof r[1] === 'number'));
+assert.ok(vfdRows.some(r => /^Каталог 1:/.test(String(r[0]))));
+assert.ok(vfdRows.some(r => r[0] === 'Ограничение' && r[3] === 'warn'));
+assert.ok(catalog.selectVfdCatalog({voltageV: 400, minCurrent: 16}).candidates.every(c => c.rated_output_current_a >= 16));
+const blocksApi = require(path.join(src, 'result-blocks.js'));
+assert.deepEqual(blocksApi.vfdCriteria({id: 'vfd'}, {Pn: 7.5}, []), {toolId: 'vfd', powerKw: 7.5, voltageV: 400, factor: 1.05});
+assert.equal(blocksApi.vfdCriteria({id: 'vfdreactor'}, {motorP: 15, motorI: 28, U: 400}, []).currentA, 28);
+assert.equal(blocksApi.vfdCriteria({id: 'vfd_filter_select'}, {I: 16}, []).powerKw, null);
+assert.equal(blocksApi.vfdCriteria({id: 'vfd'}, {Pn: 0}, []), null);
+console.log('База аппаратов защиты и диагностические коды: 32 диапазона / 271 реле, 206 MPCB, 113 позиций ЧРП, 16 карточек защиты, API и ленивая загрузка — PASS');

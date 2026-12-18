@@ -242,6 +242,7 @@
     "overload_relay_iec_60947_4_1":Object.freeze(["check", "selection", "protection", "motor", "normative"]),
     "motor_losses_iec_60034_2_2":Object.freeze(["calculation", "motor", "thermal", "normative"]),
     "motor_catalog":Object.freeze(["reference", "motor"]),
+    "transformer_catalog":Object.freeze(["reference", "transformer", "selection"]),
     "cable_catalog":Object.freeze(["reference", "cable"]),
     "winding_wire_parallel":Object.freeze(["calculation", "motor"]),
     "winding_slot_fill":Object.freeze(["calculation", "motor"]),

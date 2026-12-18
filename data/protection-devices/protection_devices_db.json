@@ -22375,5 +22375,2910 @@
     "rows": 63
    }
   }
+ },
+ "variable_frequency_drives": {
+  "data_status": "reference_only",
+  "scope": "Частотно-регулируемые приводы (ЧРП / VFD / ASD): параметры тока, мощности и напряжения для предварительного подбора. Привод не является аппаратом защиты: эту роль выполняют автоматические выключатели, АЗД, предохранители и УЗО из других разделов базы.",
+  "normative_basis": [
+   {
+    "standard": "IEC 61800-1",
+    "role": "Общие требования к системам электропривода с регулируемой скоростью; определение номинальных значений.",
+    "verification": {
+     "status": "requires_verification"
+    }
+   },
+   {
+    "standard": "IEC 61800-2",
+    "role": "Требования к низковольтным системам привода переменного тока: указание номинальных значений напряжения и тока.",
+    "verification": {
+     "status": "requires_verification"
+    }
+   },
+   {
+    "standard": "IEC 61800-3 / ГОСТ IEC 61800-3-2016",
+    "role": "ЭМС-совместимость и категории C1-C4; используются в расчёте vfd_filter_select (реестр NORMATIVE_SOURCES_R106).",
+    "verification": {
+     "status": "requires_verification"
+    }
+   }
+  ],
+  "parameter_definitions": [
+   {
+    "id": "VFD-PARAM-01",
+    "parameter": "rated_output_current_a",
+    "name_ru": "Номинальный выходной ток",
+    "unit": "А",
+    "role": "Главный параметр подбора: выходной ток привода должен быть не меньше номинального тока двигателя с учётом запаса.",
+    "data_status": "classification_only"
+   },
+   {
+    "id": "VFD-PARAM-02",
+    "parameter": "rated_motor_power_kw",
+    "name_ru": "Номинальная мощность двигателя",
+    "unit": "кВт",
+    "role": "Вспомогательная величина: мощность привода в каталогах приводится для конкретного напряжения и режима перегрузки.",
+    "data_status": "classification_only"
+   },
+   {
+    "id": "VFD-PARAM-03",
+    "parameter": "rated_supply_voltage_v",
+    "name_ru": "Номинальное напряжение сети",
+    "unit": "В",
+    "role": "Определяет ток для заданной мощности и класс оборудования (1~220, 3~220, 3~400, 3~690 В).",
+    "data_status": "classification_only"
+   },
+   {
+    "id": "VFD-PARAM-04",
+    "parameter": "output_voltage_v",
+    "name_ru": "Номинальное выходное напряжение",
+    "unit": "В",
+    "role": "Как правило равно сетевому; ограничивается входным напряжением и не превышает номинала двигателя.",
+    "data_status": "classification_only"
+   },
+   {
+    "id": "VFD-PARAM-05",
+    "parameter": "overload_capability",
+    "name_ru": "Перегрузочная способность",
+    "unit": "% от I2n",
+    "role": "Тяжёлый режим (150% 60 с) и облегчённый (110-120% 60 с) задаются каталогом производителя; без источника не фиксируется.",
+    "data_status": "verified",
+    "description": "Siemens G120C: LO 110%/60 с + 150%/3 с, HO 150%/60 с + 200%/3 с. Delta C2000 Plus: HD 150%/60 с + 180%/3 с; 690В LD 120%/60 с, ND 160%/3 с. Danfoss FC301/302: HO 160%/60 с, NO 110%/60 с.",
+    "verification": {
+     "status": "verified",
+     "sources": [
+      {
+       "source_key": "siemens_g120c_catalog",
+       "verification_date": "2026-12-18",
+       "evidence": "G120C: LO/HO overload definition in selection table."
+      },
+      {
+       "source_key": "delta_c2000plus_cat",
+       "verification_date": "2026-12-18",
+       "evidence": "C2000 Plus: HD/SHD/LD/ND overload definitions."
+      }
+     ]
+    }
+   },
+   {
+    "id": "VFD-PARAM-06",
+    "parameter": "rated_frequency_hz",
+    "name_ru": "Номинальная частота",
+    "unit": "Гц",
+    "role": "50 / 60 Гц; верхняя частота и закон регулирования задаются паспортом двигателя и настройками привода.",
+    "data_status": "classification_only"
+   }
+  ],
+  "voltage_classes": [
+   {
+    "id": "1~220",
+    "label": "1~220 В (однофазная сеть)",
+    "line_voltage_v": 220,
+    "phases": 1,
+    "typical_power_range_kw": "0.18-2.2",
+    "note": "Однофазное питание; для двигателей малой мощности. Ток однофазной сети выше, чем трёхфазный при той же мощности: I = P*1000/(U*cos(phi)*eta) — таблица ниже приведена для трёхфазного двигателя, однофазный вход уточнять по каталогу.",
+    "data_status": "engineering_guideline"
+   },
+   {
+    "id": "3~220",
+    "label": "3~220 В (трёхфазная сеть)",
+    "line_voltage_v": 220,
+    "phases": 3,
+    "typical_power_range_kw": "0.18-30",
+    "note": "Ток примерно в 1,73 раза выше, чем при 380 В для той же мощности.",
+    "data_status": "calculated"
+   },
+   {
+    "id": "3~400",
+    "label": "3~380/400 В (трёхфазная сеть)",
+    "line_voltage_v": 400,
+    "phases": 3,
+    "typical_power_range_kw": "0.18-500",
+    "note": "Основной промышленный класс. Столбец 380 В сохранён для совместимости с таблицей подбора тепловых реле.",
+    "data_status": "calculated"
+   },
+   {
+    "id": "3~690",
+    "label": "3~690 В (трёхфазная сеть)",
+    "line_voltage_v": 690,
+    "phases": 3,
+    "typical_power_range_kw": "7.5-500",
+    "note": "Применяется для приводов большой мощности; требуются двигатель и коммутационная аппаратура на 690 В.",
+    "data_status": "calculated"
+   }
+  ],
+  "generic_selection_reference": {
+   "data_status": "calculated",
+   "formula": "I = P*1000 / (sqrt(3) * U * cos(phi) * eta)",
+   "formula_note": "Для трёхфазного двигателя. I — номинальный ток двигателя, P — механическая мощность на валу, U — линейное напряжение. cos(phi) и eta — инженерные допущения по диапазонам мощности.",
+   "assumption_bands": [
+    {
+     "power_kw_from": 0.18,
+     "power_kw_to": 0.25,
+     "assumed_power_factor": 0.7,
+     "assumed_efficiency": 0.75,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 0.37,
+     "power_kw_to": 0.75,
+     "assumed_power_factor": 0.75,
+     "assumed_efficiency": 0.78,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 1.1,
+     "power_kw_to": 2.2,
+     "assumed_power_factor": 0.8,
+     "assumed_efficiency": 0.8,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 3.0,
+     "power_kw_to": 5.5,
+     "assumed_power_factor": 0.82,
+     "assumed_efficiency": 0.83,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 7.5,
+     "power_kw_to": 15.0,
+     "assumed_power_factor": 0.85,
+     "assumed_efficiency": 0.88,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 18.5,
+     "power_kw_to": 37.0,
+     "assumed_power_factor": 0.87,
+     "assumed_efficiency": 0.9,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 45.0,
+     "power_kw_to": 90.0,
+     "assumed_power_factor": 0.89,
+     "assumed_efficiency": 0.92,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 110.0,
+     "power_kw_to": 200.0,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "data_status": "engineering_guideline"
+    },
+    {
+     "power_kw_from": 250.0,
+     "power_kw_to": 500.0,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "data_status": "engineering_guideline"
+    }
+   ],
+   "rows": [
+    {
+     "rated_power_kw": 0.18,
+     "assumed_power_factor": 0.7,
+     "assumed_efficiency": 0.75,
+     "motor_current_a_220v": 0.9,
+     "motor_current_a_380v": 0.52,
+     "motor_current_a_400v": 0.49,
+     "motor_current_a_690v": 0.29,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 0.25,
+     "assumed_power_factor": 0.7,
+     "assumed_efficiency": 0.75,
+     "motor_current_a_220v": 1.25,
+     "motor_current_a_380v": 0.72,
+     "motor_current_a_400v": 0.69,
+     "motor_current_a_690v": 0.4,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 0.37,
+     "assumed_power_factor": 0.75,
+     "assumed_efficiency": 0.78,
+     "motor_current_a_220v": 1.66,
+     "motor_current_a_380v": 0.96,
+     "motor_current_a_400v": 0.91,
+     "motor_current_a_690v": 0.53,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 0.55,
+     "assumed_power_factor": 0.75,
+     "assumed_efficiency": 0.78,
+     "motor_current_a_220v": 2.47,
+     "motor_current_a_380v": 1.43,
+     "motor_current_a_400v": 1.36,
+     "motor_current_a_690v": 0.79,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 0.75,
+     "assumed_power_factor": 0.75,
+     "assumed_efficiency": 0.78,
+     "motor_current_a_220v": 3.36,
+     "motor_current_a_380v": 1.95,
+     "motor_current_a_400v": 1.85,
+     "motor_current_a_690v": 1.07,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 1.1,
+     "assumed_power_factor": 0.8,
+     "assumed_efficiency": 0.8,
+     "motor_current_a_220v": 4.51,
+     "motor_current_a_380v": 2.61,
+     "motor_current_a_400v": 2.48,
+     "motor_current_a_690v": 1.44,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 1.5,
+     "assumed_power_factor": 0.8,
+     "assumed_efficiency": 0.8,
+     "motor_current_a_220v": 6.15,
+     "motor_current_a_380v": 3.56,
+     "motor_current_a_400v": 3.38,
+     "motor_current_a_690v": 1.96,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 2.2,
+     "assumed_power_factor": 0.8,
+     "assumed_efficiency": 0.8,
+     "motor_current_a_220v": 9.02,
+     "motor_current_a_380v": 5.22,
+     "motor_current_a_400v": 4.96,
+     "motor_current_a_690v": 2.88,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 3,
+     "assumed_power_factor": 0.82,
+     "assumed_efficiency": 0.83,
+     "motor_current_a_220v": 11.57,
+     "motor_current_a_380v": 6.7,
+     "motor_current_a_400v": 6.36,
+     "motor_current_a_690v": 3.69,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 4,
+     "assumed_power_factor": 0.82,
+     "assumed_efficiency": 0.83,
+     "motor_current_a_220v": 15.42,
+     "motor_current_a_380v": 8.93,
+     "motor_current_a_400v": 8.48,
+     "motor_current_a_690v": 4.92,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 5.5,
+     "assumed_power_factor": 0.82,
+     "assumed_efficiency": 0.83,
+     "motor_current_a_220v": 21.21,
+     "motor_current_a_380v": 12.28,
+     "motor_current_a_400v": 11.66,
+     "motor_current_a_690v": 6.76,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 7.5,
+     "assumed_power_factor": 0.85,
+     "assumed_efficiency": 0.88,
+     "motor_current_a_220v": 26.31,
+     "motor_current_a_380v": 15.23,
+     "motor_current_a_400v": 14.47,
+     "motor_current_a_690v": 8.39,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 11,
+     "assumed_power_factor": 0.85,
+     "assumed_efficiency": 0.88,
+     "motor_current_a_220v": 38.59,
+     "motor_current_a_380v": 22.34,
+     "motor_current_a_400v": 21.23,
+     "motor_current_a_690v": 12.3,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 15,
+     "assumed_power_factor": 0.85,
+     "assumed_efficiency": 0.88,
+     "motor_current_a_220v": 52.63,
+     "motor_current_a_380v": 30.47,
+     "motor_current_a_400v": 28.94,
+     "motor_current_a_690v": 16.78,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 18.5,
+     "assumed_power_factor": 0.87,
+     "assumed_efficiency": 0.9,
+     "motor_current_a_220v": 62.0,
+     "motor_current_a_380v": 35.9,
+     "motor_current_a_400v": 34.1,
+     "motor_current_a_690v": 19.77,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 22,
+     "assumed_power_factor": 0.87,
+     "assumed_efficiency": 0.9,
+     "motor_current_a_220v": 73.74,
+     "motor_current_a_380v": 42.69,
+     "motor_current_a_400v": 40.55,
+     "motor_current_a_690v": 23.51,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 30,
+     "assumed_power_factor": 0.87,
+     "assumed_efficiency": 0.9,
+     "motor_current_a_220v": 100.55,
+     "motor_current_a_380v": 58.21,
+     "motor_current_a_400v": 55.3,
+     "motor_current_a_690v": 32.06,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 37,
+     "assumed_power_factor": 0.87,
+     "assumed_efficiency": 0.9,
+     "motor_current_a_220v": 124.01,
+     "motor_current_a_380v": 71.8,
+     "motor_current_a_400v": 68.21,
+     "motor_current_a_690v": 39.54,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 45,
+     "assumed_power_factor": 0.89,
+     "assumed_efficiency": 0.92,
+     "motor_current_a_220v": 144.23,
+     "motor_current_a_380v": 83.5,
+     "motor_current_a_400v": 79.33,
+     "motor_current_a_690v": 45.99,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 55,
+     "assumed_power_factor": 0.89,
+     "assumed_efficiency": 0.92,
+     "motor_current_a_220v": 176.28,
+     "motor_current_a_380v": 102.06,
+     "motor_current_a_400v": 96.95,
+     "motor_current_a_690v": 56.21,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 75,
+     "assumed_power_factor": 0.89,
+     "assumed_efficiency": 0.92,
+     "motor_current_a_220v": 240.38,
+     "motor_current_a_380v": 139.17,
+     "motor_current_a_400v": 132.21,
+     "motor_current_a_690v": 76.64,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 90,
+     "assumed_power_factor": 0.89,
+     "assumed_efficiency": 0.92,
+     "motor_current_a_220v": 288.46,
+     "motor_current_a_380v": 167.0,
+     "motor_current_a_400v": 158.65,
+     "motor_current_a_690v": 91.97,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 110,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "motor_current_a_220v": 341.22,
+     "motor_current_a_380v": 197.55,
+     "motor_current_a_400v": 187.67,
+     "motor_current_a_690v": 108.8,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 132,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "motor_current_a_220v": 409.47,
+     "motor_current_a_380v": 237.06,
+     "motor_current_a_400v": 225.21,
+     "motor_current_a_690v": 130.56,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 160,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "motor_current_a_220v": 496.33,
+     "motor_current_a_380v": 287.35,
+     "motor_current_a_400v": 272.98,
+     "motor_current_a_690v": 158.25,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 185,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "motor_current_a_220v": 573.88,
+     "motor_current_a_380v": 332.24,
+     "motor_current_a_400v": 315.63,
+     "motor_current_a_690v": 182.97,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 200,
+     "assumed_power_factor": 0.9,
+     "assumed_efficiency": 0.94,
+     "motor_current_a_220v": 620.41,
+     "motor_current_a_380v": 359.18,
+     "motor_current_a_400v": 341.22,
+     "motor_current_a_690v": 197.81,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 250,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 758.91,
+     "motor_current_a_380v": 439.37,
+     "motor_current_a_400v": 417.4,
+     "motor_current_a_690v": 241.97,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 315,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 956.23,
+     "motor_current_a_380v": 553.61,
+     "motor_current_a_400v": 525.93,
+     "motor_current_a_690v": 304.88,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 355,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 1077.66,
+     "motor_current_a_380v": 623.91,
+     "motor_current_a_400v": 592.71,
+     "motor_current_a_690v": 343.6,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 400,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 1214.26,
+     "motor_current_a_380v": 702.99,
+     "motor_current_a_400v": 667.84,
+     "motor_current_a_690v": 387.16,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 450,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 1366.04,
+     "motor_current_a_380v": 790.87,
+     "motor_current_a_400v": 751.32,
+     "motor_current_a_690v": 435.55,
+     "data_status": "calculated"
+    },
+    {
+     "rated_power_kw": 500,
+     "assumed_power_factor": 0.91,
+     "assumed_efficiency": 0.95,
+     "motor_current_a_220v": 1517.82,
+     "motor_current_a_380v": 878.74,
+     "motor_current_a_400v": 834.8,
+     "motor_current_a_690v": 483.94,
+     "data_status": "calculated"
+    }
+   ],
+   "row_count": 33,
+   "crosscheck_note": "Столбец 380 В сверен с разделом thermal_relay_selection_reference.motor_power_selection_table (8 мощностей 0,18-3 кВт); расхождения не более 0,35 А.",
+   "limitation": "Таблица даёт ориентировочный ток двигателя, а не каталожный номинал привода. Окончательный выбор — по каталогу конкретного привода с проверенной датой."
+  },
+  "manufacturer_catalogs": {
+   "data_status": "verified",
+   "catalog_row_schema": [
+    "manufacturer",
+    "series",
+    "model",
+    "rated_power_kw",
+    "rated_output_current_a",
+    "supply_voltage_v",
+    "overload_mode",
+    "article",
+    "source_key",
+    "verification_date",
+    "evidence"
+   ],
+   "families": [
+    {
+     "manufacturer": "ABB",
+     "model_family": "ACS550 / ACS880",
+     "voltage_classes": [
+      "3~220",
+      "3~400",
+      "3~690"
+     ],
+     "catalog_rows": 0,
+     "data_status": "requires_verification",
+     "verification": {
+      "status": "requires_verification",
+      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "model_family": "Altivar ATV12 / ATV32 / ATV71 / ATV630",
+     "voltage_classes": [
+      "1~220",
+      "3~220",
+      "3~400",
+      "3~690"
+     ],
+     "catalog_rows": 0,
+     "data_status": "requires_verification",
+     "verification": {
+      "status": "requires_verification",
+      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "model_family": "SINAMICS V20 / G120 / G120C",
+     "voltage_classes": [
+      "1~220",
+      "3~220",
+      "3~400",
+      "3~690"
+     ],
+     "catalog_rows": 42,
+     "data_status": "verified",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "source_key": "siemens_g120c_catalog",
+      "evidence": "G120C, таблица 380-480 В: 21 мощность, LO и HO токи."
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "model_family": "PowerXL DG1 / DM1",
+     "voltage_classes": [
+      "1~220",
+      "3~220",
+      "3~400",
+      "3~690"
+     ],
+     "catalog_rows": 0,
+     "data_status": "requires_verification",
+     "verification": {
+      "status": "requires_verification",
+      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "model_family": "IFD / ARMAT IFD",
+     "voltage_classes": [
+      "1~220",
+      "3~220",
+      "3~400"
+     ],
+     "catalog_rows": 0,
+     "data_status": "requires_verification",
+     "verification": {
+      "status": "requires_verification",
+      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "model_family": "EKFdrive",
+     "voltage_classes": [
+      "1~220",
+      "3~220",
+      "3~400"
+     ],
+     "catalog_rows": 0,
+     "data_status": "requires_verification",
+     "verification": {
+      "status": "requires_verification",
+      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "model_family": "VFD-C2000 Plus",
+     "voltage_classes": [
+      "3~220",
+      "3~400",
+      "3~690"
+     ],
+     "catalog_rows": 67,
+     "data_status": "verified",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "source_key": "delta_c2000plus_cat",
+      "evidence": "Официальный каталог Delta C2000 Plus, таблицы HD 230/460/690 В."
+     }
+    },
+    {
+     "manufacturer": "Dastech",
+     "model_family": "D12-S2",
+     "voltage_classes": [
+      "1~220"
+     ],
+     "catalog_rows": 4,
+     "data_status": "verified",
+     "verification": {
+      "status": "verified",
+      "source": "dastech_ru_cat",
+      "verification_date": "2026-12-18",
+      "source_key": "dastech_ru_cat",
+      "evidence": "Каталог Dastech RU 2022, таблица D12-S2."
+     }
+    }
+   ],
+   "catalog_ranges": [
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 0,55 кВт",
+     "rated_power_kw": 0.55,
+     "rated_output_current_a": 1.7,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE11-8U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 0.55 кВт: I_LO 1.7 А, I_HO 1.3 А, артикул 6SL3210-1KE11-8U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 0,55 кВт",
+     "rated_power_kw": 0.55,
+     "rated_output_current_a": 1.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE11-8U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 0.55 кВт: I_HO 1.3 А, артикул 6SL3210-1KE11-8U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 0,75 кВт",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.2,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE12-3U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 0.75 кВт: I_LO 2.2 А, I_HO 1.7 А, артикул 6SL3210-1KE12-3U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 0,75 кВт",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 1.7,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE12-3U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 0.75 кВт: I_HO 1.7 А, артикул 6SL3210-1KE12-3U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 1,1 кВт",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 3.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE13-2U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 1.1 кВт: I_LO 3.1 А, I_HO 2.2 А, артикул 6SL3210-1KE13-2U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 1,1 кВт",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 2.2,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE13-2U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 1.1 кВт: I_HO 2.2 А, артикул 6SL3210-1KE13-2U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 1,5 кВт",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE14-3U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 1.5 кВт: I_LO 4.1 А, I_HO 3.1 А, артикул 6SL3210-1KE14-3U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 1,5 кВт",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 3.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE14-3U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 1.5 кВт: I_HO 3.1 А, артикул 6SL3210-1KE14-3U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 2,2 кВт",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE15-8U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 2.2 кВт: I_LO 5.6 А, I_HO 4.1 А, артикул 6SL3210-1KE15-8U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 2,2 кВт",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 4.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE15-8U2",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 2.2 кВт: I_HO 4.1 А, артикул 6SL3210-1KE15-8U2.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 3 кВт",
+     "rated_power_kw": 3,
+     "rated_output_current_a": 7.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE17-5U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 3 кВт: I_LO 7.3 А, I_HO 5.6 А, артикул 6SL3210-1KE17-5U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 3 кВт",
+     "rated_power_kw": 3,
+     "rated_output_current_a": 5.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE17-5U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 3 кВт: I_HO 5.6 А, артикул 6SL3210-1KE17-5U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 4 кВт",
+     "rated_power_kw": 4,
+     "rated_output_current_a": 8.8,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE18-8U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 4 кВт: I_LO 8.8 А, I_HO 7.3 А, артикул 6SL3210-1KE18-8U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 4 кВт",
+     "rated_power_kw": 4,
+     "rated_output_current_a": 7.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE18-8U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 4 кВт: I_HO 7.3 А, артикул 6SL3210-1KE18-8U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 5,5 кВт",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 12.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE21-3U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 5.5 кВт: I_LO 12.5 А, I_HO 8.8 А, артикул 6SL3210-1KE21-3U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 5,5 кВт",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 8.8,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE21-3U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 5.5 кВт: I_HO 8.8 А, артикул 6SL3210-1KE21-3U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 7,5 кВт",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 16.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE21-7U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 7.5 кВт: I_LO 16.5 А, I_HO 12.5 А, артикул 6SL3210-1KE21-7U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 7,5 кВт",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 12.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE21-7U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 7.5 кВт: I_HO 12.5 А, артикул 6SL3210-1KE21-7U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 11 кВт",
+     "rated_power_kw": 11,
+     "rated_output_current_a": 25,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE22-6U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 11 кВт: I_LO 25 А, I_HO 16.5 А, артикул 6SL3210-1KE22-6U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 11 кВт",
+     "rated_power_kw": 11,
+     "rated_output_current_a": 16.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE22-6U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 11 кВт: I_HO 16.5 А, артикул 6SL3210-1KE22-6U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 15 кВт",
+     "rated_power_kw": 15,
+     "rated_output_current_a": 31,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE23-2U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 15 кВт: I_LO 31 А, I_HO 25 А, артикул 6SL3210-1KE23-2U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 15 кВт",
+     "rated_power_kw": 15,
+     "rated_output_current_a": 25,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE23-2U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 15 кВт: I_HO 25 А, артикул 6SL3210-1KE23-2U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 18,5 кВт",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 37,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE23-8U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 18.5 кВт: I_LO 37 А, I_HO 31 А, артикул 6SL3210-1KE23-8U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 18,5 кВт",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 31,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE23-8U1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 18.5 кВт: I_HO 31 А, артикул 6SL3210-1KE23-8U1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 22 кВт",
+     "rated_power_kw": 22,
+     "rated_output_current_a": 43,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE24-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 22 кВт: I_LO 43 А, I_HO 37 А, артикул 6SL3210-1KE24-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 22 кВт",
+     "rated_power_kw": 22,
+     "rated_output_current_a": 37,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE24-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 22 кВт: I_HO 37 А, артикул 6SL3210-1KE24-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 30 кВт",
+     "rated_power_kw": 30,
+     "rated_output_current_a": 58,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE26-0UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 30 кВт: I_LO 58 А, I_HO 43 А, артикул 6SL3210-1KE26-0UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 30 кВт",
+     "rated_power_kw": 30,
+     "rated_output_current_a": 43,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE26-0UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 30 кВт: I_HO 43 А, артикул 6SL3210-1KE26-0UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 37 кВт",
+     "rated_power_kw": 37,
+     "rated_output_current_a": 68,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE27-0UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 37 кВт: I_LO 68 А, I_HO 58 А, артикул 6SL3210-1KE27-0UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 37 кВт",
+     "rated_power_kw": 37,
+     "rated_output_current_a": 58,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE27-0UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 37 кВт: I_HO 58 А, артикул 6SL3210-1KE27-0UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 45 кВт",
+     "rated_power_kw": 45,
+     "rated_output_current_a": 82.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE28-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 45 кВт: I_LO 82.5 А, I_HO 68 А, артикул 6SL3210-1KE28-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 45 кВт",
+     "rated_power_kw": 45,
+     "rated_output_current_a": 68,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE28-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 45 кВт: I_HO 68 А, артикул 6SL3210-1KE28-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 55 кВт",
+     "rated_power_kw": 55,
+     "rated_output_current_a": 103,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE31-1UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 55 кВт: I_LO 103 А, I_HO 83 А, артикул 6SL3210-1KE31-1UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 55 кВт",
+     "rated_power_kw": 55,
+     "rated_output_current_a": 83,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE31-1UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 55 кВт: I_HO 83 А, артикул 6SL3210-1KE31-1UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 75 кВт",
+     "rated_power_kw": 75,
+     "rated_output_current_a": 136,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE31-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 75 кВт: I_LO 136 А, I_HO 103 А, артикул 6SL3210-1KE31-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 75 кВт",
+     "rated_power_kw": 75,
+     "rated_output_current_a": 103,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE31-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 75 кВт: I_HO 103 А, артикул 6SL3210-1KE31-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 90 кВт",
+     "rated_power_kw": 90,
+     "rated_output_current_a": 164,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE31-7UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 90 кВт: I_LO 164 А, I_HO 136 А, артикул 6SL3210-1KE31-7UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 90 кВт",
+     "rated_power_kw": 90,
+     "rated_output_current_a": 136,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE31-7UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 90 кВт: I_HO 136 А, артикул 6SL3210-1KE31-7UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 110 кВт",
+     "rated_power_kw": 110,
+     "rated_output_current_a": 201,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE32-1UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 110 кВт: I_LO 201 А, I_HO 164 А, артикул 6SL3210-1KE32-1UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 110 кВт",
+     "rated_power_kw": 110,
+     "rated_output_current_a": 164,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE32-1UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 110 кВт: I_HO 164 А, артикул 6SL3210-1KE32-1UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 132 кВт",
+     "rated_power_kw": 132,
+     "rated_output_current_a": 237,
+     "supply_voltage_v": 400,
+     "overload_mode": "LO (110%/60 с, 150%/3 с)",
+     "article": "6SL3210-1KE32-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 132 кВт: I_LO 237 А, I_HO 201 А, артикул 6SL3210-1KE32-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Siemens",
+     "series": "SINAMICS G120C",
+     "model": "G120C 132 кВт",
+     "rated_power_kw": 132,
+     "rated_output_current_a": 201,
+     "supply_voltage_v": 400,
+     "overload_mode": "HO (150%/60 с, 200%/3 с)",
+     "article": "6SL3210-1KE32-4UF1",
+     "data_status": "verified",
+     "source_key": "siemens_g120c_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "siemens_g120c_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "SINAMICS G120C, раздел Selection and ordering data, таблица \"converter 3-phase supply voltage 380-480 V\": P_LO (kW), I_LO_out (A), I_HO_out (A), артикул силового модуля. LO = Low Overload, HO = High Overload. 132 кВт: I_HO 201 А, артикул 6SL3210-1KE32-4UF1.",
+      "source_key": "siemens_g120c_catalog"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 5,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 0.75 кВт: выходной ток 5 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 8,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 1.5 кВт: выходной ток 8 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 11,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 2.2 кВт: выходной ток 11 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 3.7,
+     "rated_output_current_a": 17,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 3.7 кВт: выходной ток 17 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 25,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 5.5 кВт: выходной ток 25 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 33,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 7.5 кВт: выходной ток 33 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 11,
+     "rated_output_current_a": 49,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 11 кВт: выходной ток 49 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 15,
+     "rated_output_current_a": 65,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 15 кВт: выходной ток 65 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 75,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 18.5 кВт: выходной ток 75 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 22,
+     "rated_output_current_a": 90,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 22 кВт: выходной ток 90 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 30,
+     "rated_output_current_a": 120,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 30 кВт: выходной ток 120 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 37,
+     "rated_output_current_a": 146,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 37 кВт: выходной ток 146 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 45,
+     "rated_output_current_a": 180,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 45 кВт: выходной ток 180 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 55,
+     "rated_output_current_a": 215,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 55 кВт: выходной ток 215 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 75,
+     "rated_output_current_a": 255,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 75 кВт: выходной ток 255 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC23A",
+     "rated_power_kw": 90,
+     "rated_output_current_a": 346,
+     "supply_voltage_v": 220,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 230 В, 90 кВт: выходной ток 346 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 3,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 0.75 кВт: выходной ток 3 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 1.5 кВт: выходной ток 4 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 6,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 2.2 кВт: выходной ток 6 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 3.7,
+     "rated_output_current_a": 9,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 3.7 кВт: выходной ток 9 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 10.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 4.0 кВт: выходной ток 10.5 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 12,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 5.5 кВт: выходной ток 12 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 18,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 7.5 кВт: выходной ток 18 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 11,
+     "rated_output_current_a": 24,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 11 кВт: выходной ток 24 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 15,
+     "rated_output_current_a": 32,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 15 кВт: выходной ток 32 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 38,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 18.5 кВт: выходной ток 38 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 22,
+     "rated_output_current_a": 45,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 22 кВт: выходной ток 45 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 30,
+     "rated_output_current_a": 60,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 30 кВт: выходной ток 60 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 37,
+     "rated_output_current_a": 73,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 37 кВт: выходной ток 73 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 45,
+     "rated_output_current_a": 91,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 45 кВт: выходной ток 91 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 55,
+     "rated_output_current_a": 110,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 55 кВт: выходной ток 110 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 75,
+     "rated_output_current_a": 150,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 75 кВт: выходной ток 150 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 90,
+     "rated_output_current_a": 180,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 90 кВт: выходной ток 180 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 110,
+     "rated_output_current_a": 220,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 110 кВт: выходной ток 220 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 132,
+     "rated_output_current_a": 260,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 132 кВт: выходной ток 260 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 160,
+     "rated_output_current_a": 310,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 160 кВт: выходной ток 310 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 185,
+     "rated_output_current_a": 370,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 185 кВт: выходной ток 370 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 200,
+     "rated_output_current_a": 395,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 200 кВт: выходной ток 395 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 220,
+     "rated_output_current_a": 460,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 220 кВт: выходной ток 460 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 250,
+     "rated_output_current_a": 481,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 250 кВт: выходной ток 481 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 280,
+     "rated_output_current_a": 550,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 280 кВт: выходной ток 550 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 315,
+     "rated_output_current_a": 616,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 315 кВт: выходной ток 616 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 355,
+     "rated_output_current_a": 683,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 355 кВт: выходной ток 683 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 400,
+     "rated_output_current_a": 770,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 400 кВт: выходной ток 770 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 450,
+     "rated_output_current_a": 866,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 450 кВт: выходной ток 866 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 500,
+     "rated_output_current_a": 930,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 500 кВт: выходной ток 930 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC4_",
+     "rated_power_kw": 560,
+     "rated_output_current_a": 1094,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 460 В (380-480 В), 560 кВт: выходной ток 1094 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 11,
+     "rated_output_current_a": 14,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 11 кВт: выходной ток 14 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 15,
+     "rated_output_current_a": 20,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 15 кВт: выходной ток 20 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 24,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 18.5 кВт: выходной ток 24 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 22,
+     "rated_output_current_a": 30,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 22 кВт: выходной ток 30 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 30,
+     "rated_output_current_a": 36,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 30 кВт: выходной ток 36 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 37,
+     "rated_output_current_a": 45,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 37 кВт: выходной ток 45 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 45,
+     "rated_output_current_a": 54,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 45 кВт: выходной ток 54 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 55,
+     "rated_output_current_a": 67,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 55 кВт: выходной ток 67 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 75,
+     "rated_output_current_a": 86,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 75 кВт: выходной ток 86 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 90,
+     "rated_output_current_a": 104,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 90 кВт: выходной ток 104 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 110,
+     "rated_output_current_a": 125,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 110 кВт: выходной ток 125 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 132,
+     "rated_output_current_a": 150,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 132 кВт: выходной ток 150 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 160,
+     "rated_output_current_a": 180,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 160 кВт: выходной ток 180 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 200,
+     "rated_output_current_a": 220,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 200 кВт: выходной ток 220 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 250,
+     "rated_output_current_a": 290,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 250 кВт: выходной ток 290 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 315,
+     "rated_output_current_a": 350,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 315 кВт: выходной ток 350 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 400,
+     "rated_output_current_a": 430,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 400 кВт: выходной ток 430 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 450,
+     "rated_output_current_a": 465,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 450 кВт: выходной ток 465 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 560,
+     "rated_output_current_a": 590,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 560 кВт: выходной ток 590 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Delta Electronics",
+     "series": "VFD-C2000 Plus",
+     "model": "VFDxxxC63B",
+     "rated_power_kw": 630,
+     "rated_output_current_a": 675,
+     "supply_voltage_v": 690,
+     "overload_mode": "HD (150%/60 с, 180%/3 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "delta_c2000plus_cat",
+     "verification": {
+      "status": "verified",
+      "source": "delta_c2000plus_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Delta C2000 Plus catalog, таблица rated output current: 230/460 В (0,75-90 / 0,75-560 кВт, Heavy Duty 150%/60 с) и 690 В (18,5-630 кВт, Heavy Duty 150%/60 с). 690 В (525-690 В), 630 кВт: выходной ток 675 А (HD).",
+      "source_key": "delta_c2000plus_cat"
+     }
+    },
+    {
+     "manufacturer": "Dastech",
+     "series": "D12-S2",
+     "model": "D12-S2-0R4",
+     "rated_power_kw": 0.4,
+     "rated_output_current_a": 2.5,
+     "supply_voltage_v": 220,
+     "overload_mode": "не указан в таблице",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "dastech_ru_cat",
+     "verification": {
+      "status": "verified",
+      "source": "dastech_ru_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Dastech catalog RU 2022, таблица модели D12-S2 (1~220 В): 0,4 кВт — 2,5 А, 0,75 — 5 А, 1,5 — 7 А, 2,2 — 10 А. 0.4 кВт: 2.5 А.",
+      "source_key": "dastech_ru_cat"
+     }
+    },
+    {
+     "manufacturer": "Dastech",
+     "series": "D12-S2",
+     "model": "D12-S2-0R7",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 5,
+     "supply_voltage_v": 220,
+     "overload_mode": "не указан в таблице",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "dastech_ru_cat",
+     "verification": {
+      "status": "verified",
+      "source": "dastech_ru_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Dastech catalog RU 2022, таблица модели D12-S2 (1~220 В): 0,4 кВт — 2,5 А, 0,75 — 5 А, 1,5 — 7 А, 2,2 — 10 А. 0.75 кВт: 5 А.",
+      "source_key": "dastech_ru_cat"
+     }
+    },
+    {
+     "manufacturer": "Dastech",
+     "series": "D12-S2",
+     "model": "D12-S2-1R5",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 7,
+     "supply_voltage_v": 220,
+     "overload_mode": "не указан в таблице",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "dastech_ru_cat",
+     "verification": {
+      "status": "verified",
+      "source": "dastech_ru_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Dastech catalog RU 2022, таблица модели D12-S2 (1~220 В): 0,4 кВт — 2,5 А, 0,75 — 5 А, 1,5 — 7 А, 2,2 — 10 А. 1.5 кВт: 7 А.",
+      "source_key": "dastech_ru_cat"
+     }
+    },
+    {
+     "manufacturer": "Dastech",
+     "series": "D12-S2",
+     "model": "D12-S2-2R2",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 10,
+     "supply_voltage_v": 220,
+     "overload_mode": "не указан в таблице",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "dastech_ru_cat",
+     "verification": {
+      "status": "verified",
+      "source": "dastech_ru_cat",
+      "verification_date": "2026-12-18",
+      "evidence": "Dastech catalog RU 2022, таблица модели D12-S2 (1~220 В): 0,4 кВт — 2,5 А, 0,75 — 5 А, 1,5 — 7 А, 2,2 — 10 А. 2.2 кВт: 10 А.",
+      "source_key": "dastech_ru_cat"
+     }
+    }
+   ],
+   "catalog_ranges_count": 113,
+   "note": "Попозиционные номиналы внесены по четырём проверенным каталогам из присланного справочника ссылок (Siemens G120C, Delta C2000 Plus, Dastech D12-S2). Каждая строка имеет source_key, дату и выдержку. Семейства без проверенных таблиц (ABB ACS580, Schneider Altivar, Eaton PowerXL, IEK, EKF) остаются в каркасе с пустыми catalog_rows и статусом requires_verification.",
+   "sources": [
+    {
+     "key": "siemens_g120c_catalog",
+     "title": "Siemens SINAMICS G120C catalog (380-480 V table)",
+     "quality": "official catalog via mirror",
+     "rows": 42
+    },
+    {
+     "key": "delta_c2000plus_cat",
+     "title": "Delta C2000 Plus catalog (230/460/690 V HD tables)",
+     "quality": "official PDF",
+     "rows": 67
+    },
+    {
+     "key": "dastech_ru_cat",
+     "title": "Dastech RU 2022 (D12-S2 table)",
+     "quality": "official Russian catalog",
+     "rows": 4
+    }
+   ]
+  },
+  "selection_rules": [
+   {
+    "id": "VFD-RULE-01",
+    "rule": "I2n(привод) >= k_I * Iн(двигатель), k_I = 1,05-1,10 для переменного момента; для постоянного момента запас увеличивают.",
+    "data_status": "engineering_guideline"
+   },
+   {
+    "id": "VFD-RULE-02",
+    "rule": "Выбирать по току при фактическом напряжении сети, а не только по мощности из названия модели: один и тот же ряд имеет разные номиналы тока для 220 / 400 / 690 В.",
+    "data_status": "engineering_guideline"
+   },
+   {
+    "id": "VFD-RULE-03",
+    "rule": "Перегрузка по току, температура окружающей среды выше 40 °C, высота выше 1000 м и повышенная частота ШИМ требуют дерейтинга по таблицам производителя.",
+    "data_status": "engineering_guideline"
+   },
+   {
+    "id": "VFD-RULE-04",
+    "rule": "Для длинных моторных кабелей проверить дроссель/фильтр по расчёту vfd_filter_select и категорию ЭМС C1-C4 по IEC 61800-3.",
+    "data_status": "engineering_guideline"
+   },
+   {
+    "id": "VFD-RULE-05",
+    "rule": "Входная цепь привода защищается автоматом или предохранителями по входному току привода, а не по току двигателя; пусковые токи зарядки DC-звена учитываются по паспорту.",
+    "data_status": "engineering_guideline"
+   }
+  ],
+  "audit_note": "Раздел добавлен в v3.1.0. Обобщённые значения помечены как calculated; каталожные данные производителей не внесены и помечены requires_verification до получения источников.",
+  "derating_reference": {
+   "data_status": "engineering_guideline",
+   "source_note": "Контрольная таблица присланного справочника (§2). Значения инженерные, не заменяют таблицы производителя.",
+   "items": [
+    {
+     "factor": "load_mode",
+     "rule": "G / HO / HD — постоянный момент (150%/60 с); P / LO / LD — насосы и вентиляторы (110-120%/60 с). Один корпус имеет два номинала, различающихся на ступень."
+    },
+    {
+     "factor": "supply_voltage",
+     "rule": "Для 380-480 В указываются два тока: при 400 В и при 460/480 В; при 460/480 В допустимый ток ниже."
+    },
+    {
+     "factor": "pwm_frequency",
+     "rule": "Паспортный ток дан для базовой частоты 2-4 кГц; повышение до 8-12 кГц снижает допустимый ток на 15-30%."
+    },
+    {
+     "factor": "ambient_and_altitude",
+     "rule": "Базовые значения для 40-45 °C и высоты до 1000 м; выше — дерейтинг обычно 1-2% на каждый °C или 100 м."
+    }
+   ]
+  }
  }
 }

@@ -26,7 +26,8 @@
     ])},
     {key:"trafo", title:"Трансформаторы", subsections:Object.freeze([
       {name:"Параметры и расчёт", ids:Object.freeze(["trafo", "trafoinrush", "transformer_winding", "transformer_turns"])},
-      {name:"Потери, КПД и параллельная работа", ids:Object.freeze(["trafo_perf", "transformer_parallel_compat"])}
+      {name:"Потери, КПД и параллельная работа", ids:Object.freeze(["trafo_perf", "transformer_parallel_compat"])},
+      {name:"Справочник трансформаторов", ids:Object.freeze(["transformer_catalog"])}
     ])},
     {key:"cab", title:"Кабели, провода и шины", subsections:Object.freeze([
       {name:"Комплексный подбор и проверка", ids:Object.freeze(["cable_catalog", "cablemulti", "cablebybreaker", "cablebywire", "cablebydrop", "cable_sizing_full", "cable_protect"])},

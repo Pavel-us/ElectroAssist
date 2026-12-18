@@ -371,8 +371,9 @@
     const o = options || {};
     const limit = o.limit == null ? 10 : Math.max(1, Number(o.limit) || 10);
     const key = norm(query);
-    if (!key) return {ok: false, error: 'Укажите обозначение или серию', items: [], total: 0, note: ANALOGUE_NOTE};
-    const verifiedBase = (s.verifiedByDesignation.get(key) || [])[0] || null;
+    if (!key && !(o.item && (o.item.designation || o.item.model))) return {ok: false, error: 'Укажите обозначение или серию', items: [], total: 0, note: ANALOGUE_NOTE};
+    const direct = o.item || null;
+    const verifiedBase = direct && direct.status === 'verified' ? direct : ((s.verifiedByDesignation.get(key) || [])[0] || null);
     if (verifiedBase) {
       const items = s.verified.filter(p => p !== verifiedBase).map(p => {
         let score = 0, weight = 0;
@@ -397,7 +398,7 @@
         items: items.slice(0, limit), total: items.length, note: ANALOGUE_NOTE
       };
     }
-    const modelBase = (s.modelByDesignation.get(key) || [])[0] || null;
+    const modelBase = direct && direct.status === 'reference_only' ? direct : ((s.modelByDesignation.get(key) || [])[0] || null);
     if (!modelBase) {
       const seriesHits = s.series.filter(x => norm(x.series) === key);
       if (seriesHits.length) {
