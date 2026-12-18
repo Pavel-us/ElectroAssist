@@ -8,7 +8,7 @@ require('../src/normative.js');
 require('../src/normative-tool-profiles.js');
 const N=global.EANormative,L=global.EANormativeLinks,TP=global.EANormativeToolProfiles;
 
-assert.equal(T.length,242,'the tool registry is complete');
+assert.equal(T.length,243,'the tool registry is complete');
 const ids=new Set(T.map(t=>t.id));
 const counts={linked:0,'norm-free':0,gap:0,unclassified:0};
 for(const t of T){
@@ -16,7 +16,7 @@ for(const t of T){
  assert.ok(Object.hasOwn(counts,cls),`${t.id} has a known normative class`);
  counts[cls]++;
 }
-assert.deepEqual(counts,{linked:113,'norm-free':119,gap:10,unclassified:0},'every calculation is linked, explicitly norm-free or an explicit gap');
+assert.deepEqual(counts,{linked:113,'norm-free':120,gap:10,unclassified:0},'every calculation is linked, explicitly norm-free or an explicit gap');
 assert.equal(N.normativeClass({id:'signal_scaling_diagnostics'}),'linked','signal scaling diagnostics are linked to NAMUR NE43');
 // NTC and KTY84 use manufacturer B/R-T data; IEC 60751/60584 must not be shown for them.
 assert.equal(N.normativeClass({id:'ntc'}),'norm-free','NTC is a datasheet formula, not an IEC 60751/60584 calculation');
@@ -75,4 +75,4 @@ for(const t of T){
  const cls=N.normativeClass(t);
  if(cls==='norm-free'||cls==='gap') assert.equal(L.linksFor(t).length,0,`${t.id} shows no unverified normative table`);
 }
-console.log('Normative registry coverage: 242 tools classified, per-tool profiles registered, no silent substitution — PASS');
+console.log('Normative registry coverage: 243 tools classified, per-tool profiles registered, no silent substitution — PASS');

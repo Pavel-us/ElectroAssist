@@ -15,7 +15,7 @@ for(const id of ['cablebybreaker','cablebywire','cablebydrop','cablemulti','cabl
 for(const id of ['cable_protect','cable_max_length_ik','network_sc','cablesc','cablethermal','cableparams','conduitfill'])assert.equal(get(id).s,'cab',`${id} should be in Cable lines`);
 assert.equal(get('selectivity_check').s,'prot','general protection selectivity remains in Electrical protection');
 assert.equal(core.SEC.cab[0],'Кабели, провода и шины','cable category uses the approved Stage 2A title');
-assert.equal(T.filter(t=>t.s==='mot').length,31,'motor section includes drives, starters, motor calculations and the winder reference after Stage 2A');
+assert.equal(T.filter(t=>t.s==='mot').length,32,'motor section includes drives, starters, motor calculations and the winder reference after Stage 2A');
 assert.equal(get('motor_select').s,'mot','motor selector must be in motor section');
 assert.equal(get('motor_starter_select').s,'mot','contactor/magnetic starter and overload relay selection belongs to motor section');
 const starter=get('motor_starter_select').fn({mode:'power',P:7.5,I:0,U:400,ph:3,cos:.84,eta:.89,cat:'AC-3',starts:6,reverse:false});

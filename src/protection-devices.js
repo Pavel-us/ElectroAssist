@@ -453,6 +453,9 @@
   function vfdCatalogRows(){
     return (((vfdSection().manufacturer_catalogs || {}).catalog_ranges) || []).slice();
   }
+  function vfdSources(){
+    return (((vfdSection().manufacturer_catalogs || {}).sources) || []).slice();
+  }
   function vfdCatalogRow(row){
     const v = row.verification || {};
     return Object.assign({}, row, {
@@ -597,7 +600,7 @@
     relayEntries, relayRows, selectRelays, relayResultRows,
     mcb, mcbCurvesFor, rcd, rcdSelect, rcdResultRows, spd, spdTypeFor,
     mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
-    vfdVoltageClasses, vfdReferenceRows, vfdFamilies, vfdCatalogRows, vfdCatalogRow,
+    vfdVoltageClasses, vfdReferenceRows, vfdFamilies, vfdCatalogRows, vfdCatalogRow, vfdSources,
     selectVfdCatalog, selectVfd, vfdResultRows, vfdDerating,
     selectivity, coordinationGuidelines, contactors, selectContactors, coordinationTables,
     standards, search, fmt

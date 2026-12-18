@@ -13,27 +13,27 @@ const sandbox = { window: {}, console };
 vm.createContext(sandbox);
 /* motor-catalog.js и cable-catalog-panel.js регистрируют инструменты каталогов до
  * защитных обёрток core2.js, как и в index.html: данные каталога, затем модуль, затем core2. */
-vm.runInContext(source('core.js') + '\n' + source('motor-catalog-data.js') + '\n' + source('motor-catalog.js') + '\n' + source('cable-catalog-panel.js') + '\n' + source('transformer-catalog-panel.js') + '\n' + source('core2.js') + '\n' + source('diagnostics.js') + '\nwindow.__T=T;window.__SEC=SEC;', sandbox);
+vm.runInContext(source('core.js') + '\n' + source('motor-catalog-data.js') + '\n' + source('motor-catalog.js') + '\n' + source('cable-catalog-panel.js') + '\n' + source('transformer-catalog-panel.js') + '\n' + source('vfd-catalog-panel.js') + '\n' + source('core2.js') + '\n' + source('diagnostics.js') + '\nwindow.__T=T;window.__SEC=SEC;', sandbox);
 const T = sandbox.window.__T;
 const SEC = sandbox.window.__SEC;
 
 const approved = ['sil', 'mot', 'trafo', 'cab', 'prot', 'kip', 'asu', 'el', 'dg', 'met', 'cv', 'fot'];
-const expectedCounts = { sil: 10, mot: 31, trafo: 7, cab: 33, prot: 21, kip: 27, asu: 22, el: 26, dg: 5, met: 14, cv: 30, fot: 16 };
+const expectedCounts = { sil: 10, mot: 32, trafo: 7, cab: 33, prot: 21, kip: 27, asu: 22, el: 26, dg: 5, met: 14, cv: 30, fot: 16 };
 const faultIds = ['fault_vfd', 'fault_plc', 'fault_kip', 'fault_network', 'fault_all'];
 
 assert.deepEqual(structure.SECTIONS.map(section => section.key), approved, 'approved section order is stable');
 assert.equal(structure.SECTIONS.length, 12, 'exactly 12 calculation sections');
 assert.equal(structure.SECTIONS.reduce((count, section) => count + section.subsections.length, 0), 69, 'exactly 69 subsections');
-assert.equal(structure.CALCULATION_COUNT, 242, 'exactly 242 calculation tools');
-assert.equal(structure.CALCULATION_IDS.length, 242, 'calculation ID map is complete');
+assert.equal(structure.CALCULATION_COUNT, 243, 'exactly 243 calculation tools');
+assert.equal(structure.CALCULATION_IDS.length, 243, 'calculation ID map is complete');
 assert.deepEqual(structure.counts(), expectedCounts, 'section distribution matches the approved structure');
 assert.deepEqual(structure.FAULT_IDS, faultIds, 'five diagnostic workflows stay outside the 211 calculations');
-assert.equal(new Set(structure.CALCULATION_IDS).size, 242, 'no duplicate calculation IDs');
+assert.equal(new Set(structure.CALCULATION_IDS).size, 243, 'no duplicate calculation IDs');
 assert.equal(new Set(structure.FAULT_IDS).size, 5, 'no duplicate diagnostic IDs');
 
 const calculations = T.filter(tool => tool.s !== 'faults');
 const faults = T.filter(tool => tool.s === 'faults');
-assert.equal(calculations.length, 242, 'registry exposes 242 calculation tools');
+assert.equal(calculations.length, 243, 'registry exposes 243 calculation tools');
 assert.equal(faults.length, 5, 'registry keeps five diagnostic workflows');
 assert.deepEqual(Array.from(faults, tool => tool.id).sort(), faultIds.slice().sort(), 'diagnostic IDs are preserved');
 for (const tool of calculations) {
@@ -73,7 +73,7 @@ for (const [id, section] of Object.entries(moves)) {
 assert.equal(tags.TAGS.length, 32, 'exactly 32 approved tags');
 assert.equal(new Set(tags.TAGS.map(tag => tag.id)).size, 32, 'tag IDs are unique');
 assert.equal(new Set(tags.TAGS.map(tag => tag.label)).size, 32, 'tag labels are unique');
-assert.equal(Object.keys(tags.BY_TOOL).length, 242, 'all 242 calculation tools have tag entries');
+assert.equal(Object.keys(tags.BY_TOOL).length, 243, 'all 243 calculation tools have tag entries');
 const used = new Set();
 for (const tool of calculations) {
   const list = tags.tagsFor(tool.id);
@@ -102,4 +102,4 @@ for (const id of Object.keys(relations.BY_ID)) {
   for (const other of relations.related(id)) assert.ok(T.some(tool => tool.id === other), `${id}: relation ${other} exists`);
 }
 
-console.log('Catalog structure: 12 sections, 69 subsections, 242 calculations, 5 diagnostics, 24 moves, 32 tags and cross-section Wiki links PASS');
+console.log('Catalog structure: 12 sections, 69 subsections, 243 calculations, 5 diagnostics, 24 moves, 32 tags and cross-section Wiki links PASS');

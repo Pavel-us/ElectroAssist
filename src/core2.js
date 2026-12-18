@@ -1666,6 +1666,8 @@ if (typeof module !== 'undefined' && typeof require === 'function') require('./m
 if (typeof module !== 'undefined' && typeof require === 'function') require('./cable-catalog-panel.js');
 // Справочник трансформаторов: регистрация инструмента до защитных обёрток.
 if (typeof module !== 'undefined' && typeof require === 'function') require('./transformer-catalog-panel.js');
+// Каталог ЧРП: регистрация инструмента до защитных обёрток.
+if (typeof module !== 'undefined' && typeof require === 'function') require('./vfd-catalog-panel.js');
 
 // Общая защита реестра: ни один инструмент не должен передавать NaN/Infinity в UI.
 // При ошибке не показываем частичный расчёт как результат; возвращаем диагностическое сообщение.

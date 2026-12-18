@@ -188,7 +188,7 @@ assert.ok(catalog.search('РТЛ-1001').length > 0);
 /* 6. Инструменты, теги, структура и ленивая загрузка. */
 const core = require(path.join(src, 'core2.js'));
 const T = core.T;
-assert.equal(T.length, 242, 'реестр расчётных инструментов: 239 + 2 новых + справочник трансформаторов');
+assert.equal(T.length, 243, 'реестр расчётных инструментов: 239 + 2 новых + справочники трансформаторов и ЧРП');
 for (const id of ['thermal_relay_select', 'rcd_type_select', 'motor_mpcb_select']) {
   const tool = T.find(t => t.id === id);
   assert.ok(tool, id + ' зарегистрирован');
