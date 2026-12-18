@@ -112,9 +112,10 @@ assert.ok(data.reference.circuit_breakers.mccb.manufacturer_series.some(x => x.m
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'Acti9 iC60N' && x.icn_ka === 6 && x.curves.includes('D')));
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'S200P' && String(x.icu_415v_ka).includes('25')));
 assert.equal(data.reference.residual_current.application_examples.length, 4);
-assert.equal(data.reference.surge_protective.manufacturer_series.length, 27);
+assert.equal(data.reference.surge_protective.manufacturer_series.length, 33);
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.model === 'OVR T2 40 275 P' && x.imax_ka === '40' && x.article === '2CTB803851R2300'));
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'ABB Furse' && x.model === 'ESP 415T1/25/TNS' && x.iimp_ka === '25'));
+assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.manufacturer === 'Phoenix Contact' && x.model === 'FLT-CP-PLUS-3S-350' && x.iimp_ka === '100'));
 assert.equal(data.reference.fuses.nh_am_series.length, 9);
 assert.ok(data.reference.fuses.nh_am_series.some(x => x.article === 'NH4AAM69V1000-8' && x.rated_current_a === 1000 && x.uac_v === 690));
 assert.ok(data.normative_references.standards.length >= 21);

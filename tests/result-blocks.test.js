@@ -47,7 +47,7 @@ assert.ok(index.products.length >= 1500 && index.variants.length >= 30000);
 assert.ok(index.variants.every(v => typeof v[2] === 'number' && v[2] > 0));
 assert.ok(index.product_fields.includes('screen') && index.product_fields.includes('fire'), 'индекс содержит признаки экрана/брони и пожарные признаки');
 assert.ok(index.variant_fields.includes('rmax20') && index.variant_fields.includes('c') && index.variant_fields.includes('pairs'), 'индекс содержит Rmax20, C и число пар');
-assert.equal(index.accessories.length, 140, 'в индексе есть кабельные вводы и трубы');
+assert.equal(index.accessories.length, 165, 'в индексе есть кабельные вводы и трубы');
 const indexed = blocks.fromIndex(index, {section: 2.5, mat: 'cu', ins: 'pvc', cores: null}, 6);
 assert.ok(indexed.length > 0 && indexed.length <= 6);
 assert.ok(indexed.every(c => c.mat === 'cu' && c.ins === 'pvc' && c.sec > 0));
