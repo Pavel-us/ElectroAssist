@@ -21,7 +21,8 @@
     classification_only: {label: 'классификация', tone: 'warn', rank: 1},
     engineering_guideline: {label: 'инженерное правило', tone: 'warn', rank: 1},
     calculated: {label: 'расчёт по формуле', tone: 'ok', rank: 2},
-    requires_verification: {label: 'требует проверки', tone: 'warn', rank: 1}
+    requires_verification: {label: 'требует проверки', tone: 'warn', rank: 1},
+    transcribed: {label: 'перенесено из источника', tone: 'ok', rank: 3}
   };
 
   function num(value){ return typeof value === 'number' && isFinite(value) ? value : NaN; }
@@ -70,6 +71,8 @@
       byRange: byRange,
       entries: entries,
       mpcb: catalogs.mpcb || {},
+      contactors: catalogs.contactors || {},
+      coordination: catalogs.coordination_tables || {},
       summary: thermal.summary || {},
       mpcbSummary: (catalogs.mpcb || {}).summary || {}
     };
@@ -381,6 +384,42 @@
     return ensure().reference.motor_starter_guidelines || {};
   }
 
+  function contactors(){
+    return ensure().contactors || {};
+  }
+  function selectContactors(currentA, options){
+    const o = options || {};
+    if (!pos(currentA)) return {ok: false, error: 'Ток двигателя должен быть больше нуля', candidates: [], total: 0};
+    const section = contactors();
+    let list = (section.items || []).filter(function(item){
+      if (!(item.rated_current_ac3_a >= currentA)) return false;
+      if (o.series && item.series !== o.series) return false;
+      if (o.coilVoltage != null) {
+        const v = num(o.coilVoltage);
+        if (!(item.coil_voltages_v || []).some(function(x){ return num(x) === v; })) return false;
+      }
+      return true;
+    }).sort(function(a, b){
+      return a.rated_current_ac3_a - b.rated_current_ac3_a
+        || String(a.series).localeCompare(String(b.series), 'ru')
+        || String(a.model).localeCompare(String(b.model), 'ru');
+    });
+    const total = list.length;
+    const rawLimit = o.limit == null ? 5 : Number(o.limit);
+    const limit = rawLimit === 0 ? Infinity : Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 5);
+    const candidates = Number.isFinite(limit) ? list.slice(0, limit) : list;
+    return {ok: true, current: currentA, candidates: candidates, total: total};
+  }
+  function coordinationTables(filter){
+    const section = ensure().coordination || {};
+    const f = filter || {};
+    return (section.tables || []).filter(function(t){
+      if (f.id && t.id !== f.id) return false;
+      if (f.starterType && t.starter_type !== f.starterType) return false;
+      return true;
+    }).map(function(t){ return Object.assign({}, t, {sourceKeys: [t.source_key || '']}); });
+  }
+
   /* ------------------------------------------------------------ предохранители */
 
   function fuses(){
@@ -422,7 +461,7 @@
     relayEntries, relayRows, selectRelays, relayResultRows,
     mcb, mcbCurvesFor, rcd, rcdSelect, rcdResultRows, spd, spdTypeFor,
     mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
-    selectivity, coordinationGuidelines,
+    selectivity, coordinationGuidelines, contactors, selectContactors, coordinationTables,
     standards, search, fmt
   };
 });

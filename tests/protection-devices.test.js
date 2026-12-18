@@ -58,6 +58,18 @@ assert.equal(mpcb.families.length, 12);
 assert.equal(mpcb.summary.series_count, 15);
 assert.equal(mpcb.summary.statuses.verified, 206);
 assert.ok(mpcb.families.every(f => f.status === 'verified' && f.source_key), 'все семейства MPCB подтверждены');
+const contactors = data.catalogs.contactors;
+assert.equal(contactors.summary.models, 24, 'каталог контакторов IEK: 15 КМИ + 9 ПМ12');
+assert.equal(contactors.summary.kmi_models, 15);
+assert.equal(contactors.summary.pm12_models, 9);
+assert.ok(contactors.items.every(c => c.status === 'transcribed' && c.source_key === 'iek_commutation_catalog_7' && c.verification_date));
+assert.ok(contactors.items.some(c => c.model === 'КМИ 11810' && c.rated_current_ac3_a === 18 && c.rated_power_ac3_kw['400'] === 7.5));
+assert.ok(contactors.items.some(c => c.model === 'ПМ12-063150' && c.rated_current_ac3_a === 63));
+const coordination = data.catalogs.coordination_tables;
+assert.equal(coordination.tables.length, 2);
+assert.equal(coordination.summary.rows, 63);
+assert.ok(coordination.tables.every(t => t.status === 'transcribed' && t.rows.length >= 30));
+assert.ok(coordination.tables[1].rows.some(r => r.motor_kw === 7.5 && r.overload_relay === 'LRD21'));
 const pkzm0 = mpcb.ranges.find(r => r.model === 'PKZM0-10');
 assert.equal(pkzm0.setting_range_a, '6.3-10');
 assert.equal(pkzm0.icu_400v_ka, 150);
@@ -113,6 +125,15 @@ assert.ok(catalog.selectMpcb(40).candidates.some(c => c.model === 'AR-MPCB-B6C45
 assert.equal(catalog.selectMpcb(0).ok, false);
 const rows = catalog.mpcbResultRows(18, {icu: 6});
 assert.ok(rows.some(r => /MS116/.test(String(r[1]))));
+
+const pickedContactors = catalog.selectContactors(18, {limit: 0});
+assert.ok(pickedContactors.ok && pickedContactors.total >= 10);
+assert.ok(pickedContactors.candidates.every(c => c.rated_current_ac3_a >= 18));
+assert.equal(catalog.selectContactors(18).candidates.length, 5, 'по умолчанию сохраняется предел 5');
+const coilContactors = catalog.selectContactors(18, {coilVoltage: 230, limit: 0});
+assert.ok(coilContactors.candidates.length > 0 && coilContactors.candidates.every(c => c.coil_voltages_v.includes(230)));
+assert.equal(catalog.selectContactors(0).ok, false);
+assert.ok(catalog.coordinationTables({starterType: 'DOL'}).length === 2);
 
 const rcdB = catalog.rcdSelect({purpose: 'people', currentType: 'smooth'});
 assert.equal(rcdB.type, 'B');

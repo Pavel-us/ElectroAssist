@@ -1,6 +1,6 @@
 # База аппаратов защиты ElectroAssist
 
-Собственная структурированная база программы для подбора и справочной информации по аппаратам защиты. Исходник — `data/protection-devices/protection_devices_db.json` (schema `1.0.0`), клиентский модуль — `src/protection-devices-data.js` (`EAProtectionDevicesData`), API — `src/protection-devices.js` (`EAProtectionDevices`): выборки реле/MPCB/RCD/УЗИП/MCB, предохранителей, а также `selectivity()` и `coordinationGuidelines()` для справочных таблиц под расчётами.
+Собственная структурированная база программы для подбора и справочной информации по аппаратам защиты. Исходник — `data/protection-devices/protection_devices_db.json` (schema `1.0.0`), клиентский модуль — `src/protection-devices-data.js` (`EAProtectionDevicesData`), API — `src/protection-devices.js` (`EAProtectionDevices`): выборки реле/MPCB/RCD/УЗИП/MCB, предохранителей, контакторов, таблиц координации, а также `selectivity()` и `coordinationGuidelines()` для справочных таблиц под расчётами.
 
 Внешние ссылки в базу не входят: провенанс хранится в виде `source_key`, даты проверки и статуса записи.
 
@@ -10,6 +10,8 @@
 |---|---|
 | `catalogs.thermal_relays` | 32 диапазона тока, 271 запись, 244 уникальные модели: РТЛ/КЭАЗ, РТИ/ИЭК, РТТ, Schneider TeSys, CHINT NR2, ABB TF/TA. Статусы: 267 `verified`, 2 `partially_verified`, 2 `not_confirmed`. |
 | `catalogs.mpcb` | 206 позиционных строк, 15 серий, 12 семейств АЗД/MPCB; все строки и семейства подтверждены. Выведенные семейства сохранены в `removed_families` с причиной. |
+| `catalogs.contactors` | 24 базовые модели контакторов IEK: КМИ — 15 моделей (9…95 А), ПМ12 — 9 моделей (10…63 А); варианты катушек и артикулы, мощность AC-3, Inc. Статус `transcribed`, источник `iek_commutation_catalog_7`. |
+| `catalogs.coordination_tables` | 2 таблицы Type 2 координации Schneider Electric TeSys (DOL: встроенная защита автомата и отдельное тепловое реле; 400/415 В, 50/60 Гц, Iq=50 кА; 63 строки). Статус `transcribed`, источник `schneider_tesys_type2_ind2018t2cv1`. |
 | `reference.circuit_breakers` | Обобщённые ряды MCB/MCCB, кривые B/C/D/K/Z, Icn/Icu — справочный слой (`requires_verification`). |
 | `reference.residual_current` | Типы УЗО/дифавтоматов, уставки IΔn, правила выбора, подтверждение типов по каталогам. |
 | `reference.surge_protective` | Типы УЗИП, параметры Uc/Up/In/Imax/Iimp, справочные диапазоны и правила. |
@@ -20,7 +22,7 @@
 
 Коды ошибок аппаратов защиты (16 инженерных карточек из присланного примера) перенесены в диагностическую базу `data/diagnostics/diagnostics_db.json`, чтобы не дублировать раздел ошибок в двух файлах.
 
-Правило статусов: `verified` допустим только при наличии `source_key` и `verification_date`. Обобщённые типоряды — `reference_only` / `classification_only` / `engineering_guideline` / `requires_verification`; они не подтверждают пригодность конкретной модели.
+Правило статусов: `verified` допустим только при наличии `source_key` и `verification_date`; статус `transcribed` означает перенос из указанного источника без независимой повторной сверки. Обобщённые типоряды — `reference_only` / `classification_only` / `engineering_guideline` / `requires_verification`; они не подтверждают пригодность конкретной модели.
 
 ## Инструменты
 
@@ -28,7 +30,7 @@
 - `rcd_type_select` — тип УЗО по форме дифференциального тока и уставка по назначению.
 - `motor_mpcb_select` — дополнен выборкой из каталога MPCB (206 строк) поверх базовой проверки диапазона и Icu.
 
-Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата; каталожные модели контакторов в базе отсутствуют и подбираются по каталогу изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
+Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата, а также блок «Контакторы из каталога IEK» (КМИ, ПМ12); совместимость с конкретным реле и координацию проверяйте по таблицам изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
 
 ## Сборка и проверки
 
@@ -38,6 +40,17 @@ node tests/protection-devices.test.js
 ```
 
 Данные загружаются лениво: в `index.html` подключён только API `protection-devices.js` с `defer`; `protection-devices-data.js` догружается при первом открытии инструмента, которому он нужен (`lazyData` в описании инструмента обрабатывается в `ui.js`).
+
+## Внешние источники
+
+В клиентскую базу и `src/` ссылки не входят; ниже — документы, по которым перенесены справочные данные (проверяйте действующие редакции):
+
+- Schneider Electric. TeSys is IE3/IE4 Ready — Type 2 coordination charts, IND2018T2CV1: <https://download.se.com/files?p_Doc_Ref=TeSys_Selection_Guide&p_enDocType=User+guide> (перенесены таблицы DOL Type 2).
+- IEK GROUP. Коммутационное оборудование и устройства управления, каталог 7: <https://www.iek.ru/upload/pictures/katalogi/ru_ru/7_catalog_commutation_sm.pdf> (перенесены контакторы КМИ и ПМ12).
+- КЭАЗ. Пускорегулирующая аппаратура: <https://ru-keaz.com/puskoreguliruyuschaya-apparatura/> — страница просмотрена, структурированные таблицы для переноса не извлечены.
+- ABB. Motor protection: <https://new.abb.com/low-voltage/products/motor-protection> — на момент загрузки страница не ответила; данные не переносились.
+
+Присланные справочники проекта: `IP_Ex_ElectroAssist_Reference.docx` (IP/Ex), `Bare_Conductors_VL_AS_AZh_Steel_ElectroAssist.docx` (провода ВЛ), `Coax_Optical_Attenuation_Impedance_ElectroAssist.docx` (коаксиальные и оптические кабели) — перенесены в модули `src/ip-ex-reference.js`, `src/vl-conductors-reference.js`, `src/coax-optical-reference.js`.
 
 ## Ограничения
 

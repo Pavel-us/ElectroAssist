@@ -13428,6 +13428,1984 @@
      "verified": 206
     }
    }
+  },
+  "contactors": {
+   "data_status": "transcribed",
+   "sources": [
+    {
+     "key": "iek_commutation_catalog_7",
+     "title": "ИЭК. Коммутационное оборудование и устройства управления. Каталог 7",
+     "publisher": "IEK GROUP",
+     "edition": "каталог 7",
+     "year": 2025,
+     "accessed_at": "2026-12-18",
+     "status": "transcribed",
+     "notes": "Ассортимент и технические характеристики контакторов КМИ и ПМ12; внешние ссылки не входят в базу."
+    }
+   ],
+   "series": [
+    {
+     "id": "KMI",
+     "label": "КМИ — малогабаритные контакторы 9…95 А"
+    },
+    {
+     "id": "PM12",
+     "label": "ПМ12 — контакторы 10…63 А"
+    }
+   ],
+   "items": [
+    {
+     "model": "КМИ 10910",
+     "series": "КМИ",
+     "rated_current_ac3_a": 9.0,
+     "coil_voltages_v": [
+      24,
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "KKM11-009-024-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 36,
+       "article": "KKM11-009-036-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM11-009-110-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-009-230-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-009-400-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 2.2,
+      "400": 4,
+      "660": 5.5
+     },
+     "rated_current_ac1_a": 25,
+     "max_short_time_a": 162,
+     "conditional_short_circuit_current_a": 1000,
+     "gg_fuse_a": 10,
+     "rated_power_ac3_kw": {
+      "230": 2.2,
+      "400": 4,
+      "660": 5.5
+     }
+    },
+    {
+     "model": "КМИ 10911",
+     "series": "КМИ",
+     "rated_current_ac3_a": 9.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM11-009-110-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-009-230-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-009-400-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 2.2,
+      "400": 4,
+      "660": 5.5
+     },
+     "rated_current_ac1_a": 25,
+     "max_short_time_a": 162,
+     "conditional_short_circuit_current_a": 1000,
+     "gg_fuse_a": 10,
+     "rated_power_ac3_kw": {
+      "230": 2.2,
+      "400": 4,
+      "660": 5.5
+     }
+    },
+    {
+     "model": "КМИ 11210",
+     "series": "КМИ",
+     "rated_current_ac3_a": 12.0,
+     "coil_voltages_v": [
+      24,
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "KKM11-012-024-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 36,
+       "article": "KKM11-012-036-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM11-012-110-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-012-230-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-012-400-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 3,
+      "400": 5.5,
+      "660": 7.5
+     },
+     "rated_current_ac1_a": 25,
+     "max_short_time_a": 216,
+     "conditional_short_circuit_current_a": 1000,
+     "gg_fuse_a": 20,
+     "rated_power_ac3_kw": {
+      "230": 3,
+      "400": 5.5,
+      "660": 7.5
+     }
+    },
+    {
+     "model": "КМИ 11211",
+     "series": "КМИ",
+     "rated_current_ac3_a": 12.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM11-012-110-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-012-230-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-012-400-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 3,
+      "400": 5.5,
+      "660": 7.5
+     },
+     "rated_current_ac1_a": 25,
+     "max_short_time_a": 216,
+     "conditional_short_circuit_current_a": 1000,
+     "gg_fuse_a": 20,
+     "rated_power_ac3_kw": {
+      "230": 3,
+      "400": 5.5,
+      "660": 7.5
+     }
+    },
+    {
+     "model": "КМИ 11810",
+     "series": "КМИ",
+     "rated_current_ac3_a": 18.0,
+     "coil_voltages_v": [
+      24,
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "KKM11-018-024-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 36,
+       "article": "KKM11-018-036-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM11-018-110-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-018-230-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-018-400-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 4,
+      "400": 7.5,
+      "660": 10
+     },
+     "rated_current_ac1_a": 32,
+     "max_short_time_a": 324,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 25,
+     "rated_power_ac3_kw": {
+      "230": 4,
+      "400": 7.5,
+      "660": 10
+     }
+    },
+    {
+     "model": "КМИ 11811",
+     "series": "КМИ",
+     "rated_current_ac3_a": 18.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM11-018-110-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM11-018-230-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM11-018-400-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 4,
+      "400": 7.5,
+      "660": 10
+     },
+     "rated_current_ac1_a": 32,
+     "max_short_time_a": 324,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 25,
+     "rated_power_ac3_kw": {
+      "230": 4,
+      "400": 7.5,
+      "660": 10
+     }
+    },
+    {
+     "model": "КМИ 22510",
+     "series": "КМИ",
+     "rated_current_ac3_a": 25.0,
+     "coil_voltages_v": [
+      24,
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "KKM21-025-024-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 36,
+       "article": "KKM21-025-036-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM21-025-110-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM21-025-230-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM21-025-400-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 5.5,
+      "400": 11,
+      "660": 15
+     },
+     "rated_current_ac1_a": 40,
+     "max_short_time_a": 450,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 40,
+     "rated_power_ac3_kw": {
+      "230": 5.5,
+      "400": 11,
+      "660": 15
+     }
+    },
+    {
+     "model": "КМИ 22511",
+     "series": "КМИ",
+     "rated_current_ac3_a": 25.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM21-025-110-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM21-025-230-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM21-025-400-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 5.5,
+      "400": 11,
+      "660": 15
+     },
+     "rated_current_ac1_a": 40,
+     "max_short_time_a": 450,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 40,
+     "rated_power_ac3_kw": {
+      "230": 5.5,
+      "400": 11,
+      "660": 15
+     }
+    },
+    {
+     "model": "КМИ 23210",
+     "series": "КМИ",
+     "rated_current_ac3_a": 32.0,
+     "coil_voltages_v": [
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 36,
+       "article": "KKM21-032-036-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM21-032-110-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM21-032-230-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM21-032-400-10",
+       "contacts": "1з",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 7.5,
+      "400": 15,
+      "660": 18.5
+     },
+     "rated_current_ac1_a": 50,
+     "max_short_time_a": 576,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 50,
+     "rated_power_ac3_kw": {
+      "230": 7.5,
+      "400": 15,
+      "660": 18.5
+     }
+    },
+    {
+     "model": "КМИ 23211",
+     "series": "КМИ",
+     "rated_current_ac3_a": 32.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM21-032-110-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM21-032-230-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM21-032-400-01",
+       "contacts": "1р",
+       "pack_qty": 50
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 7.5,
+      "400": 15,
+      "660": 18.5
+     },
+     "rated_current_ac1_a": 50,
+     "max_short_time_a": 576,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 50,
+     "rated_power_ac3_kw": {
+      "230": 7.5,
+      "400": 15,
+      "660": 18.5
+     }
+    },
+    {
+     "model": "КМИ 34012",
+     "series": "КМИ",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      36,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 36,
+       "article": "KKM31-040-036-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 110,
+       "article": "KKM31-040-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM31-040-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM31-040-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 11,
+      "400": 18.5,
+      "660": 30
+     },
+     "rated_current_ac1_a": 60,
+     "max_short_time_a": 720,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 50,
+     "rated_power_ac3_kw": {
+      "230": 11,
+      "400": 18.5,
+      "660": 30
+     }
+    },
+    {
+     "model": "КМИ 35012",
+     "series": "КМИ",
+     "rated_current_ac3_a": 50.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM31-050-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM31-050-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM31-050-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 15,
+      "400": 22,
+      "660": 33
+     },
+     "rated_current_ac1_a": 80,
+     "max_short_time_a": 900,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 63,
+     "rated_power_ac3_kw": {
+      "230": 15,
+      "400": 22,
+      "660": 33
+     }
+    },
+    {
+     "model": "КМИ 46512",
+     "series": "КМИ",
+     "rated_current_ac3_a": 65.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM41-065-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM41-065-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM41-065-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 18.5,
+      "400": 30,
+      "660": 37
+     },
+     "rated_current_ac1_a": 80,
+     "max_short_time_a": 1170,
+     "conditional_short_circuit_current_a": 3000,
+     "gg_fuse_a": 80,
+     "rated_power_ac3_kw": {
+      "230": 18.5,
+      "400": 30,
+      "660": 37
+     }
+    },
+    {
+     "model": "КМИ 48012",
+     "series": "КМИ",
+     "rated_current_ac3_a": 80.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM41-080-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM41-080-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM41-080-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 22,
+      "400": 37,
+      "660": 45
+     },
+     "rated_current_ac1_a": 125,
+     "max_short_time_a": 1440,
+     "conditional_short_circuit_current_a": 5000,
+     "gg_fuse_a": 100,
+     "rated_power_ac3_kw": {
+      "230": 22,
+      "400": 37,
+      "660": 45
+     }
+    },
+    {
+     "model": "КМИ 49512",
+     "series": "КМИ",
+     "rated_current_ac3_a": 95.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKM41-095-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKM41-095-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKM41-095-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 16
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 8,
+     "coordination_type": 2,
+     "ambient_c": "-25…+50",
+     "standard": "ГОСТ Р 50030.4.1 / МЭК 60947-4-1",
+     "power_ac3_kw": {
+      "230": 25,
+      "400": 45,
+      "660": 45
+     },
+     "rated_current_ac1_a": 125,
+     "max_short_time_a": 1710,
+     "conditional_short_circuit_current_a": 5000,
+     "gg_fuse_a": 100,
+     "rated_power_ac3_kw": {
+      "230": 25,
+      "400": 45,
+      "660": 45
+     }
+    },
+    {
+     "model": "ПМ12-010100",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 10.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKP-010-110-10",
+       "contacts": "1з",
+       "pack_qty": 80
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKP-010-230-10",
+       "contacts": "1з",
+       "pack_qty": 80
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-010-400-10",
+       "contacts": "1з",
+       "pack_qty": 80
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 1000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-010101",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 10.0,
+     "coil_voltages_v": [
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 230,
+       "article": "KKP-010-230-01",
+       "contacts": "1р",
+       "pack_qty": 80
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-010-400-01",
+       "contacts": "1р",
+       "pack_qty": 80
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 1000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-025100",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 25.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKP-025-110-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKP-025-230-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-025-400-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 3000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-025101",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 25.0,
+     "coil_voltages_v": [
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 230,
+       "article": "KKP-025-230-01",
+       "contacts": "1р",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-025-400-01",
+       "contacts": "1р",
+       "pack_qty": 40
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 3000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-040150",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKP-040-110-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKP-040-230-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-040-400-10",
+       "contacts": "1з",
+       "pack_qty": 40
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 3000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-040151",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 230,
+       "article": "KKP-040-230-01",
+       "contacts": "1р",
+       "pack_qty": 40
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-040-400-01",
+       "contacts": "1р",
+       "pack_qty": 40
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 3000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12-063150",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 63.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKP-063-110-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKP-063-230-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-063-400-11",
+       "contacts": "1з+1р",
+       "pack_qty": 20
+      }
+     ],
+     "aux_contacts": [
+      "1з+1р"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 3000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12К-016150",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 16.0,
+     "coil_voltages_v": [
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "KKP-016-110-10",
+       "contacts": "1з",
+       "pack_qty": 60
+      },
+      {
+       "voltage_v": 230,
+       "article": "KKP-016-230-10",
+       "contacts": "1з",
+       "pack_qty": 60
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-016-400-10",
+       "contacts": "1з",
+       "pack_qty": 60
+      }
+     ],
+     "aux_contacts": [
+      "1з"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 1000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    },
+    {
+     "model": "ПМ12К-016151",
+     "series": "ПМ12",
+     "rated_current_ac3_a": 16.0,
+     "coil_voltages_v": [
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 230,
+       "article": "KKP-016-230-01",
+       "contacts": "1р",
+       "pack_qty": 60
+      },
+      {
+       "voltage_v": 400,
+       "article": "KKP-016-400-01",
+       "contacts": "1р",
+       "pack_qty": 60
+      }
+     ],
+     "aux_contacts": [
+      "1р"
+     ],
+     "rated_power_ac3_kw": null,
+     "status": "transcribed",
+     "source_key": "iek_commutation_catalog_7",
+     "verification_date": "2026-12-18",
+     "conditional_short_circuit_current_a": 1000,
+     "rated_voltage_ac_v": [
+      230,
+      400,
+      660
+     ],
+     "insulation_voltage_v": 660,
+     "impulse_voltage_kv": 6,
+     "ambient_c": "-25…+50"
+    }
+   ],
+   "summary": {
+    "models": 24,
+    "kmi_models": 15,
+    "pm12_models": 9,
+    "statuses": {
+     "transcribed": 24
+    }
+   }
+  },
+  "coordination_tables": {
+   "data_status": "transcribed",
+   "sources": [
+    {
+     "key": "schneider_tesys_type2_ind2018t2cv1",
+     "title": "Schneider Electric. TeSys is IE3/IE4 Ready — Type 2 coordination charts",
+     "publisher": "Schneider Electric",
+     "edition": "IND2018T2CV1",
+     "year": 2024,
+     "accessed_at": "2026-12-18",
+     "status": "transcribed",
+     "notes": "Таблицы Type 2 для прямого пуска (DOL) на 400/415 В, 50/60 Гц, Iq=50 кА; внешние ссылки не входят в базу."
+    }
+   ],
+   "tables": [
+    {
+     "id": "schneider_tesys_t2_dol_integral",
+     "title": "Прямой пуск (DOL): автомат со встроенной тепловой защитой",
+     "manufacturer": "Schneider Electric",
+     "series": "TeSys",
+     "voltage_v": "400/415",
+     "frequency_hz": "50/60",
+     "iq_ka": 50,
+     "starter_type": "DOL",
+     "overload_protection": "integrated_breaker",
+     "status": "transcribed",
+     "source_key": "schneider_tesys_type2_ind2018t2cv1",
+     "rows": [
+      {
+       "no": 1,
+       "motor_kw": 0.06,
+       "current_a": 0.2,
+       "circuit_breaker": "GV2P02 or GV2ME02",
+       "relay_setting_range_a": "0.16…0.25",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 2,
+       "motor_kw": 0.09,
+       "current_a": 0.3,
+       "circuit_breaker": "GV2P03 or GV2ME03",
+       "relay_setting_range_a": "0.25…0.4",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 3,
+       "motor_kw": 0.12,
+       "current_a": 0.44,
+       "circuit_breaker": "GV2P04 or GV2ME04",
+       "relay_setting_range_a": "0.4…0.63",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 4,
+       "motor_kw": 0.18,
+       "current_a": 0.6,
+       "circuit_breaker": "GV2P04 or GV2ME04",
+       "relay_setting_range_a": "0.4…0.63",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 5,
+       "motor_kw": 0.25,
+       "current_a": 0.85,
+       "circuit_breaker": "GV2P05 or GV2ME05",
+       "relay_setting_range_a": "0.63…1",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 6,
+       "motor_kw": 0.37,
+       "current_a": 1.0,
+       "circuit_breaker": "GV2P05 or GV2ME05",
+       "relay_setting_range_a": "0.63…1",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 7,
+       "motor_kw": 0.55,
+       "current_a": 1.5,
+       "circuit_breaker": "GV2P06 or GV2ME06",
+       "relay_setting_range_a": "1…1.6",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 8,
+       "motor_kw": 0.75,
+       "current_a": 1.9,
+       "circuit_breaker": "GV2P07 or GV2ME07",
+       "relay_setting_range_a": "1.6…2.5",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 9,
+       "motor_kw": 1.1,
+       "current_a": 2.7,
+       "circuit_breaker": "GV2P08 or GV2ME08",
+       "relay_setting_range_a": "2.5…4",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 10,
+       "motor_kw": 1.5,
+       "current_a": 3.6,
+       "circuit_breaker": "GV2P08 or GV2ME08",
+       "relay_setting_range_a": "2.5…4",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 11,
+       "motor_kw": 2.2,
+       "current_a": 4.9,
+       "circuit_breaker": "GV2P10 or GV2ME10",
+       "relay_setting_range_a": "4…6.3",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 12,
+       "motor_kw": 3.0,
+       "current_a": 6.5,
+       "circuit_breaker": "GV2P14 or GV2ME14",
+       "relay_setting_range_a": "6…10",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 13,
+       "motor_kw": 4.0,
+       "current_a": 8.5,
+       "circuit_breaker": "GV2P14 or GV2ME14",
+       "relay_setting_range_a": "6…10",
+       "contactor": "LC1D09"
+      },
+      {
+       "no": 14,
+       "motor_kw": 5.5,
+       "current_a": 11.5,
+       "circuit_breaker": "GV2P16",
+       "relay_setting_range_a": "9…14",
+       "contactor": "LC1D25"
+      },
+      {
+       "no": 15,
+       "motor_kw": 7.5,
+       "current_a": 15.5,
+       "circuit_breaker": "GV2P20",
+       "relay_setting_range_a": "13…18",
+       "contactor": "LC1D25"
+      },
+      {
+       "no": 16,
+       "motor_kw": 9.0,
+       "current_a": 18.1,
+       "circuit_breaker": "GV2P21",
+       "relay_setting_range_a": "17…23",
+       "contactor": "LC1D25"
+      },
+      {
+       "no": 17,
+       "motor_kw": 11.0,
+       "current_a": 22.0,
+       "circuit_breaker": "GV2P22",
+       "relay_setting_range_a": "20…25",
+       "contactor": "LC1D25"
+      },
+      {
+       "no": 18,
+       "motor_kw": 15.0,
+       "current_a": 29.0,
+       "circuit_breaker": "GV2P32",
+       "relay_setting_range_a": "25…40",
+       "contactor": "LC1D32"
+      },
+      {
+       "no": 19,
+       "motor_kw": 18.5,
+       "current_a": 35.0,
+       "circuit_breaker": "GV3P40",
+       "relay_setting_range_a": "30…40",
+       "contactor": "LC1D50A"
+      },
+      {
+       "no": 20,
+       "motor_kw": 22.0,
+       "current_a": 41.0,
+       "circuit_breaker": "GV3P50",
+       "relay_setting_range_a": "37…50",
+       "contactor": "LC1D50A"
+      },
+      {
+       "no": 21,
+       "motor_kw": 30.0,
+       "current_a": 55.0,
+       "circuit_breaker": "GV3P65",
+       "relay_setting_range_a": "48…65",
+       "contactor": "LC1D65A"
+      },
+      {
+       "no": 22,
+       "motor_kw": 37.0,
+       "current_a": 66.0,
+       "circuit_breaker": "GV4PE/PEM80*(2)",
+       "relay_setting_range_a": "62…73",
+       "contactor": "LC1D80"
+      },
+      {
+       "no": 23,
+       "motor_kw": 45.0,
+       "current_a": 80.0,
+       "circuit_breaker": "GV4PE/PEM115*(2)",
+       "relay_setting_range_a": "65…115",
+       "contactor": "LC1D115"
+      },
+      {
+       "no": 24,
+       "motor_kw": 55.0,
+       "current_a": 97.0,
+       "circuit_breaker": "GV4PE/PEM115*(2)",
+       "relay_setting_range_a": "65…115",
+       "contactor": "LC1D115"
+      },
+      {
+       "no": 25,
+       "motor_kw": 75.0,
+       "current_a": 132.0,
+       "circuit_breaker": "GV5P150*(2)",
+       "relay_setting_range_a": "70...150",
+       "contactor": "LC1D150"
+      },
+      {
+       "no": 26,
+       "motor_kw": 90.0,
+       "current_a": 160.0,
+       "circuit_breaker": "GV5P220*(2)",
+       "relay_setting_range_a": "100...220",
+       "contactor": "LC1G185"
+      },
+      {
+       "no": 27,
+       "motor_kw": 110.0,
+       "current_a": 195.0,
+       "circuit_breaker": "GV5P220*(2)",
+       "relay_setting_range_a": "100...220",
+       "contactor": "LC1G225"
+      },
+      {
+       "no": 28,
+       "motor_kw": 132.0,
+       "current_a": 230.0,
+       "circuit_breaker": "GV6P320*(2)",
+       "relay_setting_range_a": "160...320",
+       "contactor": "LC1G265"
+      },
+      {
+       "no": 29,
+       "motor_kw": 160.0,
+       "current_a": 280.0,
+       "circuit_breaker": "GV6P320*(2)",
+       "relay_setting_range_a": "160...320",
+       "contactor": "LC1G330"
+      },
+      {
+       "no": 30,
+       "motor_kw": 220.0,
+       "current_a": 385.0,
+       "circuit_breaker": "GV6P500*(2)",
+       "relay_setting_range_a": "250...500",
+       "contactor": "LC1G500"
+      },
+      {
+       "no": 31,
+       "motor_kw": 250.0,
+       "current_a": 450.0,
+       "circuit_breaker": "GV6P500*(2)",
+       "relay_setting_range_a": "250...500",
+       "contactor": "LC1G500"
+      }
+     ]
+    },
+    {
+     "id": "schneider_tesys_t2_dol_separate",
+     "title": "Прямой пуск (DOL): автомат + отдельное тепловое реле",
+     "manufacturer": "Schneider Electric",
+     "series": "TeSys",
+     "voltage_v": "400/415",
+     "frequency_hz": "50/60",
+     "iq_ka": 50,
+     "starter_type": "DOL",
+     "overload_protection": "separate_thermal_relay",
+     "status": "transcribed",
+     "source_key": "schneider_tesys_type2_ind2018t2cv1",
+     "rows": [
+      {
+       "no": 1,
+       "motor_kw": 0.06,
+       "current_a": 0.2,
+       "circuit_breaker": "GV2L03 or GV2LE03",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD02",
+       "relay_range_a": "0.16…0.25"
+      },
+      {
+       "no": 2,
+       "motor_kw": 0.09,
+       "current_a": 0.3,
+       "circuit_breaker": "GV2L03 or GV2LE03",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD03",
+       "relay_range_a": "0.25…0.40"
+      },
+      {
+       "no": 3,
+       "motor_kw": 0.12,
+       "current_a": 0.44,
+       "circuit_breaker": "GV2L04 or GV2LE04",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD04",
+       "relay_range_a": "0.4…0.63"
+      },
+      {
+       "no": 4,
+       "motor_kw": 0.18,
+       "current_a": 0.6,
+       "circuit_breaker": "GV2L04 or GV2LE04",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD04",
+       "relay_range_a": "0.4…0.63"
+      },
+      {
+       "no": 5,
+       "motor_kw": 0.25,
+       "current_a": 0.85,
+       "circuit_breaker": "GV2L05 or GV2LE05",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD05",
+       "relay_range_a": "0.63…1"
+      },
+      {
+       "no": 6,
+       "motor_kw": 0.37,
+       "current_a": 1.0,
+       "circuit_breaker": "GV2L05 or GV2P06",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD05",
+       "relay_range_a": "0.63…1"
+      },
+      {
+       "no": 7,
+       "motor_kw": 0.55,
+       "current_a": 1.5,
+       "circuit_breaker": "GV2L06 or GV2LE06",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD06",
+       "relay_range_a": "1…1.7"
+      },
+      {
+       "no": 8,
+       "motor_kw": 0.75,
+       "current_a": 1.9,
+       "circuit_breaker": "GV2L07 or GV2LE07",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD07",
+       "relay_range_a": "1.6…2.5"
+      },
+      {
+       "no": 9,
+       "motor_kw": 1.1,
+       "current_a": 2.7,
+       "circuit_breaker": "GV2L08 or GV2LE08",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD08",
+       "relay_range_a": "2.5…4"
+      },
+      {
+       "no": 10,
+       "motor_kw": 1.5,
+       "current_a": 3.6,
+       "circuit_breaker": "GV2L08 or GV2LE08",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD08",
+       "relay_range_a": "2.5…4"
+      },
+      {
+       "no": 11,
+       "motor_kw": 2.2,
+       "current_a": 4.9,
+       "circuit_breaker": "GV2L10 or GV2LE10",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD10",
+       "relay_range_a": "4…6"
+      },
+      {
+       "no": 12,
+       "motor_kw": 3.0,
+       "current_a": 6.5,
+       "circuit_breaker": "GV2L14 or GV2LE14",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD12",
+       "relay_range_a": "5.5…8"
+      },
+      {
+       "no": 13,
+       "motor_kw": 4.0,
+       "current_a": 8.5,
+       "circuit_breaker": "GV2L14 or GV2LE14",
+       "contactor": "LC1D09",
+       "overload_relay": "LRD14",
+       "relay_range_a": "7…10"
+      },
+      {
+       "no": 14,
+       "motor_kw": 5.5,
+       "current_a": 11.5,
+       "circuit_breaker": "GV2L16",
+       "contactor": "LC1D25",
+       "overload_relay": "LRD16",
+       "relay_range_a": "9…13"
+      },
+      {
+       "no": 15,
+       "motor_kw": 7.5,
+       "current_a": 15.5,
+       "circuit_breaker": "GV2L20",
+       "contactor": "LC1D25",
+       "overload_relay": "LRD21",
+       "relay_range_a": "12…18"
+      },
+      {
+       "no": 16,
+       "motor_kw": 9.0,
+       "current_a": 18.1,
+       "circuit_breaker": "GV2L22",
+       "contactor": "LC1D25",
+       "overload_relay": "LRD22",
+       "relay_range_a": "16…24"
+      },
+      {
+       "no": 17,
+       "motor_kw": 11.0,
+       "current_a": 22.0,
+       "circuit_breaker": "GV2L22",
+       "contactor": "LC1D25",
+       "overload_relay": "LRD22",
+       "relay_range_a": "16…24"
+      },
+      {
+       "no": 18,
+       "motor_kw": 15.0,
+       "current_a": 29.0,
+       "circuit_breaker": "GV3L32",
+       "contactor": "LC1D40A",
+       "overload_relay": "LRD332",
+       "relay_range_a": "23…32"
+      },
+      {
+       "no": 19,
+       "motor_kw": 18.5,
+       "current_a": 35.0,
+       "circuit_breaker": "GV3L40",
+       "contactor": "LC1D50A",
+       "overload_relay": "LRD340",
+       "relay_range_a": "30…40"
+      },
+      {
+       "no": 20,
+       "motor_kw": 22.0,
+       "current_a": 41.0,
+       "circuit_breaker": "GV3L50",
+       "contactor": "LC1D50A",
+       "overload_relay": "LRD350",
+       "relay_range_a": "37…50"
+      },
+      {
+       "no": 21,
+       "motor_kw": 30.0,
+       "current_a": 55.0,
+       "circuit_breaker": "GV3L65",
+       "contactor": "LC1D65A",
+       "overload_relay": "LRD365",
+       "relay_range_a": "48…65"
+      },
+      {
+       "no": 22,
+       "motor_kw": 37.0,
+       "current_a": 66.0,
+       "circuit_breaker": "GV4L/LE80*(1)",
+       "contactor": "LC1D80",
+       "overload_relay": "LRD3363",
+       "relay_range_a": "63…80"
+      },
+      {
+       "no": 23,
+       "motor_kw": 45.0,
+       "current_a": 80.0,
+       "circuit_breaker": "GV4L/LE115*(1)",
+       "contactor": "LC1D115",
+       "overload_relay": "LR9D5367",
+       "relay_range_a": "60…100"
+      },
+      {
+       "no": 24,
+       "motor_kw": 55.0,
+       "current_a": 97.0,
+       "circuit_breaker": "GV4L/LE115(1)",
+       "contactor": "LC1D115",
+       "overload_relay": "LR9D5369",
+       "relay_range_a": "90…150"
+      },
+      {
+       "no": 25,
+       "motor_kw": 75.0,
+       "current_a": 132.0,
+       "circuit_breaker": "NSX160*MA(1)",
+       "contactor": "LC1D150",
+       "overload_relay": "LR9D5369",
+       "relay_range_a": "90…150"
+      },
+      {
+       "no": 26,
+       "motor_kw": 90.0,
+       "current_a": 160.0,
+       "circuit_breaker": "NSX250*MA(1)",
+       "contactor": "LC1G185",
+       "overload_relay": "LR9G225",
+       "relay_range_a": "57…225"
+      },
+      {
+       "no": 27,
+       "motor_kw": 110.0,
+       "current_a": 195.0,
+       "circuit_breaker": "NSX250*MA(1)",
+       "contactor": "LC1G225",
+       "overload_relay": "LR9G225",
+       "relay_range_a": "57…225"
+      },
+      {
+       "no": 28,
+       "motor_kw": 132.0,
+       "current_a": 230.0,
+       "circuit_breaker": "NSX400* + Mic 1.3M(1)",
+       "contactor": "LC1G265",
+       "overload_relay": "LR9G500",
+       "relay_range_a": "125…500"
+      },
+      {
+       "no": 29,
+       "motor_kw": 160.0,
+       "current_a": 280.0,
+       "circuit_breaker": "NSX400* + Mic 1.3M(1)",
+       "contactor": "LC1G330",
+       "overload_relay": "LR9G500",
+       "relay_range_a": "125…500"
+      },
+      {
+       "no": 30,
+       "motor_kw": 200.0,
+       "current_a": 350.0,
+       "circuit_breaker": "NSX630* + Mic 1.3M(1)",
+       "contactor": "LC1G400",
+       "overload_relay": "LR9G500",
+       "relay_range_a": "125…500"
+      },
+      {
+       "no": 31,
+       "motor_kw": 220.0,
+       "current_a": 388.0,
+       "circuit_breaker": "NSX630* + Mic 1.3M(1)",
+       "contactor": "LC1G500",
+       "overload_relay": "LR9G500",
+       "relay_range_a": "125…500"
+      },
+      {
+       "no": 32,
+       "motor_kw": 250.0,
+       "current_a": 430.0,
+       "circuit_breaker": "NSX630* + Mic 1.3M(1)",
+       "contactor": "LC1G500",
+       "overload_relay": "LR9G500",
+       "relay_range_a": "125…500"
+      }
+     ]
+    }
+   ],
+   "summary": {
+    "tables": 2,
+    "rows": 63
+   }
   }
  }
 }

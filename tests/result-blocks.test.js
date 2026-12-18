@@ -192,7 +192,7 @@ const starterResult = blocks.relayCandidates(loadedProtection, starterCriteria);
 assert.ok(starterResult && starterResult.candidates.length > 0);
 assert.ok(starterResult.candidates.every(c => c.status === 'verified' && c.range[0] <= starterCriteria.setting && c.range[1] >= starterCriteria.setting));
 const starterBody = blocks.protectionBodyHtml(loadedProtection, starterCriteria);
-assert.ok(starterBody.includes('Каталожные модели контакторов в базе отсутствуют'), 'честно указано отсутствие каталога контакторов');
+assert.ok(starterBody.includes('Каталожные контакторы IEK'), 'пускатель ссылается на каталог контакторов IEK');
 assert.ok(starterBody.includes('Тепловое реле') && /TF42|РТТ|РТЛ|NR2|LRD/.test(starterBody));
 assert.ok(!/https?:\/\//.test(starterBody));
 const thermalBody = blocks.protectionBodyHtml(loadedProtection, thermalCriteria);
@@ -234,6 +234,17 @@ assert.equal(loadedProtection.fuses().dataStatus, 'reference_only');
 assert.ok(loadedProtection.fuses().classes.some(c => c.class === 'aM') && loadedProtection.fuses().rules.length >= 2);
 assert.ok(loadedProtection.mcb().rules.length >= 3 && loadedProtection.mcb().dataStatus, 'правила и статус MCB доступны');
 assert.ok(loadedProtection.rcd().types.length >= 4 && loadedProtection.spd().types.length >= 3);
+/* Каталог контакторов IEK и таблицы Type 2 Schneider TeSys. */
+assert.equal(loadedProtection.contactors().summary.models, 24, 'каталог контакторов IEK: 24 модели');
+const pickedContactors = loadedProtection.selectContactors(18, {limit: 0});
+assert.ok(pickedContactors.total >= 10 && pickedContactors.candidates.every(c => c.rated_current_ac3_a >= 18));
+assert.ok(pickedContactors.candidates.some(c => c.model === 'КМИ 11810' && c.coil_voltages_v.includes(230)));
+assert.equal(loadedProtection.selectContactors(18).candidates.length, 5, 'по умолчанию API контакторов сохраняет предел 5');
+const coordTables = loadedProtection.coordinationTables();
+assert.equal(coordTables.length, 2);
+const coordRows = coordTables.flatMap(t => t.rows);
+assert.ok(coordRows.length >= 60);
+assert.ok(coordRows.some(r => r.motor_kw === 7.5 && r.contactor === 'LC1D25' && r.overload_relay === 'LRD21'));
 
 /* Интеграция с реальными результатами T.fn(): блок строится на штатных
  * значениях, а строки результата остаются прежними. */
@@ -279,6 +290,26 @@ assert.ok(blocksSource.includes("label: 'Серия'") && blocksSource.includes(
 for (const fn of ['appendCoordinationGuidelinesBlock','appendFuseReferenceBlock','appendMcbReferenceBlock','appendSelectivityReferenceBlock','appendSpdReferenceBlock','appendRcdReferenceBlock','appendCableThermalCatalogBlock','appendLoopReferenceBlock','appendAmpacityReferenceBlock','appendCablescCatalogBlock','appendNetworkScCatalogBlock','appendMaxLengthCatalogBlock','appendDistributedCatalogBlock','appendOpenCapacitanceBlock']) {
   assert.ok(blocksSource.includes('function ' + fn + '(') && blocksSource.includes(fn + '(wrap'), 'новый табличный блок подключён: ' + fn);
 }
+for (const fn of ['appendContactorCatalogBlock','appendCoordinationTableBlock','appendVlConductorsBlock','appendGlandIpExBlock','appendCoaxReferenceBlock','appendOpticalFiberBlock']) {
+  assert.ok(blocksSource.includes('function ' + fn + '(') && blocksSource.includes(fn + '(wrap'), 'новый справочный блок подключён: ' + fn);
+}
+/* Справочники IP/Ex, проводов ВЛ и коаксиальных/оптических кабелей. */
+require(path.join(src, 'ip-ex-reference.js'));
+require(path.join(src, 'vl-conductors-reference.js'));
+require(path.join(src, 'coax-optical-reference.js'));
+assert.equal(globalThis.EAIPExReference.parseIp(66).code, 'IP66');
+assert.match(globalThis.EAIPExReference.parseIp('IP66').second.condition, /струи/i);
+assert.equal(globalThis.EAIPExReference.minExIp(21), 'IP6X');
+assert.equal(globalThis.EAIPExReference.minExIp(22), 'IP5X');
+assert.ok(globalThis.EAIPExReference.compatibility.length >= 4 && globalThis.EAIPExReference.exProtection.length >= 10);
+assert.equal(globalThis.EAVlConductorsReference.items().length, 44, 'провода ВЛ: АС + АЖ/АН + ПС');
+assert.ok(globalThis.EAVlConductorsReference.filter({minSection: 35, brands: ['АС']}).some(x => x.model === 'АС 35/6,2'));
+assert.ok(globalThis.EAVlConductorsReference.filter({minSection: 35, brands: ['АС']}).every(x => x.section_mm2 >= 35));
+assert.ok(globalThis.EAVlConductorsReference.filter({minDiameter: 11.4}).some(x => x.model === 'АС 70/11'));
+assert.equal(globalThis.EACoaxOpticalReference.coax().length, 8);
+assert.equal(globalThis.EACoaxOpticalReference.singleMode().length, 6);
+assert.equal(globalThis.EACoaxOpticalReference.multiMode().length, 5);
+assert.equal(globalThis.EACoaxOpticalReference.attenuationAt(globalThis.EACoaxOpticalReference.coax()[0], 100), 28);
 const ampacityTool = core.T.find(t => t.id === 'cable_ampacity_correct');
 for (const key of ['insul', 'install', 'cores']) assert.ok(ampacityTool.f.some(f => f[0] === key), 'cable_ampacity_correct: поле ' + key);
 assert.ok(blocksSource.includes('Наименование') && blocksSource.includes('tableHtml('), 'таблицы выводят полное наименование без обрезки');

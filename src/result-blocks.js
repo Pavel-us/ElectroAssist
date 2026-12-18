@@ -1350,7 +1350,7 @@
     const relayText = `ток ${fmt(criteria.current, 2)} А, уставка ${fmt(criteria.setting, 2)} А`
       + (criteria.relayRange ? `, диапазон расчёта ${esc(criteria.relayRange)}` : '')
       + (criteria.tripClass ? `, класс ${esc(criteria.tripClass)}` : '');
-    return `<p class="rb-note"><b>Пускатель:</b> предварительный номинал контактора ${esc(contactorText)} по встроенному типовому ряду. Каталожные модели контакторов в базе отсутствуют — подбирайте конкретный контактор по каталогу изготовителя и проверяйте совместимость с тепловым реле. <b>Тепловое реле:</b> ${esc(relayText)}.</p>`;
+    return `<p class="rb-note"><b>Пускатель:</b> предварительный номинал контактора ${esc(contactorText)} по встроенному типовому ряду. Каталожные контакторы IEK (КМИ, ПМ12) приведены в отдельном блоке; совместимость с конкретным тепловым реле и координацию проверяйте по таблицам изготовителя. <b>Тепловое реле:</b> ${esc(relayText)}.</p>`;
   }
   function protectionDisclaimerHtml(){
     return '<p class="rb-note">Каталожные записи приведены со статусом подтверждения; перед применением сверяйте паспорт, схему включения и координацию с пускателем. Подбор не заменяет проверку изготовителя.</p>';
@@ -1450,7 +1450,8 @@
   const REF_STATUS = {
     verified: 'подтверждено', partially_verified: 'подтверждено частично', reference_only: 'справочно',
     classification_only: 'классификация', engineering_guideline: 'инженерное правило',
-    requires_verification: 'требует проверки', transcribed_reference: 'справочник (перенесено)'
+    requires_verification: 'требует проверки', transcribed_reference: 'справочник (перенесено)',
+    transcribed: 'перенесено из источника'
   };
   function statusText(value){
     const key = String(value || '');
@@ -2117,6 +2118,282 @@
     });
   }
 
+  function appendContactorCatalogBlock(host, t, v, rows){
+    if (!t || !['motor_starter_select', 'motor_reversing_starter', 'motor_coordination_check', 'contactor_test_iec_60947_4'].includes(t.id)) return;
+    let required = null;
+    if (t.id === 'motor_starter_select') required = rowNumber(rows, /^Предварительно выбранный номинал контактора/) || rowNumber(rows, /^Расчётный номинальный ток/) || num(v.I);
+    else if (t.id === 'motor_reversing_starter') required = rowNumber(rows, /^Номинал каждого контактора/) || num(v.I);
+    else if (t.id === 'motor_coordination_check') required = num(v.Icont) || num(v.Ib);
+    else if (t.id === 'contactor_test_iec_60947_4') required = num(v.Ie);
+    if (!(required > 0)) return;
+    const summary = `требуемый ток ≥ ${fmt(required, 1)} А · каталог IEK (КМИ / ПМ12)`;
+    const body = makeBlock(host, 'rb-contactors', 'Контакторы из каталога IEK', summary, 'Загрузка каталога аппаратов защиты…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>'; return; }
+      try {
+        if (typeof api.selectContactors !== 'function') { body.innerHTML = '<div class="rb-empty">В базе нет каталога контакторов.</div>'; return; }
+        const result = api.selectContactors(required, {limit: 0});
+        const items = result && result.ok ? result.candidates : [];
+        const note = `<p class="rb-note"><b>Контакторы из каталога IEK:</b> ${esc(summary)}. Показаны модели с номинальным рабочим током AC-3 не ниже требуемого; в таблице — мощность AC-3 при 400 В, варианты напряжения катушки и артикулы, вспомогательные контакты и условный ток КЗ. Данные перенесены из официального каталога ИЭК (кат. 7); совместимость с тепловым реле, механическую и электрическую износостойкость проверяйте по паспорту и таблицам изготовителя.</p>`;
+        paintListBlock(body, {
+          title: 'Контакторы из каталога IEK', summary,
+          subtitle: `${summary} · перенесено из каталога`,
+          note, dialogNote: note,
+          columns: [
+            {label: 'Наименование'}, {label: 'Серия'}, {label: 'I AC-3, А', num: true},
+            {label: 'P AC-3 400 В, кВт', num: true}, {label: 'Катушки и артикулы'},
+            {label: 'Контакты'}, {label: 'Inc, А', num: true}, {label: 'Статус'}
+          ],
+          rowHtml: x => {
+            const coilText = (x.coil_options || []).map(o => `${o.voltage_v == null ? '—' : fmt(o.voltage_v, 0) + ' В'}: ${o.article}`).join('; ');
+            const power400 = x.rated_power_ac3_kw && x.rated_power_ac3_kw['400'] != null ? x.rated_power_ac3_kw['400'] : null;
+            return `<tr><td><b>${esc(x.model)}</b></td><td>${esc(x.series)}</td>`
+              + `<td class="rb-num">${fmt(x.rated_current_ac3_a, 0)}</td>`
+              + `<td class="rb-num">${power400 == null ? '—' : fmt(power400, 2)}</td>`
+              + `<td>${esc(coilText || '—')}</td><td>${esc((x.aux_contacts || []).join(', ') || '—')}</td>`
+              + `<td class="rb-num">${x.conditional_short_circuit_current_a == null ? '—' : fmt(x.conditional_short_circuit_current_a, 0)}</td>`
+              + `<td>${esc(api.statusLabel ? api.statusLabel(x.status) : x.status)}</td></tr>`;
+          },
+          items, closeItems: items.filter(x => x.rated_current_ac3_a <= required * 1.5 + 1e-9),
+          facet: {label: 'Серия', valueOf: x => x.series || 'Не указано'},
+          searchText: x => [x.model, x.series, x.rated_current_ac3_a, x.coil_voltages_v && x.coil_voltages_v.join(' '),
+            (x.coil_options || []).map(o => o.article).join(' '), (x.aux_contacts || []).join(' ')].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по модели, серии, артикулу…',
+          emptyText: 'Контакторов с подходящим номиналом в каталоге не найдено.'
+        });
+      } catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить подбор контакторов: ${esc(error && error.message || error)}</div>`; }
+    });
+  }
+
+  function appendCoordinationTableBlock(host, t, v, rows){
+    if (!t || !['motor_coordination_check', 'motor_starter_select'].includes(t.id)) return;
+    let targetCurrent = null, targetPower = null;
+    if (t.id === 'motor_coordination_check') targetCurrent = num(v.Ib);
+    else {
+      targetPower = num(v.P);
+      if (!(targetPower > 0)) targetCurrent = num(v.I) || rowNumber(rows, /^Расчётный номинальный ток/);
+    }
+    if (!(targetPower > 0) && !(targetCurrent > 0)) return;
+    const summary = targetPower > 0 ? `P ≈ ${fmt(targetPower, 2)} кВт` : `I ≈ ${fmt(targetCurrent, 2)} А`;
+    const body = makeBlock(host, 'rb-coordination-table', 'Координация Type 2: таблицы Schneider TeSys', `${summary} · 400/415 В · Iq=50 кА`, 'Загрузка справочных данных…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>'; return; }
+      try {
+        if (typeof api.coordinationTables !== 'function') { body.innerHTML = '<div class="rb-empty">В базе нет таблиц координации.</div>'; return; }
+        const tables = api.coordinationTables();
+        const entries = [];
+        for (const table of tables) {
+          for (const r of table.rows || []) {
+            let metric;
+            if (targetPower > 0) metric = Math.abs(num(r.motor_kw) - targetPower) / Math.max(num(r.motor_kw), targetPower, 0.01);
+            else metric = Math.abs(num(r.current_a) - targetCurrent) / Math.max(num(r.current_a), targetCurrent, 0.01);
+            entries.push(Object.assign({tableId: table.id, tableTitle: table.title, overloadProtection: table.overload_protection, metric}, r));
+          }
+        }
+        entries.sort((a, b) => a.metric - b.metric || num(a.motor_kw) - num(b.motor_kw) || String(a.contactor).localeCompare(String(b.contactor), 'ru'));
+        const note = `<p class="rb-note"><b>Таблицы координации Type 2 (Schneider Electric, TeSys):</b> ${esc(summary)}. Источник — TeSys is IE3/IE4 Ready: Type 2 coordination charts, 400/415 В, 50/60 Гц, ожидаемый ток КЗ 50 кА; в таблицах — автомат/защита, контактор и тепловое реле. Таблица относится к указанным сериям, напряжению и условиям; для другого оборудования, напряжения или тока КЗ её нельзя переносить без проверки по документу изготовителя.</p>`;
+        paintListBlock(body, {
+          title: 'Координация Type 2: таблицы Schneider TeSys', summary,
+          subtitle: `${summary} · 400/415 В · Iq=50 кА · перенесено из руководства`,
+          note, dialogNote: note,
+          columns: [
+            {label: 'Схема пуска'}, {label: 'P, кВт', num: true}, {label: 'I, А', num: true},
+            {label: 'Аппарат защиты'}, {label: 'Контактор'}, {label: 'Тепловое реле'},
+            {label: 'Диапазон/уставка, А'}, {label: 'Тип перегрузки'}
+          ],
+          rowHtml: r => {
+            const relayName = r.overload_relay || (r.overloadProtection === 'integrated_breaker' ? 'встроенная защита автомата' : '—');
+            const range = r.relay_range_a || r.relay_setting_range_a || '—';
+            const overload = r.overloadProtection === 'integrated_breaker' ? 'встроенная в автомат' : 'отдельное тепловое реле';
+            return `<tr><td>${esc(r.tableTitle || '')}</td><td class="rb-num">${fmt(r.motor_kw, 2)}</td>`
+              + `<td class="rb-num">${fmt(r.current_a, 2)}</td><td>${esc(r.circuit_breaker || '—')}</td>`
+              + `<td><b>${esc(r.contactor || '—')}</b></td><td>${esc(relayName)}</td>`
+              + `<td>${esc(String(range))}</td><td>${esc(overload)}</td></tr>`;
+          },
+          items: entries, closeItems: entries.filter(x => x.metric <= 0.35),
+          facet: {label: 'Схема пуска', valueOf: r => r.tableTitle || '—'},
+          searchText: r => [r.tableTitle, r.motor_kw, r.current_a, r.circuit_breaker, r.contactor, r.overload_relay, r.relay_range_a, r.relay_setting_range_a].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по мощности, току, аппарату, контактору…',
+          emptyText: 'Таблиц координации в базе нет.'
+        });
+      } catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить таблицу координации: ${esc(error && error.message || error)}</div>`; }
+    });
+  }
+
+  function appendVlConductorsBlock(host, t, v, rows){
+    if (!t || !['vl_min_section_pue', 'vl_corona_diameter_pue'].includes(t.id)) return;
+    const ref = root.EAVlConductorsReference;
+    if (!ref) return;
+    const kind = String(v.kind || 'above');
+    if (/^vli-(main|branch)/.test(kind) || kind === 'vli-1kv-stress') return;
+    let items, title, summary, close;
+    if (t.id === 'vl_min_section_pue') {
+      const minSection = rowNumber(rows, /^Расчётное минимальное значение|^Наименьшее допустимое сечение/);
+      if (!(minSection > 0)) return;
+      const norm = String(v.normProfile || 'pue');
+      let brands = null;
+      if (norm !== 'iec') {
+        const wire = String(v.wire || '');
+        if (wire === 'AC') brands = ['АС']; else if (wire === 'AJ') brands = ['АЖ'];
+        else if (wire === 'steel') brands = ['ПС'];
+      } else {
+        const m = String(v.iecMaterial || '');
+        if (m === 'al-steel') brands = ['АС']; else if (m === 'al-alloy') brands = ['АЖ', 'АН']; else if (m === 'steel') brands = ['ПС'];
+      }
+      items = ref.filter({minSection, brands});
+      if (!items.length) items = ref.filter({minSection});
+      items.sort((a, b) => num(a.section_mm2) - num(b.section_mm2) || String(a.model).localeCompare(String(b.model), 'ru'));
+      close = items.filter(x => num(x.section_mm2) <= minSection * 1.5 + 1e-9);
+      title = 'Неизолированные провода ВЛ: минимальное сечение';
+      summary = `S ≥ ${fmt(minSection, 2)} мм² · ГОСТ 839-2019`;
+    } else {
+      const minDia = rowNumber(rows, /^Наименьший диаметр провода/);
+      if (!(minDia > 0)) return;
+      items = ref.filter({minDiameter: minDia});
+      items.sort((a, b) => num(a.diameter_mm) - num(b.diameter_mm) || String(a.model).localeCompare(String(b.model), 'ru'));
+      close = items.filter(x => num(x.diameter_mm) <= minDia * 1.35 + 1e-9);
+      title = 'Неизолированные провода ВЛ по условиям короны';
+      summary = `Ø ≥ ${fmt(minDia, 2)} мм · ГОСТ 839-2019`;
+    }
+    const body = makeBlock(host, 'rb-vl-bare', title, summary);
+    const note = `<p class="rb-note"><b>${esc(title)}:</b> ${esc(summary)}. Справочные параметры неизолированных проводов АС, АЖ, АН и ПС по ГОСТ 839-2019, ПУЭ и ТУ 14-4-661-91: конструкция, диаметр, R₀ при 20 °C, разрывное усилие, масса и допустимый длительный ток (ПУЭ — при воздухе +25 °C и проводе +70 °C). Для АЖ/АН допустимый ток принимается на 5–7 % ниже провода марки А аналогичного сечения. Применяемость марки и сечения проверяйте по условиям ВЛ и действующей редакции стандарта.</p>`;
+    paintListBlock(body, {
+      title, summary, subtitle: `${summary} · справочник проводов ВЛ`,
+      note, dialogNote: note,
+      columns: [
+        {label: 'Тип'}, {label: 'Марка'}, {label: 'Конструкция'}, {label: 'S, мм²', num: true},
+        {label: 'Ø, мм', num: true}, {label: 'R₀ (20 °C), Ом/км', num: true},
+        {label: 'Разрывное усилие, Н', num: true}, {label: 'Масса, кг/км', num: true},
+        {label: 'Iдоп улица, А', num: true}, {label: 'Iдоп помещение, А', num: true}, {label: 'Стандарт'}
+      ],
+      rowHtml: x => `<tr><td>${esc(x.brand || '—')}</td><td><b>${esc(x.model)}</b></td><td>${esc(x.construction || '—')}</td>`
+        + `<td class="rb-num">${x.section_mm2 == null ? '—' : fmt(x.section_mm2, 2)}</td>`
+        + `<td class="rb-num">${x.diameter_mm == null ? '—' : fmt(x.diameter_mm, 2)}</td>`
+        + `<td class="rb-num">${x.r20_ohm_km == null ? '—' : fmt(x.r20_ohm_km, 4)}</td>`
+        + `<td class="rb-num">${x.breaking_force_n == null ? '—' : fmt(x.breaking_force_n, 0)}</td>`
+        + `<td class="rb-num">${x.mass_kg_km == null ? '—' : fmt(x.mass_kg_km, 1)}</td>`
+        + `<td class="rb-num">${x.ampacity_outdoor_a == null ? '—' : fmt(x.ampacity_outdoor_a, 0)}</td>`
+        + `<td class="rb-num">${x.ampacity_indoor_a == null ? '—' : fmt(x.ampacity_indoor_a, 0)}</td>`
+        + `<td>${esc(x.standard || '')}</td></tr>`,
+      items, closeItems: close,
+      facet: {label: 'Тип провода', valueOf: x => x.brand || x.kind || 'Не указано'},
+      searchText: x => [x.brand, x.model, x.construction, x.standard].join(' '),
+      chunk: 50, searchPlaceholder: 'Поиск по марке, типу, конструкции…',
+      emptyText: 'Подходящих неизолированных проводов в справочнике нет.'
+    });
+  }
+
+  function appendGlandIpExBlock(host, t, v){
+    if (!t || t.id !== 'cable_gland_select') return;
+    const ref = root.EAIPExReference;
+    if (!ref) return;
+    const req = ref.parseIp(v.ip), rated = ref.parseIp(v.ipRated);
+    const summary = `${req ? req.code : 'IP —'} / ввод ${rated ? rated.code : 'IP —'}${v.ex ? ' · Ex требуется' : ''}`;
+    const body = makeBlock(host, 'rb-ip-ex', 'IP/Ex: расшифровка и совместимость', summary);
+    const items = [];
+    const ipText = parsed => !parsed ? 'код не распознан'
+      : `первая цифра ${parsed.firstCode}: ${parsed.first ? parsed.first.solids : 'не нормируется'}; вторая цифра ${parsed.secondCode}: ${parsed.second ? parsed.second.condition : 'не нормируется'}${parsed.letters.length ? '; буквы ' + parsed.letters.join('') : ''}`;
+    items.push({section: 'Ваш IP', key: 'Требуемый IP', value: req ? ipText(req) : String(v.ip == null ? '—' : v.ip), status: 'reference_only'});
+    items.push({section: 'Ваш IP', key: 'IP ввода', value: rated ? ipText(rated) : String(v.ipRated == null ? '—' : v.ipRated), status: 'reference_only'});
+    items.push({section: 'Совместимость IP и Ex', key: 'Ex требуется', value: v.ex ? 'да — необходим собственный сертификат Ex кабельного ввода и IP не ниже оболочки' : 'по вводу не требуется; проверяйте зону и оболочку по проекту', status: 'engineering_guideline'});
+    for (const rule of ref.compatibility) items.push({section: 'Совместимость IP и Ex', key: rule.id, value: rule.text, status: 'engineering_guideline'});
+    for (const x of ref.ipFirst) items.push({section: 'Первая цифра IP', key: 'Код ' + x.code, value: x.people, note: x.solids, status: 'reference_only'});
+    for (const x of ref.ipSecond) items.push({section: 'Вторая цифра IP', key: 'Код ' + x.code, value: x.condition, note: x.test, status: 'reference_only'});
+    for (const x of ref.exLevels) items.push({section: 'Уровни Ex', key: x.level, value: `EPL ${x.epl}; код РФ ${x.code_ru}`, note: `Среда: ${x.media}; зоны: ${x.zones}`, status: 'reference_only'});
+    for (const x of ref.exProtection) items.push({section: 'Виды взрывозащиты Ex', key: x.code, value: x.name, note: x.principle, status: 'reference_only'});
+    for (const x of ref.exTemp) items.push({section: 'Температурные классы Ex', key: x.class, value: x.max_temp, note: x.substances, status: 'reference_only'});
+    const close = items.filter(x => x.section === 'Ваш IP' || x.section === 'Совместимость IP и Ex');
+    const note = `<p class="rb-note"><b>IP и Ex:</b> ${esc(summary)}. Справочник по ГОСТ 14254-2015 (IEC 60529), ГОСТ 31610.0-2019 (IEC 60079-0) и ТР ТС 012/2011. Защита IP не заменяет взрывозащиту Ex; кабельный ввод должен иметь собственный сертификат Ex, соответствующий виду защиты оболочки, и IP не ниже IP оболочки. Для пылевых сред Ex t: зоны 20/21 и IIIC — не ниже IP6X, зона 22 (IIIA/IIIB) — не ниже IP5X; для Ex e — IP54/IP44 по условиям.</p>`;
+    paintListBlock(body, {
+      title: 'IP/Ex: расшифровка и совместимость', summary,
+      subtitle: `${summary} · справочные таблицы IP/Ex`,
+      note, dialogNote: note,
+      columns: [{label: 'Раздел'}, {label: 'Обозначение'}, {label: 'Описание'}, {label: 'Примечание'}, {label: 'Статус'}],
+      rowHtml: r => `<tr><td>${esc(r.section)}</td><td><b>${esc(r.key)}</b></td><td>${esc(r.value || '')}</td><td>${esc(r.note || '')}</td><td>${esc(statusText(r.status))}</td></tr>`,
+      items, closeItems: close,
+      facet: {label: 'Раздел', valueOf: r => r.section || 'Не указано'},
+      searchText: r => [r.section, r.key, r.value, r.note, statusText(r.status)].join(' '),
+      chunk: 50, searchPlaceholder: 'Поиск по коду IP, Ex, разделу…',
+      emptyText: 'Справочных данных IP/Ex нет.'
+    });
+  }
+
+  function appendCoaxReferenceBlock(host, t, v){
+    if (!t || t.id !== 'coax') return;
+    const ref = root.EACoaxOpticalReference;
+    if (!ref) return;
+    const f = Number.isFinite(num(v.f)) && num(v.f) > 0 ? num(v.f) : 100;
+    const k = num(v.k), att = num(v.att);
+    const items = ref.coax().map(row => {
+      const a = ref.attenuationAt(row, f);
+      const dv = Number.isFinite(k) && row.vf != null ? Math.abs(row.vf - k) / Math.max(k, 0.01) : 0;
+      const da = Number.isFinite(att) && a != null ? Math.abs(a - att) / Math.max(att, 0.1) : 0;
+      return {row, a, metric: dv + da};
+    }).sort((a, b) => a.metric - b.metric || num(a.row.z0_ohm) - num(b.row.z0_ohm));
+    const summary = `f = ${fmt(f, 0)} МГц · VF = ${fmt(v.k, 2)} · введено α = ${fmt(v.att, 1)} дБ/100 м`;
+    const body = makeBlock(host, 'rb-coax-ref', 'Коаксиальные кабели: Z₀, VF и затухание', summary);
+    const note = `<p class="rb-note"><b>Коаксиальные кабели:</b> ${esc(summary)}. Z₀, VF, погонная ёмкость и затухание на стандартных частотах — справочные данные по ГОСТ 11326 / MIL-C-17. Значение α при текущей частоте получено степенным пересчётом α(f) ≈ α(f₁)·(f/f₁)^0,55 и является оценкой; сверяйте с паспортом конкретного кабеля.</p>`;
+    paintListBlock(body, {
+      title: 'Коаксиальные кабели: Z₀, VF и затухание', summary,
+      subtitle: `${summary} · справочные данные`,
+      note, dialogNote: note,
+      columns: [
+        {label: 'Марка / аналог'}, {label: 'Z₀, Ом', num: true}, {label: 'VF', num: true},
+        {label: 'C, пФ/м', num: true}, {label: `α при ${fmt(f, 0)} МГц, дБ/100 м`, num: true},
+        {label: '100 МГц', num: true}, {label: '1000 МГц', num: true}, {label: 'Стандарт'}
+      ],
+      rowHtml: r => `<tr><td><b>${esc(r.row.model)}</b></td><td class="rb-num">${fmt(r.row.z0_ohm, 0)}</td>`
+        + `<td class="rb-num">${fmt(r.row.vf, 2)}</td><td class="rb-num">${fmt(r.row.c_pf_m, 1)}</td>`
+        + `<td class="rb-num">${r.a == null ? '—' : fmt(r.a, 1)}</td>`
+        + `<td class="rb-num">${r.row.attenuation_db_100m['100'] == null ? '—' : fmt(r.row.attenuation_db_100m['100'], 1)}</td>`
+        + `<td class="rb-num">${r.row.attenuation_db_100m['1000'] == null ? '—' : fmt(r.row.attenuation_db_100m['1000'], 1)}</td>`
+        + `<td>${esc(r.row.standard || '')}</td></tr>`,
+      items, closeItems: items.filter(x => x.metric <= 0.5),
+      facet: {label: 'Z₀, Ом', valueOf: x => x.row.z0_ohm == null ? '—' : String(x.row.z0_ohm)},
+      searchText: x => [x.row.model, x.row.z0_ohm, x.row.vf, x.row.standard].join(' '),
+      chunk: 50, searchPlaceholder: 'Поиск по марке, Z₀, VF…',
+      emptyText: 'Справочных данных по коаксиальным кабелям нет.'
+    });
+  }
+
+  function appendOpticalFiberBlock(host, t, v){
+    if (!t || !['opt_att', 'opt_loss_total', 'opt_length', 'opt_margin'].includes(t.id)) return;
+    const ref = root.EACoaxOpticalReference;
+    if (!ref) return;
+    const single = ref.singleMode().map(x => ({
+      kind: 'Одномодовое', cls: x.class, fiber: '9/125 мкм', alpha: `1310: ${x.alpha_1310_db_km == null ? '—' : fmt(x.alpha_1310_db_km, 2)}; 1383: ${x.alpha_1383_db_km == null ? '—' : fmt(x.alpha_1383_db_km, 2)}; 1550: ${x.alpha_1550_db_km == null ? '—' : fmt(x.alpha_1550_db_km, 2)} дБ/км`,
+      bend: x.min_bend_mm == null ? '—' : fmt(x.min_bend_mm, 1) + ' мм', purpose: x.purpose || '', standard: x.standard || ''
+    }));
+    const multi = ref.multiMode().map(x => ({
+      kind: 'Многомодовое', cls: x.class, fiber: x.core_cladding_um || '—',
+      alpha: `850: ${x.alpha_850_db_km == null ? '—' : fmt(x.alpha_850_db_km, 2)}; 1300: ${x.alpha_1300_db_km == null ? '—' : fmt(x.alpha_1300_db_km, 2)} дБ/км`,
+      bend: '—', purpose: [x.reach_10g_sr ? '10GBASE-SR: ' + x.reach_10g_sr : '', x.reach_100g_sr4 ? '100GBASE-SR4: ' + x.reach_100g_sr4 : ''].filter(Boolean).join('; '), standard: x.standard || ''
+    }));
+    const items = single.concat(multi);
+    const alphaInput = num(v.a) || num(v.α) || num(v.alpha);
+    const summary = alphaInput > 0 ? `введено α = ${fmt(alphaInput, 3)} дБ/км` : 'справочные классы волокон ITU-T / ISO';
+    const body = makeBlock(host, 'rb-optical-ref', 'Оптические волокна: затухание и изгиб', summary);
+    const note = `<p class="rb-note"><b>Оптические волокна:</b> ${esc(summary)}. Нормативные значения одномодовых (ITU-T G.652/G.655/G.657, OS1/OS2) и многомодовых (OM1–OM5, ITU-T G.651.1) волокон. Значения α — предельные по классу волокна, а не паспорт конкретного кабеля; для бюджета линии учитывайте сварки, разъёмы, запас и дисперсию.</p>`;
+    paintListBlock(body, {
+      title: 'Оптические волокна: затухание и изгиб', summary,
+      subtitle: `${summary} · справочные данные`,
+      note, dialogNote: note,
+      columns: [
+        {label: 'Тип'}, {label: 'Класс / стандарт'}, {label: 'Волокно'}, {label: 'Затухание, дБ/км'},
+        {label: 'Радиус изгиба'}, {label: 'Назначение / дальность'}, {label: 'Стандарт'}
+      ],
+      rowHtml: x => `<tr><td>${esc(x.kind)}</td><td><b>${esc(x.cls)}</b></td><td>${esc(x.fiber)}</td>`
+        + `<td>${esc(x.alpha)}</td><td>${esc(x.bend)}</td><td>${esc(x.purpose || '—')}</td><td>${esc(x.standard)}</td></tr>`,
+      items, closeItems: items.filter(x => x.kind === 'Одномодовое'),
+      facet: {label: 'Тип волокна', valueOf: x => x.kind},
+      searchText: x => [x.kind, x.cls, x.fiber, x.alpha, x.purpose, x.standard].join(' '),
+      chunk: 50, searchPlaceholder: 'Поиск по классу, типу волокна, стандарту…',
+      emptyText: 'Справочных данных по оптическим волокнам нет.'
+    });
+  }
+
   function appendProtectionBlock(host, t, v, rows){
     const criteria = protectionCriteria(t, v, rows);
     if (!criteria) return;
@@ -2188,6 +2465,12 @@
     try { appendVlSipBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendProtectionBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendMpcbBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendContactorCatalogBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendCoordinationTableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendVlConductorsBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendGlandIpExBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendCoaxReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendOpticalFiberBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendLoopReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendAmpacityReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendCablescCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
