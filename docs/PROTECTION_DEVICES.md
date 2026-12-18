@@ -45,7 +45,7 @@ node tests/protection-devices.test.js
 
 - `reference.circuit_breakers.mcb.manufacturer_series`: серии Schneider Acti9 iC60A/N/H/L/LMA и ABB S200/S200M/S200P (кривые, номиналы, Icn/Icu по источнику).
 - `reference.residual_current.application_examples`: примеры нагрузок для типов AC/A/F/B по Hager RCD Selection.
-- `reference.surge_protective.manufacturer_series`: 15 моделей ABB OVR Type 1 / Type 1+2 / Type 2 с Uc, Up, Iimp/Imax/In и артикулами.
+- `reference.surge_protective.manufacturer_series`: 27 моделей УЗИП: 15 моделей ABB OVR Type 1 / Type 1+2 / Type 2 и 12 моделей ABB Furse ESP 415T1/240T1 с Uc, Up, Iimp/Imax/In и артикулами.
 - `reference.fuses.nh_am_series`: 9 предохранителей Mersen NH aM 690 В (размеры 4 и 4a, 400…1000 А, 120 кА).
 Все новые записи имеют статус `transcribed`, `source_key` и дату; блоки `mcb`, `spd_select/check`, `motor_fuse_select`, `rcd_type_select` показывают их в окне «Показать ещё».
 
@@ -60,6 +60,7 @@ node tests/protection-devices.test.js
 - ABB. MCB technical details 9AKK107991A8329 (S200/S200M/S200P, selectivity/back-up): <https://library.e.abb.com/public/c874b174d67c4892b7d28f5b94aa48b9/B_ELSB_Cat_2022_01_MCBs.pdf>.
 - Schneider Electric. Acti9 iC60 catalogue 2011_12 (зеркало): <https://amazen.com.vn/images/img/files/mcb-schneider-acti9-iC60-catalogue.pdf>.
 - ABB. OVR surge protective devices 1TXH000083C0201: <https://library.e.abb.com/public/d614bdefa272767ac125784c005b65e8/1TXH000083C0201_ABB%20OVR%20%20RANGE%20SYSTEM%20proM_2011.pdf>.
+- ABB Furse. Surge Protection Devices product catalogue 11/01/24: <https://library.e.abb.com/public/365951879c6a4af8936f0a2c7e463325/ABB_Furse_Surge_Protection_Devices_Product_Catalogue_110124.pdf>.
 - Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: <https://us.mersen.com/sites/default/files/medias/PIM/files/DS-NH-fuse-links-aM-690VAC-top-indicator-live-gripping-lugs-size-4-4a-EN.pdf>.
 - Hager. RCD Selection: <https://assets.hager.com/step-content/P/HA_79103159/Document/std.lang.all/RCD%20Selection.pdf>.
 - КЭАЗ. Пускорегулирующая аппаратура: <https://ru-keaz.com/puskoreguliruyuschaya-apparatura/> — страница просмотрена, структурированные таблицы для переноса не извлечены.
