@@ -71,4 +71,120 @@ assert.equal(V.panelHtml(T.find(t => t.id === 'indmeas'), 'pue'), '', 'нет п
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
 assert.match(ui, /const selectedNormative=toolProfile\|\|\(window\.EANormative&&window\.EANormative\.state&&window\.EANormative\.state\.profile\)/);
 assert.match(ui, /selectedNormative==='pue'&&window\.EAPueReferenceView/);
+
+// --- Навигация читалки: возврат к пунктам расчёта, история и сохранение прокрутки ---
+const named = new Map();
+class El {
+  constructor(tag){ this.tagName = tag; this.id = ''; this._html = ''; this.children = []; this.listeners = {}; this.scrollTop = 0; this.disabled = false; this.hidden = false; this.value = ''; this.checked = false; this.title = ''; this._map = new Map(); this.scrolled = false;
+    const set = new Set();
+    this.classList = {add: c => set.add(c), remove: c => set.delete(c), contains: c => set.has(c)};
+  }
+  set innerHTML(v){
+    this._html = String(v);
+    if (this.tagName === 'dialog') {
+      this._map.clear();
+      for (const m of this._html.matchAll(/id="([^"]+)"/g)) { const c = new El('div'); c.id = m[1]; this._map.set(m[1], c); }
+    }
+    if (this.tagName === 'article') {
+      this._map.clear();
+      for (const m of this._html.matchAll(/id="([^"]+)"/g)) { const c = new El('p'); c.id = m[1]; this._map.set(m[1], c); }
+    }
+  }
+  get innerHTML(){ return this._html; }
+  appendChild(c){ this.children.push(c); if (c.id) named.set(c.id, c); return c; }
+  addEventListener(ev, fn){ (this.listeners[ev] || (this.listeners[ev] = [])).push(fn); }
+  querySelector(sel){
+    if (sel.startsWith('#')) {
+      const id = sel.slice(1);
+      if (this.tagName === 'article') {
+        if (!this._html.includes(`id="${id}"`)) return null;
+        if (!this._map.has(id)) this._map.set(id, new El('p'));
+        const el = this._map.get(id);
+        el.scrolled = false;
+        el.scrollIntoView = () => { el.scrolled = true; };
+        return el;
+      }
+      if (this.tagName === 'nav' && id === 'pueNavToc') { const b = new El('button'); b.id = id; return b; }
+      return this._map.get(id) || named.get(id) || null;
+    }
+    return null;
+  }
+  querySelectorAll(sel){ return sel === '.pue-highlight' ? [...this._map.values()].filter(el => el.classList.contains('pue-highlight')) : []; }
+  setAttribute(k, v){ this[k] = v; }
+  scrollTo(){ this.scrollTop = 0; }
+}
+global.document = {
+  head: new El('head'), body: new El('body'), documentElement: new El('html'),
+  getElementById(id){ return named.get(id) || null; },
+  createElement(tag){ return new El(tag); },
+  addEventListener(){},
+  querySelector(){ return null; }
+};
+R.open({tool: 'cable_sizing_full', toolTitle: 'Полный подбор кабеля'});
+const dlgEl = named.get('pueReaderDialog');
+const content = dlgEl.querySelector('#pueReaderContent');
+const crumbs = dlgEl.querySelector('#pueReaderCrumbs');
+const backBtn = dlgEl.querySelector('#pueReaderBack');
+const fwdBtn = dlgEl.querySelector('#pueReaderForward');
+const backTool = dlgEl.querySelector('#pueReaderBackTool');
+assert.match(content.innerHTML, /требования к расчёту/);
+assert.equal(R.canBack(), false);
+assert.equal(R.canForward(), false);
+assert.equal(backBtn.disabled, true);
+assert.equal(fwdBtn.disabled, true);
+assert.equal(backTool.hidden, true, 'в списке расчёта контекстная кнопка скрыта');
+assert.match(crumbs.innerHTML, /Требования к расчёту/);
+
+R.navigate({mode: 'chapter', chapter: '2.1', anchor: '2.1.1', scroll: 0});
+assert.match(content.innerHTML, /id="pue-2\.1\.1"/);
+assert.equal(R.canBack(), true);
+assert.equal(backBtn.disabled, false);
+assert.equal(backTool.hidden, false, 'из главы видна кнопка возврата к пунктам расчёта');
+assert.match(backTool.title, /Полный подбор кабеля/);
+assert.match(crumbs.innerHTML, /data-pue-crumb="0"/);
+assert.match(crumbs.innerHTML, /Гл\. 2\.1 · 2\.1\.1/);
+
+// Переход по якорю той же главы не создаёт лишнюю запись истории.
+R.navigate({mode: 'chapter', chapter: '2.1', anchor: '2.1.2', scroll: 0});
+assert.match(content.innerHTML, /id="pue-2\.1\.2"/, 'якорь внутри главы обновлён');
+R.back();
+assert.match(content.innerHTML, /требования к расчёту/, 'один шаг назад возвращает к списку расчёта');
+assert.equal(backTool.hidden, true);
+assert.equal(fwdBtn.disabled, false);
+R.forward();
+assert.match(content.innerHTML, /id="pue-2\.1\.2"/, 'вперёд возвращает в прочитанный пункт');
+
+// Прокрутка списка пунктов сохраняется при возврате из главы.
+R.back();
+content.scrollTop = 321;
+R.navigate({mode: 'chapter', chapter: '2.3', anchor: null, scroll: 0});
+assert.match(content.innerHTML, /id="pue-2\.3\.40"/);
+assert.equal(content.scrollTop, 0);
+assert.equal(R.back(), true);
+assert.match(content.innerHTML, /требования к расчёту/);
+assert.equal(content.scrollTop, 321, 'позиция прокрутки списка восстановлена');
+
+// Контекстная кнопка возвращает к списку расчёта сразу из поиска.
+R.open({tool: 'uzosel', toolTitle: 'Подбор УЗО'});
+R.navigate({mode: 'search', query: 'заземл', chapter: '', onlyBound: false, onlyTables: false, scroll: 0});
+assert.match(content.innerHTML, /Поиск по ПУЭ: «заземл»/);
+assert.equal(backTool.hidden, false);
+R.navigate({mode: 'search', query: 'заземление', chapter: '', onlyBound: false, onlyTables: false, scroll: 0});
+R.back();
+assert.match(content.innerHTML, /требования к расчёту/, 'уточнение запроса не копит историю поиска');
+R.forward();
+assert.match(content.innerHTML, /Поиск по ПУЭ: «заземление»/);
+assert.equal(R.backToTool(), true);
+assert.match(content.innerHTML, /требования к расчёту/);
+assert.equal(backTool.hidden, true);
+
+// Хлебные крошки и оглавление.
+R.open({});
+assert.match(content.innerHTML, /Правила устройства электроустановок/);
+R.navigate({mode: 'chapter', chapter: '1.3', anchor: null, scroll: 0});
+assert.match(content.innerHTML, /id="pue-t-1\.3\.6"/);
+R.back();
+assert.match(content.innerHTML, /Правила устройства электроустановок/, 'возврат к оглавлению');
+assert.equal(crumbs.innerHTML.includes('data-pue-crumb'), false);
+
 console.log(`ПУЭ: ${I.chapters.length} глав/приложений, ${I.stats.paragraphs} абзацев, ${I.stats.tables} таблиц, ${I.stats.images} изображений, ${Object.keys(I.links).length} инструментов с привязками — PASS`);

@@ -149,17 +149,28 @@ function highlightSnippet(text, query){
   return out.replace(re, '<mark>$1</mark>');
 }
 
-let dlg = null, state = null;
+let dlg = null, state = null, history = [], histIndex = -1;
 function ensureStyle(){
   if (typeof document === 'undefined' || document.getElementById('pueReaderStyle')) return;
   const st = document.createElement('style');
   st.id = 'pueReaderStyle';
   st.textContent = '.pue-reader-dialog{width:min(1280px,98vw);height:min(92vh,960px);max-width:98vw;max-height:94vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--bg);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;box-sizing:border-box}'
     + '.pue-reader-dialog::backdrop{background:#101827bb;backdrop-filter:blur(3px)}'
-    + '.pue-reader-shell{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;background:var(--bg)}'
-    + '.pue-reader-head{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+    + '.pue-reader-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:100%;min-height:0;background:var(--bg)}'
+    + '.pue-reader-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+    + '.pue-reader-navbtns{display:flex;gap:4px;flex:0 0 auto}'
+    + '.pue-navarrow{min-width:34px;min-height:34px;padding:4px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:15px;line-height:1;cursor:pointer}'
+    + '.pue-navarrow:disabled{opacity:.35;cursor:default}'
+    + '.pue-backtool{flex:0 0 auto;padding:7px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--ac);font:inherit;font-size:12px;font-weight:600;cursor:pointer}'
+    + '.pue-backtool:hover{background:color-mix(in srgb,var(--ac) 12%,var(--bg))}'
     + '.pue-reader-title{min-width:0;flex:1 1 auto}.pue-reader-title h2{margin:0;font-size:19px;line-height:1.25}.pue-reader-title p{margin:3px 0 0;font-size:12px;color:var(--mu)}'
     + '.pue-reader-close{flex:0 0 auto;min-width:38px;min-height:38px;padding:4px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:16px;cursor:pointer}'
+    + '.pue-reader-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 16px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--sf) 65%,var(--bg));font-size:12px}'
+    + '.pue-reader-crumbs:empty{display:none}'
+    + '.pue-crumb{border:0;background:transparent;color:var(--ac);padding:2px 3px;font:inherit;font-size:12px;cursor:pointer;border-radius:5px}'
+    + '.pue-crumb:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}'
+    + '.pue-crumb-active{color:var(--tx);font-weight:600;padding:2px 3px}'
+    + '.pue-crumb-sep{color:var(--mu)}'
     + '.pue-reader-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--bd);background:var(--sf)}'
     + '.pue-reader-tools input[type="search"]{flex:1 1 240px;min-width:0;padding:8px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}'
     + '.pue-reader-tools select,.pue-reader-tools button{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px}'
@@ -191,8 +202,16 @@ function ensureStyle(){
     + '.pue-result mark{background:color-mix(in srgb,var(--wn) 35%,transparent);color:var(--tx);border-radius:3px}'
     + '.pue-note{border-left:4px solid var(--ac);background:var(--sf);padding:9px 11px;margin:10px 0;font-size:12.5px;border-radius:7px}'
     + '.pue-reader-content .pue-tools-line{font-size:11.5px;color:var(--mu);margin:6px 0 0}'
-    + '@media(max-width:760px){.pue-reader-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(110px,24vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 28px}.pue-reader-head{padding:9px 11px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}}';
+    + '@media(max-width:760px){.pue-reader-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}.pue-reader-body{grid-template-columns:1fr;grid-template-rows:minmax(110px,24vh) minmax(0,1fr)}.pue-reader-nav{border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.pue-reader-nav .pue-nav-sec{width:100%;padding:5px 4px 1px}.pue-reader-nav button{width:auto;max-width:100%}.pue-toc-list{columns:1}.pue-reader-content{padding:14px 12px 28px}.pue-reader-head{padding:9px 11px;gap:6px}.pue-reader-title h2{font-size:16px}.pue-reader-title p{display:none}.pue-reader-tools{padding:7px 9px}.pue-backtool{padding:6px 8px;font-size:11px}.pue-navarrow{min-width:30px;min-height:30px}.pue-reader-crumbs{padding:6px 10px}}';
   document.head.appendChild(st);
+}
+function chapterOptionsHtml(){
+  const idx = index();
+  return '<option value="">Все главы</option>' + (idx ? idx.chapters.map(c => `<option value="${esc(c.id)}">${esc(c.id)} ${esc(c.title)}</option>`).join('') : '');
+}
+function fillChapterOptions(){
+  const select = dlg && dlg.querySelector('#pueReaderChapter');
+  if (select) select.innerHTML = chapterOptionsHtml();
 }
 function ensureDialog(){
   if (dlg || typeof document === 'undefined') return dlg;
@@ -201,10 +220,14 @@ function ensureDialog(){
   dlg.id = 'pueReaderDialog';
   dlg.className = 'pue-reader-dialog';
   dlg.innerHTML = '<div class="pue-reader-shell">'
-    + '<div class="pue-reader-head"><div class="pue-reader-title"><h2>ПУЭ — Правила устройства электроустановок</h2><p id="pueReaderSub"></p></div>'
+    + '<div class="pue-reader-head">'
+    + '<div class="pue-reader-navbtns"><button type="button" class="pue-navarrow" id="pueReaderBack" title="Назад (Alt+←)" aria-label="Назад" disabled>←</button><button type="button" class="pue-navarrow" id="pueReaderForward" title="Вперёд (Alt+→)" aria-label="Вперёд" disabled>→</button></div>'
+    + '<div class="pue-reader-title"><h2>ПУЭ — Правила устройства электроустановок</h2><p id="pueReaderSub"></p></div>'
+    + '<button type="button" class="pue-backtool" id="pueReaderBackTool" hidden>← К пунктам расчёта</button>'
     + '<button type="button" class="pue-reader-close" data-pue-close aria-label="Закрыть ПУЭ">✕</button></div>'
+    + '<div class="pue-reader-crumbs" id="pueReaderCrumbs" aria-label="Навигация по ПУЭ"></div>'
     + '<div class="pue-reader-tools"><input id="pueReaderSearch" type="search" placeholder="Поиск: 2.3.40 или слова, например «сечение заземл»" autocomplete="off" aria-label="Поиск по ПУЭ">'
-    + '<select id="pueReaderChapter" aria-label="Глава"><option value="">Все главы</option></select>'
+    + '<select id="pueReaderChapter" aria-label="Глава">' + chapterOptionsHtml() + '</select>'
     + '<label><input type="checkbox" id="pueReaderBound"> только связанные с расчётами</label>'
     + '<label><input type="checkbox" id="pueReaderTables"> только таблицы</label>'
     + '<button type="button" id="pueReaderHome">Оглавление</button></div>'
@@ -212,33 +235,66 @@ function ensureDialog(){
     + '</div>';
   document.body.appendChild(dlg);
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  const close = e => { const b = e.target.closest && e.target.closest('[data-pue-close]'); if (b) { e.preventDefault(); dlg.close(); } };
-  dlg.addEventListener('click', close);
+  dlg.addEventListener('click', e => {
+    const b = e.target && e.target.closest && e.target.closest('[data-pue-close]');
+    if (b) { e.preventDefault(); dlg.close(); }
+  });
   const search = dlg.querySelector('#pueReaderSearch');
+  const chapterSel = dlg.querySelector('#pueReaderChapter');
+  const onlyBound = dlg.querySelector('#pueReaderBound');
+  const onlyTables = dlg.querySelector('#pueReaderTables');
+  const backBtn = dlg.querySelector('#pueReaderBack');
+  const fwdBtn = dlg.querySelector('#pueReaderForward');
+  const backToolBtn = dlg.querySelector('#pueReaderBackTool');
+  if (backBtn) backBtn.addEventListener('click', () => back());
+  if (fwdBtn) fwdBtn.addEventListener('click', () => forward());
+  if (backToolBtn) backToolBtn.addEventListener('click', () => backToTool());
   let timer = null;
   const runSearch = () => {
     const q = search.value.trim();
-    if (!q) { if (state && state.chapter) openChapter(state.chapter, null, true); else showToc(); return; }
-    showSearch(q);
+    if (!q) {
+      if (state && state.mode === 'chapter') return;
+      if (state && state.mode === 'search' && histIndex > 0) { back(); return; }
+      go({mode: 'toc', scroll: 0}, {replace: true});
+      return;
+    }
+    go({mode: 'search', query: q, chapter: chapterSel ? chapterSel.value : '', onlyBound: !!(onlyBound && onlyBound.checked), onlyTables: !!(onlyTables && onlyTables.checked), scroll: 0});
+  };
+  const rerunSearch = () => {
+    const q = search.value.trim();
+    if (q) runSearch();
   };
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(runSearch, 180); });
   search.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); runSearch(); } });
-  dlg.querySelector('#pueReaderChapter').addEventListener('change', () => { if (search.value.trim()) showSearch(search.value.trim()); });
-  dlg.querySelector('#pueReaderBound').addEventListener('change', () => { if (search.value.trim()) showSearch(search.value.trim()); });
-  dlg.querySelector('#pueReaderTables').addEventListener('change', () => { if (search.value.trim()) showSearch(search.value.trim()); });
-  dlg.querySelector('#pueReaderHome').addEventListener('click', () => { search.value = ''; showToc(); });
+  if (chapterSel) chapterSel.addEventListener('change', rerunSearch);
+  if (onlyBound) onlyBound.addEventListener('change', rerunSearch);
+  if (onlyTables) onlyTables.addEventListener('change', rerunSearch);
+  dlg.querySelector('#pueReaderHome').addEventListener('click', () => { search.value = ''; go({mode: 'toc', scroll: 0}); });
   dlg.addEventListener('click', e => {
-    const btn = e.target.closest && e.target.closest('[data-pue-go]');
-    if (btn) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const crumb = t.closest('[data-pue-crumb]');
+    if (crumb) {
       e.preventDefault();
-      openChapter(btn.getAttribute('data-pue-go'), btn.getAttribute('data-pue-anchor') || null);
+      jumpTo(Number(crumb.getAttribute('data-pue-crumb')));
       return;
     }
-    const anchor = e.target.closest && e.target.closest('[data-pue-anchor]');
+    const btn = t.closest('[data-pue-go]');
+    if (btn) {
+      e.preventDefault();
+      go({mode: 'chapter', chapter: btn.getAttribute('data-pue-go'), anchor: btn.getAttribute('data-pue-anchor') || null, scroll: 0});
+      return;
+    }
+    const anchor = t.closest('[data-pue-anchor]');
     if (anchor) {
       e.preventDefault();
-      openChapter(anchor.getAttribute('data-pue-chapter'), anchor.getAttribute('data-pue-anchor'));
+      go({mode: 'chapter', chapter: anchor.getAttribute('data-pue-chapter'), anchor: anchor.getAttribute('data-pue-anchor') || null, scroll: 0});
     }
+  });
+  dlg.addEventListener('keydown', e => {
+    if (!e.altKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); forward(); }
   });
   return dlg;
 }
@@ -258,22 +314,173 @@ function renderNav(active){
   }
   nav.innerHTML = '<button type="button" id="pueNavToc">⌂ Оглавление ПУЭ</button>' + groups.join('');
   const tocBtn = nav.querySelector('#pueNavToc');
-  if (tocBtn) tocBtn.addEventListener('click', () => { const s = dlg.querySelector('#pueReaderSearch'); if (s) s.value = ''; showToc(); });
+  if (tocBtn) tocBtn.addEventListener('click', () => { const s = dlg.querySelector('#pueReaderSearch'); if (s) s.value = ''; go({mode: 'toc', scroll: 0}); });
 }
-function showToc(){
+function entryLabel(e){
+  if (!e) return '';
+  if (e.mode === 'toc') return 'Оглавление';
+  if (e.mode === 'tool') return 'Требования к расчёту';
+  if (e.mode === 'search') {
+    const q = String(e.query || '');
+    return 'Поиск: «' + (q.length > 22 ? q.slice(0, 22) + '…' : q) + '»';
+  }
+  if (e.mode === 'chapter') return 'Гл. ' + e.chapter + (e.anchor ? ' · ' + e.anchor : '');
+  return '';
+}
+function snapshotScroll(){
+  const cur = history[histIndex];
+  if (!cur || !dlg) return;
+  const content = dlg.querySelector('#pueReaderContent');
+  if (content) cur.scroll = content.scrollTop || 0;
+}
+function lastToolIndex(){
+  for (let i = histIndex; i >= 0; i--) if (history[i] && history[i].mode === 'tool') return i;
+  return -1;
+}
+function updateControls(){
+  if (!dlg) return;
+  const cur = history[histIndex];
+  const backBtn = dlg.querySelector('#pueReaderBack');
+  const fwdBtn = dlg.querySelector('#pueReaderForward');
+  const backToolBtn = dlg.querySelector('#pueReaderBackTool');
+  const crumbs = dlg.querySelector('#pueReaderCrumbs');
+  if (backBtn) backBtn.disabled = histIndex <= 0;
+  if (fwdBtn) fwdBtn.disabled = histIndex >= history.length - 1;
+  const ti = lastToolIndex();
+  const showBackTool = !!cur && cur.mode !== 'tool' && ti >= 0;
+  if (backToolBtn) {
+    backToolBtn.hidden = !showBackTool;
+    backToolBtn.disabled = !showBackTool;
+    if (showBackTool) {
+      const t = history[ti];
+      backToolBtn.title = 'Назад к пунктам расчёта' + (t && t.title ? ' «' + t.title + '»' : '');
+    }
+  }
+  if (!crumbs) return;
+  if (!cur) { crumbs.innerHTML = ''; return; }
+  let path = history.slice(0, histIndex + 1).map((e, i) => ({e, i}));
+  const lt = path.map(x => x.e.mode === 'tool' ? x.i : -1).filter(i => i >= 0).pop();
+  if (lt !== undefined && lt > 0) path = path.filter(x => x.i >= lt);
+  let shown = path;
+  if (path.length > 5) shown = [path[0], null].concat(path.slice(-4));
+  const parts = [];
+  for (const x of shown) {
+    if (x === null) { parts.push('<span class="pue-crumb-sep">…</span>'); continue; }
+    const label = entryLabel(x.e);
+    if (x.i === histIndex) parts.push(`<span class="pue-crumb pue-crumb-active" aria-current="page">${esc(label)}</span>`);
+    else parts.push(`<button type="button" class="pue-crumb" data-pue-crumb="${x.i}" title="${esc(label)}">${esc(label)}</button>`);
+    parts.push('<span class="pue-crumb-sep">→</span>');
+  }
+  if (parts.length && parts[parts.length - 1] === '<span class="pue-crumb-sep">→</span>') parts.pop();
+  crumbs.innerHTML = parts.join('');
+}
+function scrollToAnchor(anchor){
+  const content = dlg && dlg.querySelector('#pueReaderContent');
+  if (!content) return;
+  if (!anchor) {
+    content.scrollTop = 0;
+    if (typeof content.scrollTo === 'function') { try { content.scrollTo({top: 0}); } catch (e) {} }
+    return;
+  }
+  if (typeof content.querySelectorAll === 'function') {
+    content.querySelectorAll('.pue-highlight').forEach(el => { if (el && el.classList) el.classList.remove('pue-highlight'); });
+  }
+  const safe = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(String(anchor)) : String(anchor);
+  const el = content.querySelector('#pue-' + safe) || content.querySelector('#pue-t-' + safe);
+  if (el) {
+    if (el.classList) el.classList.add('pue-highlight');
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({block: 'start'});
+  }
+}
+function sameView(a, b){
+  if (!a || !b || a.mode !== b.mode) return false;
+  if (a.mode === 'toc') return true;
+  if (a.mode === 'tool') return a.tool === b.tool;
+  if (a.mode === 'chapter') return a.chapter === b.chapter && (a.anchor || null) === (b.anchor || null);
+  if (a.mode === 'search') return a.query === b.query && (a.chapter || '') === (b.chapter || '') && !!a.onlyBound === !!b.onlyBound && !!a.onlyTables === !!b.onlyTables;
+  return false;
+}
+function renderCurrent(){
+  const entry = history[histIndex];
+  if (!entry) return;
+  updateControls();
+  if (entry.mode === 'toc') renderToc(entry);
+  else if (entry.mode === 'tool') renderTool(entry);
+  else if (entry.mode === 'search') renderSearch(entry);
+  else if (entry.mode === 'chapter') renderChapter(entry);
+}
+function go(view, opts){
+  if (!dlg || !view) return;
+  const o = opts || {};
+  const cur = history[histIndex];
+  if (!o.replace && cur && cur.mode === 'chapter' && view.mode === 'chapter' && cur.chapter === view.chapter) {
+    // Переход по якорю внутри той же главы не плодит историю: просто прокручиваем.
+    cur.anchor = view.anchor || null;
+    cur.scroll = 0;
+    updateControls();
+    scrollToAnchor(cur.anchor);
+    return;
+  }
+  snapshotScroll();
+  if (o.replace && cur) {
+    history[histIndex] = view;
+  } else if (cur && cur.mode === 'search' && view.mode === 'search') {
+    // Уточнение поискового запроса заменяет текущий результат, а не копит историю.
+    history[histIndex] = view;
+  } else if (cur && sameView(cur, view)) {
+    history[histIndex] = view;
+  } else {
+    history.splice(histIndex + 1);
+    history.push(view);
+    histIndex = history.length - 1;
+  }
+  renderCurrent();
+}
+function back(){
+  if (histIndex <= 0) return false;
+  snapshotScroll();
+  histIndex--;
+  renderCurrent();
+  return true;
+}
+function forward(){
+  if (histIndex >= history.length - 1) return false;
+  snapshotScroll();
+  histIndex++;
+  renderCurrent();
+  return true;
+}
+function jumpTo(idx){
+  if (!Number.isInteger(idx) || idx < 0 || idx >= history.length || idx === histIndex) return false;
+  snapshotScroll();
+  histIndex = idx;
+  renderCurrent();
+  return true;
+}
+function backToTool(){
+  const ti = lastToolIndex();
+  if (ti < 0 || ti === histIndex) return false;
+  snapshotScroll();
+  histIndex = ti;
+  renderCurrent();
+  return true;
+}
+function renderToc(entry){
   if (!dlg) return;
   const idx = index();
   const content = dlg.querySelector('#pueReaderContent');
   const nav = dlg.querySelector('#pueReaderNav');
   if (!idx || !content) return;
+  state = entry;
   renderNav(null);
-  if (nav) nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  state = {mode: 'toc', chapter: null};
+  if (nav && nav.querySelectorAll) nav.querySelectorAll('button').forEach(b => { if (b.classList) b.classList.remove('active'); });
+  fillChapterOptions();
   const select = dlg.querySelector('#pueReaderChapter');
-  if (select) {
-    select.innerHTML = '<option value="">Все главы</option>' + idx.chapters.map(c => `<option value="${esc(c.id)}">${esc(c.id)} ${esc(c.title)}</option>`).join('');
-    select.value = '';
-  }
+  if (select) select.value = '';
+  const bound = dlg.querySelector('#pueReaderBound');
+  const tables = dlg.querySelector('#pueReaderTables');
+  if (bound) bound.checked = false;
+  if (tables) tables.checked = false;
   const meta = idx.meta || {};
   let html = `<h2>Правила устройства электроустановок (ПУЭ)</h2><p class="pue-reader-meta">${esc(meta.edition || '')} · ${esc(meta.sourceName || '')}</p><div class="pue-note">${esc(meta.statusNote || '')}</div>`;
   const sections = [['1','Раздел 1. Общие правила'],['2','Раздел 2. Канализация электроэнергии'],['3','Раздел 3. Защита и автоматика'],['4','Раздел 4. Распределительные устройства и подстанции'],['5','Раздел 5. Электросиловые установки'],['6','Раздел 6. Электрическое освещение'],['7','Раздел 7. Электрооборудование специальных установок'],['app','Приложения']];
@@ -286,9 +493,9 @@ function showToc(){
   }
   html += `<p class="pue-reader-meta">Глав: ${idx.chapters.length} · пунктов: ${(idx.stats && idx.stats.paragraphs) || '—'} · таблиц: ${(idx.stats && idx.stats.tables) || '—'}. Текст перенесён из открытой сводной публикации действующих глав 6-го и 7-го изданий; проверяйте актуальность и смежные ГОСТ/СП.</p>`;
   content.innerHTML = html;
-  content.scrollTop = 0;
+  content.scrollTop = entry.scroll || 0;
 }
-function showSearch(q){
+function renderSearch(entry){
   if (!dlg) return;
   const content = dlg.querySelector('#pueReaderContent');
   const search = dlg.querySelector('#pueReaderSearch');
@@ -298,13 +505,18 @@ function showSearch(q){
   if (content) content.innerHTML = '<p class="pue-empty">Загрузка поискового индекса ПУЭ…</p>';
   ensureSearch(ok => {
     if (!ok) { if (content) content.innerHTML = '<p class="pue-empty">Поисковый индекс ПУЭ не загружен.</p>'; return; }
-    state = {mode: 'search', query: q};
+    state = entry;
     renderNav(null);
-    if (search && search.value !== q) search.value = q;
-    const opts = {chapter: chapterSel ? chapterSel.value : '', onlyBound: !!(onlyBound && onlyBound.checked), onlyTables: !!(onlyTables && onlyTables.checked)};
-    const found = searchSync(q, opts);
+    fillChapterOptions();
+    if (search && search.value !== entry.query) search.value = entry.query;
+    if (chapterSel) chapterSel.value = entry.chapter || '';
+    if (onlyBound) onlyBound.checked = !!entry.onlyBound;
+    if (onlyTables) onlyTables.checked = !!entry.onlyTables;
+    const opts = {chapter: entry.chapter || '', onlyBound: !!entry.onlyBound, onlyTables: !!entry.onlyTables};
+    const found = searchSync(entry.query, opts);
     const idx = index();
     if (!content) return;
+    const q = entry.query;
     let html = `<h2>Поиск по ПУЭ: «${esc(q)}»</h2><p class="pue-reader-meta">Найдено: ${found.length}${found.length > 200 ? ' (показаны первые 200)' : ''}</p>`;
     if (!found.length) html += '<div class="pue-note">Ничего не найдено. Проверьте запрос, выбранную главу и фильтры.</div>';
     for (const e of found.slice(0, 200)) {
@@ -316,11 +528,13 @@ function showSearch(q){
         + `<p>${highlightSnippet(e.t || '', q)}</p></div>`;
     }
     content.innerHTML = html;
-    content.scrollTop = 0;
+    content.scrollTop = entry.scroll || 0;
   });
 }
-function openChapter(cid, anchor, fromSearch){
+function renderChapter(entry){
   if (!dlg) return;
+  const cid = entry.chapter;
+  const anchor = entry.anchor || null;
   const sec = sectionOfChapter(cid);
   const content = dlg.querySelector('#pueReaderContent');
   if (!sec) { if (content) content.innerHTML = '<p class="pue-empty">Глава ПУЭ не найдена.</p>'; return; }
@@ -330,9 +544,10 @@ function openChapter(cid, anchor, fromSearch){
     const list = data()[sec] || [];
     const ch = list.find(c => c.id === cid);
     if (!ch) { if (content) content.innerHTML = '<p class="pue-empty">Глава ' + esc(cid) + ' не найдена в разделе.</p>'; return; }
-    state = {mode: 'chapter', chapter: cid, anchor: anchor || null};
+    state = entry;
     const meta = chapterMeta(cid) || {};
     renderNav(cid);
+    fillChapterOptions();
     const select = dlg.querySelector('#pueReaderChapter');
     if (select) select.value = cid;
     const blocks = ch.blocks || [];
@@ -361,24 +576,26 @@ function openChapter(cid, anchor, fromSearch){
     html += inner;
     content.innerHTML = html;
     content.scrollTop = 0;
-    // scroll to anchor
-    if (anchor) {
-      const el = content.querySelector('#pue-' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(anchor) : anchor))
-        || content.querySelector('#pue-t-' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(anchor) : anchor));
-      if (el) {
-        el.classList.add('pue-highlight');
-        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({block: 'start'});
-      }
-    }
+    if (anchor) scrollToAnchor(anchor);
+    else content.scrollTop = entry.scroll || 0;
   });
 }
-function showForTool(toolId, title){
+function renderTool(entry){
   if (!dlg) return;
+  const toolId = entry.tool;
+  const title = entry.title || '';
   const idx = index();
   const content = dlg.querySelector('#pueReaderContent');
   if (!idx || !content) return;
-  state = {mode: 'tool', tool: toolId};
+  state = entry;
   renderNav(null);
+  fillChapterOptions();
+  const select = dlg.querySelector('#pueReaderChapter');
+  if (select) select.value = '';
+  const bound = dlg.querySelector('#pueReaderBound');
+  const tables = dlg.querySelector('#pueReaderTables');
+  if (bound) bound.checked = false;
+  if (tables) tables.checked = false;
   const links = (idx.links && idx.links[toolId]) || [];
   const chapters = (idx.chapterLinks && idx.chapterLinks[toolId]) || [];
   let html = `<h2>ПУЭ: требования к расчёту${title ? ' «' + esc(title) + '»' : ''}</h2><p class="pue-reader-meta">Показаны пункты и таблицы ПУЭ, связанные с этим расчётом. Нажмите на строку, чтобы открыть полный текст в ПУЭ.</p>`;
@@ -404,7 +621,7 @@ function showForTool(toolId, title){
     }
   }
   content.innerHTML = html;
-  content.scrollTop = 0;
+  content.scrollTop = entry.scroll || 0;
   const search = dlg.querySelector('#pueReaderSearch');
   if (search) search.value = '';
 }
@@ -419,10 +636,18 @@ function open(opts){
   const search = dlg.querySelector('#pueReaderSearch');
   if (search) search.value = '';
   if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
-  if (o.tool) showForTool(o.tool, o.toolTitle || '');
-  else if (o.query) { if (search) search.value = o.query; showSearch(o.query); }
-  else if (o.chapter) openChapter(o.chapter, o.anchor || null);
-  else showToc();
+  history = [];
+  histIndex = -1;
+  let view;
+  if (o.tool) view = {mode: 'tool', tool: o.tool, title: o.toolTitle || '', scroll: 0};
+  else if (o.query) {
+    view = {mode: 'search', query: o.query, chapter: '', onlyBound: false, onlyTables: false, scroll: 0};
+    if (search) search.value = o.query;
+  } else if (o.chapter) view = {mode: 'chapter', chapter: o.chapter, anchor: o.anchor || null, scroll: 0};
+  else view = {mode: 'toc', scroll: 0};
+  history.push(view);
+  histIndex = 0;
+  renderCurrent();
 }
 // Global click hooks: "ПУЭ" card in references, buttons in calculation results and panels.
 if (typeof document !== 'undefined' && document.addEventListener) {
@@ -439,16 +664,20 @@ if (typeof document !== 'undefined' && document.addEventListener) {
       open({tool: id, toolTitle: title});
       return;
     }
-    const go = t.closest('[data-pue-chapter][data-pue-anchor]');
-    if (go) {
+    const goEl = t.closest('[data-pue-chapter][data-pue-anchor]');
+    if (goEl) {
       e.preventDefault();
-      open({chapter: go.getAttribute('data-pue-chapter'), anchor: go.getAttribute('data-pue-anchor') || null});
+      open({chapter: goEl.getAttribute('data-pue-chapter'), anchor: goEl.getAttribute('data-pue-anchor') || null});
     }
   }, true);
 }
 root.EAPueReader = {
   open, openForTool: (id, title) => open({tool: id, toolTitle: title}),
   openChapter: (cid, anchor) => open({chapter: cid, anchor: anchor}),
+  navigate: (view, opts) => go(view, opts),
+  back, forward, backToTool,
+  canBack: () => histIndex > 0,
+  canForward: () => histIndex < history.length - 1,
   searchSync, ensureSection, ensureSearch, tokenPrefix, sectionOfChapter, chapterMeta
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.EAPueReader;
