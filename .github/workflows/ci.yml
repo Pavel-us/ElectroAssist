@@ -14,6 +14,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Python-зависимости проверки кабельного каталога
+        run: python3 -m pip install --user "jsonschema>=4.18"
       - name: Кабельный конвейер и воспроизводимость
         run: |
           npm run cable:rebuild
