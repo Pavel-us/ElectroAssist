@@ -1,6 +1,6 @@
 # База аппаратов защиты ElectroAssist
 
-Собственная структурированная база программы для подбора и справочной информации по аппаратам защиты. Исходник — `data/protection-devices/protection_devices_db.json` (schema `1.0.0`), клиентский модуль — `src/protection-devices-data.js` (`EAProtectionDevicesData`), API — `src/protection-devices.js` (`EAProtectionDevices`).
+Собственная структурированная база программы для подбора и справочной информации по аппаратам защиты. Исходник — `data/protection-devices/protection_devices_db.json` (schema `1.0.0`), клиентский модуль — `src/protection-devices-data.js` (`EAProtectionDevicesData`), API — `src/protection-devices.js` (`EAProtectionDevices`): выборки реле/MPCB/RCD/УЗИП/MCB, предохранителей, а также `selectivity()` и `coordinationGuidelines()` для справочных таблиц под расчётами.
 
 Внешние ссылки в базу не входят: провенанс хранится в виде `source_key`, даты проверки и статуса записи.
 

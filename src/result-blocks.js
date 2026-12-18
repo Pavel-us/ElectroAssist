@@ -12,8 +12,8 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select']);
-  const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check']);
+  const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
+  const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
 
   function esc(value){
     return String(value === null || value === undefined ? '' : value)
@@ -845,7 +845,14 @@
   }
 
   function routingCriteria(t, v){
-    if (!t || t.id !== 'cable_routing_planner') return null;
+    if (!t) return null;
+    if (t.id === 'emc_cable_guidance') {
+      const signal = String(v.signal || 'analog');
+      const shield = String(v.shield || 'both');
+      return {kind: signal, route: String(v.route || 'same'), environment: 'normal',
+        shield: shield === 'none' ? 'unshielded' : 'appropriate', categories: ['instrumentation', 'control', 'signal', 'special_industrial'], emc: true};
+    }
+    if (t.id !== 'cable_routing_planner') return null;
     const kind = String(v.kind || 'signal');
     const route = String(v.route || 'tray');
     const categories = ['power', 'vfd', 'safety'].includes(kind)
@@ -857,8 +864,10 @@
   function appendRoutingBlock(host, t, v){
     const cr = routingCriteria(t, v);
     if (!cr) return;
-    const summary = `${cr.kind} · ${cr.route} · ${cr.environment}`;
-    const body = makeBlock(host, 'rb-routing', 'Кабели из каталога под условия трассы', summary);
+    const title = cr.emc ? 'Кабели для ЭМС-линий из каталога' : 'Кабели из каталога под условия трассы';
+    const summary = cr.emc ? `сигнал ${cr.kind} · трасса ${cr.route} · ${cr.shield === 'unshielded' ? 'без экрана' : 'экран предпочтителен'}`
+      : `${cr.kind} · ${cr.route} · ${cr.environment}`;
+    const body = makeBlock(host, 'rb-routing', title, summary);
     ensureCableIndex(index => {
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
@@ -876,10 +885,10 @@
       const catLabel = {power_lv: 'силовой НН', power_mv: 'силовой СН', instrumentation: 'КИПиА', signal: 'сигнальный', control: 'контрольный', special_industrial: 'специальный'};
       const envNote = ['wet', 'uv', 'chemical'].includes(cr.environment)
         ? ' Стойкость к влаге, УФ и химической среде не закодирована в признаках каталога — подтверждайте по ТУ/паспорту конкретного кабеля.'
-        : '';
-      const note = `<p class="rb-note"><b>Кабели под условия трассы:</b> ${esc(summary)}. Показаны исполнения нужного назначения с учётом экрана, брони и пожарных признаков; это справочная выборка, а не подтверждение допустимости прокладки.${envNote}</p>`;
+        : (cr.emc ? ' Признак экрана указан не у всех записей каталога; тип экрана, ёмкость и требования ЭМС проверяйте по паспорту и проекту.' : '');
+      const note = `<p class="rb-note"><b>${cr.emc ? 'Кабели для ЭМС-линий' : 'Кабели под условия трассы'}:</b> ${esc(summary)}. Показаны исполнения нужного назначения с учётом экрана, брони и пожарных признаков; это справочная выборка, а не подтверждение допустимости прокладки.${envNote}</p>`;
       paintListBlock(body, {
-        title: 'Кабели из каталога под условия трассы', summary,
+        title, summary,
         subtitle: `${summary} · каталог provisional`,
         note, dialogNote: note,
         columns: [
@@ -1139,8 +1148,11 @@
       powerKw = num(v.P);
       currentA = rowNumber(rows, /^Расчётный номинальный ток/);
       speed = null;
-    } else if (t.id === 'thermal_relay_select' || t.id === 'motor_mpcb_select') {
+    } else if (t.id === 'thermal_relay_select' || t.id === 'motor_mpcb_select' || t.id === 'motor_fuse_select' || t.id === 'motor_star_delta_check') {
       currentA = num(v.I) || rowNumber(rows, /^Ток двигателя/);
+      speed = null;
+    } else if (t.id === 'motor_coordination_check') {
+      currentA = num(v.Ib) || rowNumber(rows, /^Ток/);
       speed = null;
     }
     if (!(powerKw > 0) && !(currentA > 0)) return null;
@@ -1266,6 +1278,11 @@
       if (!(current > 0)) return null;
       return {kind: 'coordination', current, factor: 1.05, setting: Math.round(current * 1.05 * 1000) / 1000, manufacturer: 'all', status: 'verified', toolId: t.id};
     }
+    if (t.id === 'overload_relay_iec_60947_4_1') {
+      const current = num(v.Ir);
+      if (!(current > 0)) return null;
+      return {kind: 'overload', current, factor: 1, setting: current, manufacturer: 'all', status: 'verified', toolId: t.id};
+    }
     return null;
   }
 
@@ -1322,6 +1339,9 @@
   function protectionIntroHtml(criteria){
     if (criteria.kind === 'coordination') {
       return `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя Ib = ${fmt(criteria.current, 2)} А, ориентир уставки ${fmt(criteria.setting, 2)} А (1,05·Ib). Это справочные варианты для проверки цепочки; совместимость с контактором и координация типа 1/2 требуют таблицы изготовителя.</p>`;
+    }
+    if (criteria.kind === 'overload') {
+      return `<p class="rb-note"><b>Тепловые реле из каталога:</b> уставка Ir = ${fmt(criteria.current, 2)} А. Показаны реле, диапазон которых включает эту уставку (близкие — с покрытием уставки); класс расцепления и допуски пуска сверяйте с паспортом выбранного реле.</p>`;
     }
     if (criteria.kind === 'thermal') {
       return `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя ${fmt(criteria.current, 2)} А, требуемая уставка ${fmt(criteria.setting, 2)} А (${fmt(criteria.factor, 2)}·Iном). Это справочные варианты для повторной проверки, а не автоматический выбор: сверяйте диапазон уставки, класс расцепления и артикул с паспортом реле.</p>`;
@@ -1736,6 +1756,367 @@
     });
   }
 
+  function appendLoopReferenceBlock(host, t, v){
+    if (!t || (t.id !== 'loop' && t.id !== 'loop2')) return;
+    const body = makeBlock(host, 'rb-loop-ref', 'Кривые MCB: пороги мгновенного расцепления', 'справочные кривые B/C/D/K/Z', 'Загрузка справочных данных…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>'; return; }
+      try {
+        const m = api.mcb();
+        const curves = (m.curves || []).filter(c => c.min != null && c.max != null);
+        if (!curves.length) { body.innerHTML = '<div class="rb-empty">Справочных кривых MCB нет.</div>'; return; }
+        const st = m.dataStatus || 'requires_verification';
+        if (t.id === 'loop') {
+          const In = num(v.In), kz = Number.isFinite(num(v.kz)) ? num(v.kz) : 1;
+          const Ik = num(v.U) / num(v.Z);
+          if (!(In > 0)) return;
+          const summary = `In = ${fmt(In, 2)} А · kz = ${fmt(kz, 2)} · Iкз ≈ ${fmt(Ik, 1)} А`;
+          const rows = curves.map(c => ({c, min: c.min * kz * In, max: c.max * kz * In})).sort((a, b) => a.max - b.max);
+          const close = rows.filter(x => x.max <= Ik);
+          const note = `<p class="rb-note"><b>Пороги по кривым MCB:</b> ${esc(summary)}. Порог min/max = множитель кривой × In; с запасом kz умножается дополнительно. Условие мгновенного отключения — Iкз не меньше верхней границы с запасом. Кривые — справочный типоряд (${esc(statusText(st))}); сверяйте времятоковую характеристику конкретного автомата.</p>`;
+          paintListBlock(body, {
+            title: 'Кривые MCB: пороги для In и kz', summary,
+            subtitle: `${summary} · кривые MCB (${statusText(st)})`,
+            note, dialogNote: note,
+            columns: [
+              {label: 'Кривая'}, {label: 'Множитель ×In'}, {label: 'Порог min, А', num: true},
+              {label: 'Порог max, А', num: true}, {label: 'С запасом kz, А', num: true},
+              {label: 'Типичная нагрузка'}, {label: 'Статус'}
+            ],
+            rowHtml: x => `<tr><td><b>${esc(x.c.curve)}</b></td><td>${fmt(x.c.min, 1)}…${fmt(x.c.max, 1)} × In</td>`
+              + `<td class="rb-num">${fmt(x.c.min * kz * In, 1)}</td><td class="rb-num">${fmt(x.c.max * In, 1)}</td>`
+              + `<td class="rb-num">${fmt(x.max, 1)}</td><td>${esc(x.c.load || '—')}</td><td>${esc(statusText(x.c.status || st))}</td></tr>`,
+            items: rows, closeItems: close,
+            facet: {label: 'Кривая', valueOf: x => x.c.curve || '—'},
+            searchText: x => [x.c.curve, x.c.load, x.c.min, x.c.max, statusText(x.c.status || st)].join(' '),
+            chunk: 50, searchPlaceholder: 'Поиск по кривой или нагрузке…',
+            emptyText: 'Справочных кривых MCB нет.'
+          });
+          return;
+        }
+        const d = num(v.U1) - num(v.U2);
+        const Ik = d > 0 && num(v.I) >= 0 ? num(v.U1) * num(v.I) / d : null;
+        const ratings = [...new Set((m.ratedCurrents || []).filter(x => Number.isFinite(num(x)) && num(x) > 0).map(x => num(x)))].sort((a, b) => a - b);
+        if (!ratings.length) { body.innerHTML = '<div class="rb-empty">Ряд номиналов MCB не заполнен.</div>'; return; }
+        const items = [];
+        for (const In of ratings) for (const c of curves) {
+          items.push({curve: c.curve, load: c.load || '', status: c.status || st, In, min: c.min * In, max: c.max * In});
+        }
+        const close = Ik != null ? items.filter(x => x.max <= Ik) : [];
+        const summary = `Iкз ≈ ${Ik == null ? '—' : fmt(Ik, 1) + ' А'} · номиналы ${fmt(ratings[0], 0)}…${fmt(ratings[ratings.length - 1], 0)} А`;
+        const note = `<p class="rb-note"><b>Пороги по кривым MCB для ряда номиналов:</b> ${esc(summary)}. Порог min/max = множитель кривой × In; в колонке «Мгновенно при Iкз» учтено условие Iкз ≥ верхней границы. Кривые — справочный типоряд (${esc(statusText(st))}); сверяйте времятоковую характеристику конкретного автомата.</p>`;
+        paintListBlock(body, {
+          title: 'Кривые MCB: пороги для ряда номиналов', summary,
+          subtitle: `${summary} · кривые MCB (${statusText(st)})`,
+          note, dialogNote: note,
+          columns: [
+            {label: 'Кривая'}, {label: 'In, А', num: true}, {label: 'Множитель ×In'},
+            {label: 'Порог min, А', num: true}, {label: 'Порог max, А', num: true},
+            {label: 'Мгновенно при Iкз'}, {label: 'Типичная нагрузка'}, {label: 'Статус'}
+          ],
+          rowHtml: r => `<tr><td><b>${esc(r.curve)}</b></td><td class="rb-num">${fmt(r.In, 0)}</td><td>${esc(r.min / r.In === Math.round(r.min / r.In) ? fmt(r.min / r.In, 0) : fmt(r.min / r.In, 1))}…${fmt(r.max / r.In, 1)} × In</td>`
+            + `<td class="rb-num">${fmt(r.min, 0)}</td><td class="rb-num">${fmt(r.max, 0)}</td>`
+            + `<td>${Ik == null ? '—' : r.max <= Ik ? 'да' : 'нет'}</td>`
+            + `<td>${esc(r.load)}</td><td>${esc(statusText(r.status))}</td></tr>`,
+          items, closeItems: close,
+          facet: {label: 'Кривая', valueOf: r => r.curve || '—'},
+          searchText: r => [r.curve, r.In, r.load, statusText(r.status)].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по кривой, номиналу, нагрузке…',
+          emptyText: 'Справочных кривых MCB нет.'
+        });
+      } catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить таблицу кривых: ${esc(error && error.message || error)}</div>`; }
+    });
+  }
+
+  function appendAmpacityReferenceBlock(host, t, v){
+    if (!t || t.id !== 'cable_ampacity_correct') return;
+    const section = num(v.S), mat = v.mat === 'al' ? 'al' : 'cu';
+    if (!(section > 0)) return;
+    const install = String(v.install || 'air'), cores = Math.max(2, Math.min(4, Math.round(Number(v.cores) || 3)));
+    const kt = Number.isFinite(num(v.kt)) ? num(v.kt) : 1;
+    const kg = Number.isFinite(num(v.kg)) ? num(v.kg) : 1;
+    const ki = Number.isFinite(num(v.ki)) ? num(v.ki) : 1;
+    const In = num(v.In);
+    const summary = `S = ${fmt(section, 3)} мм² · ${mat === 'cu' ? 'медь' : 'алюминий'} · ${install} · ${cores} нагруж. жил`;
+    const body = makeBlock(host, 'rb-ampacity-ref', 'Кабели из каталога и нормативный Iz', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const N = root.EANormative || null;
+      const profile = N && N.state ? N.state.profile : '';
+      const entries = rankRecords(recordsFromIndex(index), {
+        mat, section, hasR20: true, categoryRank: ['power_lv', 'sip', 'power_mv', 'flexible', 'control', 'special_industrial'],
+        corePrefer: [cores]
+      }).map(c => {
+        let iz0 = null, source = '';
+        if (N && typeof N.ampacityTable === 'function') {
+          const recIns = c.ins === 'xlpe' || c.ins === 'lshz' ? 'XLPE' : (c.ins === 'epr' || c.ins === 'rubber' ? 'EPR' : 'PVC');
+          const cc = Math.max(2, Math.min(5, c.cores || cores));
+          const loaded = Math.min(cores, cc);
+          const method = profile === 'iec' ? ({air: 'C', tray: 'E', pipe: 'B2', ground: 'D1'})[install] || 'C'
+            : profile === 'pue' ? ({air: cc >= 3 ? 'pue-air-three-core' : 'pue-air-two-core', tray: 'pue-tray-air', ground: cc >= 3 ? 'pue-ground-three-core' : 'pue-ground-two-core'})[install] || 'pue-air-three-core'
+            : install;
+          const ctx = {ph: loaded >= 2 ? 3 : 1, install, material: c.mat, insulation: recIns, installMethod: method,
+            coreCount: cc, loadedConductors: loaded, cableType: 'multi-core', cableRatedVoltage: '750'};
+          try {
+            const tab = N.ampacityTable(c.mat, ctx);
+            if (tab && Number.isFinite(tab[c.sec])) iz0 = tab[c.sec];
+            if (N.ampacitySourceLabel) source = N.ampacitySourceLabel(ctx) || '';
+          } catch (_) { iz0 = null; }
+        }
+        const iz = iz0 != null ? iz0 * kt * kg * ki : null;
+        const ok = iz != null && In > 0 ? In <= iz : null;
+        return {c, iz0, iz, ok, source};
+      });
+      const note = `<p class="rb-note"><b>Допустимый ток из каталога и нормативной таблицы:</b> ${esc(summary)}. В таблице для каждого исполнения показан базовый Iz₀ по таблице выбранного профиля (${esc(profile || 'профиль не загружен')}) для его материала/изоляции/жил и способа прокладки «${esc(install)}», затем Iz = Iz₀·kt·kg·ki с вашими коэффициентами (${fmt(kt, 3)}·${fmt(kg, 3)}·${fmt(ki, 3)}). Это справочная проверка; допустимый ток и поправки должны относиться к одной применимой таблице.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога и нормативный Iz', summary,
+        subtitle: `${summary} · kt·kg·ki = ${fmt(kt * kg * ki, 3)}`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'Изоляция'}, {label: 'S, мм²', num: true},
+          {label: 'R₂₀', num: true}, {label: 'X', num: true}, {label: 'Iz₀, А', num: true},
+          {label: 'Iz, А', num: true}, {label: 'In ≤ Iz'}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td>${esc(r.c.ins || '—')}</td><td class="rb-num">${fmt(r.c.sec, 3)}</td>`
+          + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
+          + `<td class="rb-num">${r.iz0 == null ? '—' : fmt(r.iz0, 1)}</td><td class="rb-num">${r.iz == null ? '—' : fmt(r.iz, 1)}</td>`
+          + `<td>${r.ok == null ? '—' : r.ok ? 'выполняется' : 'не выполняется'}</td>`
+          + `<td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, section)),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.ins, r.c.std, r.c.sec].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, изоляции, стандарту…',
+        emptyText: 'Подходящих записей каталога нет.'
+      });
+    });
+  }
+
+  function appendCablescCatalogBlock(host, t, v){
+    if (!t || t.id !== 'cablesc') return;
+    const S = num(v.S), Sn = num(v.Sn), L = num(v.L), temp = num(v.temp), ph = num(v.ph), U = num(v.U), Zs = num(v.Zs);
+    const mat = v.mat === 'al' ? 'al' : 'cu';
+    if (!(S > 0) || !(L >= 0) || !(U > 0) || !(Zs >= 0)) return;
+    const alpha = mat === 'al' ? 0.00403 : 0.00393;
+    const summary = `L = ${fmt(L, 0)} м · S = ${fmt(S, 3)} мм² · ${mat === 'cu' ? 'медь' : 'алюминий'} · T = ${fmt(temp, 0)} °C`;
+    const body = makeBlock(host, 'rb-cablesc', 'Кабели из каталога для тока КЗ', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const entries = rankRecords(recordsFromIndex(index), {
+        mat, section: S, hasR20: true, categoryRank: ['power_lv', 'sip', 'power_mv', 'flexible', 'control', 'special_industrial'],
+        corePrefer: ph === 3 ? [3, 4] : [2, 3, 1]
+      }).map(c => {
+        const r20 = c.r20 != null ? c.r20 : c.rmax20;
+        const rPhase = r20 != null ? r20 * (1 + alpha * (temp - 20)) * L / 1000 : null;
+        const R = rPhase != null ? rPhase * (1 + (Sn > 0 ? S / Sn : 1)) : null;
+        const xLine = c.x != null ? c.x * L / 1000 * (ph === 3 ? 1 : 2) : null;
+        const Z = R != null ? Math.sqrt(Math.pow(Zs + R, 2) + Math.pow(xLine || 0, 2)) : null;
+        const Ik = Z ? (ph === 3 ? U / (Math.sqrt(3) * Z) : U / Z) : null;
+        return {c, R, xLine, Z, Ik};
+      });
+      const note = `<p class="rb-note"><b>Кабели из каталога для КЗ:</b> ${esc(summary)}. R₂₀/X — из каталога (R₂₀ — расчётная модель, Rmax₂₀ — предел стандарта), R(T) пересчитано по температуре жилы; X учтено ориентировочно. Полученный Iкз — оценка для сравнения, а не проектная проверка отключения.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога для тока КЗ', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'R₂₀', num: true}, {label: 'X, Ом/км', num: true},
+          {label: 'R(T) петли, Ом', num: true}, {label: 'Z, Ом', num: true}, {label: 'Iкз, А', num: true},
+          {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
+          + `<td class="rb-num">${r.R == null ? '—' : fmt(r.R, 4)}</td><td class="rb-num">${r.Z == null ? '—' : fmt(r.Z, 4)}</td>`
+          + `<td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.sec].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, стандарту…',
+        emptyText: 'Подходящих записей каталога нет.'
+      });
+    });
+  }
+
+  function appendNetworkScCatalogBlock(host, t, v){
+    if (!t || t.id !== 'network_sc') return;
+    const U = num(v.U), Ssc = num(v.Ssc), St = num(v.S), uk = num(v.uk), L = num(v.L), Scond = num(v.Scond), loop = num(v.loop);
+    if (!(U > 0) || !(Ssc > 0) || !(St > 0) || !(uk > 0) || !(L >= 0) || !(Scond > 0) || !(loop > 0)) return;
+    const Uph = U / Math.sqrt(3), Zgrid = U * U / (Ssc * 1e6), Ztr = (uk / 100) * U * U / (St * 1000);
+    const summary = `L = ${fmt(L, 0)} м · S = ${fmt(Scond, 3)} мм² · Z сети + трансформатора = ${fmt(Zgrid + Ztr, 4)} Ом`;
+    const body = makeBlock(host, 'rb-network-sc', 'Кабели из каталога для расчёта КЗ сети', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const entries = rankRecords(recordsFromIndex(index), {
+        section: Scond, hasR20: true, categoryRank: ['power_lv', 'power_mv', 'sip', 'flexible', 'control', 'special_industrial']
+      }).map(c => {
+        const r20 = c.r20 != null ? c.r20 : c.rmax20;
+        const Rc = r20 != null ? r20 * L / 1000 * loop : null;
+        const Xc = c.x != null ? c.x * L / 1000 * loop : null;
+        const Z = Rc != null ? Math.sqrt(Math.pow(Zgrid + Ztr + Rc, 2) + Math.pow(Xc || 0, 2)) : null;
+        const Ik = Z ? Uph / Z : null;
+        return {c, Rc, Xc, Z, Ik};
+      });
+      const note = `<p class="rb-note"><b>Кабели из каталога для сети и трансформатора:</b> ${esc(summary)}. Z сети и трансформатора — по введённым данным; для кабеля взяты R₂₀/X каталога (R₂₀ — расчётная модель). Показанные Iкз — сравнительная оценка; проектный расчёт требует полной схемы и методики стандарта.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога для расчёта КЗ сети', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'Мат.'}, {label: 'S, мм²', num: true},
+          {label: 'Rc, Ом', num: true}, {label: 'X каб., Ом', num: true}, {label: 'Z, Ом', num: true},
+          {label: 'Iкз, А', num: true}, {label: 'Iкз, кА', num: true}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td>${esc(r.c.mat || '—')}</td><td class="rb-num">${fmt(r.c.sec, 3)}</td>`
+          + `<td class="rb-num">${r.Rc == null ? '—' : fmt(r.Rc, 4)}</td><td class="rb-num">${r.Xc == null ? '—' : fmt(r.Xc, 4)}</td>`
+          + `<td class="rb-num">${r.Z == null ? '—' : fmt(r.Z, 4)}</td><td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik, 1)}</td>`
+          + `<td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik / 1000, 3)}</td>`
+          + `<td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, Scond)),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.mat, r.c.sec].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, материалу…',
+        emptyText: 'Подходящих записей каталога нет.'
+      });
+    });
+  }
+
+  function appendMaxLengthCatalogBlock(host, t, v){
+    if (!t || t.id !== 'cable_max_length_ik') return;
+    const Uph = num(v.Uph), Imin = num(v.Imin), Zup = num(v.Zup), S = num(v.S), loop = num(v.loop);
+    if (!(Uph > 0) || !(Imin > 0) || !(Zup >= 0) || !(S > 0) || !(loop > 0)) return;
+    const zmax = Uph / Imin, available = zmax - Zup;
+    const summary = `Uф = ${fmt(Uph, 0)} В · Imin = ${fmt(Imin, 0)} А · S = ${fmt(S, 3)} мм² · доступно ${fmt(Math.max(0, available), 3)} Ом`;
+    const body = makeBlock(host, 'rb-max-length', 'Кабели из каталога: максимальная длина по Imin', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const entries = rankRecords(recordsFromIndex(index), {
+        section: S, hasR20: true, categoryRank: ['power_lv', 'sip', 'power_mv', 'flexible', 'control', 'special_industrial']
+      }).map(c => {
+        const r20 = c.r20 != null ? c.r20 : c.rmax20;
+        const perM = r20 != null ? r20 / 1000 * loop : null;
+        const Lmax = available > 0 && perM ? available / perM : (available <= 0 ? 0 : null);
+        return {c, Lmax};
+      });
+      const note = `<p class="rb-note"><b>Максимальная длина кабеля:</b> ${esc(summary)}. Lmax = (Zmax − Zист)/R₂₀·kпетли; R₂₀ взято из каталога (расчётная модель), X кабеля не включён. Проверяйте также нагрев, минимальный режим источника и характеристику защиты.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога: максимальная длина по Imin', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'Мат.'}, {label: 'S, мм²', num: true},
+          {label: 'R₂₀', num: true}, {label: 'X, Ом/км', num: true}, {label: 'Lmax, м', num: true},
+          {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td>${esc(r.c.mat || '—')}</td><td class="rb-num">${fmt(r.c.sec, 3)}</td>`
+          + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
+          + `<td class="rb-num">${r.Lmax == null ? '—' : fmt(r.Lmax, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.mat, r.c.sec].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, стандарту…',
+        emptyText: 'Подходящих записей каталога нет.'
+      });
+    });
+  }
+
+  function appendDistributedCatalogBlock(host, t, v){
+    if (!t || t.id !== 'distributed') return;
+    const mat = v.mat === 'al' ? 'al' : v.mat === 'cu' ? 'cu' : null;
+    const S = num(v.S), temp = num(v.temp), U = num(v.U), ph = num(v.ph);
+    if (!mat || !(S > 0) || !(U > 0) || !(temp >= -50 && temp <= 250)) return;
+    const L = [num(v.L1) || 0, num(v.L2) || 0, num(v.L3) || 0];
+    const I = [num(v.I1) || 0, num(v.I2) || 0, num(v.I3) || 0];
+    if (L.some(x => x < 0) || I.some(x => x < 0)) return;
+    const alpha = mat === 'al' ? 0.00403 : 0.00393;
+    const cos = ph === 0 ? 1 : (Number.isFinite(num(v.cos)) ? num(v.cos) : 1);
+    const fac = ph === 3 ? Math.sqrt(3) : 2;
+    const summary = `S = ${fmt(S, 3)} мм² · ${mat === 'cu' ? 'медь' : 'алюминий'} · T = ${fmt(temp, 0)} °C`;
+    const body = makeBlock(host, 'rb-distributed', 'Кабели из каталога для распределённой нагрузки', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const entries = rankRecords(recordsFromIndex(index), {
+        mat, section: S, hasR20: true, categoryRank: ['power_lv', 'sip', 'power_mv', 'flexible', 'control', 'special_industrial'],
+        corePrefer: ph === 3 ? [3, 4] : [2, 3, 1]
+      }).map(c => {
+        const r20 = c.r20 != null ? c.r20 : c.rmax20;
+        const rT = r20 != null ? r20 * (1 + alpha * (temp - 20)) / 1000 : null;
+        let drop = null;
+        if (rT != null) {
+          const seg = [[L[0], I[0] + I[1] + I[2]], [L[1], I[1] + I[2]], [L[2], I[2]]];
+          drop = fac * seg.reduce((sum, [len, cur]) => sum + cur * rT * len * cos, 0);
+        }
+        const pct = drop != null ? drop / U * 100 : null;
+        return {c, rT: rT != null ? rT * 1000 : null, drop, pct};
+      });
+      const note = `<p class="rb-note"><b>Распределённая нагрузка по каталогу:</b> ${esc(summary)}. R₂₀ из каталога пересчитано на температуру жилы; падение напряжения суммируется по участкам с коэффициентом фазы ${fmt(fac, 2)} и cos φ = ${fmt(cos, 3)}; реактивное сопротивление не учитывается. Сравнивайте с проектным допустимым падением и проверяйте нагрев.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога для распределённой нагрузки', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'S, мм²', num: true}, {label: 'R₂₀', num: true},
+          {label: 'R(T), Ом/км', num: true}, {label: 'ΔU, В', num: true}, {label: 'ΔU, %', num: true},
+          {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td class="rb-num">${fmt(r.c.sec, 3)}</td><td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td>`
+          + `<td class="rb-num">${r.rT == null ? '—' : fmt(r.rT, 3)}</td><td class="rb-num">${r.drop == null ? '—' : fmt(r.drop, 2)}</td>`
+          + `<td class="rb-num">${r.pct == null ? '—' : fmt(r.pct, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.sec].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, стандарту…',
+        emptyText: 'Подходящих записей каталога нет.'
+      });
+    });
+  }
+
+  function appendOpenCapacitanceBlock(host, t, v){
+    if (!t || t.id !== 'open') return;
+    const cInput = num(v.c);
+    if (!(cInput > 0)) return;
+    const summary = `Погонная ёмкость расчёта c = ${fmt(cInput, 3)} нФ/м`;
+    const body = makeBlock(host, 'rb-open-cap', 'Кабели КИПиА: погонная ёмкость из каталога', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const entries = recordsFromIndex(index).filter(c => c.c > 0)
+        .map(c => {
+          const perM = c.c / 1000;
+          return {c, perM, diffPct: (perM - cInput) / cInput * 100};
+        })
+        .sort((a, b) => Math.abs(a.diffPct) - Math.abs(b.diffPct) || String(a.c.m).localeCompare(String(b.c.m), 'ru'));
+      const note = `<p class="rb-note"><b>Погонная ёмкость из каталога:</b> ${esc(summary)}. C каталога — расчётная модель (нФ/км), пересчитанная в нФ/м; отсортировано по близости к введённой c. Для точного поиска обрыва нужна фактическая ёмкость конкретного кабеля, температура и отсутствие ответвлений.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели КИПиА: погонная ёмкость из каталога', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'C, нФ/км', num: true}, {label: 'c, нФ/м', num: true},
+          {label: 'Отклонение, %', num: true}, {label: 'R₂₀', num: true}, {label: 'Ø, мм', num: true},
+          {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
+          + `<td class="rb-num">${fmt(r.c.c, 1)}</td><td class="rb-num">${fmt(r.perM, 3)}</td>`
+          + `<td class="rb-num">${fmt(r.diffPct, 1)}</td><td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td>`
+          + `<td class="rb-num">${r.c.od == null ? '—' : fmt(r.c.od, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+        items: entries, closeItems: entries.filter(r => Math.abs(r.diffPct) <= 25),
+        facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
+        searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.perM].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, стандарту…',
+        emptyText: 'В каталоге нет записей с погонной ёмкостью.'
+      });
+    });
+  }
+
   function appendProtectionBlock(host, t, v, rows){
     const criteria = protectionCriteria(t, v, rows);
     if (!criteria) return;
@@ -1807,6 +2188,13 @@
     try { appendVlSipBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendProtectionBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendMpcbBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendLoopReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendAmpacityReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendCablescCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendNetworkScCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendMaxLengthCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendDistributedCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendOpenCapacitanceBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendCoordinationGuidelinesBlock(wrap, t); } catch (error) { console.error(error); }
     try { appendFuseReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendMcbReferenceBlock(wrap, t); } catch (error) { console.error(error); }

@@ -213,6 +213,21 @@ const coordMpcbCrit = blocks.mpcbCriteria({id: 'motor_coordination_check'}, {Ib:
 assert.deepEqual(coordMpcbCrit && [coordMpcbCrit.current, coordMpcbCrit.Isc], [18, 8]);
 const coordMpcb = blocks.mpcbCandidates(loadedProtection, coordMpcbCrit);
 assert.ok(coordMpcb && coordMpcb.total > 5 && coordMpcb.candidates.every(c => c.range[0] <= 18 && c.range[1] >= 18));
+const overloadCrit = blocks.protectionCriteria({id: 'overload_relay_iec_60947_4_1'}, {Ir: 25}, []);
+assert.deepEqual(overloadCrit && [overloadCrit.kind, overloadCrit.current, overloadCrit.factor], ['overload', 25, 1]);
+const overloadRelays = blocks.relayCandidates(loadedProtection, overloadCrit);
+assert.ok(overloadRelays && overloadRelays.candidates.length === overloadRelays.total && overloadRelays.total > 0);
+const emcCriteria = blocks.routingCriteria({id: 'emc_cable_guidance'}, {signal: 'analog', shield: 'both', route: 'separate'});
+assert.ok(emcCriteria && emcCriteria.emc === true && emcCriteria.categories.includes('instrumentation'));
+const motorExtra = [
+  [{id: 'motor_star_delta_check'}, {I: 18}, 18],
+  [{id: 'motor_fuse_select'}, {I: 18}, 18],
+  [{id: 'motor_coordination_check'}, {Ib: 18}, 18]
+];
+for (const [tool, values, current] of motorExtra) {
+  const c = blocks.motorCriteria(tool, values, []);
+  assert.ok(c && c.currentA === current, tool + ': блок близких двигателей по току');
+}
 assert.ok(loadedProtection.coordinationGuidelines().templates.length >= 2, 'правила координации пускателя доступны');
 assert.ok(loadedProtection.selectivity().methods.length >= 3 && loadedProtection.selectivity().criteria.length >= 2, 'методы и критерии селективности доступны');
 assert.equal(loadedProtection.fuses().dataStatus, 'reference_only');
@@ -261,9 +276,11 @@ assert.ok(blocksSource.includes('Только близкие') && blocksSource.i
 assert.ok(blocksSource.includes('rbDialogFacets') && blocksSource.includes('data-rb-facet value=') && blocksSource.includes('data-rb-facet-reset'), 'в окне есть мультивыбор сброса и чекбоксы фильтра');
 assert.ok((blocksSource.match(/\{label: 'Семейство'\}/g) || []).length >= 6, 'семейство выводится колонкой в кабельных блоках');
 assert.ok(blocksSource.includes("label: 'Серия'") && blocksSource.includes("label: 'Производитель'"), 'аналогичные фильтры есть для двигателей, реле и арматуры');
-for (const fn of ['appendCoordinationGuidelinesBlock','appendFuseReferenceBlock','appendMcbReferenceBlock','appendSelectivityReferenceBlock','appendSpdReferenceBlock','appendRcdReferenceBlock','appendCableThermalCatalogBlock']) {
+for (const fn of ['appendCoordinationGuidelinesBlock','appendFuseReferenceBlock','appendMcbReferenceBlock','appendSelectivityReferenceBlock','appendSpdReferenceBlock','appendRcdReferenceBlock','appendCableThermalCatalogBlock','appendLoopReferenceBlock','appendAmpacityReferenceBlock','appendCablescCatalogBlock','appendNetworkScCatalogBlock','appendMaxLengthCatalogBlock','appendDistributedCatalogBlock','appendOpenCapacitanceBlock']) {
   assert.ok(blocksSource.includes('function ' + fn + '(') && blocksSource.includes(fn + '(wrap'), 'новый табличный блок подключён: ' + fn);
 }
+const ampacityTool = core.T.find(t => t.id === 'cable_ampacity_correct');
+for (const key of ['insul', 'install', 'cores']) assert.ok(ampacityTool.f.some(f => f[0] === key), 'cable_ampacity_correct: поле ' + key);
 assert.ok(blocksSource.includes('Наименование') && blocksSource.includes('tableHtml('), 'таблицы выводят полное наименование без обрезки');
 for (const fn of ['appendParamBlock','appendCableProtectCatalogBlock','appendInstrumentCatalogBlock','appendRoutingBlock','appendGlandBlock','appendConduitBlock','appendWireReferenceBlock','appendVlSipBlock']) {
   assert.ok(ui.length && fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8').includes(fn + '('), 'блок подключён в рендере: ' + fn);

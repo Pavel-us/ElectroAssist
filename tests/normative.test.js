@@ -107,4 +107,11 @@ assert.equal(fillBoxOpenIec.find(r=>r[0]==='Применённый предел 
 global.EANormative.save({profile:'pue',mode:'database',criteriaCsv:''});
 const fillBoxBlind=byId('conduitfill').fn(core2.vals(byId('conduitfill'),{n1:4,d1:10,D:32,channel:'box-blind'}));
 assert.equal(fillBoxBlind.find(r=>r[0]==='Применённый предел по ПУЭ 2.1.61')?.[1],35);
+global.EANormative.save({profile:'iec',mode:'database',criteriaCsv:''});
+const ampIec=byId('cable_ampacity_correct').fn(core2.vals(byId('cable_ampacity_correct'),{S:10,mat:'cu',insul:'xlpe',install:'tray',cores:3,Iz0:10,kt:1,kg:1,ki:1,Ib:25,In:25}));
+assert.match(ampIec.find(r=>r[0]==='Источник базового тока')?.[1]||'',/IEC 60364-5-52.*метод E.*XLPE/,'cable_ampacity_correct передаёт изоляцию, способ прокладки и жилы в таблицу');
+assert.ok(ampIec.find(r=>r[0]==='Базовый допустимый ток')?.[1]>10);
+global.EANormative.save({profile:'pue',mode:'database',criteriaCsv:''});
+const ampPue=byId('cable_ampacity_correct').fn(core2.vals(byId('cable_ampacity_correct'),{S:10,mat:'cu',insul:'pvc',install:'air',cores:3,Iz0:10,kt:1,kg:1,ki:1,Ib:25,In:25}));
+assert.match(ampPue.find(r=>r[0]==='Источник базового тока')?.[1]||'',/ПУЭ.*1\.3\.6/,'cable_ampacity_correct использует ПУЭ для трёхжильного кабеля в воздухе');
 console.log('Нормативные профили: IEC B.52.2–B.52.5, ПУЭ subset, ручные данные и запрет скрытых оценочных fallback — PASS');
