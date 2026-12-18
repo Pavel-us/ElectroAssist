@@ -98,6 +98,10 @@ assert.ok(selected.candidates.every(c => c.status === 'verified' && c.range[0] <
 assert.ok(selected.candidates.some(c => c.manufacturer === 'ABB'));
 const loose = catalog.selectRelays(18, {status: 'all'});
 assert.ok(loose.total >= selected.total);
+assert.equal(selected.candidates.length, 5, 'по умолчанию API оставляет прежний предел 5 записей');
+const allLoose = catalog.selectRelays(18, {status: 'all', limit: 0});
+assert.equal(allLoose.candidates.length, allLoose.total, 'limit: 0 возвращает все найденные записи для окна «Показать ещё»');
+assert.ok(allLoose.total > 5);
 assert.equal(catalog.selectRelays(0).ok, false);
 assert.equal(catalog.selectRelays(18, {factor: 2}).ok, false);
 

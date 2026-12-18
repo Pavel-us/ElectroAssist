@@ -97,6 +97,19 @@ assert.ok(wireSecCriteria && wireSecCriteria.tool === 'wiresectionr');
 assert.equal(blocks.wireRefCriteria({id: 'wireRls'}, {mat: 'steel', S: 2.5, L: 25, T: 20, parallel: 1, path: 'one'}, []), null);
 assert.ok(!/https?:\/\//.test(fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8')), 'блоки результата не содержат внешних ссылок');
 
+/* 3c. Полные списки и «близкие» значения для окна «Показать ещё». */
+const fullCables = blocks.rankIndexCables(index, {section: 2.5, mat: 'cu', ins: 'pvc', cores: null});
+assert.ok(fullCables.length > 100, 'ранжирование возвращает полный список, а не только верхушку');
+assert.ok(fullCables.some(c => c.close) && fullCables.some(c => !c.close), 'есть близкие и остальные значения');
+assert.equal(blocks.isCloseSection(2.5, 2.5), true);
+assert.equal(blocks.isCloseSection(4, 2.5), true);
+assert.equal(blocks.isCloseSection(1.5, 2.5), true);
+assert.equal(blocks.isCloseSection(6, 2.5), false);
+assert.equal(blocks.isCloseSection(2.5, 0), false);
+const rankedAll = blocks.rankRecords(records, {mat: 'cu', section: 1.5, hasR20: true});
+assert.ok(rankedAll.length > 100 && rankedAll[0].sec > 0);
+assert.equal(blocks.pickRecords(records, {mat: 'cu', section: 1.5, limit: 7}).length, 7);
+
 /* 4. Извлечение требований и подбор электродвигателей. */
 const msel = blocks.motorCriteria({id: 'motor_select'}, {Pload: 11, sf: 1.15, margin: 10, poles: 4}, [
   ['Ближайшая стандартная мощность не ниже расчётной', 15, 'кВт'],
@@ -114,6 +127,10 @@ assert.ok(motors.every(item => item.m && item.P > 0));
 assert.ok(Math.abs(motors[0].P - 15) <= Math.min(2, motors[motors.length - 1]?.P || 15));
 const byCurrent = blocks.rankRelatedMotors(motorData.items, {currentA: 18}, 5);
 assert.ok(byCurrent.length > 0 && byCurrent[0].I > 0);
+const allMotors = blocks.rankRelatedMotorsAll(motorData.items, {powerKw: 15, speed: 1500});
+assert.ok(allMotors.length === motorData.items.length, 'полный список двигателей доступен для окна «Показать ещё»');
+assert.ok(allMotors.some(x => x.close) && allMotors.some(x => !x.close));
+assert.ok(allMotors[0].item && allMotors[0].close);
 
 /* 4b. Тепловые реле и пускатели: критерии из строк результата, каталог и
  * ленивая загрузка базы защиты. Строки T.fn() не меняются. */
@@ -152,6 +169,9 @@ assert.ok(loadedProtection && loadedProtection.ready(), 'база защиты �
 const relayResult = blocks.relayCandidates(loadedProtection, thermalCriteria);
 assert.ok(relayResult && relayResult.candidates.length > 0);
 assert.ok(relayResult.candidates.every(c => String(c.manufacturer).toUpperCase().includes('ABB')));
+const allRelays = blocks.relayCandidates(loadedProtection, {kind: 'thermal', current: 18, factor: 1.05, setting: 18.9, manufacturer: 'all', status: 'verified'});
+assert.ok(allRelays.candidates.length === allRelays.total && allRelays.total > 5, 'relayCandidates с limit:0 возвращает все записи для «Показать ещё»');
+assert.ok(allRelays.candidates.some(c => c.covers === 'setting') && allRelays.candidates.some(c => c.covers === 'current'));
 const relayHtml = blocks.relayTableHtml(relayResult, loadedProtection, thermalCriteria);
 assert.ok(relayHtml.includes('Диапазон') && relayHtml.includes('ABB') && relayHtml.includes('18,9'));
 assert.ok(!/https?:\/\//.test(relayHtml), 'блок реле без внешних ссылок');
@@ -166,6 +186,11 @@ const thermalBody = blocks.protectionBodyHtml(loadedProtection, thermalCriteria)
 assert.ok(thermalBody.includes('Тепловые реле из каталога') && /TF42|TA25DU|РТТ|NR2/.test(thermalBody));
 assert.ok(blocks.protectionSummary(thermalCriteria).includes('18,9'));
 assert.ok(blocks.protectionSummary(starterCriteria).includes('контактор'));
+const mpcbCrit = blocks.mpcbCriteria({id: 'motor_mpcb_select'}, {I: 18, Isc: 6}, [['Ток двигателя', 18, 'А']]);
+assert.deepEqual(mpcbCrit && [mpcbCrit.current, mpcbCrit.Isc], [18, 6]);
+const mpcbResult = blocks.mpcbCandidates(loadedProtection, mpcbCrit);
+assert.ok(mpcbResult && mpcbResult.candidates.length === mpcbResult.total && mpcbResult.total > 5, 'MPCB для окна «Показать ещё» возвращает все найденные записи');
+assert.ok(mpcbResult.candidates.every(c => c.range[0] <= 18 && c.range[1] >= 18));
 
 /* Интеграция с реальными результатами T.fn(): блок строится на штатных
  * значениях, а строки результата остаются прежними. */
@@ -201,6 +226,11 @@ globalThis.EANormative = savedN;
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
 const html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 assert.ok(ui.includes('EAResultBlocks.render(t,v,r,'), 'калькулятор вызывает блоки под результатами');
+const blocksSource = fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8');
+assert.ok(blocksSource.includes('data-rb-more') && blocksSource.includes('Показать ещё'), 'в блоках есть кнопка «Показать ещё»');
+assert.ok(blocksSource.includes('data-rb-dialog-more') && blocksSource.includes('rbResultDialog'), 'есть общее окно со списком и догрузкой');
+assert.ok(blocksSource.includes('Только близкие') && blocksSource.includes('Все подходящие'), 'в окне есть фильтр близких и всех подходящих');
+assert.ok(blocksSource.includes('Наименование') && blocksSource.includes('tableHtml('), 'таблицы выводят полное наименование без обрезки');
 for (const fn of ['appendParamBlock','appendCableProtectCatalogBlock','appendInstrumentCatalogBlock','appendRoutingBlock','appendGlandBlock','appendConduitBlock','appendWireReferenceBlock','appendVlSipBlock']) {
   assert.ok(ui.length && fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8').includes(fn + '('), 'блок подключён в рендере: ' + fn);
 }
@@ -208,4 +238,4 @@ assert.ok(/<script src="result-blocks\.js" defer><\/script>/.test(html), 'result
 assert.ok(/<script src="cable-catalog-index\.js" defer><\/script>/.test(html) === false, 'индекс кабелей не загружается статически');
 assert.ok(/<script src="cable-catalog-reference\.js" defer><\/script>/.test(html), 'справочник IEC 60228 подключён с defer');
 
-console.log('Блоки под результатами: нормативная основа, кабели/аксессуары, двигатели, тепловые реле и пускатели — PASS');
+console.log('Блоки под результатами: нормативная основа, кабели/аксессуары, двигатели, тепловые реле, пускатели и окно «Показать ещё» — PASS');

@@ -150,7 +150,7 @@
       if (entry.range[0] <= setting && entry.range[1] >= setting) return false;
       return entry.range[0] <= currentA && entry.range[1] >= currentA;
     }).map(function(entry){ return Object.assign({}, entry, {covers: 'current', width: entry.range[1] - entry.range[0]}); });
-    const candidates = found.concat(loose).sort(function(a, b){
+    const sorted = found.concat(loose).sort(function(a, b){
       const ra = statusMeta(a.status).rank, rb = statusMeta(b.status).rank;
       if (ra !== rb) return rb - ra;
       const da = a.lifecycle === 'discontinued' ? 1 : 0, db = b.lifecycle === 'discontinued' ? 1 : 0;
@@ -158,7 +158,11 @@
       if (a.covers !== b.covers) return a.covers === 'setting' ? -1 : 1;
       if (a.width !== b.width) return a.width - b.width;
       return (a.manufacturer + a.model).localeCompare(b.manufacturer + b.model, 'ru');
-    }).slice(0, Math.max(1, o.limit || 5));
+    });
+    /* limit: 0 или null означает «без ограничения» — нужно для окна «Показать ещё». */
+    const rawLimit = o.limit == null ? 5 : Number(o.limit);
+    const limit = rawLimit === 0 ? Infinity : Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 5);
+    const candidates = Number.isFinite(limit) ? sorted.slice(0, limit) : sorted;
     return {ok: true, current: currentA, factor: factor, setting: setting, row: row, candidates: candidates,
       total: found.length + loose.length, exact: found.length};
   }

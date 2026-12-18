@@ -62,12 +62,30 @@
       + '.rb-table th{color:var(--mu);font-weight:600;white-space:nowrap;background:var(--bg)}'
       + '.rb-table tbody tr:last-child td{border-bottom:0}'
       + '.rb-table td.rb-num,.rb-table th.rb-num{text-align:right;white-space:nowrap}'
-      + '.rb-table td:first-child{white-space:nowrap}'
+      + '.rb-table td:first-child{white-space:normal}'
       + '.rb-table button{font-size:11px;padding:2px 7px;border-radius:7px;white-space:nowrap}'
       + '.rb-empty{padding:10px 0;color:var(--mu);font-size:13px}'
+      + '.rb-list-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mu)}'
+      + '.rb-list-foot button,.rb-more{font-size:12px;padding:5px 11px;border-radius:8px}'
+      + '.rb-dialog{width:min(1180px,97vw);height:min(88vh,900px);max-width:97vw;max-height:90vh;padding:0;border:1px solid var(--bd);border-radius:15px;background:var(--bg);color:var(--tx);box-shadow:0 24px 90px #0006;overflow:hidden;box-sizing:border-box}'
+      + '.rb-dialog::backdrop{background:#101827bb;backdrop-filter:blur(3px)}'
+      + '.rb-dialog-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;height:100%;min-height:0;background:var(--bg)}'
+      + '.rb-dialog-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+      + '.rb-dialog-title{min-width:0;flex:1 1 auto}.rb-dialog-title h2{margin:0;font-size:19px;line-height:1.25}.rb-dialog-title p{margin:3px 0 0;color:var(--mu);font-size:12px}'
+      + '.rb-dialog-close{flex:0 0 auto;min-width:38px;min-height:38px;padding:4px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:16px;line-height:1;cursor:pointer}'
+      + '.rb-dialog-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--sf)}'
+      + '.rb-dialog-tools input{flex:1 1 220px;min-width:0;padding:9px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}'
+      + '.rb-dialog-tabs{display:flex;gap:6px;flex-wrap:wrap}.rb-dialog-tabs button{font-size:12px;padding:6px 10px;border-radius:8px}.rb-dialog-tabs button.on{border-color:var(--ac);color:var(--ac)}'
+      + '.rb-dialog-note{padding:0 16px;background:var(--bg)}.rb-dialog-note .rb-note{margin:8px 0}'
+      + '.rb-dialog-body{min-height:0;overflow:auto;padding:10px clamp(12px,2vw,18px) 18px;background:var(--bg)}'
+      + '.rb-dialog-body .rb-scroll{margin-top:0}'
+      + '.rb-dialog-body .rb-table{font-size:13px}.rb-dialog-body .rb-table th,.rb-dialog-body .rb-table td{padding:8px 10px}'
+      + '.rb-dialog-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--bd);background:var(--sf);font-size:12px;color:var(--mu)}'
+      + '.rb-dialog-foot button{font-size:12px;padding:7px 12px;border-radius:8px}'
       + '.rb-norm-list{margin:6px 0 0;padding-left:20px;font-size:12px;line-height:1.5}'
       + '.rb-norm-list li{margin:4px 0}'
       + '.rb-norm-list .rb-missing{color:var(--er)}'
+      + '@media(max-width:700px){.rb-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.rb-dialog-head{padding:10px 12px}.rb-dialog-tools{padding:8px 10px}.rb-dialog-foot{padding:8px 12px}}'
       + '@media(max-width:600px){.rb-block>summary{font-size:12.5px}.rb-table th,.rb-table td{padding:5px 6px}}';
     document.head.appendChild(style);
   }
@@ -188,64 +206,10 @@
     return scored.slice(0, max).map(x => x.c);
   }
 
-  function fromIndex(index, criteria, limit){
-    if (!index || !Array.isArray(index.products) || !Array.isArray(index.variants)) return [];
-    const products = index.products;
-    const target = criteria.section;
-    const scored = [];
-    const seen = new Set();
-    for (const row of index.variants) {
-      const p = products[row[0]];
-      if (!p) continue;
-      const mat = p[4] || null;
-      const ins = p[5] || null;
-      if (criteria.mat && mat !== criteria.mat) continue;
-      if (criteria.ins && ins !== criteria.ins) continue;
-      if (criteria.cores && row[1] !== criteria.cores) continue;
-      const sec = num(row[2]);
-      if (!Number.isFinite(sec) || sec <= 0) continue;
-      const ukv = row[3] == null ? null : num(row[3]);
-      if (criteria.ukv !== null && criteria.ukv !== undefined && ukv !== null && Math.abs(ukv - criteria.ukv) > 0.001) continue;
-      const key = [p[0], sec, row[1] == null ? '' : row[1], row[8] || ''].join('|');
-      if (seen.has(key)) continue;
-      seen.add(key);
-      scored.push({
-        sec, above: sec >= target ? 0 : 1, diff: Math.abs(sec - target), marking: String(p[1] || ''),
-        candidate: {
-          pid: p[0], m: p[1] || '', fam: p[2] || '', catId: p[3] || '', mat, ins, cls: p[6] || null,
-          k: p[7] == null ? null : p[7], tmax: p[8] == null ? null : p[8], std: p[9] || '',
-          cores: row[1], sec, ukv, od: row[4], mass: row[5], r20: row[6], x: row[7], display: row[8] || ''
-        }
-      });
-    }
-    scored.sort((a, b) => a.above - b.above || a.diff - b.diff || a.marking.localeCompare(b.marking, 'ru') || (a.candidate.cores || 0) - (b.candidate.cores || 0));
-    const out = [];
-    for (const item of scored) {
-      out.push(item.candidate);
-      if (out.length >= (limit || 6)) break;
-    }
-    return out;
-  }
-
   function izForResult(candidate, criteria){
     const panel = root.EACableCatalogPanel;
     if (!panel || typeof panel.izFor !== 'function') return null;
     try { return panel.izFor(candidate, criteria.method || '').value; } catch (_) { return null; }
-  }
-
-  function cableTableHtml(candidates, criteria){
-    if (!candidates.length) return '<div class="rb-empty">Подходящих исполнений рядом с расчётным сечением не найдено.</div>';
-    const rows = candidates.map(c => {
-      const iz = izForResult(c, criteria);
-      return `<tr><td><b>${esc(c.m)}</b></td><td>${esc(c.fam || '')}</td><td>${esc(c.display || '')}</td>`
-        + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${c.ukv == null ? '—' : fmt(c.ukv, 2)}</td>`
-        + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td><td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td>`
-        + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td><td class="rb-num">${iz == null ? '—' : fmt(iz, 0)}</td>`
-        + `<td>${esc(c.std || '')}</td><td><button type="button" data-rb-open-tool="cable_catalog" data-rb-query="${esc(c.m)}">В каталог</button></td></tr>`;
-    }).join('');
-    return '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Семейство</th><th>Исполнение</th>'
-      + '<th class="rb-num">S, мм²</th><th class="rb-num">U, кВ</th><th class="rb-num">Ø, мм</th><th class="rb-num">R₂₀</th><th class="rb-num">X</th><th class="rb-num">Iz, А</th><th>Стандарт</th><th></th></tr></thead><tbody>'
-      + rows + '</tbody></table></div>';
   }
 
   function cableSummary(criteria){
@@ -307,17 +271,6 @@
     if (record.screen === false) return 'нет';
     return 'не указан';
   }
-  function standardNumberSections(ref){
-    const table = ref && ref.class_2;
-    if (!table) return [];
-    const sets = [table.cu, table.al].filter(Boolean);
-    const values = new Set();
-    for (const group of sets) for (const key of Object.keys(group)) {
-      const x = num(key);
-      if (Number.isFinite(x)) values.add(x);
-    }
-    return [...values].sort((a, b) => a - b);
-  }
   function cableOpenButton(record){
     return `<button type="button" data-rb-open-tool="cable_catalog" data-rb-query="${esc(record.m || '')}">В каталог</button>`;
   }
@@ -330,7 +283,24 @@
     host.appendChild(details);
     return details.querySelector('.rb-body');
   }
-  function pickRecords(records, opts){
+  const STD_SECTIONS = [0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400, 500, 630, 800, 1000];
+  function closeSectionBounds(target){
+    if (!(target > 0)) return null;
+    let i = STD_SECTIONS.findIndex(x => x >= target - 1e-9);
+    if (i < 0) i = STD_SECTIONS.length - 1;
+    const exact = Math.abs(STD_SECTIONS[i] - target) < 1e-9;
+    const lower = STD_SECTIONS[Math.max(0, i - (exact ? 1 : 1))];
+    const upper = exact ? STD_SECTIONS[Math.min(STD_SECTIONS.length - 1, i + 1)] : STD_SECTIONS[i];
+    return {lower, upper};
+  }
+  function isCloseSection(sec, target){
+    const x = num(sec), t = num(target);
+    if (!(x > 0) || !(t > 0)) return false;
+    if (Math.abs(x - t) <= 1e-9) return true;
+    const b = closeSectionBounds(t);
+    return !!b && x >= b.lower - 1e-9 && x <= b.upper + 1e-9;
+  }
+  function rankRecords(records, opts){
     const o = opts || {};
     const target = o.section;
     const scored = [];
@@ -354,8 +324,7 @@
       }
       if (o.corePrefer) {
         const cores = c.cores || 0;
-        const exact = o.corePrefer.includes(cores) ? 0 : 1;
-        score += exact * 1.5;
+        score += o.corePrefer.includes(cores) ? 0 : 1.5;
       }
       if (o.screenPrefer) score += c.screen === true ? 0 : (c.screen === null ? 0.2 : 0.4);
       if (o.armorPrefer) score += c.armor && c.armor !== 'none' ? 0 : 0.4;
@@ -369,7 +338,143 @@
       || a.c.sec - b.c.sec
       || (a.c.cores || 0) - (b.c.cores || 0)
       || a.marking.localeCompare(b.marking, 'ru'));
-    return scored.slice(0, o.limit || 7).map(x => x.c);
+    return scored.map(x => x.c);
+  }
+  function pickRecords(records, opts){
+    const limit = (opts && opts.limit) || 7;
+    return rankRecords(records, opts).slice(0, limit);
+  }
+
+  /* --------------------- общий список с кнопкой «Показать ещё» ----------- */
+
+  const listBlockStates = new WeakMap();
+  let resultDialog = null;
+  let resultDialogState = null;
+  const PREVIEW_ROWS = 7;
+
+  function normSearch(value){
+    return String(value == null ? '' : value).toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+  function tableHtml(items, columns, rowHtml){
+    const head = columns.map(c => `<th${c.num ? ' class="rb-num"' : ''}>${esc(c.label)}</th>`).join('');
+    return '<div class="rb-scroll"><table class="rb-table"><thead><tr>' + head + '</tr></thead><tbody>'
+      + items.map(rowHtml).join('') + '</tbody></table></div>';
+  }
+  function listCountText(shown, closeTotal, allTotal){
+    if (allTotal > closeTotal) return `Показаны ${shown} из ${closeTotal} близких · всего подходящих ${allTotal}`;
+    return `Показаны ${shown} из ${closeTotal}`;
+  }
+  function closeItemsFor(state){
+    return state.closeItems && state.closeItems.length ? state.closeItems : state.items;
+  }
+  function paintListBlock(body, state){
+    if (!body) return;
+    const details = body.closest ? body.closest('.rb-block') : null;
+    if (details) listBlockStates.set(details, state);
+    const base = closeItemsFor(state);
+    if (!base.length) {
+      body.innerHTML = (state.note || '') + `<div class="rb-empty">${esc(state.emptyText || 'Подходящих записей не найдено.')}</div>`;
+      return;
+    }
+    const previewLimit = state.previewLimit || PREVIEW_ROWS;
+    const preview = base.slice(0, previewLimit);
+    const hasMore = state.items.length > preview.length;
+    body.innerHTML = (state.note || '')
+      + tableHtml(preview, state.columns, state.rowHtml)
+      + `<div class="rb-list-foot"><span>${esc(listCountText(preview.length, base.length, state.items.length))}</span>`
+      + (hasMore ? '<button type="button" class="rb-more" data-rb-more>Показать ещё</button>' : '') + '</div>';
+  }
+  function ensureResultDialog(){
+    if (typeof document === 'undefined') return null;
+    if (resultDialog) return resultDialog;
+    resultDialog = document.createElement('dialog');
+    resultDialog.id = 'rbResultDialog';
+    resultDialog.className = 'rb-dialog';
+    resultDialog.innerHTML = '<div class="rb-dialog-shell">'
+      + '<div class="rb-dialog-head"><div class="rb-dialog-title"><h2 id="rbDialogTitle"></h2><p id="rbDialogSub"></p></div>'
+      + '<button type="button" class="rb-dialog-close" data-rb-dialog-close aria-label="Закрыть окно">✕</button></div>'
+      + '<div class="rb-dialog-tools"><input type="search" id="rbDialogSearch" autocomplete="off" aria-label="Поиск по таблице">'
+      + '<div class="rb-dialog-tabs"><button type="button" data-rb-filter="all"></button><button type="button" data-rb-filter="close"></button></div></div>'
+      + '<div class="rb-dialog-note" id="rbDialogNote"></div>'
+      + '<div class="rb-dialog-body" id="rbDialogBody"></div>'
+      + '<div class="rb-dialog-foot"><span id="rbDialogFoot"></span><button type="button" data-rb-dialog-more>Показать ещё</button></div>'
+      + '</div>';
+    document.body.appendChild(resultDialog);
+    resultDialog.addEventListener('click', event => { if (event.target === resultDialog) resultDialog.close(); });
+    resultDialog.querySelector('[data-rb-dialog-close]').addEventListener('click', () => resultDialog.close());
+    const search = resultDialog.querySelector('#rbDialogSearch');
+    search.addEventListener('input', event => {
+      if (!resultDialogState) return;
+      resultDialogState.search = event.target.value;
+      resultDialogState.limit = resultDialogState.state.chunk || 50;
+      const body = resultDialog.querySelector('#rbDialogBody');
+      if (body) body.scrollTop = 0;
+      paintResultDialog();
+    });
+    resultDialog.querySelectorAll('[data-rb-filter]').forEach(button => button.addEventListener('click', () => {
+      if (!resultDialogState) return;
+      resultDialogState.filter = button.getAttribute('data-rb-filter') === 'close' ? 'close' : 'all';
+      resultDialogState.limit = resultDialogState.state.chunk || 50;
+      const body = resultDialog.querySelector('#rbDialogBody');
+      if (body) body.scrollTop = 0;
+      paintResultDialog();
+    }));
+    resultDialog.querySelector('[data-rb-dialog-more]').addEventListener('click', () => {
+      if (!resultDialogState) return;
+      resultDialogState.limit += (resultDialogState.state.chunk || 50);
+      paintResultDialog();
+    });
+    resultDialog.addEventListener('close', () => { resultDialogState = null; });
+    return resultDialog;
+  }
+  function filteredDialogItems(){
+    if (!resultDialogState) return [];
+    const st = resultDialogState.state;
+    const base = resultDialogState.filter === 'close' ? closeItemsFor(st) : st.items;
+    const q = normSearch(resultDialogState.search);
+    if (!q) return base;
+    const tokens = q.split(' ').filter(Boolean);
+    const textFn = st.searchText || (item => String(item || ''));
+    return base.filter(item => {
+      const hay = normSearch(textFn(item));
+      return tokens.every(token => hay.includes(token));
+    });
+  }
+  function paintResultDialog(){
+    if (!resultDialog || !resultDialogState) return;
+    const st = resultDialogState.state;
+    const found = filteredDialogItems();
+    const shown = found.slice(0, resultDialogState.limit);
+    const body = resultDialog.querySelector('#rbDialogBody');
+    body.innerHTML = shown.length ? tableHtml(shown, st.columns, st.rowHtml)
+      : '<div class="rb-empty">По этому запросу ничего не найдено.</div>';
+    const foot = resultDialog.querySelector('#rbDialogFoot');
+    foot.textContent = found.length ? `Показаны ${shown.length} из ${found.length}` : '';
+    const more = resultDialog.querySelector('[data-rb-dialog-more]');
+    more.hidden = found.length <= shown.length;
+    const allButton = resultDialog.querySelector('[data-rb-filter="all"]');
+    const closeButton = resultDialog.querySelector('[data-rb-filter="close"]');
+    const closeTotal = closeItemsFor(st).length;
+    allButton.textContent = `Все подходящие (${st.items.length})`;
+    closeButton.textContent = `Только близкие (${closeTotal})`;
+    allButton.classList.toggle('on', resultDialogState.filter !== 'close');
+    closeButton.classList.toggle('on', resultDialogState.filter === 'close');
+    closeButton.hidden = closeTotal === st.items.length;
+  }
+  function openResultDialog(state){
+    const dialog = ensureResultDialog();
+    if (!dialog) return;
+    resultDialogState = {state, filter: 'all', search: '', limit: state.chunk || 50};
+    dialog.querySelector('#rbDialogTitle').textContent = state.title || '';
+    dialog.querySelector('#rbDialogSub').textContent = state.subtitle || state.summary || '';
+    const note = dialog.querySelector('#rbDialogNote');
+    note.innerHTML = state.dialogNote || state.note || '';
+    note.hidden = !(state.dialogNote || state.note);
+    const search = dialog.querySelector('#rbDialogSearch');
+    search.value = '';
+    search.placeholder = state.searchPlaceholder || 'Поиск по наименованию, стандарту…';
+    paintResultDialog();
+    if (!dialog.open) dialog.showModal();
   }
   function ensureCableReference(callback){
     if (root.EACableCatalogReference) { callback(root.EACableCatalogReference); return; }
@@ -418,48 +523,66 @@
     (document.head || document.body || document.documentElement).appendChild(script);
   }
 
-  function tauriInvoke(){
-    const tauri = root && root.__TAURI__;
-    if (tauri && tauri.core && typeof tauri.core.invoke === 'function') return tauri.core.invoke.bind(tauri.core);
-    return null;
+  function rankIndexCables(index, criteria){
+    const target = criteria.section;
+    const scored = [];
+    const seen = new Set();
+    for (const c of recordsFromIndex(index)) {
+      if (criteria.mat && c.mat !== criteria.mat) continue;
+      if (criteria.ins && c.ins !== criteria.ins) continue;
+      if (criteria.cores && c.cores !== criteria.cores) continue;
+      if (criteria.ukv !== null && criteria.ukv !== undefined && c.ukv !== null && Math.abs(c.ukv - criteria.ukv) > 0.001) continue;
+      const key = [c.pid, c.sec, c.cores == null ? '' : c.cores, c.display].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      scored.push({c, above: c.sec >= target ? 0 : 1, diff: Math.abs(c.sec - target), close: isCloseSection(c.sec, target)});
+    }
+    scored.sort((a, b) => a.above - b.above || a.diff - b.diff
+      || String(a.c.m || '').localeCompare(String(b.c.m || ''), 'ru') || (a.c.cores || 0) - (b.c.cores || 0));
+    return scored.map(x => Object.assign({}, x.c, {close: x.close}));
+  }
+  function fromIndex(index, criteria, limit){
+    if (!index || !Array.isArray(index.products) || !Array.isArray(index.variants)) return [];
+    return rankIndexCables(index, criteria).slice(0, limit || 6);
   }
 
-  function paintCableBlock(body, candidates, criteria){
-    body.innerHTML = `<p class="rb-note"><b>Близкие типоразмеры:</b> ${esc(cableSummary(criteria))}. Это справочные варианты из каталога рядом с расчётным сечением, а не автоматический выбор; проверяйте допустимый ток, способ прокладки, напряжение и паспорт изготовителя.</p>`
-      + cableTableHtml(candidates, criteria);
+  function cableColumns(){
+    return [
+      {label: 'Наименование'}, {label: 'Семейство'}, {label: 'S, мм²', num: true}, {label: 'U, кВ', num: true},
+      {label: 'Ø, мм', num: true}, {label: 'R₂₀, Ом/км', num: true}, {label: 'Rmax₂₀', num: true},
+      {label: 'X, Ом/км', num: true}, {label: 'Iz, А', num: true}, {label: 'Стандарт'}, {label: ''}
+    ];
+  }
+  function cableRowHtml(c, criteria){
+    const iz = izForResult(c, criteria);
+    return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '')}</td>`
+      + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${c.ukv == null ? '—' : fmt(c.ukv, 2)}</td>`
+      + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td><td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td>`
+      + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
+      + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td><td class="rb-num">${iz == null ? '—' : fmt(iz, 0)}</td>`
+      + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
   }
 
   function appendCableBlock(host, t, v, rows){
     const criteria = cableCriteria(t, v, rows);
     if (!criteria) return;
-    const details = document.createElement('details');
-    details.className = 'rb-block rb-cables';
-    details.open = true;
-    details.innerHTML = `<summary>Близкие кабели из каталога<small>${esc(cableSummary(criteria))}</small></summary><div class="rb-body"><div class="rb-empty">Загрузка каталога…</div></div>`;
-    host.appendChild(details);
-    const body = details.querySelector('.rb-body');
-    const invoke = tauriInvoke();
-    const loadWeb = () => ensureCableIndex(index => {
-      if (!index) { if (body) body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
-      const candidates = fromIndex(index, criteria, 6);
-      if (body) paintCableBlock(body, candidates, criteria);
+    const body = makeBlock(host, 'rb-cables', 'Близкие кабели из каталога', cableSummary(criteria));
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const items = rankIndexCables(index, criteria);
+      const note = `<p class="rb-note"><b>Близкие типоразмеры:</b> ${esc(cableSummary(criteria))}. Это справочные варианты из каталога рядом с расчётным сечением, а не автоматический выбор; проверяйте допустимый ток, способ прокладки, напряжение и паспорт изготовителя. Записи каталога — provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.</p>`;
+      paintListBlock(body, {
+        title: 'Близкие кабели из каталога', summary: cableSummary(criteria),
+        subtitle: `${cableSummary(criteria)} · каталог provisional; R₂₀ — расчётная модель`,
+        note, dialogNote: note,
+        columns: cableColumns(), rowHtml: c => cableRowHtml(c, criteria),
+        items, closeItems: items.filter(c => c.close),
+        searchText: c => [c.m, c.fam, c.display, c.std, c.mat, c.ins].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, исполнению, стандарту…',
+        emptyText: 'Подходящих исполнений рядом с расчётным сечением не найдено.'
+      });
     });
-    if (invoke) {
-      let pending;
-      try {
-        pending = invoke('cable_catalog_related', {
-          section: criteria.section, mat: criteria.mat, ins: criteria.ins,
-          cores: criteria.cores, ukv: criteria.ukv, limit: 90
-        });
-      } catch (_) { loadWeb(); return; }
-      Promise.resolve(pending).then(payload => {
-        const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
-        const rowsOut = Array.isArray(parsed) ? parsed : [];
-        if (body) paintCableBlock(body, rankRelatedCables(rowsOut, criteria, 6), criteria);
-      }).catch(() => { if (body) body.innerHTML = '<div class="rb-empty">Загрузка каталога…</div>'; loadWeb(); });
-      return;
-    }
-    loadWeb();
   }
 
   /* -------------------------------------------- кабели из каталога под другими расчётами */
@@ -469,7 +592,7 @@
     const section = num(v.S), mat = v.mat === 'al' ? 'al' : v.mat === 'cu' ? 'cu' : null;
     const ph = Number.isFinite(num(v.ph)) ? num(v.ph) : 3;
     const temp = Number.isFinite(num(v.temp)) ? num(v.temp) : 70;
-    const I = num(v.I), U = num(v.U), L = num(v.L), hours = num(v.hours) || 0;
+    const I = num(v.I), U = num(v.U), L = num(v.L);
     if (!(section > 0) || !mat || !(I >= 0) || !(U > 0) || !(L >= 0)) return;
     const cos = ph === 0 ? 1 : (Number.isFinite(num(v.cos)) ? num(v.cos) : 0.9);
     const alpha = mat === 'al' ? 0.00403 : 0.00393;
@@ -478,40 +601,43 @@
     ensureCableIndex(index => {
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
-      const records = recordsFromIndex(index);
-      const candidates = pickRecords(records, {
-        mat, section, limit: 7, hasR20: true,
+      const items = rankRecords(recordsFromIndex(index), {
+        mat, section, hasR20: true,
         categoryRank: ['power_lv', 'sip', 'power_mv', 'power_hv', 'flexible', 'control', 'special_industrial'],
         corePrefer: ph === 3 ? [3, 4] : [2, 3, 1]
       });
-      if (!candidates.length) {
-        body.innerHTML = '<div class="rb-empty">Подходящих записей каталога при выбранных материале и сечении не найдено.</div>';
-        return;
-      }
-      const rows = candidates.map(c => {
-        const r20 = c.r20 != null ? c.r20 : c.rmax20;
-        const rmax = c.rmax20;
-        const x = c.x || 0;
-        const rT = r20 != null ? r20 * (1 + alpha * (temp - 20)) * L / 1000 : null;
-        const xLine = x * L / 1000;
-        const sin = Math.sqrt(Math.max(0, 1 - cos * cos));
-        const factor = ph === 3 ? Math.sqrt(3) : 2;
-        const du = rT != null ? factor * I * (rT * cos + xLine * sin) / U * 100 : null;
-        const loss = rT != null ? (ph === 3 ? 3 : 2) * I * I * rT : null;
-        return `<tr><td><b>${esc(c.m)}</b></td><td>${esc(c.display || '')}</td>`
-          + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
-          + `<td class="rb-num">${rmax == null ? '—' : fmt(rmax, 3)}</td>`
-          + `<td class="rb-num">${fmt(x, 3)}</td>`
-          + `<td class="rb-num">${rT == null ? '—' : fmt(rT, 3)}</td>`
-          + `<td class="rb-num">${du == null ? '—' : fmt(du, 2)}</td>`
-          + `<td class="rb-num">${loss == null ? '—' : fmt(loss, 2)}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
-      }).join('');
-      body.innerHTML = `<p class="rb-note"><b>Сравнение с каталогом:</b> ${esc(summary)}. В расчёте выше используется удельное сопротивление ρ и введённое X = ${esc(fmt(v.X, 3))} Ом/км. В таблице: R₂₀ — расчётная модель каталога, Rmax₂₀ — предел по стандарту (ГОСТ/IEC); R(T) и потери пересчитаны по L и T для одного кабеля. Это справочные варианты, проверяйте паспорт и допустимый ток по таблицам.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Исполнение</th>'
-        + '<th class="rb-num">R₂₀, Ом/км</th><th class="rb-num">Rmax₂₀</th><th class="rb-num">X, Ом/км</th>'
-        + '<th class="rb-num">R(T), Ом</th><th class="rb-num">ΔU, %</th><th class="rb-num">Потери, Вт</th><th>Стандарт</th><th></th></tr></thead><tbody>'
-        + rows + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>Сравнение с каталогом:</b> ${esc(summary)}. В расчёте выше используется удельное сопротивление ρ и введённое X = ${esc(fmt(v.X, 3))} Ом/км. В таблице: R₂₀ — расчётная модель каталога, Rmax₂₀ — предел по стандарту (ГОСТ/IEC); R(T) и потери пересчитаны по L и T для одного кабеля. Это справочные варианты, проверяйте паспорт и допустимый ток по таблицам.</p>`;
+      paintListBlock(body, {
+        title: 'Параметры кабелей из каталога', summary,
+        subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'Rmax₂₀', num: true},
+          {label: 'X, Ом/км', num: true}, {label: 'R(T), Ом', num: true}, {label: 'ΔU, %', num: true},
+          {label: 'Потери, Вт', num: true}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => {
+          const r20 = c.r20 != null ? c.r20 : c.rmax20;
+          const rT = r20 != null ? r20 * (1 + alpha * (temp - 20)) * L / 1000 : null;
+          const xLine = (c.x || 0) * L / 1000;
+          const sin = Math.sqrt(Math.max(0, 1 - cos * cos));
+          const factor = ph === 3 ? Math.sqrt(3) : 2;
+          const du = rT != null ? factor * I * (rT * cos + xLine * sin) / U * 100 : null;
+          const loss = rT != null ? (ph === 3 ? 3 : 2) * I * I * rT : null;
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+            + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
+            + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
+            + `<td class="rb-num">${fmt(c.x || 0, 3)}</td>`
+            + `<td class="rb-num">${rT == null ? '—' : fmt(rT, 3)}</td>`
+            + `<td class="rb-num">${du == null ? '—' : fmt(du, 2)}</td>`
+            + `<td class="rb-num">${loss == null ? '—' : fmt(loss, 2)}</td>`
+            + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+        },
+        items, closeItems: items.filter(c => isCloseSection(c.sec, section)),
+        searchText: c => [c.m, c.fam, c.display, c.std, c.mat, c.ins].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, семейству, стандарту…',
+        emptyText: 'Подходящих записей каталога при выбранных материале и сечении не найдено.'
+      });
     });
   }
 
@@ -534,27 +660,31 @@
         if (seen.has(key)) continue;
         seen.add(key);
         const passes = c.k * c.sec >= required;
-        scored.push({c, passes, diff: Math.abs(c.sec - section)});
+        scored.push({c, passes, close: passes && isCloseSection(c.sec, section), diff: Math.abs(c.sec - section)});
       }
       scored.sort((a, b) => (a.passes === b.passes ? 0 : a.passes ? -1 : 1)
         || a.diff - b.diff || a.c.sec - b.c.sec
         || String(a.c.m).localeCompare(String(b.c.m), 'ru') || (a.c.cores || 0) - (b.c.cores || 0));
-      const list = scored.slice(0, 7).map(x => x.c);
-      if (!list.length) {
-        body.innerHTML = '<div class="rb-empty">В каталоге нет записей с коэффициентом k для выбранного материала.</div>';
-        return;
-      }
-      const tableRows = list.map(c => {
-        const passes = c.k * c.sec >= required;
-        return `<tr><td><b>${esc(c.m)}</b></td><td>${esc(c.display || '')}</td>`
+      const items = scored.map(x => x.c);
+      const note = `<p class="rb-note"><b>Термическая проверка по каталогу:</b> ${esc(summary)}; введено k = ${esc(fmt(v.k, 0))} А·√с/мм². Сначала показаны проходящие по k·S ≥ Iк·√t, затем остальные; k взят из паспортных пределов материала/изоляции каталога. Условия Ib ≤ In ≤ Iz и Icu ≥ Iкз проверяются отдельно по введённым данным и применимому стандарту.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога по термической стойкости', summary,
+        subtitle: `${summary} · введено k = ${fmt(v.k, 0)} А·√с/мм²`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'S, мм²', num: true}, {label: 'k', num: true},
+          {label: 'k·S, А·√с', num: true}, {label: 'Проверка'}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
           + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${fmt(c.k, 0)}</td>`
           + `<td class="rb-num">${fmt(c.k * c.sec, 0)}</td>`
-          + `<td>${passes ? 'выполняется' : 'не выполняется'}</td><td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
-      }).join('');
-      body.innerHTML = `<p class="rb-note"><b>Термическая проверка по каталогу:</b> ${esc(summary)}; введено k = ${esc(fmt(v.k, 0))} А·√с/мм². Показаны варианты с наибольшим приближением к требуемому сечению; k взят из паспортных пределов материала/изоляции каталога. Условия Ib ≤ In ≤ Iz и Icu ≥ Iкз проверяются отдельно по введённым данным и применимому стандарту.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Исполнение</th>'
-        + '<th class="rb-num">S, мм²</th><th class="rb-num">k</th><th class="rb-num">k·S, А·√с</th><th>Проверка</th><th>Стандарт</th><th></th></tr></thead><tbody>'
-        + tableRows + '</tbody></table></div>';
+          + `<td>${c.k * c.sec >= required ? 'выполняется' : 'не выполняется'}</td>`
+          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+        items, closeItems: scored.filter(x => x.close).map(x => x.c),
+        searchText: c => [c.m, c.fam, c.display, c.std, c.k].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
+        emptyText: 'В каталоге нет записей с коэффициентом k для выбранного материала.'
+      });
     });
   }
 
@@ -585,34 +715,40 @@
     ensureCableIndex(index => {
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
-      const candidates = pickRecords(recordsFromIndex(index), {
-        mat: cr.mat, categories: cr.categories, section: cr.S, limit: 7, hasR20: true,
+      const items = rankRecords(recordsFromIndex(index), {
+        mat: cr.mat, categories: cr.categories, section: cr.S, hasR20: true,
         categoryRank: cr.categories, screenPrefer: cr.shield, corePrefer: cr.kind === 'TC' ? [2] : [2, 3, 1]
       });
-      if (!candidates.length) {
-        body.innerHTML = '<div class="rb-empty">Подходящих записей каталога при выбранных материале, сечении и категории не найдено.</div>';
-        return;
-      }
-      const rows = candidates.map(c => {
-        const r20 = c.r20 != null ? c.r20 : c.rmax20;
-        const rLoop = r20 != null ? 2 * r20 * cr.L / 1000 : null;
-        const du = rLoop != null ? cr.I * rLoop : null;
-        const pct = du != null && cr.U > 0 ? du / cr.U * 100 : null;
-        return `<tr><td><b>${esc(c.m)}</b></td><td>${esc(c.display || '')}</td>`
-          + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
-          + `<td class="rb-num">${rLoop == null ? '—' : fmt(rLoop, 2)}</td>`
-          + `<td class="rb-num">${du == null ? '—' : fmt(du, 3)}</td>`
-          + `<td class="rb-num">${pct == null ? '—' : fmt(pct, 2)}</td>`
-          + `<td class="rb-num">${c.c == null ? '—' : fmt(c.c, 1)}</td>`
-          + `<td>${esc(screenLabel(c))}${c.armor && c.armor !== 'none' ? ' / ' + esc(armorLabel(c.armor)) : ''}</td>`
-          + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
-      }).join('');
-      body.innerHTML = `<p class="rb-note"><b>Кабели КИПиА:</b> ${esc(summary)}. R петли пересчитано по R₂₀ каталога для двух жил; ΔU — при заданном токе. Признак экрана указан не у всех исполнений каталога; пустое значение означает «не подтверждено». Для энкодера и RS-485 ёмкость приведена справочно, волновое сопротивление и требования интерфейса проверяйте по паспорту и спецификации.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Исполнение</th>'
-        + '<th class="rb-num">R₂₀, Ом/км</th><th class="rb-num">R петли, Ом</th><th class="rb-num">ΔU, В</th><th class="rb-num">ΔU, %</th>'
-        + '<th class="rb-num">C, нФ/км</th><th>Экран / броня</th><th class="rb-num">Ø, мм</th><th>Стандарт</th><th></th></tr></thead><tbody>'
-        + rows + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>Кабели КИПиА:</b> ${esc(summary)}. R петли пересчитано по R₂₀ каталога для двух жил; ΔU — при заданном токе. Признак экрана указан не у всех исполнений каталога; пустое значение означает «не подтверждено». Для энкодера и RS-485 ёмкость приведена справочно, волновое сопротивление и требования интерфейса проверяйте по паспорту и спецификации.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели КИПиА и сигнальные из каталога', summary,
+        subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'R петли, Ом', num: true},
+          {label: 'ΔU, В', num: true}, {label: 'ΔU, %', num: true}, {label: 'C, нФ/км', num: true},
+          {label: 'Экран / броня'}, {label: 'Ø, мм', num: true}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => {
+          const r20 = c.r20 != null ? c.r20 : c.rmax20;
+          const rLoop = r20 != null ? 2 * r20 * cr.L / 1000 : null;
+          const du = rLoop != null ? cr.I * rLoop : null;
+          const pct = du != null && cr.U > 0 ? du / cr.U * 100 : null;
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+            + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
+            + `<td class="rb-num">${rLoop == null ? '—' : fmt(rLoop, 2)}</td>`
+            + `<td class="rb-num">${du == null ? '—' : fmt(du, 3)}</td>`
+            + `<td class="rb-num">${pct == null ? '—' : fmt(pct, 2)}</td>`
+            + `<td class="rb-num">${c.c == null ? '—' : fmt(c.c, 1)}</td>`
+            + `<td>${esc(screenLabel(c))}${c.armor && c.armor !== 'none' ? ' / ' + esc(armorLabel(c.armor)) : ''}</td>`
+            + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
+            + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+        },
+        items, closeItems: items.filter(c => Math.abs(c.sec - cr.S) <= Math.max(cr.S * 0.5, 0.1)),
+        searchText: c => [c.m, c.fam, c.display, c.std, c.catId].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
+        emptyText: 'Подходящих записей каталога при выбранных материале, сечении и категории не найдено.'
+      });
     });
   }
 
@@ -635,37 +771,45 @@
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
       const records = recordsFromIndex(index);
-      const base = {mat: cr.kind === 'power' ? 'cu' : null, categories: cr.categories, limit: 7,
+      const base = {
+        mat: cr.kind === 'power' ? 'cu' : null, categories: cr.categories,
         categoryRank: cr.categories, screenPrefer: cr.kind === 'vfd' || cr.shield !== 'unshielded',
-        armorPrefer: cr.route === 'ground', firePrefer: cr.environment === 'fire', section: 0};
-      let candidates = pickRecords(records, base);
+        armorPrefer: cr.route === 'ground', firePrefer: cr.environment === 'fire', section: 0
+      };
+      let items = rankRecords(records, base);
       if (cr.environment === 'fire') {
-        const withFire = pickRecords(records, {...base, limit: 40}).filter(c => (c.fire & 3) !== 0).slice(0, 7);
-        if (withFire.length) candidates = withFire;
-      }
-      if (!candidates.length) {
-        body.innerHTML = '<div class="rb-empty">Подходящих записей каталога при выбранных условиях не найдено.</div>';
-        return;
+        const withFire = items.filter(c => (c.fire & 3) !== 0);
+        if (withFire.length) items = withFire;
       }
       const catLabel = {power_lv: 'силовой НН', power_mv: 'силовой СН', instrumentation: 'КИПиА', signal: 'сигнальный', control: 'контрольный', special_industrial: 'специальный'};
-      const rows = candidates.map(c => {
-        const temp = c.tmin == null && c.tmaxAmb == null ? '—'
-          : `${c.tmin == null ? '—' : fmt(c.tmin, 0)}…${c.tmaxAmb == null ? '—' : fmt(c.tmaxAmb, 0)}`;
-        const fire = fireList(c.fire).join(', ') || '—';
-        return `<tr><td><b>${esc(c.m)}</b></td><td>${esc(catLabel[c.catId] || c.fam)}</td><td>${esc(c.display || '')}</td>`
-          + `<td>${esc(screenLabel(c))}</td><td>${esc(armorLabel(c.armor))}</td><td>${esc(fire)}</td>`
-          + `<td class="rb-num">${esc(temp)}</td><td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
-          + `<td class="rb-num">${c.bend == null ? '—' : fmt(c.bend, 0)}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
-      }).join('');
       const envNote = ['wet', 'uv', 'chemical'].includes(cr.environment)
         ? ' Стойкость к влаге, УФ и химической среде не закодирована в признаках каталога — подтверждайте по ТУ/паспорту конкретного кабеля.'
         : '';
-      body.innerHTML = `<p class="rb-note"><b>Кабели под условия трассы:</b> ${esc(summary)}. Показаны исполнения нужного назначения с учётом экрана, брони и пожарных признаков; это справочная выборка, а не подтверждение допустимости прокладки.${envNote}</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Категория</th><th>Исполнение</th>'
-        + '<th>Экран</th><th>Броня</th><th>Пожарные признаки</th><th class="rb-num">T, °C</th><th class="rb-num">Ø, мм</th>'
-        + '<th class="rb-num">Rизг, мм</th><th>Стандарт</th><th></th></tr></thead><tbody>'
-        + rows + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>Кабели под условия трассы:</b> ${esc(summary)}. Показаны исполнения нужного назначения с учётом экрана, брони и пожарных признаков; это справочная выборка, а не подтверждение допустимости прокладки.${envNote}</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога под условия трассы', summary,
+        subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Категория'}, {label: 'Экран'}, {label: 'Броня'},
+          {label: 'Пожарные признаки'}, {label: 'T, °C', num: true}, {label: 'Ø, мм', num: true},
+          {label: 'Rизг, мм', num: true}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => {
+          const temp = c.tmin == null && c.tmaxAmb == null ? '—'
+            : `${c.tmin == null ? '—' : fmt(c.tmin, 0)}…${c.tmaxAmb == null ? '—' : fmt(c.tmaxAmb, 0)}`;
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+            + `<td>${esc(catLabel[c.catId] || c.fam)}</td><td>${esc(screenLabel(c))}</td>`
+            + `<td>${esc(armorLabel(c.armor))}</td><td>${esc(fireList(c.fire).join(', ') || '—')}</td>`
+            + `<td class="rb-num">${esc(temp)}</td><td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
+            + `<td class="rb-num">${c.bend == null ? '—' : fmt(c.bend, 0)}</td>`
+            + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+        },
+        items, closeItems: items,
+        searchText: c => [c.m, c.fam, c.display, c.std, catLabel[c.catId] || c.catId, armorLabel(c.armor)].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, категории, исполнению, стандарту…',
+        emptyText: 'Подходящих записей каталога при выбранных условиях не найдено.'
+      });
     });
   }
 
@@ -688,19 +832,22 @@
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
       const list = selectGlands(index, d);
-      const shown = list.slice(0, 7);
-      if (!shown.length) {
-        body.innerHTML = `<div class="rb-empty">Кабельных вводов с диапазоном, включающим ${esc(fmt(d, 2))} мм, в каталоге не найдено.</div>`;
-        return;
-      }
-      const rows = shown.map(a =>
-        `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.series || a.type || '')}</td><td>${esc(a.thread || '—')}</td>`
-        + `<td class="rb-num">${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)}</td><td>${esc(a.material || '—')}</td>`
-        + `<td>${a.ip == null ? '—' : esc(String(a.ip))}</td><td>${esc(a.status || '')}</td></tr>`).join('');
-      body.innerHTML = `<p class="rb-note"><b>Кабельные вводы по диаметру:</b> ${esc(summary)}. Найдено ${list.length}${list.length > shown.length ? ', показаны первые ' + shown.length : ''}. Записи каталога имеют статус provisional; IP и материал заполнены не у всех, стандарт и Ex-исполнение в каталоге не подтверждены — проверяйте по сертификату и паспорту ввода.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Производитель</th><th>Серия</th><th>Резьба</th>'
-        + '<th class="rb-num">Ø кабеля, мм</th><th>Материал</th><th>IP</th><th>Статус</th></tr></thead><tbody>'
-        + rows + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>Кабельные вводы по диаметру:</b> ${esc(summary)}. Найдено ${list.length}. Записи каталога имеют статус provisional; IP и материал заполнены не у всех, стандарт и Ex-исполнение в каталоге не подтверждены — проверяйте по сертификату и паспорту ввода.</p>`;
+      paintListBlock(body, {
+        title: 'Кабельные вводы из каталога', summary, subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Производитель'}, {label: 'Серия'}, {label: 'Резьба'}, {label: 'Ø кабеля, мм', num: true},
+          {label: 'Материал'}, {label: 'IP'}, {label: 'Статус'}
+        ],
+        rowHtml: a => `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.series || a.type || '')}</td><td>${esc(a.thread || '—')}</td>`
+          + `<td class="rb-num">${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)}</td><td>${esc(a.material || '—')}</td>`
+          + `<td>${a.ip == null ? '—' : esc(String(a.ip))}</td><td>${esc(a.status || '')}</td></tr>`,
+        items: list, closeItems: list,
+        searchText: a => [a.mfr, a.series, a.type, a.thread, a.material, a.status].join(' '),
+        chunk: 50, searchPlaceholder: 'Поиск по производителю, серии, резьбе…',
+        emptyText: `Кабельных вводов с диапазоном, включающим ${fmt(d, 2)} мм, в каталоге не найдено.`
+      });
     });
   }
 
@@ -733,21 +880,26 @@
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
       const list = selectConduits(index, area, limit).list;
-      const shown = list.slice(0, 7);
-      if (!shown.length) {
-        body.innerHTML = `<div class="rb-empty">Труб с внутренним диаметром не менее ${esc(fmt(requiredInner, 1))} мм в каталоге не найдено.</div>`;
-        return;
-      }
-      const rows = shown.map(a => {
-        const fill = area / (Math.PI * a.inner * a.inner / 4) * 100;
-        return `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.type || '—')}</td><td>${esc(a.material || '—')}</td>`
-          + `<td class="rb-num">${a.outer == null ? '—' : fmt(a.outer, 1)}</td><td class="rb-num">${fmt(a.inner, 1)}</td>`
-          + `<td class="rb-num">${fmt(fill, 1)}</td><td>${esc(a.status || '')}</td></tr>`;
-      }).join('');
-      body.innerHTML = `<p class="rb-note"><b>Трубы из каталога:</b> ${esc(summary)}. Показаны трубы с внутренним диаметром не меньше требуемого по заданному пределу заполнения; расчёт заполнения — геометрический, нормативная справка приведена в блоке «Нормативная основа». Записи труб имеют статус provisional, стандарт в каталоге не указан — проверяйте по паспорту изделия.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Производитель</th><th>Тип</th><th>Материал</th>'
-        + '<th class="rb-num">Ø наруж., мм</th><th class="rb-num">Ø внутр., мм</th><th class="rb-num">Заполнение, %</th><th>Статус</th></tr></thead><tbody>'
-        + rows + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>Трубы из каталога:</b> ${esc(summary)}. Показаны трубы с внутренним диаметром не меньше требуемого по заданному пределу заполнения; расчёт заполнения — геометрический, нормативная справка приведена в блоке «Нормативная основа». Записи труб имеют статус provisional, стандарт в каталоге не указан — проверяйте по паспорту изделия.</p>`;
+      paintListBlock(body, {
+        title: 'Трубы из каталога', summary, subtitle: `${summary} · каталог provisional`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Производитель'}, {label: 'Тип'}, {label: 'Материал'}, {label: 'Ø наруж., мм', num: true},
+          {label: 'Ø внутр., мм', num: true}, {label: 'Заполнение, %', num: true}, {label: 'Статус'}
+        ],
+        rowHtml: a => {
+          const fill = area / (Math.PI * a.inner * a.inner / 4) * 100;
+          return `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.type || '—')}</td><td>${esc(a.material || '—')}</td>`
+            + `<td class="rb-num">${a.outer == null ? '—' : fmt(a.outer, 1)}</td>`
+            + `<td class="rb-num">${fmt(a.inner, 1)}</td><td class="rb-num">${fmt(fill, 1)}</td>`
+            + `<td>${esc(a.status || '')}</td></tr>`;
+        },
+        items: list, closeItems: list.filter(a => a.inner <= requiredInner * 1.5 + 1e-9),
+        searchText: a => [a.mfr, a.type, a.material, a.status, a.outer, a.inner].join(' '),
+        chunk: 50, searchPlaceholder: 'Поиск по производителю, типу, материалу…',
+        emptyText: `Труб с внутренним диаметром не менее ${fmt(requiredInner, 1)} мм в каталоге не найдено.`
+      });
     });
   }
 
@@ -787,41 +939,39 @@
       const table = ref && ref.class_2 && ref.class_2[cr.mat];
       if (!table) { body.innerHTML = '<div class="rb-empty">Справочник IEC 60228 не загружен.</div>'; return; }
       const entries = Object.keys(table).map(key => ({S: num(key), r20: num(table[key])}))
-        .filter(x => x.S > 0 && x.r20 > 0).sort((a, b) => a.S - b.S);
+        .filter(x => x.S > 0 && x.r20 > 0)
+        .sort((a, b) => Math.abs(a.S - cr.S) - Math.abs(b.S - cr.S) || a.S - b.S);
       const factor = 1 + cr.alpha * (cr.T - 20);
-      let list;
-      if (cr.tool === 'wiresectionr') {
-        list = entries.filter(x => x.S >= cr.S * 0.5 && x.S <= cr.S * 2.2).slice(0, 7);
-      } else {
-        const idx = entries.findIndex(x => x.S === cr.S);
-        const i = idx >= 0 ? idx : entries.reduce((best, x, k) => Math.abs(x.S - cr.S) < Math.abs(entries[best].S - cr.S) ? k : best, 0);
-        list = entries.slice(Math.max(0, i - 1), i + 2);
-      }
-      const rowsHtml = list.map(x => {
-        const rT = x.r20 * factor;
-        let extra;
-        if (cr.tool === 'wirelengthr') {
-          const L = (cr.R - cr.Rc) * 1000 * cr.parallel / (x.r20 * factor * cr.path);
-          extra = `<td class="rb-num">${fmt(L, 2)}</td><td class="rb-num">${cr.geom == null ? '—' : fmt(L - cr.geom, 2)}</td>`;
-        } else if (cr.tool === 'wiresectionr') {
-          const rStd = x.r20 * factor / 1000 * cr.L * cr.path / cr.parallel;
-          const geom = cr.R - cr.Rc;
-          extra = `<td class="rb-num">${fmt(rStd, 4)}</td><td class="rb-num">${fmt(rStd - geom, 4)}</td>`;
-        } else {
-          const rStd = x.r20 * factor / 1000 * cr.L * cr.path / cr.parallel;
-          extra = `<td class="rb-num">${fmt(rStd, 4)}</td><td class="rb-num">${cr.geom == null ? '—' : fmt(rStd - cr.geom, 4)}</td>`;
-        }
-        return `<tr><td class="rb-num"><b>${fmt(x.S, 3)}</b></td><td class="rb-num">${fmt(x.r20, 3)}</td>`
-          + `<td class="rb-num">${fmt(rT, 3)}</td>${extra}</tr>`;
-      }).join('');
-      const head = cr.tool === 'wirelengthr'
-        ? '<th class="rb-num">S, мм²</th><th class="rb-num">R₂₀max, Ом/км</th><th class="rb-num">R(T)max, Ом/км</th><th class="rb-num">L по R₂₀max, м</th><th class="rb-num">Δ к геом., м</th>'
-        : '<th class="rb-num">S, мм²</th><th class="rb-num">R₂₀max, Ом/км</th><th class="rb-num">R(T)max, Ом/км</th><th class="rb-num">R(T)max расч., Ом</th><th class="rb-num">Δ к геом., Ом</th>';
+      const columns = [
+        {label: 'S, мм²', num: true}, {label: 'R₂₀max, Ом/км', num: true}, {label: 'R(T)max, Ом/км', num: true},
+        cr.tool === 'wirelengthr' ? {label: 'L по R₂₀max, м', num: true} : {label: 'R(T)max расч., Ом', num: true},
+        cr.tool === 'wirelengthr' ? {label: 'Δ к геом., м', num: true} : {label: 'Δ к геом., Ом', num: true}
+      ];
       const note = cr.tool === 'wiresectionr'
-        ? '<b>Сечение по стандарту:</b> показаны ближайшие стандартные сечения и их максимальное R₂₀ по IEC 60228 (класс 2); R(T)max — верхний предел сопротивления при заданной температуре и длине. Геометрическая оценка выше остаётся в строке результата.'
-        : '<b>Проверка по стандарту:</b> R₂₀max — максимальное сопротивление жилы при 20 °C по IEC 60228 / ГОСТ 22483 (класс 2); R(T)max — верхний предел при заданной температуре. Сравнение с геометрической оценкой показывает влияние допуска и класса жилы, а не заменяет расчёт.';
-      body.innerHTML = `<p class="rb-note">${note} Для гибких жил класса 5 справочник содержит ограниченный набор сечений; для других материалов (серебро, латунь и т. п.) таблица не применяется — используется геометрическая оценка.</p>`
-        + `<div class="rb-scroll"><table class="rb-table"><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+        ? '<p class="rb-note"><b>Сечение по стандарту:</b> показаны все стандартные сечения и их максимальное R₂₀ по IEC 60228 (класс 2); R(T)max — верхний предел сопротивления при заданной температуре и длине. Геометрическая оценка выше остаётся в строке результата. Для гибких жил класса 5 справочник содержит ограниченный набор сечений; для других материалов (серебро, латунь и т. п.) таблица не применяется — используется геометрическая оценка.</p>'
+        : '<p class="rb-note"><b>Проверка по стандарту:</b> R₂₀max — максимальное сопротивление жилы при 20 °C по IEC 60228 / ГОСТ 22483 (класс 2); R(T)max — верхний предел при заданной температуре. Сравнение с геометрической оценкой показывает влияние допуска и класса жилы, а не заменяет расчёт. Для гибких жил класса 5 справочник содержит ограниченный набор сечений; для других материалов (серебро, латунь и т. п.) таблица не применяется — используется геометрическая оценка.</p>';
+      paintListBlock(body, {
+        title: 'Справочник IEC 60228 / ГОСТ 22483 (класс 2)', summary,
+        subtitle: `${cr.mat === 'cu' ? 'медь' : 'алюминий'} · IEC 60228 / ГОСТ 22483, класс 2`,
+        note, dialogNote: note, columns,
+        rowHtml: x => {
+          const rT = x.r20 * factor;
+          if (cr.tool === 'wirelengthr') {
+            const L = (cr.R - cr.Rc) * 1000 * cr.parallel / (x.r20 * factor * cr.path);
+            return `<tr><td class="rb-num"><b>${fmt(x.S, 3)}</b></td><td class="rb-num">${fmt(x.r20, 3)}</td>`
+              + `<td class="rb-num">${fmt(rT, 3)}</td><td class="rb-num">${fmt(L, 2)}</td>`
+              + `<td class="rb-num">${cr.geom == null ? '—' : fmt(L - cr.geom, 2)}</td></tr>`;
+          }
+          const rStd = x.r20 * factor / 1000 * cr.L * cr.path / cr.parallel;
+          const geom = cr.tool === 'wireRls' ? cr.geom : cr.R - cr.Rc;
+          return `<tr><td class="rb-num"><b>${fmt(x.S, 3)}</b></td><td class="rb-num">${fmt(x.r20, 3)}</td>`
+            + `<td class="rb-num">${fmt(rT, 3)}</td><td class="rb-num">${fmt(rStd, 4)}</td>`
+            + `<td class="rb-num">${geom == null ? '—' : fmt(rStd - geom, 4)}</td></tr>`;
+        },
+        items: entries, closeItems: entries.filter(x => isCloseSection(x.S, cr.S)),
+        searchText: x => `${fmt(x.S, 3)} мм² ${fmt(x.r20, 3)} Ом/км`,
+        chunk: 50, searchPlaceholder: 'Поиск по сечению или сопротивлению…'
+      });
     });
   }
 
@@ -846,17 +996,28 @@
         scored.push(c);
       }
       scored.sort((a, b) => a.sec - b.sec || String(a.m).localeCompare(String(b.m), 'ru') || (a.cores || 0) - (b.cores || 0));
-      const list = scored.slice(0, 7);
-      if (!list.length) { body.innerHTML = '<div class="rb-empty">Подходящих записей СИП в каталоге не найдено.</div>'; return; }
-      const rowsHtml = list.map(c =>
-        `<tr><td><b>${esc(c.m)}</b></td><td>${esc(c.display || '')}</td><td class="rb-num">${fmt(c.sec, 2)}</td>`
-        + `<td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td><td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
-        + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td><td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
-        + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`).join('');
-      body.innerHTML = `<p class="rb-note"><b>СИП из каталога:</b> минимальное сечение ${esc(fmt(minSection, 2))} мм² определено по ПУЭ (результат выше). Показаны исполнения СИП по ГОСТ 31946-2012 с сечением не менее минимального; записи каталога имеют статус provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.</p>`
-        + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Марка</th><th>Исполнение</th><th class="rb-num">S, мм²</th>'
-        + '<th class="rb-num">R₂₀, Ом/км</th><th class="rb-num">Rmax₂₀</th><th class="rb-num">X, Ом/км</th><th class="rb-num">Ø, мм</th>'
-        + '<th>Стандарт</th><th></th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      const note = `<p class="rb-note"><b>СИП из каталога:</b> минимальное сечение ${esc(fmt(minSection, 2))} мм² определено по ПУЭ (результат выше). Показаны исполнения СИП по ГОСТ 31946-2012 с сечением не менее минимального; записи каталога имеют статус provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.</p>`;
+      paintListBlock(body, {
+        title: 'Провода СИП из каталога', summary,
+        subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'S, мм²', num: true}, {label: 'R₂₀, Ом/км', num: true},
+          {label: 'Rmax₂₀', num: true}, {label: 'X, Ом/км', num: true}, {label: 'Ø, мм', num: true},
+          {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+          + `<td class="rb-num">${fmt(c.sec, 2)}</td>`
+          + `<td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td>`
+          + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
+          + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td>`
+          + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
+          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+        items: scored, closeItems: scored.filter(c => c.sec <= minSection * 1.5 + 1e-9),
+        searchText: c => [c.m, c.display, c.std, c.sec].join(' '),
+        chunk: 50, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
+        emptyText: 'Подходящих записей СИП в каталоге не найдено.'
+      });
     });
   }
 
@@ -898,8 +1059,7 @@
     return null;
   }
 
-  function rankRelatedMotors(items, criteria, limit){
-    const max = limit || 6;
+  function rankRelatedMotorsAll(items, criteria){
     if (!Array.isArray(items) || !criteria) return [];
     const usePower = criteria.powerKw > 0;
     const scored = [];
@@ -909,18 +1069,19 @@
       let metric = null;
       if (usePower) {
         if (!(p > 0)) continue;
-        const d = Math.abs(p - criteria.powerKw) / Math.max(p, criteria.powerKw);
-        metric = d;
+        metric = Math.abs(p - criteria.powerKw) / Math.max(p, criteria.powerKw);
       } else {
         if (!(i > 0)) continue;
-        const d = Math.abs(i - criteria.currentA) / Math.max(i, criteria.currentA);
-        metric = d;
+        metric = Math.abs(i - criteria.currentA) / Math.max(i, criteria.currentA);
       }
       if (criteria.speed > 0 && n > 0) metric += Math.min(0.35, Math.abs(n - criteria.speed) / Math.max(n, criteria.speed) * 0.35);
-      scored.push({item, metric, p: p || 0, n: n || 0});
+      scored.push({item, metric, p: p || 0, n: n || 0, close: metric <= 0.35});
     }
     scored.sort((a, b) => a.metric - b.metric || a.p - b.p || String(a.item.m).localeCompare(String(b.item.m), 'ru'));
-    return scored.slice(0, max).map(x => x.item);
+    return scored;
+  }
+  function rankRelatedMotors(items, criteria, limit){
+    return rankRelatedMotorsAll(items, criteria).slice(0, limit || 6).map(x => x.item);
   }
 
   function motorSummary(criteria){
@@ -931,42 +1092,41 @@
     return parts.join(' · ');
   }
 
-  function motorTableHtml(items, data){
-    if (!items.length) return '<div class="rb-empty">Похожих двигателей в каталоге не найдено.</div>';
-    const seriesMap = new Map(((data && data.series) || []).map(s => [s.id, s.label || s.id]));
-    const rows = items.map(item =>
-      `<tr><td><b>${esc(item.m)}</b></td><td>${esc(seriesMap.get(item.s) || item.s || '')}</td>`
-      + `<td class="rb-num">${fmt(item.P, 3)}</td><td class="rb-num">${item.n ? fmt(item.n, 0) : '—'}</td>`
-      + `<td class="rb-num">${item.I ? fmt(item.I, 2) : '—'}</td><td class="rb-num">${item.U ? fmt(item.U, 0) : '—'}</td>`
-      + `<td class="rb-num">${item.Z == null ? '—' : item.Z}</td><td>${esc(item.y || '—')}</td>`
-      + `<td class="rb-num">${item.w == null ? '—' : item.w}</td><td class="rb-num">${item.d == null ? '—' : fmt(item.d, 3)}</td>`
-      + `<td><button type="button" data-rb-open-tool="motor_catalog" data-rb-query="${esc(item.m)}">В каталог</button></td></tr>`).join('');
-    return '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Модель</th><th>Серия</th>'
-      + '<th class="rb-num">P, кВт</th><th class="rb-num">n, об/мин</th><th class="rb-num">I, А</th><th class="rb-num">U, В</th>'
-      + '<th class="rb-num">Z</th><th>y</th><th class="rb-num">w</th><th class="rb-num">d, мм</th><th></th></tr></thead><tbody>'
-      + rows + '</tbody></table></div>';
-  }
-
   function appendMotorBlock(host, t, v, rows){
     const criteria = motorCriteria(t, v, rows);
     if (!criteria) return;
     const data = motorData();
-    const details = document.createElement('details');
-    details.className = 'rb-block rb-motors';
-    details.open = true;
-    details.innerHTML = `<summary>Близкие электродвигатели из справочника<small>${esc(motorSummary(criteria))}</small></summary>`
-      + '<div class="rb-body"></div>';
-    host.appendChild(details);
-    const body = details.querySelector('.rb-body');
+    const body = makeBlock(host, 'rb-motors', 'Близкие электродвигатели из справочника', motorSummary(criteria), 'Загрузка справочника…');
     if (!data || !Array.isArray(data.items)) {
       if (body) body.innerHTML = '<div class="rb-empty">Справочник двигателей не загружен.</div>';
       return;
     }
-    const items = rankRelatedMotors(data.items, criteria, 6);
-    if (body) {
-      body.innerHTML = `<p class="rb-note"><b>Похожие двигатели:</b> ${esc(motorSummary(criteria))}. Подбор ориентировочный по каталогу справочника обмотчика; проверяйте мощность, обороты, ток и напряжение по шильдику и паспорту конкретного двигателя.</p>`
-        + motorTableHtml(items, data);
-    }
+    const ranked = rankRelatedMotorsAll(data.items, criteria);
+    const seriesMap = new Map(((data && data.series) || []).map(s => [s.id, s.label || s.id]));
+    const note = `<p class="rb-note"><b>Похожие двигатели:</b> ${esc(motorSummary(criteria))}. Подбор ориентировочный по каталогу справочника обмотчика; проверяйте мощность, обороты, ток и напряжение по шильдику и паспорту конкретного двигателя.</p>`;
+    paintListBlock(body, {
+      title: 'Близкие электродвигатели из справочника', summary: motorSummary(criteria),
+      subtitle: `${motorSummary(criteria)} · справочник обмотчика`,
+      note, dialogNote: note,
+      columns: [
+        {label: 'Модель'}, {label: 'Серия'}, {label: 'P, кВт', num: true}, {label: 'n, об/мин', num: true},
+        {label: 'I, А', num: true}, {label: 'U, В', num: true}, {label: 'Z', num: true}, {label: 'y'},
+        {label: 'w', num: true}, {label: 'd, мм', num: true}, {label: ''}
+      ],
+      rowHtml: x => {
+        const item = x.item;
+        return `<tr><td><b>${esc(item.m)}</b></td><td>${esc(seriesMap.get(item.s) || item.s || '')}</td>`
+          + `<td class="rb-num">${fmt(item.P, 3)}</td><td class="rb-num">${item.n ? fmt(item.n, 0) : '—'}</td>`
+          + `<td class="rb-num">${item.I ? fmt(item.I, 2) : '—'}</td><td class="rb-num">${item.U ? fmt(item.U, 0) : '—'}</td>`
+          + `<td class="rb-num">${item.Z == null ? '—' : item.Z}</td><td>${esc(item.y || '—')}</td>`
+          + `<td class="rb-num">${item.w == null ? '—' : item.w}</td><td class="rb-num">${item.d == null ? '—' : fmt(item.d, 3)}</td>`
+          + `<td><button type="button" data-rb-open-tool="motor_catalog" data-rb-query="${esc(item.m)}">В каталог</button></td></tr>`;
+      },
+      items: ranked, closeItems: ranked.filter(x => x.close),
+      searchText: x => [x.item.m, seriesMap.get(x.item.s) || x.item.s, x.item.P, x.item.I, x.item.U].join(' '),
+      chunk: 100, searchPlaceholder: 'Поиск по модели, серии, мощности, току…',
+      emptyText: 'Похожих двигателей в каталоге не найдено.'
+    });
   }
 
   /* ------------------------------------- пускатели и тепловые реле (каталог) */
@@ -1011,11 +1171,22 @@
     if (!api || typeof api.selectRelays !== 'function' || !criteria) return null;
     const result = api.selectRelays(criteria.current, {
       factor: criteria.factor, manufacturer: criteria.manufacturer || 'all',
-      status: criteria.status || 'verified', limit: 7
+      status: criteria.status || 'verified', limit: 0
     });
     return result && result.ok ? result : null;
   }
-
+  function relayRowHtml(candidate, api, rowMap){
+    const meta = typeof api.statusMeta === 'function' ? api.statusMeta(candidate.status) : {label: candidate.status || '—'};
+    const range = candidate.range ? `${fmt(candidate.range[0], 3)}…${fmt(candidate.range[1], 3)}` : '—';
+    const rowInfo = rowMap.get(candidate.rowId);
+    const trip = candidate.trippingClass || (rowInfo && Array.isArray(rowInfo.tripClass) ? rowInfo.tripClass.join(', ') : '') || '—';
+    const flags = (candidate.covers === 'current' ? ' · покрывает только Iном' : '')
+      + (candidate.lifecycle === 'discontinued' ? ' · снято с производства' : '');
+    return `<tr><td>${esc(candidate.manufacturer || '')}</td><td><b>${esc(candidate.model || '')}</b></td>`
+      + `<td class="rb-num">${esc(range)}</td><td>${esc(trip)}</td>`
+      + `<td>${esc(meta.label || '')}${esc(flags)}${candidate.note ? '<br><small>' + esc(candidate.note) + '</small>' : ''}</td>`
+      + `<td>${esc(candidate.article || '—')}</td></tr>`;
+  }
   function relayTableHtml(result, api, criteria){
     if (!result || !Array.isArray(result.candidates) || !result.candidates.length) {
       const setting = criteria && criteria.setting ? ` для уставки ${fmt(criteria.setting, 3)} А` : '';
@@ -1023,20 +1194,8 @@
     }
     const rowsMeta = typeof api.relayRows === 'function' ? api.relayRows() : [];
     const rowMap = new Map((rowsMeta || []).map(item => [item.id, item]));
-    const rows = result.candidates.map(candidate => {
-      const meta = typeof api.statusMeta === 'function' ? api.statusMeta(candidate.status) : {label: candidate.status || '—'};
-      const range = candidate.range ? `${fmt(candidate.range[0], 3)}…${fmt(candidate.range[1], 3)}` : '—';
-      const rowInfo = rowMap.get(candidate.rowId);
-      const trip = candidate.trippingClass || (rowInfo && Array.isArray(rowInfo.tripClass) ? rowInfo.tripClass.join(', ') : '') || '—';
-      const flags = (candidate.covers === 'current' ? ' · покрывает только Iном' : '')
-        + (candidate.lifecycle === 'discontinued' ? ' · снято с производства' : '');
-      return `<tr><td>${esc(candidate.manufacturer || '')}</td><td><b>${esc(candidate.model || '')}</b></td>`
-        + `<td class="rb-num">${esc(range)}</td><td>${esc(trip)}</td>`
-        + `<td>${esc(meta.label || '')}${esc(flags)}${candidate.note ? '<br><small>' + esc(candidate.note) + '</small>' : ''}</td>`
-        + `<td>${esc(candidate.article || '—')}</td></tr>`;
-    }).join('');
-    const shown = result.candidates.length;
-    const total = result.total > shown ? ` Показаны первые ${shown} из ${result.total}; уточните производителя или ток.` : '';
+    const rows = result.candidates.map(candidate => relayRowHtml(candidate, api, rowMap)).join('');
+    const total = result.total > result.candidates.length ? ` Показаны первые ${result.candidates.length} из ${result.total}; уточните производителя или ток.` : '';
     return `<p class="rb-note">Найдено записей: ${result.total}${total} Диапазон уставки должен включать ${fmt(result.setting, 3)} А.</p>`
       + '<div class="rb-scroll"><table class="rb-table"><thead><tr><th>Производитель</th><th>Модель</th>'
       + '<th class="rb-num">Диапазон, А</th><th>Класс</th><th>Статус</th><th>Артикул</th></tr></thead><tbody>'
@@ -1058,22 +1217,22 @@
     }
     return parts.join(' · ');
   }
-
+  function protectionIntroHtml(criteria){
+    if (criteria.kind === 'thermal') {
+      return `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя ${fmt(criteria.current, 2)} А, требуемая уставка ${fmt(criteria.setting, 2)} А (${fmt(criteria.factor, 2)}·Iном). Это справочные варианты для повторной проверки, а не автоматический выбор: сверяйте диапазон уставки, класс расцепления и артикул с паспортом реле.</p>`;
+    }
+    const contactorText = criteria.contactor ? `${fmt(criteria.contactor, 1)} А` : 'не определён';
+    const relayText = `ток ${fmt(criteria.current, 2)} А, уставка ${fmt(criteria.setting, 2)} А`
+      + (criteria.relayRange ? `, диапазон расчёта ${esc(criteria.relayRange)}` : '')
+      + (criteria.tripClass ? `, класс ${esc(criteria.tripClass)}` : '');
+    return `<p class="rb-note"><b>Пускатель:</b> предварительный номинал контактора ${esc(contactorText)} по встроенному типовому ряду. Каталожные модели контакторов в базе отсутствуют — подбирайте конкретный контактор по каталогу изготовителя и проверяйте совместимость с тепловым реле. <b>Тепловое реле:</b> ${esc(relayText)}.</p>`;
+  }
+  function protectionDisclaimerHtml(){
+    return '<p class="rb-note">Каталожные записи приведены со статусом подтверждения; перед применением сверяйте паспорт, схему включения и координацию с пускателем. Подбор не заменяет проверку изготовителя.</p>';
+  }
   function protectionBodyHtml(api, criteria){
     const result = relayCandidates(api, criteria);
-    let intro = '';
-    if (criteria.kind === 'thermal') {
-      intro = `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя ${fmt(criteria.current, 2)} А, требуемая уставка ${fmt(criteria.setting, 2)} А (${fmt(criteria.factor, 2)}·Iном). Это справочные варианты для повторной проверки, а не автоматический выбор: сверяйте диапазон уставки, класс расцепления и артикул с паспортом реле.</p>`;
-    } else {
-      const contactorText = criteria.contactor ? `${fmt(criteria.contactor, 1)} А` : 'не определён';
-      const relayText = `ток ${fmt(criteria.current, 2)} А, уставка ${fmt(criteria.setting, 2)} А`
-        + (criteria.relayRange ? `, диапазон расчёта ${esc(criteria.relayRange)}` : '')
-        + (criteria.tripClass ? `, класс ${esc(criteria.tripClass)}` : '');
-      intro = `<p class="rb-note"><b>Пускатель:</b> предварительный номинал контактора ${esc(contactorText)} по встроенному типовому ряду. Каталожные модели контакторов в базе отсутствуют — подбирайте конкретный контактор по каталогу изготовителя и проверяйте совместимость с тепловым реле. <b>Тепловое реле:</b> ${esc(relayText)}.</p>`;
-    }
-    const table = relayTableHtml(result, api, criteria);
-    return intro + table
-      + '<p class="rb-note">Каталожные записи приведены со статусом подтверждения; перед применением сверяйте паспорт, схему включения и координацию с пускателем. Подбор не заменяет проверку изготовителя.</p>';
+    return protectionIntroHtml(criteria) + relayTableHtml(result, api, criteria) + protectionDisclaimerHtml();
   }
 
   let protectionWaiters = null;
@@ -1108,24 +1267,98 @@
     (document.head || document.body || document.documentElement).appendChild(script);
   }
 
+  function mpcbCriteria(t, v, rows){
+    if (!t || t.id !== 'motor_mpcb_select') return null;
+    for (const row of rows || []) if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return null;
+    const current = num(v.I), Isc = num(v.Isc);
+    if (!(current > 0)) return null;
+    return {current, Isc: Number.isFinite(Isc) ? Isc : null, toolId: t.id};
+  }
+  function mpcbCandidates(api, criteria){
+    if (!api || typeof api.selectMpcb !== 'function' || !criteria) return null;
+    const result = api.selectMpcb(criteria.current, criteria.Isc != null ? {icu: criteria.Isc} : {});
+    return result && result.ok ? result : null;
+  }
+  function appendMpcbBlock(host, t, v, rows){
+    const cr = mpcbCriteria(t, v, rows);
+    if (!cr) return;
+    const summary = `I = ${fmt(cr.current, 2)} А${cr.Isc != null ? ' · Iкз = ' + fmt(cr.Isc, 2) + ' кА' : ''}`;
+    const body = makeBlock(host, 'rb-mpcb', 'Автоматы защиты двигателя (MPCB) из каталога', summary, 'Загрузка каталога аппаратов защиты…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">Каталог аппаратов защиты не загружен: откройте подбор MPCB или обновите страницу.</div>'; return; }
+      try {
+        const result = mpcbCandidates(api, cr);
+        if (!result || !result.candidates.length) {
+          body.innerHTML = `<p class="rb-note"><b>MPCB из каталога:</b> ${esc(summary)}. В каталоге нет аппарата с диапазоном, включающим этот ток${cr.Isc != null ? ' и отключающей способностью не ниже ' + esc(fmt(cr.Isc, 2)) + ' кА' : ''}. Проверьте ток двигателя и ожидаемый Iкз.</p>`;
+          return;
+        }
+        const items = result.candidates;
+        const note = `<p class="rb-note"><b>MPCB из каталога:</b> ${esc(summary)}. Найдено ${result.total}. Показаны аппараты, диапазон уставки которых включает ток двигателя${cr.Isc != null ? '; для Icu проверено требование не ниже ожидаемого Iкз' : ''}. Диапазоны и Icu — из подтверждённых записей MPCB; перед выбором сверяйте магнитный расцепитель, пусковую кривую, координацию типа 1/2 и условный ток КЗ по паспорту изготовителя.</p>`;
+        paintListBlock(body, {
+          title: 'Автоматы защиты двигателя (MPCB) из каталога', summary,
+          subtitle: `${summary} · каталог MPCB (подтверждённые записи)`,
+          note, dialogNote: note,
+          columns: [
+            {label: 'Производитель'}, {label: 'Серия'}, {label: 'Модель'}, {label: 'Диапазон, А', num: true},
+            {label: 'Класс'}, {label: 'Icu, кА', num: true}, {label: 'Артикул'}, {label: 'Статус'}
+          ],
+          rowHtml: c => {
+            const meta = typeof api.statusMeta === 'function' ? api.statusMeta(c.status) : {label: c.status || ''};
+            const range = c.range ? `${fmt(c.range[0], 2)}…${fmt(c.range[1], 2)}` : '—';
+            return `<tr><td>${esc(c.manufacturer || '')}</td><td>${esc(c.series || '')}</td><td><b>${esc(c.model || '')}</b></td>`
+              + `<td class="rb-num">${range}</td><td>${esc(c.tripClass || '—')}</td>`
+              + `<td class="rb-num">${c.icu == null ? '—' : fmt(c.icu, 1)}</td>`
+              + `<td>${esc(c.article || '—')}</td><td>${esc(meta.label || '')}</td></tr>`;
+          },
+          items, closeItems: items,
+          searchText: c => [c.manufacturer, c.series, c.model, c.tripClass, c.article, c.range && c.range.join(' ')].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по производителю, серии, модели, артикулу…'
+        });
+      } catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить подбор MPCB: ${esc(error && error.message || error)}</div>`; }
+    });
+  }
+
   function appendProtectionBlock(host, t, v, rows){
     const criteria = protectionCriteria(t, v, rows);
     if (!criteria) return;
-    const details = document.createElement('details');
-    details.className = 'rb-block rb-protection';
-    details.open = true;
     const title = criteria.kind === 'thermal' ? 'Тепловые реле из каталога' : 'Пускатель и тепловое реле';
-    details.innerHTML = `<summary>${title}<small>${esc(protectionSummary(criteria))}</small></summary>`
-      + '<div class="rb-body"><div class="rb-empty">Загрузка каталога аппаратов защиты…</div></div>';
-    host.appendChild(details);
-    const body = details.querySelector('.rb-body');
+    const body = makeBlock(host, 'rb-protection', title, protectionSummary(criteria), 'Загрузка каталога аппаратов защиты…');
     ensureProtectionData(api => {
       if (!body) return;
       if (!api) {
         body.innerHTML = '<div class="rb-empty">Каталог аппаратов защиты не загружен: откройте подбор теплового реле или обновите страницу.</div>';
         return;
       }
-      try { body.innerHTML = protectionBodyHtml(api, criteria); }
+      try {
+        const result = relayCandidates(api, criteria);
+        const intro = protectionIntroHtml(criteria);
+        if (!result || !result.candidates.length) {
+          const setting = ` для уставки ${fmt(criteria.setting, 3)} А`;
+          body.innerHTML = intro + `<div class="rb-empty">В каталоге нет записей${esc(setting)} при выбранном фильтре статуса и производителя. Проверьте фильтр или паспорт реле.</div>` + protectionDisclaimerHtml();
+          return;
+        }
+        const rowsMeta = typeof api.relayRows === 'function' ? api.relayRows() : [];
+        const rowMap = new Map((rowsMeta || []).map(item => [item.id, item]));
+        const items = result.candidates;
+        paintListBlock(body, {
+          title, summary: protectionSummary(criteria),
+          subtitle: `${protectionSummary(criteria)} · найдено ${result.total} · уставка ${fmt(result.setting, 3)} А`,
+          note: intro, dialogNote: intro + protectionDisclaimerHtml(),
+          columns: [
+            {label: 'Производитель'}, {label: 'Модель'}, {label: 'Диапазон, А', num: true},
+            {label: 'Класс'}, {label: 'Статус'}, {label: 'Артикул'}
+          ],
+          rowHtml: c => relayRowHtml(c, api, rowMap),
+          items, closeItems: items.filter(c => c.covers === 'setting'),
+          searchText: c => {
+            const rowInfo = rowMap.get(c.rowId);
+            const trip = c.trippingClass || (rowInfo && Array.isArray(rowInfo.tripClass) ? rowInfo.tripClass.join(' ') : '');
+            return [c.manufacturer, c.model, c.range && c.range.join(' '), trip, api.statusLabel ? api.statusLabel(c.status) : c.status, c.article, c.note].join(' ');
+          },
+          chunk: 50, searchPlaceholder: 'Поиск по производителю, модели, диапазону…'
+        });
+      }
       catch (error) { body.innerHTML = `<div class="rb-empty">Не удалось построить подбор: ${esc(error && error.message || error)}</div>`; }
     });
   }
@@ -1135,6 +1368,7 @@
   function render(t, v, rows, host){
     if (typeof document === 'undefined' || !host || !t || t.s === 'faults') return;
     ensureStyle();
+    if (resultDialog && resultDialog.open) resultDialog.close();
     const old = host.querySelector('.rb-blocks');
     if (old) old.remove();
     const wrap = document.createElement('div');
@@ -1154,11 +1388,20 @@
     try { appendWireReferenceBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendVlSipBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendProtectionBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendMpcbBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', event => {
+      const more = event.target && event.target.closest ? event.target.closest('[data-rb-more]') : null;
+      if (more) {
+        event.preventDefault();
+        const block = more.closest ? more.closest('.rb-block') : null;
+        const state = block ? listBlockStates.get(block) : null;
+        if (state) openResultDialog(state);
+        return;
+      }
       const button = event.target && event.target.closest ? event.target.closest('[data-rb-open-tool]') : null;
       if (!button) return;
       event.preventDefault();
@@ -1169,10 +1412,11 @@
   }
 
   return {
-    render, normativeBlock, cableCriteria, rankRelatedCables, fromIndex,
-    motorCriteria, rankRelatedMotors, protectionCriteria, relayCandidates,
-    relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
-    recordsFromIndex, pickRecords, fireList, armorLabel, screenLabel,
+    render, normativeBlock, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    isCloseSection, rankRecords, pickRecords, openResultDialog,
+    motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
+    mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
+    recordsFromIndex, fireList, armorLabel, screenLabel,
     instrumentCriteria, routingCriteria, wireRefCriteria,
     selectGlands, selectConduits, ensureCableIndex, ensureCableReference, ensureStyle
   };
