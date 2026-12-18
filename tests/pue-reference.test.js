@@ -1,43 +1,74 @@
 'use strict';
-// Offline PUE reference (sections 2–7): integrity, binding to calculations and the per-calculation panel.
-const assert=require('node:assert/strict');
-global.window=global;
+// Полный офлайн-справочник ПУЭ (главы 1–7 и приложения): данные, оглавление,
+// поиск, привязки к расчётам и панель требований.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const src = path.join(root, 'src');
+global.window = global;
 require('../src/pue-reference.js');
-const V=require('../src/pue-reference-view.js');
-const {T}=require('../src/core2.js');global.T=T;
-const R=global.EAPueReference;
-assert.ok(R.paragraphs.length>=2000,'sections 2–7 are present: '+R.paragraphs.length);
-assert.ok(R.tables.length>=90,'tables are present: '+R.tables.length);
-assert.equal(R.chapters.length,33,'33 chapters of sections 2–7');
-const ids=new Set(T.map(t=>t.id));
-const seen=new Set();
-for(const p of R.paragraphs){
- assert.match(p.n,/^[2-7]\.\d+\.\d+$/);assert.ok(p.t.length>10,'paragraph text '+p.n);assert.ok(!seen.has(p.n),'unique '+p.n);seen.add(p.n);
- for(const tid of p.tools)assert.ok(ids.has(tid),`${p.n} bound to unknown calculation ${tid}`);
+require(path.join(src, 'pue-index.js'));
+require(path.join(src, 'pue-reader.js'));
+const V = require(path.join(src, 'pue-reference-view.js'));
+const { T } = require(path.join(src, 'core2.js'));
+global.T = T;
+const I = global.EAPueIndex;
+const R = global.EAPueReader;
+assert.ok(I && I.chapters.length === 46, '42 главы + 4 приложения');
+assert.equal(I.chapters.filter(c => c.type === 'chapter').length, 42);
+assert.equal(I.chapters.filter(c => c.type === 'appendix').length, 4);
+assert.ok(I.chapters.some(c => c.id === '1.3' && c.edition === '6' && c.tables > 30));
+assert.ok(I.chapters.some(c => c.id === '7.1' && c.edition === '7'));
+assert.ok(I.chapters.some(c => c.id === '5.3' && c.paragraphs > 50), 'HTML-дыра 5.3 добита из PDF');
+assert.ok(I.stats.paragraphs > 3500 && I.stats.tables > 250);
+assert.ok(I.meta.statusNote.includes('добровольном порядке'));
+// No external URLs in generated client files
+for (const f of ['pue-index.js', 'pue-reader.js', 'pue-reference-view.js', 'pue-data-1.js', 'pue-data-2.js', 'pue-data-3.js', 'pue-data-4.js', 'pue-data-5.js', 'pue-data-6.js', 'pue-data-7.js', 'pue-data-app.js', 'pue-search-index.js']) {
+  const text = fs.readFileSync(path.join(src, f), 'utf8');
+  assert.ok(!/https?:\/\//.test(text), f + ': внешние URL в клиентском модуле');
 }
-for(const t of R.tables){for(const tid of t.tools)assert.ok(ids.has(tid),`table ${t.id} bound to unknown calculation ${tid}`);if(t.impl)assert.ok(ids.has(t.impl),`table ${t.id} implemented in unknown ${t.impl}`)}
-// requirements that are implemented in the calculation core are marked and bound to the right tool
-for(const [tab,tool] of [['2.1.1','cable_sizing_full'],['2.4.1','vl_min_section_pue'],['2.5.5','vl_min_section_pue'],['2.5.6','vl_corona_diameter_pue'],['2.5.19','vl_earthing_limit_pue'],['7.4.1','fire_zone_ip_pue'],['7.4.3','fire_zone_ip_pue']]){
- const t=R.tables.find(x=>x.id===tab);assert.ok(t,'table '+tab);assert.equal(t.impl,tool);assert.ok(t.tools.includes(tool))}
-// share of bound paragraphs
-const bound=R.paragraphs.filter(p=>p.tools.length).length,numeric=R.paragraphs.filter(p=>p.k==='n').length;
-assert.ok(bound/R.paragraphs.length>0.6&&numeric>800,`binding coverage ${bound}/${R.paragraphs.length}, numeric ${numeric}`);
-// search and panel
-assert.ok(V.search('2.3.40').some(p=>p.n==='2.3.40'),'search by number');
-assert.ok(V.search('заземл',null,false,false).length>100);
-assert.ok(V.search('',  '3.1').length===R.paragraphs.filter(p=>p.c==='3.1').length,'chapter filter');
-const html=V.panelHtml(T.find(x=>x.id==='cable_sizing_full'),'pue');
-assert.match(html,/Требования ПУЭ, применимые к этому расчёту/);assert.match(html,/Таблица 2\.1\.1/);assert.match(html,/реализована в расчёте/);
-assert.equal(V.panelHtml(T.find(x=>x.id==='cable_sizing_full'),'iec'),'','PUE requirements are hidden when IEC is selected');
-assert.equal(V.panelHtml(T.find(x=>x.id==='cable_sizing_full'),'vde'),'','PUE requirements are hidden when another profile is selected');
-assert.equal(V.panelHtml(T.find(x=>x.id==='indmeas'),'pue'),'','a calculation with no bound requirements shows no panel');
-const starter=T.find(x=>x.id==='motor_starter_select');
-assert.ok(starter,'magnetic starter calculator is present');
-assert.equal(V.panelHtml(starter,'iec'),'','PUE requirements are hidden for magnetic starter when IEC is selected');
-assert.match(V.panelHtml(starter,'pue'),/Требования ПУЭ, применимые к этому расчёту/,'PUE requirements remain available when PUE is selected');
-const ui= require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/ui.js'),'utf8');
-assert.match(ui,/const selectedNormative=toolProfile\|\|\(window\.EANormative&&window\.EANormative\.state&&window\.EANormative\.state\.profile\)/,'the PUE reference uses the effective per-calculation or global profile ID');
-assert.match(ui,/selectedNormative==='pue'&&window\.EAPueReferenceView/,'the PUE reference is rendered only for the PUE profile');
-// no external links or file references in the reference data
-const text=JSON.stringify(R);assert.ok(!/https?:\/\//.test(text)&&!/\.pdf/i.test(text),'reference has no external links');
-console.log(`ПУЭ 2–7: ${R.paragraphs.length} пунктов (${numeric} числовых, ${bound} связаны с расчётами), ${R.tables.length} таблиц — PASS`);
+// lazy sections load on demand
+R.ensureSection('2', ok => {
+  assert.ok(ok, 'раздел 2 загружается');
+  const ch = global.EAPueData['2'].find(c => c.id === '2.3');
+  assert.ok(ch && ch.id === '2.3' && ch.blocks.length > 50);
+  assert.ok(ch.blocks.some(b => b.type === 'p' && b.n === '2.3.40' && b.html.length > 10));
+  assert.ok(ch.blocks.some(b => b.type === 't' && b.id && b.html.includes('<table')));
+});
+R.ensureSection('1', ok => {
+  assert.ok(ok);
+  const ch = global.EAPueData['1'].find(c => c.id === '1.3');
+  assert.ok(ch && ch.blocks.some(b => b.type === 't' && b.id === '1.3.6'));
+  assert.ok(ch.blocks.some(b => b.type === 'p' && b.n === '1.3.1'));
+});
+R.ensureSearch(ok => {
+  assert.ok(ok);
+  assert.ok(R.searchSync('2.3.40').some(e => e.k === 'p' && e.c === '2.3' && e.id === '2.3.40'));
+  assert.ok(R.searchSync('сечение заземл').length > 10);
+  assert.ok(R.searchSync('1.3.3').some(e => e.k === 't' && e.c === '1.3' && e.id === '1.3.3'));
+  assert.equal(R.searchSync('', {chapter: '3.1', onlyParagraphs: true}).length > 10, true);
+  assert.ok(V.search('2.3.40').some(p => p.n === '2.3.40'));
+  assert.ok(V.search('заземл', null, false, false).length > 100);
+  const ch31 = R.searchSync('', {chapter: '3.1', onlyParagraphs: true}).length;
+  assert.equal(V.search('', '3.1').length, ch31, 'фильтр по главе');
+});
+// table-to-tool bindings and implementation flags
+const t211 = V.tablesFor('cable_sizing_full').find(x => x.id === '2.1.1');
+assert.ok(t211 && t211.impl === 'cable_sizing_full', 'таблица 2.1.1 привязана к cable_sizing_full');
+for (const id of ['cable_sizing_full', 'rcd_type_select', 'uzosel', 'uzotest', 'vl_min_section_pue', 'fire_zone_ip_pue', 'motor_starter_select']) {
+  assert.ok(T.some(t => t.id === id), id + ' существует');
+  const html = V.panelHtml(T.find(t => t.id === id), 'pue');
+  assert.match(html, /Требования ПУЭ, применимые к этому расчёту/, id + ': панель ПУЭ');
+  assert.match(html, /data-pue-tool/, id + ': кнопка открытия полного ПУЭ');
+}
+const cableHtml = V.panelHtml(T.find(t => t.id === 'cable_sizing_full'), 'pue');
+assert.match(cableHtml, /Таблица 2\.1\.1/);
+assert.match(cableHtml, /реализована в расчёте/);
+assert.equal(V.panelHtml(T.find(t => t.id === 'cable_sizing_full'), 'iec'), '', 'ПУЭ скрыт при IEC');
+assert.equal(V.panelHtml(T.find(t => t.id === 'cable_sizing_full'), 'vde'), '', 'ПУЭ скрыт при VDE');
+assert.equal(V.panelHtml(T.find(t => t.id === 'indmeas'), 'pue'), '', 'нет привязок — нет панели');
+const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
+assert.match(ui, /const selectedNormative=toolProfile\|\|\(window\.EANormative&&window\.EANormative\.state&&window\.EANormative\.state\.profile\)/);
+assert.match(ui, /selectedNormative==='pue'&&window\.EAPueReferenceView/);
+console.log(`ПУЭ: ${I.chapters.length} глав/приложений, ${I.stats.paragraphs} абзацев, ${I.stats.tables} таблиц, ${I.stats.images} изображений, ${Object.keys(I.links).length} инструментов с привязками — PASS`);

@@ -30,7 +30,9 @@
     "protection:build": "python3 data/protection-devices/emit_app_module.py data/protection-devices/protection_devices_db.json src",
     "diagnostics:build": "python3 data/diagnostics/emit_app_module.py data/diagnostics/diagnostics_db.json src",
     "data:build": "npm run protection:build && npm run diagnostics:build && npm run transformer:build",
-    "transformer:build": "python3 data/transformers/emit_app_module.py data/transformers/transformer_db.json src"
+    "transformer:build": "python3 data/transformers/emit_app_module.py data/transformers/transformer_db.json src",
+    "pue:emit": "python3 data/pue/emit_pue.py data/pue/pue_db.json src",
+    "pue:rebuild": "python3 data/pue/import_pue.py /dev/shm/user-temp/opencode/pue_source data/pue && python3 data/pue/emit_pue.py data/pue/pue_db.json src"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

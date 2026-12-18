@@ -32,8 +32,13 @@ window.refCount=function(q){const tokens=tokensOf(q);return (window.REF||[]).fil
 window.refList=function(q){
  const tokens=tokensOf(q);
  const l=window.REF.filter(r=>matches(r,tokens));
- if(!l.length)return'';
- return'<div class="sec">Справочник</div>'+l.map(r=>{const v=viewOf(r);return `<button class="card" style="--c:#6b7280" data-r="${r.id}"><span>${v.t}<small>справочник</small></span></button>`}).join('')};
+ const pueText=fold('ПУЭ — Правила устройства электроустановок: полный текст 6-е и 7-е издание');
+ const pueHit=!tokens.length||tokens.every(t=>pueText.includes(t));
+ if(!l.length&&!pueHit)return'';
+ let out='<div class="sec">Справочник</div>';
+ if(pueHit)out+='<button class="card" style="--c:#6b7280" data-pue-reader><span>ПУЭ — полный текст (6-е и 7-е издание)<small>справочник</small></span></button>';
+ out+=l.map(r=>{const v=viewOf(r);return `<button class="card" style="--c:#6b7280" data-r="${r.id}"><span>${v.t}<small>справочник</small></span></button>`}).join('');
+ return out};
 function openRef(id){
  const r=window.REF.find(x=>x.id===id);if(!r)return;
  const v=viewOf(r);currentRefId=id;

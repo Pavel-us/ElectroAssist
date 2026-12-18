@@ -143,8 +143,11 @@
     }
     if (standards.length) {
       body += '<ul class="rb-norm-list">' + standards.map(q =>
-        `<li class="${q.missing ? 'rb-missing' : ''}"><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.missing ? ' — в базе отсутствует, результат не подтверждён' : ''}</li>`
+        `<li class="${q.missing ? 'rb-missing' : ''}"><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.missing ? ' — в базе отсутствует, результат не подтверждён' : ''}${/ПУЭ/i.test(String(q.standard || '')) ? ' <button type="button" data-pue-tool="' + esc(t.id) + '" data-pue-title="' + esc(t.n || '') + '">Открыть в ПУЭ</button>' : ''}</li>`
       ).join('') + '</ul>';
+    }
+    if (root.EAPueIndex && ((root.EAPueIndex.links && root.EAPueIndex.links[t.id] && root.EAPueIndex.links[t.id].length) || (root.EAPueIndex.chapterLinks && root.EAPueIndex.chapterLinks[t.id] && root.EAPueIndex.chapterLinks[t.id].length))) {
+      body += '<p class="rb-note"><button type="button" data-pue-tool="' + esc(t.id) + '" data-pue-title="' + esc(t.n || '') + '">Открыть требования ПУЭ к расчёту</button></p>';
     }
     body += '<p class="rb-note">Нормативная справка приведена для выбранного профиля; перед применением сверяйте действующую редакцию документа, пункт/таблицу и условия конкретной установки.</p>';
     return {
