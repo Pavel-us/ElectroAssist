@@ -1553,6 +1553,12 @@
           value: `${Array.isArray(r.rated_current_a) ? r.rated_current_a.join(', ') : (r.rated_current_a || '—')} А${r.uac_v ? ' · ' + r.uac_v + ' В' : ''}`,
           note: r.note || '', status: top
         });
+        for (const r of f.nhAmRows || []) items.push({
+          section: 'Ряды NH aM', key: `${r.manufacturer || '—'} ${r.size || '—'}`,
+          value: `${r.rated_current_a || '—'} А · ${r.uac_v || '—'} В${r.breaking_capacity_ka ? ' · ' + r.breaking_capacity_ka + ' кА' : ''}${r.article ? ' · ' + r.article : ''}`,
+          note: [r.item_no ? 'арт. ' + r.item_no : '', r.power_loss_w != null ? 'P ' + r.power_loss_w + ' Вт' : ''].filter(Boolean).join(' · '),
+          status: r.status || top
+        });
         for (const r of f.rules || []) items.push({
           section: 'Правила выбора', key: r.id || '—', value: r.text || '',
           note: r.warning || r.formula || '', status: r.data_status || top
@@ -1601,13 +1607,19 @@
           items.push({section: 'Условное расцепление', key: 'Неотключение', value: ct.non_tripping_current || '—', note: ct.time_limit || '', status: ct.data_status || st});
           items.push({section: 'Условное расцепление', key: 'Отключение', value: ct.tripping_current || '—', note: ct.time_limit || '', status: ct.data_status || st});
         }
+        for (const x of m.series || []) items.push({
+          section: 'Серии производителей', key: `${x.manufacturer || '—'} ${x.series || ''}`.trim(),
+          value: `${(x.curves || []).join('/') || '—'} · In ${x.rated_current_a || '—'} А${x.icn_ka != null ? ' · Icn ' + fmt(x.icn_ka, 1) + ' кА' : ''}${x.icu_415v_ka != null ? ' · Icu(415 В) ' + x.icu_415v_ka + ' кА' : ''}`,
+          note: [x.poles ? 'полюса: ' + x.poles.join(', ') : '', x.magnetics || '', x.note || ''].filter(Boolean).join(' · '),
+          status: x.status || st
+        });
         for (const r of m.rules || []) items.push({
           section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
           status: r.data_status || 'engineering_guideline'
         });
         return {
           items,
-          note: `<p class="rb-note"><b>Справочные ряды MCB:</b> кривые, номиналы и отключающая способность — обобщённый типоряд IEC 60898-1 / IEC 60947-2 со статусом «${esc(statusText(st))}». Для конкретного автомата сверяйте кривую, Icn/Icu и ограничения по паспорту.</p>`,
+          note: `<p class="rb-note"><b>Справочные ряды MCB:</b> кривые, номиналы и отключающая способность — обобщённый типоряд IEC 60898-1 / IEC 60947-2 и серии Schneider Acti9 iC60 и ABB S200/S200M/S200P со статусом «${esc(statusText(st))}». Для конкретного автомата сверяйте кривую, Icn/Icu и ограничения по паспорту.</p>`,
           emptyText: 'Справочных данных MCB нет.'
         };
       }
@@ -1668,13 +1680,19 @@
           if (key === 'data_status' || key === 'warning') continue;
           items.push({section: 'Справочные ряды', key, value: listText(value), note: d.ranges.warning || '', status: d.ranges.data_status || st});
         }
+        for (const x of d.series || []) items.push({
+          section: 'Серии УЗИП', key: x.model || '—',
+          value: `${x.manufacturer || ''} ${x.type || ''} · ${x.poles || '—'} · Uc ${x.uc_v || '—'} В · Up ${x.up_kv || '—'} кВ${x.iimp_ka ? ' · Iimp ' + x.iimp_ka + ' кА' : ''}${x.imax_ka ? ' · Imax ' + x.imax_ka + ' кА' : ''}${x.in_ka ? ' · In ' + x.in_ka + ' кА' : ''}`,
+          note: [x.article ? 'арт. ' + x.article : '', x.un_v ? 'Un ' + x.un_v + ' В' : '', x.note || ''].filter(Boolean).join(' · '),
+          status: x.status || st
+        });
         for (const r of d.rules || []) items.push({
           section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
           status: r.data_status || 'engineering_guideline'
         });
         return {
           items,
-          note: `<p class="rb-note"><b>Справочник УЗИП:</b> типы, параметры и ряды значений — обобщённый типоряд IEC 61643-11 со статусом «${esc(statusText(st))}»; конкретные Uc, Up, In/Iimp и схему включения проверяйте по паспорту и проекту.</p>`,
+          note: `<p class="rb-note"><b>Справочник УЗИП:</b> типы, параметры и ряды значений — обобщённый типоряд IEC 61643-11; дополнительно показаны модели ABB OVR Type 1/1+2/2 из каталога OVR (статус «перенесено из источника»). Копии и Uc, Up, In/Iimp, схему включения проверяйте по паспорту и проекту.</p>`,
           emptyText: 'Справочных данных по УЗИП нет.'
         };
       }
@@ -1696,6 +1714,10 @@
         for (const x of r.sensitivities || []) items.push({
           section: 'Уставки IΔn', key: `${fmt(x.value_ma, 0)} мА`, value: x.typical_application || '',
           status: x.data_status || 'engineering_guideline'
+        });
+        for (const a of r.applications || []) items.push({
+          section: 'Примеры нагрузок', key: a.type || '—', value: a.loads || '',
+          status: a.status || 'transcribed'
         });
         for (const rule of r.rules || []) items.push({
           section: 'Правила выбора', key: rule.rule_id || '—', value: rule.text || '',
@@ -2126,7 +2148,7 @@
     else if (t.id === 'motor_coordination_check') required = num(v.Icont) || num(v.Ib);
     else if (t.id === 'contactor_test_iec_60947_4') required = num(v.Ie);
     if (!(required > 0)) return;
-    const summary = `требуемый ток ≥ ${fmt(required, 1)} А · каталог IEK (КМИ / ПМ12) и КЭАЗ (OptiStart K)`;
+    const summary = `требуемый ток ≥ ${fmt(required, 1)} А · каталог IEK (КМИ / ПМ12), КЭАЗ (OptiStart K) и ABB (AF)`;
     const body = makeBlock(host, 'rb-contactors', 'Контакторы из каталога', summary, 'Загрузка каталога аппаратов защиты…');
     ensureProtectionData(api => {
       if (!body) return;
@@ -2135,7 +2157,7 @@
         if (typeof api.selectContactors !== 'function') { body.innerHTML = '<div class="rb-empty">В базе нет каталога контакторов.</div>'; return; }
         const result = api.selectContactors(required, {limit: 0});
         const items = result && result.ok ? result.candidates : [];
-        const note = `<p class="rb-note"><b>Контакторы из каталога:</b> ${esc(summary)}. Показаны модели с номинальным рабочим током AC-3 не ниже требуемого; в таблице — мощность AC-3 при 400 В, варианты напряжения катушки и артикулы, вспомогательные контакты и условный ток КЗ (где указан). Данные перенесены из каталогов ИЭК (кат. 7: КМИ, ПМ12) и КЭАЗ (catalogue-32t: OptiStart K-F и K-AF); совместимость с тепловым реле, механическую и электрическую износостойкость проверяйте по паспорту и таблицам изготовителя. Для КЭАЗ в модели объединены исполнения с разными вспомогательными контактами и катушками; номиналы выше 630 А и четырёхполюсные исполнения в подбор не включены.</p>`;
+        const note = `<p class="rb-note"><b>Контакторы из каталога:</b> ${esc(summary)}. Показаны модели с номинальным рабочим током AC-3 не ниже требуемого; в таблице — мощность AC-3 при 400 В, варианты напряжения катушки и артикулы, вспомогательные контакты и условный ток КЗ (где указан). Данные перенесены из каталогов ИЭК (кат. 7: КМИ, ПМ12), КЭАЗ (catalogue-32t: OptiStart K-F и K-AF) и ABB (AF contactors catalog 1SXU100109C0201: AF09…AF370); совместимость с тепловым реле, механическую и электрическую износостойкость проверяйте по паспорту и таблицам изготовителя. Для КЭАЗ в модели объединены исполнения с разными вспомогательными контактами и катушками; номиналы выше 630 А и четырёхполюсные исполнения в подбор не включены.</p>`;
         paintListBlock(body, {
           title: 'Контакторы из каталога', summary,
           subtitle: `${summary} · перенесено из каталога`,

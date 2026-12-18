@@ -340,7 +340,188 @@
       }
      ],
      "note": "Подтверждает ряд Icn 6/10/15 кА и показывает, что Icu может кратно превышать Icn — важно для каскадирования."
-    }
+    },
+    "manufacturer_series": [
+     {
+      "manufacturer": "Schneider Electric",
+      "series": "Acti9 iC60A",
+      "standard": "IEC/EN 60898-1, IEC/EN 60947-2",
+      "poles": [
+       "1P"
+      ],
+      "curves": [
+       "C"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 4.5,
+      "icu_note": null,
+      "source_key": "schneider_acti9_ic60_catalogue_2011_12",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "Кривая C; Icn 4500 А при 230/400 В по EN 60898-1."
+     },
+     {
+      "manufacturer": "Schneider Electric",
+      "series": "Acti9 iC60N",
+      "standard": "IEC/EN 60947-2, IEC/EN 60898-1",
+      "poles": [
+       "1P",
+       "1P+N",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "0.5–63",
+      "icn_ka": 6.0,
+      "magnetics": "B 4 In ±20%; C 8 In ±20%; D 12 In ±20%",
+      "source_key": "schneider_acti9_ic60_catalogue_2011_12",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "Icn 6000 А при 230/400 В; Icu по IEC 60947-2 зависит от напряжения и числа полюсов — сверять по таблице каталога."
+     },
+     {
+      "manufacturer": "Schneider Electric",
+      "series": "Acti9 iC60H",
+      "standard": "IEC/EN 60947-2, IEC/EN 60898-1",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "0.5–63",
+      "icn_ka": 10.0,
+      "source_key": "schneider_acti9_ic60_catalogue_2011_12",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "Icn 10000 А при 230/400 В; Icu по IEC 60947-2 — по таблице каталога."
+     },
+     {
+      "manufacturer": "Schneider Electric",
+      "series": "Acti9 iC60L",
+      "standard": "IEC/EN 60947-2, IEC/EN 60898-1",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "K"
+      ],
+      "rated_current_a": "0.5–63",
+      "icn_ka": 15.0,
+      "source_key": "schneider_acti9_ic60_catalogue_2011_12",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "Icn 15000 А при 230/400 В; кривые B, C, K."
+     },
+     {
+      "manufacturer": "Schneider Electric",
+      "series": "Acti9 iC60LMA",
+      "standard": "IEC/EN 60947-2",
+      "poles": [
+       "2P",
+       "3P"
+      ],
+      "curves": [
+       "MA"
+      ],
+      "rated_current_a": "1.6–40",
+      "icn_ka": null,
+      "icu_note": "Icu 100/50/36/20 кА по каталогу в зависимости от напряжения и тока",
+      "source_key": "schneider_acti9_ic60_catalogue_2011_12",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "Только магнитный расцепитель (MA); для защиты двигателей/трансформаторов, не для кабельной защиты от перегрузки."
+     },
+     {
+      "manufacturer": "ABB",
+      "series": "S200",
+      "standard": "IEC/EN 60898-1, IEC/EN 60947-2",
+      "poles": [
+       "1P",
+       "1P+N",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "K",
+       "Z"
+      ],
+      "rated_current_a": "0.5–63",
+      "icu_415v_ka": 10.0,
+      "source_key": "abb_mcb_technical_details_2022",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По таблице MCB–MCB back-up @415 В: Icu 10 кА, In 0,5…63 А; кривые B, C, K, Z."
+     },
+     {
+      "manufacturer": "ABB",
+      "series": "S200M",
+      "standard": "IEC/EN 60898-1, IEC/EN 60947-2",
+      "poles": [
+       "1P",
+       "1P+N",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D",
+       "K",
+       "Z"
+      ],
+      "rated_current_a": "0.5–63",
+      "icu_415v_ka": 15.0,
+      "source_key": "abb_mcb_technical_details_2022",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По таблице MCB–MCB back-up @415 В: Icu 15 кА, In 0,5…63 А; кривые B, C, D, K, Z."
+     },
+     {
+      "manufacturer": "ABB",
+      "series": "S200P",
+      "standard": "IEC/EN 60898-1, IEC/EN 60947-2",
+      "poles": [
+       "1P",
+       "1P+N",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D",
+       "K",
+       "Z"
+      ],
+      "rated_current_a": "0.5–63 (B/C до 25 А; D/K/Z 32–63 А)",
+      "icu_415v_ka": "25 (B/C, 0,5–25 А); 15 (D/K/Z, 32–63 А)",
+      "source_key": "abb_mcb_technical_details_2022",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По таблице MCB–MCB back-up @415 В; сводные значения, для конкретных артикулов сверять по каталогу ABB."
+     }
+    ]
    },
    "mccb": {
     "id": "cb-mccb-generic",
@@ -880,7 +1061,37 @@
      "note": "Подтверждает правило RCD-SEL-01: 30 мА для розеточных цепей до 20 A, 10 мА — для особых случаев."
     },
     "note": "Подтверждены типы AC/A/ASi, ряд уставок 10...3000 мА, стойкость 250 A (8/20 мкс) и условный ток КЗ 10 кА. Тип B в загруженных каталогах Acti9 не найден — остаётся на уровне общего описания."
-   }
+   },
+   "application_examples": [
+    {
+     "type": "AC",
+     "loads": "резистивные, ёмкостные и индуктивные нагрузки без электроники; нагреватели, плиты без электронного управления, душ без дисплея, лампы накаливания/галогенные без драйверов",
+     "source_key": "hager_rcd_selection",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "type": "A",
+     "loads": "однофазные нагрузки с электроникой: инверторы, ИТ/мультимедиа класса 1, БП класса 2, стиральные машины без частотного регулирования, диммеры, LED-драйверы, индукционные плиты, зарядка EV при гладком DC-токе утечки <6 мА",
+     "source_key": "hager_rcd_selection",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "type": "F",
+     "loads": "нагрузки с частотным регулированием: стиральные/посудомоечные машины с синхронными двигателями, часть электроинструмента класса 1, кондиционеры с ЧРП; тип F применим также для AC/A",
+     "source_key": "hager_rcd_selection",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "type": "B",
+     "loads": "трёхфазная электроника: инверторы, ИБП, зарядка EV при гладком DC >6 мА, фотоэлектрика, PECS, промышленные станки/краны; применим также для AC/A/F",
+     "source_key": "hager_rcd_selection",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    }
+   ]
   },
   "surge_protective": {
    "data_status": "requires_verification",
@@ -1022,7 +1233,294 @@
      }
     ],
     "note": "Подтверждены параметры Uc/Up/Iimp/Imax на конкретных сериях ABB OVR и методика координации ступеней по DEHN. Значения для DEHNguard/DEHNventil в тексте не выделены — по ним данных нет."
-   }
+   },
+   "manufacturer_series": [
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1",
+     "model": "OVR T1 25 255",
+     "poles": "1P",
+     "iimp_ka": "25",
+     "follow_current_ifi_ka": "50",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "2.5",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R0100",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1",
+     "model": "OVR T1 25 440-50",
+     "poles": "1P",
+     "iimp_ka": "25",
+     "follow_current_ifi_ka": "50",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "2",
+     "un_v": "400",
+     "uc_v": "440",
+     "article": "2CTB815101R9300",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1",
+     "model": "OVR T1 1N 25 255",
+     "poles": "1+N",
+     "iimp_ka": "25/50",
+     "follow_current_ifi_ka": "50",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "2.5/2",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R1500",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1",
+     "model": "OVR T1 3L 25 255",
+     "poles": "3P",
+     "iimp_ka": "25",
+     "follow_current_ifi_ka": "50",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "2.5",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R1300",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1",
+     "model": "OVR T1 3N 25 255",
+     "poles": "3+N",
+     "iimp_ka": "25/100",
+     "follow_current_ifi_ka": "50",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "2.5/2",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R1600",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1+2",
+     "model": "OVR T1+2 25 255 TS",
+     "poles": "1P",
+     "iimp_ka": "25",
+     "follow_current_ifi_ka": "15",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "1.5",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R0300",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 1+2",
+     "model": "OVR T1+2 3N 15 255-7",
+     "poles": "3+N",
+     "iimp_ka": "15/50",
+     "follow_current_ifi_ka": "7/0.1",
+     "imax_ka": null,
+     "in_ka": null,
+     "up_kv": "1.5/1.5",
+     "un_v": "230",
+     "uc_v": "255",
+     "article": "2CTB815101R9000",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 15 275 P",
+     "poles": "1P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "15",
+     "in_ka": "5",
+     "up_kv": "1.0",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803851R2400",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 40 275 P",
+     "poles": "1P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "40",
+     "in_ka": "20",
+     "up_kv": "1.4",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803851R2300",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 70 275s P",
+     "poles": "1P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "70",
+     "in_ka": "30",
+     "up_kv": "1.5",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803851R1900",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 40 440 P",
+     "poles": "1P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "40",
+     "in_ka": "20",
+     "up_kv": "1.9",
+     "un_v": "400",
+     "uc_v": "440",
+     "article": "2CTB803851R1200",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 120 440s P TS",
+     "poles": "1P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "120",
+     "in_ka": "60",
+     "up_kv": "2.5",
+     "un_v": "400",
+     "uc_v": "440",
+     "article": "2CTB803951R1300",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 1N 40 275 P",
+     "poles": "1+N",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "40",
+     "in_ka": "20",
+     "up_kv": "1.4/1.4",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803952R1100",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 3L 40 275 P",
+     "poles": "3P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "40",
+     "in_ka": "20",
+     "up_kv": "1.4",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803853R2400",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "OVR",
+     "type": "Type 2",
+     "model": "OVR T2 4L 40 275 P",
+     "poles": "4P",
+     "iimp_ka": null,
+     "follow_current_ifi_ka": null,
+     "imax_ka": "40",
+     "in_ka": "20",
+     "up_kv": "1.4",
+     "un_v": "230",
+     "uc_v": "275",
+     "article": "2CTB803853R5600",
+     "source_key": "abb_ovr_catalogue_2011",
+     "verification_date": "2026-12-18",
+     "status": "transcribed",
+     "note": null
+    }
+   ]
   },
   "fuses": {
    "data_status": "reference_only",
@@ -1234,7 +1732,144 @@
     "evidence": "Mersen EduPack IEC 60269 gG & aM training module (TM-104): structure of IEC 60269 parts and section mapping",
     "source_key": "mersen_tm104",
     "policy_note": "Структура частей IEC 60269 приведена как классификационная схема; первичный текст стандарта не сверялся, поэтому статус понижен до classification_only в соответствии с metadata_policy."
-   }
+   },
+   "nh_am_series": [
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4",
+     "rated_current_a": 400,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AM69V400-8",
+     "item_no": "Q227990",
+     "power_loss_w": 26,
+     "weight_kg": 2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4",
+     "rated_current_a": 500,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AM69V500-8",
+     "item_no": "R227991",
+     "power_loss_w": 38,
+     "weight_kg": 2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4",
+     "rated_current_a": 630,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AM69V630-8",
+     "item_no": "S227992",
+     "power_loss_w": 50,
+     "weight_kg": 2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4",
+     "rated_current_a": 800,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AM69V800-8",
+     "item_no": "T227993",
+     "power_loss_w": 65,
+     "weight_kg": 2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4",
+     "rated_current_a": 1000,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AM69V1000-8",
+     "item_no": "V227994",
+     "power_loss_w": 80,
+     "weight_kg": 2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4a",
+     "rated_current_a": 500,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AAM69V500-8",
+     "item_no": "X227996",
+     "power_loss_w": 38,
+     "weight_kg": 2.2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4a",
+     "rated_current_a": 630,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AAM69V630-8",
+     "item_no": "Y227997",
+     "power_loss_w": 50,
+     "weight_kg": 2.2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4a",
+     "rated_current_a": 800,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AAM69V800-8",
+     "item_no": "A227999",
+     "power_loss_w": 65,
+     "weight_kg": 2.2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    },
+    {
+     "manufacturer": "Mersen",
+     "class": "aM",
+     "size": "4a",
+     "rated_current_a": 1000,
+     "uac_v": 690,
+     "breaking_capacity_ka": 120,
+     "article": "NH4AAM69V1000-8",
+     "item_no": "B228000",
+     "power_loss_w": 80,
+     "weight_kg": 2.2,
+     "source_key": "mersen_nh_am_690v_4_4a",
+     "verification_date": "2026-12-18",
+     "status": "transcribed"
+    }
+   ]
   },
   "selectivity": {
    "data_status": "engineering_guideline",
@@ -13780,6 +14415,16 @@
      "accessed_at": "2026-12-18",
      "status": "transcribed",
      "notes": "Контакторы OptiStart K-F и K-AF, трёхполюсные исполнения -30- с катушками AC/DC/AC-DC, номиналы AC-3 9…630 А (P до 355 кВт при 400 В); внешние ссылки не входят в базу."
+    },
+    {
+     "key": "abb_af_contactors_catalogue",
+     "title": "ABB. AF contactors and overload relays catalog (1SXU100109C0201)",
+     "publisher": "ABB",
+     "edition": "1SXU100109C0201",
+     "year": null,
+     "accessed_at": "2026-12-18",
+     "status": "transcribed",
+     "notes": "Трёхполюсные контакторы AF09…AF370 с электронной катушкой AC/DC (диапазоны 24…500 В), номиналы AC-3 9…370 А, мощность 400 В 4…200 кВт; перенесены 19 базовых моделей."
     }
    ],
    "series": [
@@ -13798,6 +14443,10 @@
     {
      "id": "K-AF",
      "label": "OptiStart K-AF — контакторы с электронной катушкой AC/DC 40…400 А AC-3 (45…200 кВт)"
+    },
+    {
+     "id": "ABB AF",
+     "label": "ABB AF — контакторы с электронной катушкой AC/DC 9…370 А"
     }
    ],
    "items": [
@@ -17560,15 +18209,1183 @@
      },
      "standard": "ГОСТ IEC 60947-4-1-2021",
      "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-630, Ie AC-3 400 В = 630 А, P = 355 кВт; объединены исполнения по катушкам и вспомогательным контактам (6 артикулов)."
+    },
+    {
+     "model": "AF09",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 9.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL137001R1201",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL137001R1210",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL137001R1301",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL137001R1310",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL137001R1401",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL137001R1410",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL137001R4101",
+       "contacts": "1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL137001R4110",
+       "contacts": "1з",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 4
+     },
+     "power_ac3_kw": {
+      "400": 4
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF09 — Ie AC-3 400 В = 9 А, P = 4 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (8 артикулов)."
+    },
+    {
+     "model": "AF12",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 12.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL157001R1201",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL157001R1210",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL157001R1301",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL157001R1310",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL157001R1401",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL157001R1410",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL157001R4101",
+       "contacts": "1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL157001R4110",
+       "contacts": "1з",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 5.5
+     },
+     "power_ac3_kw": {
+      "400": 5.5
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF12 — Ie AC-3 400 В = 12 А, P = 5.5 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (8 артикулов)."
+    },
+    {
+     "model": "AF16",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 16.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL177001R1201",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL177001R1210",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL177001R1301",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL177001R1310",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL177001R1401",
+       "contacts": "1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL177001R1410",
+       "contacts": "1з",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL177001R4101",
+       "contacts": "1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL177001R4110",
+       "contacts": "1з",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 7.5
+     },
+     "power_ac3_kw": {
+      "400": 7.5
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF16 — Ie AC-3 400 В = 16 А, P = 7.5 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (8 артикулов)."
+    },
+    {
+     "model": "AF26",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 26.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL237001R1200",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL237001R1300",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL237001R1400",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL237001R4100",
+       "contacts": "0",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 11
+     },
+     "power_ac3_kw": {
+      "400": 11
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF26 — Ie AC-3 400 В = 26 А, P = 11 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF30",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 30.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL277001R1200",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL277001R1300",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL277001R1400",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL277001R4100",
+       "contacts": "0",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 15
+     },
+     "power_ac3_kw": {
+      "400": 15
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF30 — Ie AC-3 400 В = 30 А, P = 15 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF38",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 38.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 110,
+       "article": "1SBL297001R1200",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL297001R1300",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL297001R1400",
+       "contacts": "0",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL297001R4100",
+       "contacts": "0",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 18.5
+     },
+     "power_ac3_kw": {
+      "400": 18.5
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF38 — Ie AC-3 400 В = 38 А, P = 18.5 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF40",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SBL347001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL347001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL347001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL347001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL347001R4111",
+       "contacts": "1з+1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 18.5
+     },
+     "power_ac3_kw": {
+      "400": 18.5
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF40 — Ie AC-3 400 В = 40 А, P = 18.5 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (5 артикулов)."
+    },
+    {
+     "model": "AF52",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 52.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SBL367001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL367001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL367001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL367001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL367001R4111",
+       "contacts": "1з+1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 22
+     },
+     "power_ac3_kw": {
+      "400": 22
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF52 — Ie AC-3 400 В = 52 А, P = 22 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (5 артикулов)."
+    },
+    {
+     "model": "AF65",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 65.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SBL387001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL387001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL387001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL387001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL387001R4111",
+       "contacts": "1з+1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 30
+     },
+     "power_ac3_kw": {
+      "400": 30
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF65 — Ie AC-3 400 В = 65 А, P = 30 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (5 артикулов)."
+    },
+    {
+     "model": "AF80",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 80.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SBL397001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL397001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL397001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL397001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL397001R4111",
+       "contacts": "1з+1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 37
+     },
+     "power_ac3_kw": {
+      "400": 37
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF80 — Ie AC-3 400 В = 80 А, P = 37 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (5 артикулов)."
+    },
+    {
+     "model": "AF96",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 96.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SBL407001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SBL407001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SBL407001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SBL407001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      },
+      {
+       "voltage_v": 24,
+       "article": "1SBL407001R4111",
+       "contacts": "1з+1н",
+       "coil_type": "AC",
+       "voltage_range": "24…60 В AC 50/60 Гц"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 45
+     },
+     "power_ac3_kw": {
+      "400": 45
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF96 — Ie AC-3 400 В = 96 А, P = 45 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (5 артикулов)."
+    },
+    {
+     "model": "AF116",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 116.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL427001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL427001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL427001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL427001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 55
+     },
+     "power_ac3_kw": {
+      "400": 55
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF116 — Ie AC-3 400 В = 116 А, P = 55 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF140",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 140.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL447001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL447001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL447001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL447001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 75
+     },
+     "power_ac3_kw": {
+      "400": 75
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF140 — Ie AC-3 400 В = 140 А, P = 75 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF146",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 146.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL467001R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL467001R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL467001R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL467001R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 75
+     },
+     "power_ac3_kw": {
+      "400": 75
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF146 — Ie AC-3 400 В = 146 А, P = 75 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF190",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 190.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL487002R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL487002R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL487002R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL487002R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 90
+     },
+     "power_ac3_kw": {
+      "400": 90
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF190 — Ie AC-3 400 В = 190 А, P = 90 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF205",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 205.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL527002R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL527002R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL527002R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL527002R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 110
+     },
+     "power_ac3_kw": {
+      "400": 110
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF205 — Ie AC-3 400 В = 205 А, P = 110 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF265",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 265.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL547002R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL547002R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL547002R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL547002R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 132
+     },
+     "power_ac3_kw": {
+      "400": 132
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF265 — Ie AC-3 400 В = 265 А, P = 132 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF305",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 305.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL587002R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL587002R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL587002R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL587002R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 160
+     },
+     "power_ac3_kw": {
+      "400": 160
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF305 — Ie AC-3 400 В = 305 А, P = 160 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
+    },
+    {
+     "model": "AF370",
+     "series": "ABB AF",
+     "rated_current_ac3_a": 370.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "1SFL607002R1111",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "24…60 В AC / 20…60 В DC"
+      },
+      {
+       "voltage_v": 110,
+       "article": "1SFL607002R1211",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "48…130 В AC/DC"
+      },
+      {
+       "voltage_v": 230,
+       "article": "1SFL607002R1311",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "100…250 В AC/DC"
+      },
+      {
+       "voltage_v": 400,
+       "article": "1SFL607002R1411",
+       "contacts": "1з+1н",
+       "coil_type": "AC/DC",
+       "voltage_range": "250…500 В AC/DC"
+      }
+     ],
+     "aux_contacts": [
+      "1з+1н"
+     ],
+     "status": "transcribed",
+     "source_key": "abb_af_contactors_catalogue",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 200
+     },
+     "power_ac3_kw": {
+      "400": 200
+     },
+     "standard": "IEC/EN 60947-4-1",
+     "evidence": "ABB AF contactors catalog 1SXU100109C0201: AF370 — Ie AC-3 400 В = 370 А, P = 200 кВт; объединены исполнения 3-полюсных контакторов с катушками 24…500 В (4 артикулов)."
     }
    ],
    "summary": {
-    "models": 55,
+    "models": 74,
     "kmi_models": 15,
     "pm12_models": 9,
     "keaz_models": 31,
+    "abb_models": 19,
     "statuses": {
-     "transcribed": 55
+     "transcribed": 74
     }
    }
   },

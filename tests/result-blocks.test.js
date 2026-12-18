@@ -47,7 +47,7 @@ assert.ok(index.products.length >= 1500 && index.variants.length >= 30000);
 assert.ok(index.variants.every(v => typeof v[2] === 'number' && v[2] > 0));
 assert.ok(index.product_fields.includes('screen') && index.product_fields.includes('fire'), 'индекс содержит признаки экрана/брони и пожарные признаки');
 assert.ok(index.variant_fields.includes('rmax20') && index.variant_fields.includes('c') && index.variant_fields.includes('pairs'), 'индекс содержит Rmax20, C и число пар');
-assert.equal(index.accessories.length, 96, 'в индексе есть кабельные вводы и трубы');
+assert.equal(index.accessories.length, 114, 'в индексе есть кабельные вводы и трубы');
 const indexed = blocks.fromIndex(index, {section: 2.5, mat: 'cu', ins: 'pvc', cores: null}, 6);
 assert.ok(indexed.length > 0 && indexed.length <= 6);
 assert.ok(indexed.every(c => c.mat === 'cu' && c.ins === 'pvc' && c.sec > 0));
@@ -235,7 +235,7 @@ assert.ok(loadedProtection.fuses().classes.some(c => c.class === 'aM') && loaded
 assert.ok(loadedProtection.mcb().rules.length >= 3 && loadedProtection.mcb().dataStatus, 'правила и статус MCB доступны');
 assert.ok(loadedProtection.rcd().types.length >= 4 && loadedProtection.spd().types.length >= 3);
 /* Каталог контакторов IEK и таблицы Type 2 Schneider TeSys. */
-assert.equal(loadedProtection.contactors().summary.models, 55, 'каталог контакторов IEK + КЭАЗ: 55 моделей');
+assert.equal(loadedProtection.contactors().summary.models, 74, 'каталог контакторов IEK + КЭАЗ + ABB: 74 модели');
 const pickedContactors = loadedProtection.selectContactors(18, {limit: 0});
 assert.ok(pickedContactors.total >= 10 && pickedContactors.candidates.every(c => c.rated_current_ac3_a >= 18));
 assert.ok(pickedContactors.candidates.some(c => c.model === 'КМИ 11810' && c.coil_voltages_v.includes(230)));

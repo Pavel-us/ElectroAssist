@@ -63,17 +63,21 @@ assert.ok(mpcb.families.some(f => f.manufacturer === 'КЭАЗ' && f.model_famil
 assert.equal(mpcb.ranges.filter(r => r.manufacturer === 'КЭАЗ' && r.series === 'OptiStart MP-32RH').length, 16);
 assert.ok(mpcb.ranges.some(r => r.model === 'OptiStart MP-100R-100-T2' && r.setting_range_a === '80-100' && r.icu_400v_ka === 50 && r.article === '348538' && r.status === 'transcribed'));
 const contactors = data.catalogs.contactors;
-assert.equal(contactors.summary.models, 55, 'каталог контакторов: 15 КМИ + 9 ПМ12 + 31 КЭАЗ OptiStart K');
+assert.equal(contactors.summary.models, 74, 'каталог контакторов: 15 КМИ + 9 ПМ12 + 31 КЭАЗ OptiStart K + 19 ABB AF');
 assert.equal(contactors.summary.kmi_models, 15);
 assert.equal(contactors.summary.pm12_models, 9);
 assert.equal(contactors.summary.keaz_models, 31);
+assert.equal(contactors.summary.abb_models, 19);
 assert.ok(contactors.items.every(c => c.status === 'transcribed' && c.source_key && c.verification_date));
 assert.ok(contactors.items.filter(c => c.source_key === 'iek_commutation_catalog_7').length === 24);
 assert.ok(contactors.items.filter(c => c.source_key === 'keaz_optistart_k_catalogue32t').length === 31);
+assert.ok(contactors.items.filter(c => c.source_key === 'abb_af_contactors_catalogue').length === 19);
 assert.ok(contactors.items.some(c => c.model === 'КМИ 11810' && c.rated_current_ac3_a === 18 && c.rated_power_ac3_kw['400'] === 7.5));
 assert.ok(contactors.items.some(c => c.model === 'ПМ12-063150' && c.rated_current_ac3_a === 63));
 assert.ok(contactors.items.some(c => c.model === 'OptiStart K-F-09' && c.rated_current_ac3_a === 9 && c.rated_power_ac3_kw['400'] === 4.2 && c.coil_voltages_v.includes(230)), 'КЭАЗ OptiStart K-F-09');
 assert.ok(contactors.items.some(c => c.model === 'OptiStart K-AF-400' && c.rated_current_ac3_a === 400 && c.rated_power_ac3_kw['400'] === 200 && c.coil_voltages_v.includes(230)), 'КЭАЗ OptiStart K-AF-400');
+assert.ok(contactors.items.some(c => c.model === 'AF09' && c.rated_current_ac3_a === 9 && c.rated_power_ac3_kw['400'] === 4 && c.coil_voltages_v.includes(230)), 'ABB AF09');
+assert.ok(contactors.items.some(c => c.model === 'AF370' && c.rated_current_ac3_a === 370 && c.rated_power_ac3_kw['400'] === 200), 'ABB AF370');
 const coordination = data.catalogs.coordination_tables;
 assert.equal(coordination.tables.length, 2);
 assert.equal(coordination.summary.rows, 63);
@@ -102,6 +106,14 @@ assert.ok(data.reference.surge_protective.types.length >= 3);
 assert.ok(data.reference.fuses.classes.some(c => c.class === 'gG'));
 assert.ok(data.reference.fuses.classes.some(c => c.class === 'aM'));
 assert.ok(data.reference.selectivity.methods.length > 0);
+assert.equal(data.reference.circuit_breakers.mcb.manufacturer_series.length, 8, 'серии MCB Schneider iC60 и ABB S200');
+assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'Acti9 iC60N' && x.icn_ka === 6 && x.curves.includes('D')));
+assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'S200P' && String(x.icu_415v_ka).includes('25')));
+assert.equal(data.reference.residual_current.application_examples.length, 4);
+assert.equal(data.reference.surge_protective.manufacturer_series.length, 15);
+assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.model === 'OVR T2 40 275 P' && x.imax_ka === '40' && x.article === '2CTB803851R2300'));
+assert.equal(data.reference.fuses.nh_am_series.length, 9);
+assert.ok(data.reference.fuses.nh_am_series.some(x => x.article === 'NH4AAM69V1000-8' && x.rated_current_a === 1000 && x.uac_v === 690));
 assert.ok(data.normative_references.standards.length >= 21);
 
 /* 5. API выборок и подбора. */

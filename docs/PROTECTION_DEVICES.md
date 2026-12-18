@@ -10,7 +10,7 @@
 |---|---|
 | `catalogs.thermal_relays` | 32 диапазона тока, 271 запись, 244 уникальные модели: РТЛ/КЭАЗ, РТИ/ИЭК, РТТ, Schneider TeSys, CHINT NR2, ABB TF/TA. Статусы: 267 `verified`, 2 `partially_verified`, 2 `not_confirmed`. |
 | `catalogs.mpcb` | 227 позиционных строк, 18 серий, 13 семейств АЗД/MPCB: 206 подтверждённых (`verified`) и 21 перенесённая строка КЭАЗ OptiStart MP (`transcribed`, серии MP-32RH/MP-63R/MP-100R). Выведенные семейства сохранены в `removed_families` с причиной. |
-| `catalogs.contactors` | 55 базовых моделей контакторов: IEK — 24 модели (КМИ 15, 9…95 А; ПМ12 9, 10…63 А), КЭАЗ — 31 модель (OptiStart K-F 9…630 А; OptiStart K-AF 40…400 А, электронная катушка AC/DC); варианты катушек и артикулы, мощность AC-3. Статус `transcribed`, источники `iek_commutation_catalog_7` и `keaz_optistart_k_catalogue32t`. |
+| `catalogs.contactors` | 74 базовых модели контакторов: IEK — 24 модели (КМИ 15, 9…95 А; ПМ12 9, 10…63 А), КЭАЗ — 31 модель (OptiStart K-F 9…630 А; OptiStart K-AF 40…400 А, электронная катушка AC/DC), ABB — 19 моделей (AF09…AF370, электронная катушка AC/DC 24…500 В); варианты катушек и артикулы, мощность AC-3. Статус `transcribed`, источники `iek_commutation_catalog_7`, `keaz_optistart_k_catalogue32t`, `abb_af_contactors_catalogue`. |
 | `catalogs.coordination_tables` | 2 таблицы Type 2 координации Schneider Electric TeSys (DOL: встроенная защита автомата и отдельное тепловое реле; 400/415 В, 50/60 Гц, Iq=50 кА; 63 строки). Статус `transcribed`, источник `schneider_tesys_type2_ind2018t2cv1`. |
 | `reference.circuit_breakers` | Обобщённые ряды MCB/MCCB, кривые B/C/D/K/Z, Icn/Icu — справочный слой (`requires_verification`). |
 | `reference.residual_current` | Типы УЗО/дифавтоматов, уставки IΔn, правила выбора, подтверждение типов по каталогам. |
@@ -30,7 +30,7 @@
 - `rcd_type_select` — тип УЗО по форме дифференциального тока и уставка по назначению.
 - `motor_mpcb_select` — дополнен выборкой из каталога MPCB (227 строк, включая КЭАЗ OptiStart MP) поверх базовой проверки диапазона и Icu.
 
-Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата, а также блок «Контакторы из каталога» (IEK КМИ/ПМ12 и КЭАЗ OptiStart K-F/K-AF); совместимость с конкретным реле и координацию проверяйте по таблицам изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
+Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата, а также блок «Контакторы из каталога» (IEK КМИ/ПМ12, КЭАЗ OptiStart K-F/K-AF и ABB AF); совместимость с конкретным реле и координацию проверяйте по таблицам изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
 
 ## Сборка и проверки
 
@@ -41,6 +41,14 @@ node tests/protection-devices.test.js
 
 Данные загружаются лениво: в `index.html` подключён только API `protection-devices.js` с `defer`; `protection-devices-data.js` догружается при первом открытии инструмента, которому он нужен (`lazyData` в описании инструмента обрабатывается в `ui.js`).
 
+## Расширение справочных разделов
+
+- `reference.circuit_breakers.mcb.manufacturer_series`: серии Schneider Acti9 iC60A/N/H/L/LMA и ABB S200/S200M/S200P (кривые, номиналы, Icn/Icu по источнику).
+- `reference.residual_current.application_examples`: примеры нагрузок для типов AC/A/F/B по Hager RCD Selection.
+- `reference.surge_protective.manufacturer_series`: 15 моделей ABB OVR Type 1 / Type 1+2 / Type 2 с Uc, Up, Iimp/Imax/In и артикулами.
+- `reference.fuses.nh_am_series`: 9 предохранителей Mersen NH aM 690 В (размеры 4 и 4a, 400…1000 А, 120 кА).
+Все новые записи имеют статус `transcribed`, `source_key` и дату; блоки `mcb`, `spd_select/check`, `motor_fuse_select`, `rcd_type_select` показывают их в окне «Показать ещё».
+
 ## Внешние источники
 
 В клиентскую базу и `src/` ссылки не входят; ниже — документы, по которым перенесены справочные данные (проверяйте действующие редакции):
@@ -48,6 +56,12 @@ node tests/protection-devices.test.js
 - Schneider Electric. TeSys is IE3/IE4 Ready — Type 2 coordination charts, IND2018T2CV1: <https://download.se.com/files?p_Doc_Ref=TeSys_Selection_Guide&p_enDocType=User+guide> (перенесены таблицы DOL Type 2).
 - IEK GROUP. Коммутационное оборудование и устройства управления, каталог 7: <https://www.iek.ru/upload/pictures/katalogi/ru_ru/7_catalog_commutation_sm.pdf> (перенесены контакторы КМИ и ПМ12).
 - КЭАЗ. Пускорегулирующая аппаратура (catalogue-32t): <https://files.keaz.ru/f/120/catalogue-32t-1.pdf> (перенесены OptiStart MP, OptiStart K-F и K-AF).
+- ABB. AF contactors and overload relays catalog (1SXU100109C0201): <https://library.e.abb.com/public/61814700dfa77cd185257bf00066965f/AF%20contactors_overload%20relays%20catalog_1SXU100109C0201.pdf> (перенесены AF09…AF370).
+- ABB. MCB technical details 9AKK107991A8329 (S200/S200M/S200P, selectivity/back-up): <https://library.e.abb.com/public/c874b174d67c4892b7d28f5b94aa48b9/B_ELSB_Cat_2022_01_MCBs.pdf>.
+- Schneider Electric. Acti9 iC60 catalogue 2011_12 (зеркало): <https://amazen.com.vn/images/img/files/mcb-schneider-acti9-iC60-catalogue.pdf>.
+- ABB. OVR surge protective devices 1TXH000083C0201: <https://library.e.abb.com/public/d614bdefa272767ac125784c005b65e8/1TXH000083C0201_ABB%20OVR%20%20RANGE%20SYSTEM%20proM_2011.pdf>.
+- Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: <https://us.mersen.com/sites/default/files/medias/PIM/files/DS-NH-fuse-links-aM-690VAC-top-indicator-live-gripping-lugs-size-4-4a-EN.pdf>.
+- Hager. RCD Selection: <https://assets.hager.com/step-content/P/HA_79103159/Document/std.lang.all/RCD%20Selection.pdf>.
 - КЭАЗ. Пускорегулирующая аппаратура: <https://ru-keaz.com/puskoreguliruyuschaya-apparatura/> — страница просмотрена, структурированные таблицы для переноса не извлечены.
 - ABB. Motor protection: <https://new.abb.com/low-voltage/products/motor-protection> — на момент загрузки страница не ответила; данные не переносились.
 

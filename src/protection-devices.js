@@ -227,7 +227,8 @@
       breakingCapacity: section.breaking_capacity_kn_reference || [],
       conventionalTripping: section.conventional_tripping_reference || null,
       rules: cb.selection_rules || [], dataStatus: section.data_status || null,
-      standard: section.standard || null, applicabilityNotice: cb.applicability_notice || ''
+      standard: section.standard || null, applicabilityNotice: cb.applicability_notice || '',
+      series: section.manufacturer_series || []
     };
   }
 
@@ -248,6 +249,7 @@
       types: section.types || [],
       sensitivities: section.sensitivities_ma || [],
       rules: section.selection_rules || [],
+      applications: section.application_examples || [],
       verification: section.manufacturer_verification || null
     };
   }
@@ -297,7 +299,8 @@
       types: section.types || [],
       parameters: section.key_parameters_reference || null,
       ranges: section.reference_ranges || null,
-      rules: section.selection_rules || []
+      rules: section.selection_rules || [],
+      series: section.manufacturer_series || []
     };
   }
 
@@ -427,7 +430,7 @@
     const section = ref.fuses || {};
     return {
       classes: section.classes || [], formFactors: section.form_factors || [],
-      nhRows: section.nh_gg_reference_rows || [], rules: section.selection_rules || [],
+      nhRows: section.nh_gg_reference_rows || [], nhAmRows: section.nh_am_series || [], rules: section.selection_rules || [],
       structure: section.iec_60269_structure || null,
       dataStatus: section.data_status || null, scope: section.scope || '',
       normativeBasis: section.normative_basis || []
