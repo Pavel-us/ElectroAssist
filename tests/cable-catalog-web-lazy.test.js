@@ -53,7 +53,7 @@ assert.equal(panel.items().length, 0, 'пока типоразмеры не за
 
 run('cable-catalog-data-variants.js');
 appended[1].onload();
-assert.equal(panel.items().length, 32259, 'после загрузки обоих модулей реестр собран полностью');
-assert.equal(sandbox.EACableCatalog.info().variants, 32259, 'API каталога использует загруженные типоразмеры');
+assert.equal(panel.items().length, 32280, 'после загрузки обоих модулей реестр собран полностью');
+assert.equal(sandbox.EACableCatalog.info().variants, 32280, 'API каталога использует загруженные типоразмеры');
 
 console.log('Веб-загрузка каталога: ядро + типоразмеры по требованию — PASS');

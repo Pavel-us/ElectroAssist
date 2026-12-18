@@ -162,7 +162,7 @@ def main():
     # --- родовые ГОСТ/ТУ без заглушек производителя (правило заказчика) ---
     doc_by_id = {s["standard_id"]: s.get("document") or "" for s in standards}
     gost_re = re.compile(r"^(ГОСТ|ТУ|ОСТ)\s", re.I)
-    normative_re = re.compile(r"^(ГОСТ|ТУ|ОСТ|DIN|HD|IEC|EN)\s", re.I)
+    normative_re = re.compile(r"^(ГОСТ|ТУ|ОСТ|DIN|HD|IEC|EN|ICEA|NEK)\s", re.I)
     v01_bad = []
     v01_counts = {"generic_gost": 0, "branded": 0}
     for rec in products:

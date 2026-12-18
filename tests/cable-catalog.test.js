@@ -18,11 +18,27 @@ catalog.load(Object.assign({}, data, {variants: globalThis.EACableCatalogDataVar
 
 const info = catalog.info();
 assert.equal(info.schemaVersion, '2.8.0');
-assert.equal(info.products, 1588);
-assert.equal(info.variants, 32259);
+assert.equal(info.products, 1593);
+assert.equal(info.variants, 32280);
 assert.equal(info.families, 114);
 assert.equal(info.placeholders, 51);
 assert.equal(info.accessories, 62);
+
+// 1а. Расширенный справочник буровых кабелей (v3): 63 строки, 21 новый типоразмер, 5 новых изделий.
+assert.equal(catalog.variants('prd_kgreb_na').length, 15, 'КГРЭБ дополнен сечениями 1,5/120/150/185/240 мм²');
+assert.equal(catalog.variants('prd_kgesh_na').length, 21, 'КГЭШ дополнен тремя исполнениями');
+assert.equal(catalog.variants('prd_kpbk_160_na').length, 1, 'КПБК-160 добавлен');
+assert.equal(catalog.variants('prd_kpbk_230_na').length, 2, 'КПБК-230 добавлен');
+assert.equal(catalog.variants('prd_type_w_na').length, 2, 'Type W добавлен');
+assert.equal(catalog.variants('prd_type_ggc_na').length, 2, 'Type G-GC добавлен');
+assert.equal(catalog.variants('prd_bfou_na').length, 3, 'BFOU дополнен 3×70');
+assert.equal(catalog.variants('prd_rfou_na').length, 3, 'RFOU дополнен 3×150');
+const kpbp10 = catalog.variant('var_kpbp_90_3_10');
+assert.equal(kpbp10.shape, 'flat', 'КПБП-90 3×10 получил плоские размеры из v3');
+assert.equal(kpbp10.dimensions.width_mm, 31.5);
+assert.equal(kpbp10.dimensions.height_mm, 13.2);
+assert.equal(catalog.product('prd_type_w_na').standard_refs.length > 0, true, 'у Type W есть нормативная ссылка');
+assert.equal(catalog.product('prd_type_ggc_na').standard_refs.length > 0, true, 'у Type G-GC есть нормативная ссылка');
 
 // 1. Внешних ссылок в данных нет (требование offline-поставки).
 for (const file of ['cable-catalog-data-core.js', 'cable-catalog-data-variants.js', 'cable-catalog-reference.js', 'cable-catalog.js']) {
