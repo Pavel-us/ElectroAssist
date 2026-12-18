@@ -305,6 +305,9 @@ assert.ok(globalThis.EAIPExReference.compatibility.length >= 4 && globalThis.EAI
 assert.equal(globalThis.EAIPExReference.exEnclosures.length, 18, '18 размеров нержавеющих Ex-оболочек ROSE IG');
 assert.equal(globalThis.EAIPExReference.exEnclosureMeta.ingress_protection, 'IP66 по EN 60529');
 assert.equal(globalThis.EAIPExReference.exEnclosures[0].product_exe, 'IGExe 35010');
+assert.equal(globalThis.EAIPExReference.exEnclosuresEatonExcell.length, 41, 'Eaton Ex-CELL: 41 размер XLV');
+assert.equal(globalThis.EAIPExReference.exEnclosuresEatonGhg64.length, 11, 'Eaton GHG 64: 11 размеров');
+assert.equal(globalThis.EAIPExReference.exEnclosureMetaExcell.ingress_protection, 'IP66 (UL Type 3S, 4, 4X)');
 assert.equal(globalThis.EAVlConductorsReference.items().length, 245, 'провода ВЛ: АС + АЖ/АН/А1/А2 + А + М + ПС + термостойкие и плакированные по ГОСТ 839-2019');
 assert.ok(globalThis.EAVlConductorsReference.filter({brands: ['А']}).length === 21 && globalThis.EAVlConductorsReference.filter({brands: ['М']}).length === 13, 'марки А и М добавлены по ГОСТ 839-2019, таблицы А.1–А.2');
 assert.equal(globalThis.EAVlConductorsReference.filter({brands: ['А']}).find(x => x.model === 'А 35').r20_ohm_km, 0.8347, 'R20 провода А 35 по ГОСТ 839-2019');

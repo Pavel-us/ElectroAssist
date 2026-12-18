@@ -442,6 +442,567 @@
       }
     ]
   },
+  "ex_enclosures_eaton_excell": {
+    "manufacturer": "Eaton Crouse-Hinds",
+    "series": "Ex-CELL (XLV)",
+    "source": "Eaton Crouse-Hinds Ex-CELL Stainless Steel and Painted Steel Enclosures datasheet (стр. 762–764)",
+    "meta": {
+      "ingress_protection": "IP66 (UL Type 3S, 4, 4X)",
+      "explosion_protection": "ATEX II 2 GD Ex e II T6 (PTB02ATEX1014); IECEx Ex e (IECEx BKI 08.0001U); Class I Div. 2 (при установке сертифицированных клемм/устройств)",
+      "temperature_c": "-20…+60 (опция силиконового уплотнения −55…+55)",
+      "impact_j": "7 Дж по EN 60079-0",
+      "status": "transcribed",
+      "verification_date": "2026-12-18"
+    },
+    "items": [
+      {
+        "catalog_number": "XLVS10906051",
+        "dimensions_in": "9x6x5",
+        "dimensions_mm": "229×152×127",
+        "fixing_vertical_in": "10.24",
+        "fixing_horizontal_in": "3.50",
+        "mounting_plate": "XLHZTMP2315",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11008041",
+        "dimensions_in": "10x8x4",
+        "dimensions_mm": "254×203×102",
+        "fixing_vertical_in": "11.41",
+        "fixing_horizontal_in": "5.50",
+        "mounting_plate": "XLHZTMP2620",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11008061",
+        "dimensions_in": "10x8x6",
+        "dimensions_mm": "254×203×152",
+        "fixing_vertical_in": "11.41",
+        "fixing_horizontal_in": "5.50",
+        "mounting_plate": "XLHZTMP2620",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11010061",
+        "dimensions_in": "10x10x6",
+        "dimensions_mm": "254×254×152",
+        "fixing_vertical_in": "11.41",
+        "fixing_horizontal_in": "7.67",
+        "mounting_plate": "XLHZTMP2626",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11210051",
+        "dimensions_in": "12x10x5",
+        "dimensions_mm": "305×254×127",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "7.67",
+        "mounting_plate": "XLHZTMP3026",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11208061",
+        "dimensions_in": "12x8x6",
+        "dimensions_mm": "305×203×152",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "5.50",
+        "mounting_plate": "XLHZTMP3020",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11210061",
+        "dimensions_in": "12x10x6",
+        "dimensions_mm": "305×254×152",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "7.67",
+        "mounting_plate": "XLHZTMP3026",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11212061",
+        "dimensions_in": "12x12x6",
+        "dimensions_mm": "305×305×152",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP3030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11212081",
+        "dimensions_in": "12x12x8",
+        "dimensions_mm": "305×305×203",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP3030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11212101",
+        "dimensions_in": "12x12x10",
+        "dimensions_mm": "305×305×254",
+        "fixing_vertical_in": "13.23",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP3030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11612061",
+        "dimensions_in": "16x12x6",
+        "dimensions_mm": "406×305×152",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP4030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11612081",
+        "dimensions_in": "16x12x8",
+        "dimensions_mm": "406×305×203",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP4030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11612101",
+        "dimensions_in": "16x12x10",
+        "dimensions_mm": "406×305×254",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP4030",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11614081",
+        "dimensions_in": "16x14x8",
+        "dimensions_mm": "406×356×203",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "9.49",
+        "mounting_plate": "XLHZTMP4035",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11616061",
+        "dimensions_in": "16x16x6",
+        "dimensions_mm": "406×406×152",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP4040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11616081",
+        "dimensions_in": "16x16x8",
+        "dimensions_mm": "406×406×203",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP4040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11616101",
+        "dimensions_in": "16x16x10",
+        "dimensions_mm": "406×406×254",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP4040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11616121",
+        "dimensions_in": "16x16x12",
+        "dimensions_mm": "406×406×305",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP4040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11620061",
+        "dimensions_in": "16x20x6",
+        "dimensions_mm": "406×508×152",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP4050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11620081",
+        "dimensions_in": "16x20x8",
+        "dimensions_mm": "406×508×203",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP4050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11620101",
+        "dimensions_in": "16x20x10",
+        "dimensions_mm": "406×508×254",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP4050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS11620121",
+        "dimensions_in": "16x20x12",
+        "dimensions_mm": "406×508×305",
+        "fixing_vertical_in": "17.25",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP4050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12016061",
+        "dimensions_in": "20x16x6",
+        "dimensions_mm": "508×406×152",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP5040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12016081",
+        "dimensions_in": "20x16x8",
+        "dimensions_mm": "508×406×203",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP5040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12016101",
+        "dimensions_in": "20x16x10",
+        "dimensions_mm": "508×406×254",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP5040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12016121",
+        "dimensions_in": "20x16x12",
+        "dimensions_mm": "508×406×305",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP5040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12020061",
+        "dimensions_in": "20x20x6",
+        "dimensions_mm": "508×508×152",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP5050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12020081",
+        "dimensions_in": "20x20x8",
+        "dimensions_mm": "508×508×203",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP5050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12020101",
+        "dimensions_in": "20x20x10",
+        "dimensions_mm": "508×508×254",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP5050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12020121",
+        "dimensions_in": "20x20x12",
+        "dimensions_mm": "508×508×305",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP5050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12024081",
+        "dimensions_in": "20x24x8",
+        "dimensions_mm": "508×610×203",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "18.00",
+        "mounting_plate": "XLHZTMP5060",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12024101",
+        "dimensions_in": "20x24x10",
+        "dimensions_mm": "508×610×254",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "18.00",
+        "mounting_plate": "XLHZTMP5060",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12024121",
+        "dimensions_in": "20x24x12",
+        "dimensions_mm": "508×610×305",
+        "fixing_vertical_in": "21.26",
+        "fixing_horizontal_in": "18.00",
+        "mounting_plate": "XLHZTMP5060",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12416061",
+        "dimensions_in": "24x16x6",
+        "dimensions_mm": "610×406×152",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP6040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12416081",
+        "dimensions_in": "24x16x8",
+        "dimensions_mm": "610×406×203",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP6040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12416101",
+        "dimensions_in": "24x16x10",
+        "dimensions_mm": "610×406×254",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP6040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12416121",
+        "dimensions_in": "24x16x12",
+        "dimensions_mm": "610×406×305",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "10.00",
+        "mounting_plate": "XLHZTMP6040",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12420061",
+        "dimensions_in": "24x20x6",
+        "dimensions_mm": "610×508×152",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP6050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12420081",
+        "dimensions_in": "24x20x8",
+        "dimensions_mm": "610×508×203",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP6050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12420101",
+        "dimensions_in": "24x20x10",
+        "dimensions_mm": "610×508×254",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP6050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      },
+      {
+        "catalog_number": "XLVS12420121",
+        "dimensions_in": "24x20x12",
+        "dimensions_mm": "610×508×305",
+        "fixing_vertical_in": "25.24",
+        "fixing_horizontal_in": "14.00",
+        "mounting_plate": "XLHZTMP6050",
+        "material": "Нерж. сталь 316L (стандарт); 304 или окрашенная сталь RAL 7032 — опции",
+        "order_note": "XLV — вертикальные лапы; XLH — горизонтальные лапы; число кабельных пластин 0–4 задаётся в заказе."
+      }
+    ]
+  },
+  "ex_enclosures_eaton_ghg64": {
+    "manufacturer": "Eaton CEAG",
+    "series": "GHG 64",
+    "source": "Eaton CEAG GHG 64 Ex-d enclosures datasheet",
+    "meta": {
+      "ingress_protection": "IP65 (IP66 опционально)",
+      "explosion_protection": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+      "certificate": "PTB 08 ATEX 1042U",
+      "temperature_c": "-20…+40 (опция −55…+60)",
+      "status": "transcribed",
+      "verification_date": "2026-12-18"
+    },
+    "items": [
+      {
+        "size": 1,
+        "dissipation_t6_w": 94,
+        "dissipation_t5_w": 134,
+        "weight_kg": 10.5,
+        "dimensions_mm": "210x210x191",
+        "order_no": "GHG 640 1901 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 2,
+        "dissipation_t6_w": 112,
+        "dissipation_t5_w": 158,
+        "weight_kg": 14.0,
+        "dimensions_mm": "320x210x191",
+        "order_no": "GHG 640 1902 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 3,
+        "dissipation_t6_w": 140,
+        "dissipation_t5_w": 195,
+        "weight_kg": 17.0,
+        "dimensions_mm": "320x210x284",
+        "order_no": "GHG 640 1903 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 4,
+        "dissipation_t6_w": 152,
+        "dissipation_t5_w": 214,
+        "weight_kg": 18.0,
+        "dimensions_mm": "320x320x191",
+        "order_no": "GHG 640 1904 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 5,
+        "dissipation_t6_w": 197,
+        "dissipation_t5_w": 280,
+        "weight_kg": 21.0,
+        "dimensions_mm": "320x320x284",
+        "order_no": "GHG 640 1905 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 6,
+        "dissipation_t6_w": 240,
+        "dissipation_t5_w": 335,
+        "weight_kg": 22.0,
+        "dimensions_mm": "430x320x191",
+        "order_no": "GHG 640 1906 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 7,
+        "dissipation_t6_w": 270,
+        "dissipation_t5_w": 390,
+        "weight_kg": 27.0,
+        "dimensions_mm": "430x320x284",
+        "order_no": "GHG 640 1907 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 8,
+        "dissipation_t6_w": 270,
+        "dissipation_t5_w": 390,
+        "weight_kg": 35.0,
+        "dimensions_mm": "430x430x284",
+        "order_no": "GHG 640 1908 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 9,
+        "dissipation_t6_w": 390,
+        "dissipation_t5_w": 430,
+        "weight_kg": 53.0,
+        "dimensions_mm": "650x430x284",
+        "order_no": "GHG 640 1909 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 10,
+        "dissipation_t6_w": 470,
+        "dissipation_t5_w": 640,
+        "weight_kg": 73.0,
+        "dimensions_mm": "650x430x440",
+        "order_no": "GHG 640 1910 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      },
+      {
+        "size": 11,
+        "dissipation_t6_w": 470,
+        "dissipation_t5_w": 640,
+        "weight_kg": 105.0,
+        "dimensions_mm": "650x650x442",
+        "order_no": "GHG 640 1911 R02XX",
+        "marking": "II 2 G Ex de IIB / IIB + H2 Gb / II D Ex tb IIIC Db",
+        "ip": "IP65 (IP66 опционально)",
+        "material": "алюминиевый литой сплав, порошковая окраска RAL 7032/7046"
+      }
+    ]
+  },
   "compatibility": [
     {
       "id": "ip-ex-independent",
@@ -504,5 +1065,5 @@
     return null;
   }
   function api(){ return DATA; }
-  root.EAIPExReference = {version: DATA.schema_version, parseIp, minExIp, data: api, ipFirst: DATA.ip_first, ipSecond: DATA.ip_second, exLevels: DATA.ex_levels, exProtection: DATA.ex_protection, exTemp: DATA.ex_temp_classes, compatibility: DATA.compatibility, ipLetters: DATA.ip_letters, exEnclosures: DATA.ex_enclosures.items, exEnclosureMeta: DATA.ex_enclosures.meta};
+  root.EAIPExReference = {version: DATA.schema_version, parseIp, minExIp, data: api, ipFirst: DATA.ip_first, ipSecond: DATA.ip_second, exLevels: DATA.ex_levels, exProtection: DATA.ex_protection, exTemp: DATA.ex_temp_classes, compatibility: DATA.compatibility, ipLetters: DATA.ip_letters, exEnclosures: DATA.ex_enclosures.items, exEnclosureMeta: DATA.ex_enclosures.meta, exEnclosuresEatonExcell: DATA.ex_enclosures_eaton_excell.items, exEnclosureMetaExcell: DATA.ex_enclosures_eaton_excell.meta, exEnclosuresEatonGhg64: DATA.ex_enclosures_eaton_ghg64.items, exEnclosureMetaGhg64: DATA.ex_enclosures_eaton_ghg64.meta};
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

@@ -44,11 +44,17 @@ node tests/protection-devices.test.js
 ## Расширение справочных разделов
 
 - `reference.circuit_breakers.mcb.manufacturer_series`: серии Schneider Acti9 iC60A/N/H/L/LMA и ABB S200/S200M/S200P (кривые, номиналы, Icn/Icu по источнику).
-- `reference.circuit_breakers.mccb.manufacturer_series`: 29 сочетаний серий/номиналов ABB Tmax XT1–XT5 (Iu при 40 °C и Icu при 415 В по каталогу Tmax XT).
+- `reference.circuit_breakers.mccb.manufacturer_series`: 31 позиция MCCB: 29 сочетаний ABB Tmax XT1–XT5 и ComPacT NSX/NSXm (Iu при 40 °C и Icu при 415 В по каталогу Tmax XT).
 - `reference.residual_current.application_examples`: примеры нагрузок для типов AC/A/F/B по Hager RCD Selection.
-- `reference.surge_protective.manufacturer_series`: 33 модели УЗИП: 15 моделей ABB OVR Type 1 / Type 1+2 / Type 2, 12 моделей ABB Furse ESP 415T1/240T1 и 6 моделей Phoenix Contact FLT-CP-PLUS с Uc, Up, Iimp/Imax/In и артикулами.
+- `reference.surge_protective.manufacturer_series`: 53 модели УЗИП: 15 моделей ABB OVR, 12 ABB Furse ESP 415T1/240T1, 6 Phoenix Contact FLT-CP-PLUS, 2 Eaton SPD и 18 Rockwell Bulletin 4983 с Uc, Up, Iimp/Imax/In и артикулами.
 - `reference.fuses.nh_am_series`: 9 предохранителей Mersen NH aM 690 В (размеры 4 и 4a, 400…1000 А, 120 кА).
 Все новые записи имеют статус `transcribed`, `source_key` и дату; блоки `mcb`, `spd_select/check`, `motor_fuse_select`, `rcd_type_select` показывают их в окне «Показать ещё».
+
+## Ex-оболочки в справочнике IP/Ex
+
+- ROSE Systemtechnik IG — 18 размеров (316L, IP66, Ex e/ia/db, PTB 00 ATEX 1101U).
+- Eaton Crouse-Hinds Ex-CELL (XLV) — 41 размер (316L/304/окрашенная сталь, IP66, ATEX II 2 GD Ex e II T6, IECEx BKI 08.0001U).
+- Eaton CEAG GHG 64 — 11 размеров (литой алюминий, Ex de IIB/IIB+H2 Gb / Ex tb IIIC Db, IP65/IP66, PTB 08 ATEX 1042U).
 
 ## Внешние источники
 
@@ -66,6 +72,9 @@ node tests/protection-devices.test.js
 - Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: <https://us.mersen.com/sites/default/files/medias/PIM/files/DS-NH-fuse-links-aM-690VAC-top-indicator-live-gripping-lugs-size-4-4a-EN.pdf>.
 - Hager. RCD Selection: <https://assets.hager.com/step-content/P/HA_79103159/Document/std.lang.all/RCD%20Selection.pdf>.
 - ABB. SACE Tmax XT T1–T5 catalog (EN), зеркало: <https://www.elektric.cz/files/uploads/upload/01%20Kompaktni%20a%20vzduchove%20vykonove%20jistice/01%20KATALOGY/01%20KOMPAKTANI%20JISTICE%20TMAX/Katalog_SACE_Tmax%20T1-T5_EN.pdf>.
+- Eaton. SPD datasheets SPD160480D3B и SPD250400Y4B (DigiKey CDN): <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_109819.pdf>, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_251041.pdf>.
+- Rockwell Automation. Bulletin 4983 Surge & Filter Protection brochure (Routeco CDN): <https://che-routeco.mo.cloudinary.net/PRODUCT/DOCUMENT/PictureServer/Default.aspx/4983-br001_-en-p.pdf>.
+- Schneider Electric. Compact NSX & NSXm catalogue (RS CDN): <https://docs.rs-online.com/a162/A700000008106498.pdf>.
 - КЭАЗ. Пускорегулирующая аппаратура: <https://ru-keaz.com/puskoreguliruyuschaya-apparatura/> — страница просмотрена, структурированные таблицы для переноса не извлечены.
 - ABB. Motor protection: <https://new.abb.com/low-voltage/products/motor-protection> — на момент загрузки страница не ответила; данные не переносились.
 
