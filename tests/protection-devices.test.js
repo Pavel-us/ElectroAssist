@@ -79,9 +79,12 @@ assert.ok(contactors.items.some(c => c.model === 'OptiStart K-AF-400' && c.rated
 assert.ok(contactors.items.some(c => c.model === 'AF09' && c.rated_current_ac3_a === 9 && c.rated_power_ac3_kw['400'] === 4 && c.coil_voltages_v.includes(230)), 'ABB AF09');
 assert.ok(contactors.items.some(c => c.model === 'AF370' && c.rated_current_ac3_a === 370 && c.rated_power_ac3_kw['400'] === 200), 'ABB AF370');
 const coordination = data.catalogs.coordination_tables;
-assert.equal(coordination.tables.length, 2);
-assert.equal(coordination.summary.rows, 63);
-assert.ok(coordination.tables.every(t => t.status === 'transcribed' && t.rows.length >= 30));
+assert.equal(coordination.tables.length, 3);
+assert.equal(coordination.summary.rows, 169);
+assert.ok(coordination.tables.slice(0, 2).every(t => t.status === 'transcribed' && t.rows.length >= 30));
+assert.equal(coordination.tables[2].id, 'abb_umc22_fbp_dol');
+assert.equal(coordination.tables[2].rows.length, 106);
+assert.ok(coordination.tables[2].rows.some(r => r.coordination_type === 'Type1') && coordination.tables[2].rows.some(r => r.coordination_type === 'Type2'));
 assert.ok(coordination.tables[1].rows.some(r => r.motor_kw === 7.5 && r.overload_relay === 'LRD21'));
 const pkzm0 = mpcb.ranges.find(r => r.model === 'PKZM0-10');
 assert.equal(pkzm0.setting_range_a, '6.3-10');
@@ -115,7 +118,7 @@ assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.se
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.manufacturer === 'EKF' && /AV-6/.test(x.series) && x.icn_ka === 6 && x.curves.includes('B')));
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.manufacturer === 'EKF' && x.no_thermal_release));
 assert.equal(data.reference.residual_current.application_examples.length, 4);
-assert.equal(data.reference.residual_current.manufacturer_series.length, 12, 'серии УЗО/АВДТ EKF из XLSX-прайса');
+assert.equal(data.reference.residual_current.manufacturer_series.length, 17, '12 серий EKF + 5 серий RCBO из сводной таблицы');
 assert.ok(data.reference.residual_current.manufacturer_series.some(x => x.manufacturer === 'EKF' && /DVA-6/.test(x.series) && x.poles.includes('1P+N')));
 assert.equal(data.reference.surge_protective.manufacturer_series.length, 81);
 assert.ok(data.reference.surge_protective.manufacturer_series.some(x => x.model === 'OVR T2 40 275 P' && x.imax_ka === '40' && x.article === '2CTB803851R2300'));
@@ -166,7 +169,7 @@ assert.equal(catalog.selectContactors(18).candidates.length, 5, 'по умолч
 const coilContactors = catalog.selectContactors(18, {coilVoltage: 230, limit: 0});
 assert.ok(coilContactors.candidates.length > 0 && coilContactors.candidates.every(c => c.coil_voltages_v.includes(230)));
 assert.equal(catalog.selectContactors(0).ok, false);
-assert.ok(catalog.coordinationTables({starterType: 'DOL'}).length === 2);
+assert.ok(catalog.coordinationTables({starterType: 'DOL'}).length === 3);
 
 const rcdB = catalog.rcdSelect({purpose: 'people', currentType: 'smooth'});
 assert.equal(rcdB.type, 'B');
@@ -188,7 +191,7 @@ assert.ok(catalog.search('РТЛ-1001').length > 0);
 /* 6. Инструменты, теги, структура и ленивая загрузка. */
 const core = require(path.join(src, 'core2.js'));
 const T = core.T;
-assert.equal(T.length, 243, 'реестр расчётных инструментов: 239 + 2 новых + справочники трансформаторов и ЧРП');
+assert.equal(T.length, 244, 'реестр расчётных инструментов: 239 + 2 новых + справочники трансформаторов, ЧРП и периферии');
 for (const id of ['thermal_relay_select', 'rcd_type_select', 'motor_mpcb_select']) {
   const tool = T.find(t => t.id === id);
   assert.ok(tool, id + ' зарегистрирован');
@@ -291,4 +294,62 @@ assert.deepEqual(blocksApi.vfdCriteria({id: 'vfd'}, {Pn: 7.5}, []), {toolId: 'vf
 assert.equal(blocksApi.vfdCriteria({id: 'vfdreactor'}, {motorP: 15, motorI: 28, U: 400}, []).currentA, 28);
 assert.equal(blocksApi.vfdCriteria({id: 'vfd_filter_select'}, {I: 16}, []).powerKw, null);
 assert.equal(blocksApi.vfdCriteria({id: 'vfd'}, {Pn: 0}, []), null);
-console.log('База аппаратов защиты и диагностические коды: 32 диапазона / 271 реле, 206 MPCB, 324 позиции ЧРП, 16 карточек защиты, API и ленивая загрузка — PASS');
+/* 9. Данные релиза v3.7.0, перенесённые в нашу схему. */
+const vp = data.vfd_peripherals;
+assert.ok(vp, 'раздел vfd_peripherals перенесён');
+assert.equal(vp.brake_resistors.total_rows, 86);
+assert.equal(vp.chokes_and_filters.total_rows, 81);
+assert.equal(vp.selection_schema.modules.length, 5);
+assert.equal(vp.source_registry.downloaded.length, 22);
+assert.equal(vp.source_registry.blocked_or_unavailable.length, 5);
+assert.equal(Object.keys(vp.source_registry.source_key_map).length, 6);
+const vpInfo = catalog.info().peripherals;
+assert.deepEqual(vpInfo, {brakeResistors: 86, chokesAndFilters: 81, totalRows: 167, accessories: 201});
+const acc = catalog.vfdAccessories();
+assert.equal(acc.length, 201);
+assert.equal(acc.filter(x => x.layer === 'brakes').length, 86);
+assert.equal(acc.filter(x => x.layer === 'filters').length, 115);
+assert.ok(acc.every(x => x.status === 'verified' && x.sourceKey && x.verificationDate === '2026-12-18' && x.evidence));
+const keb = acc.find(x => x.manufacturer === 'KEB' && x.kind === 'brake_resistor');
+assert.ok(keb && keb.resistance_ohm > 0 && keb.continuous_power_w > 0);
+const schaffner = acc.find(x => x.manufacturer === 'Schaffner' && x.kind === 'sine_filter');
+assert.ok(schaffner && schaffner.rated_current_a > 0 && schaffner.min_switching_freq_khz >= 2);
+const tdk = acc.find(x => x.manufacturer === 'TDK/EPCOS' && x.kind === 'emc_filter');
+assert.ok(tdk && tdk.rated_current_a > 0 && tdk.leakage_current_ma > 0);
+assert.deepEqual(catalog.vfdAccessoryKinds('brakes'), ['Тормозной резистор', 'Подбор резисторов (привод)']);
+assert.ok(catalog.vfdAccessoryKinds('filters').length >= 5);
+assert.equal(catalog.selectVfdAccessories({layer: 'brakes'}).total, 86);
+assert.equal(catalog.selectVfdAccessories({layer: 'filters'}).total, 115);
+assert.ok(catalog.selectVfdAccessories({layer: 'brakes', powerMin: 1}).items.every(x => x.continuous_power_w >= 1000));
+assert.ok(catalog.selectVfdAccessories({layer: 'filters', currentMin: 16}).items.every(x => x.rated_current_a >= 16));
+assert.ok(catalog.selectVfdAccessories({layer: 'brakes', resistanceMin: 100}).items.every(x => x.resistance_ohm >= 100));
+assert.ok(catalog.selectVfdAccessories({query: 'Schaffner'}).total > 0);
+const paperRows = catalog.vfdPeripherals().brake_resistors.keb_br_ru.rows;
+assert.ok(paperRows.every(r => r.pulse_power_w.p6_w === r.pulse_power_w.t6_s));
+assert.ok(catalog.selectVfdCatalog({manufacturer: 'ABB'}).total === 48);
+// MPCB GV2ME: Icu 400 В заполнен из релиза.
+const gv = catalog.mpcb().ranges.filter(x => x.series === 'TeSys GV2ME');
+assert.equal(gv.length, 15);
+assert.ok(gv.every(x => x.icu_400v_ka > 0 && x.icu_400v_ka_source_key === 'schneider_tesys_gv2_catalog'));
+assert.ok(gv.some(x => x.model === 'GV2ME01' && x.icu_400v_ka === 100 && x.icu_400v_ka_qualifier === '>'));
+// Справочники из сводных таблиц.
+const fuseInfo = catalog.fuses();
+assert.equal(fuseInfo.nhGGAmRows.length, 6);
+assert.equal(fuseInfo.cylindricalRows.length, 3);
+assert.equal(fuseInfo.nhSizesDetailed.length, 6);
+assert.equal(fuseInfo.amTable, true);
+assert.equal(catalog.mcb().acbSeries.length, 3);
+assert.equal(catalog.spd().multipoleAssemblies.length, 3);
+assert.ok(catalog.rcd().series.some(x => x.manufacturer === 'Schneider Electric' && /iDPN/.test(x.series) && x.status === 'verified'));
+assert.ok(catalog.rcd().series.some(x => x.manufacturer === 'ABB' && /DS201/.test(x.series) && x.icn_kn && typeof x.icn_kn === 'object'));
+const thAdd = catalog.thermalRelayAdditions();
+assert.equal(thAdd.tf140du.rows.length, 5);
+assert.equal(thAdd.electronic.rows.length, 4);
+assert.equal(thAdd.large.rows.length, 4);
+const tf125 = catalog.relayEntries().find(e => e.baseModel === 'TF140DU-125' || /TF140DU-125/.test(e.model));
+assert.ok(tf125 && tf125.articleExists === false || (data.catalogs.thermal_relays.ranges.some(r => (r.models || []).some(m => m.base_model === 'TF140DU-125' && m.article_exists === false))));
+assert.equal(catalog.gapClosure().closed_gaps.length, 10);
+assert.equal(catalog.coordinationTables().find(t => t.id === 'abb_umc22_fbp_dol').rows.length, 106);
+assert.equal(data.reference.fuses.nh_gg_reference_rows.length, 2, 'старое поле сохранено для совместимости');
+
+console.log('База аппаратов защиты и диагностические коды: 32 диапазона / 271 реле, 206 MPCB, 324 позиции ЧРП, 167 позиций периферии, 16 карточек защиты, API и ленивая загрузка — PASS');

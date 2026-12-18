@@ -1242,6 +1242,86 @@
     });
   }
 
+  /* ------------------------------------- периферия ЧРП (каталог) */
+
+  function vfdAccessoryParamsText(item){
+    const parts = [];
+    const add = (l, v, u) => { if (v !== null && v !== undefined && v !== '') parts.push(l + ' ' + v + (u ? ' ' + u : '')); };
+    if (item.kind === 'brake_resistor') {
+      add('R', fmt(item.resistance_ohm, 3), 'Ом'); add('P', fmt(item.continuous_power_w / 1000, 3), 'кВт');
+      if (item.voltage) add('U', item.voltage);
+    } else if (item.kind === 'brake_selection') {
+      if (item.duty) add('режим', item.duty);
+      if (item.resistance_ohm != null) add('R рез.', fmt(item.resistance_ohm, 3), 'Ом');
+      if (item.continuous_power_w != null) add('P рез.', fmt(item.continuous_power_w / 1000, 3), 'кВт');
+      if (item.resistor_qty != null) add('резисторов', item.resistor_qty);
+      if (item.rb1_400ohm_200w_qty != null) parts.push('РБ3 ' + (item.light_braking_rb3 || '—') + ' / РБ4 ' + (item.heavy_braking_rb4 || '—'));
+    } else if (item.kind === 'sine_filter') {
+      add('I50', fmt(item.rated_current_a, 2), 'А'); if (item.typical_drive_kw) add('Pдв', item.typical_drive_kw, 'кВт');
+      if (item.min_switching_freq_khz != null) add('fШИМ ≥', item.min_switching_freq_khz, 'кГц');
+    } else if (item.kind === 'emc_filter') {
+      if (item.rated_current_a != null) add('I', fmt(item.rated_current_a, 1), 'А');
+      if (item.voltage_ac) add('U', item.voltage_ac, 'В');
+      if (item.leakage_current_ma != null) add('Iут', fmt(item.leakage_current_ma, 3), 'мА');
+    } else {
+      if (item.inductance_mh != null) add('L', fmt(item.inductance_mh, 4), 'мГн');
+      if (item.supply) add('сеть', item.supply); if (item.drive_model) add('привод', item.drive_model);
+    }
+    return parts.join(' · ') || '—';
+  }
+  function appendVfdAccessoriesBlock(host, t, v, rows){
+    if (!t || !['vfd_filter_select', 'vfd_brake_resistor_select'].includes(t.id)) return;
+    for (const row of rows || []) if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return;
+    const isFilter = t.id === 'vfd_filter_select';
+    const current = isFilter ? (num(v.Idev) || num(v.I)) : NaN;
+    const rmin = isFilter ? NaN : num(v.Rmin);
+    const pres = isFilter ? NaN : num(v.Pres);
+    if (isFilter && !(current > 0)) return;
+    if (!isFilter && !(rmin > 0) && !(pres > 0)) return;
+    const summary = isFilter ? `I фильтра ≈ ${fmt(current, 2)} А` : `R ≥ ${fmt(rmin, 2)} Ом · P ≥ ${fmt(pres, 0)} Вт`;
+    const title = isFilter ? 'Фильтры и дроссели ЧРП из каталога' : 'Тормозные резисторы ЧРП из каталога';
+    const body = makeBlock(host, 'rb-vfd-accessories', title, summary);
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) { body.innerHTML = '<div class="rb-empty">Каталог периферии ЧРП не загружен: обновите страницу.</div>'; return; }
+      try {
+        const layer = isFilter ? 'filters' : 'brakes';
+        const all = api.selectVfdAccessories({layer}).items;
+        const eligible = item => {
+          if (isFilter) return item.rated_current_a != null && item.rated_current_a >= current - 1e-9;
+          const rOk = !(rmin > 0) || (item.resistance_ohm != null && item.resistance_ohm >= rmin - 1e-9);
+          const pOk = !(pres > 0) || (item.continuous_power_w != null && item.continuous_power_w >= pres - 1e-9);
+          return rOk && pOk && (item.resistance_ohm != null || item.continuous_power_w != null);
+        };
+        const items = all.map(item => Object.assign({}, item, {eligible: eligible(item)}))
+          .sort((a, b) => Number(b.eligible) - Number(a.eligible)
+            || String(a.manufacturer || '').localeCompare(String(b.manufacturer || ''), 'ru')
+            || String(a.model || '').localeCompare(String(b.model || ''), 'ru'));
+        const close = items.filter(x => x.eligible);
+        const note = `<p class="rb-note"><b>${esc(title)}:</b> ${esc(summary)}. Показаны карточки каталога периферии ЧРП (167 подтверждённых строк: KEB, INSTART, ОВЕН, Schaffner, TDK); для строк подбора INSTART/ОВЕН каталог задаёт готовые сочетания. `
+          + (isFilter ? 'Подходящими отмечены фильтры/дроссели с номинальным током не ниже введённого; напряжение, категорию ЭМС, f_ШИМ и длину кабеля проверяйте по паспорту.' : 'Подходящими отмечены резисторы с R ≥ Rmin и длительной мощностью не ниже допустимой; для импульсного режима сверяйте P6/P25/P40 и ПВ по каталогу.')
+          + ' Совместимость с конкретным приводом подтверждает только изготовитель.</p>';
+        paintListBlock(body, {
+          title, summary, subtitle: `${summary} · подходящих ${close.length} из ${items.length}`,
+          note, dialogNote: note, fixedLayout: true,
+          columns: [
+            {label: 'Тип', width: '12%'}, {label: 'Производитель', width: '10%'}, {label: 'Серия / группа', width: '13%'},
+            {label: 'Модель / привод', width: '17%'}, {label: 'Параметры', width: '25%'}, {label: 'Подходит', width: '8%'}, {label: 'Статус', width: '9%'}, {label: '', width: '6%'}
+          ],
+          rowHtml: x => `<tr><td>${esc(x.kindLabel || x.kind)}</td><td>${esc(x.manufacturer || '')}</td><td>${esc(x.series || '')}</td>`
+            + `<td><b>${esc(x.model || '')}</b></td><td>${esc(vfdAccessoryParamsText(x))}</td>`
+            + `<td>${x.eligible ? 'да' : '—'}</td><td>${esc(api.statusLabel ? api.statusLabel(x.status) : x.status)}</td>`
+            + `<td><button type="button" data-rb-open-tool="vfd_accessories" data-rb-query="${esc(x.model || '')}">В каталог</button></td></tr>`,
+          items, closeItems: close.length ? close : items,
+          facet: {label: 'Производитель', valueOf: x => x.manufacturer || 'Не указано'},
+          searchText: x => [x.kindLabel, x.manufacturer, x.series, x.model, x.drive_model, vfdAccessoryParamsText(x), x.status].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по типу, производителю, модели, параметрам…',
+          emptyText: 'Позиций периферии в каталоге нет.'
+        });
+      } catch (e) { body.innerHTML = `<div class="rb-empty">Не удалось построить блок периферии: ${esc(e && e.message || e)}</div>`; }
+    });
+  }
+
   /* ------------------------------------- ЧРП (каталог) */
 
   function vfdCriteria(t, v, rows){
@@ -1882,6 +1962,18 @@
           note: [r.item_no ? 'арт. ' + r.item_no : '', r.power_loss_w != null ? 'P ' + r.power_loss_w + ' Вт' : ''].filter(Boolean).join(' · '),
           status: r.status || top
         });
+        for (const r of f.nhGGAmRows || []) items.push({
+          section: 'NH gG / aM (сводная таблица)', key: r.size || '—',
+          value: [r.gg_500_a ? 'gG 500 В: ' + r.gg_500_a : '', r.gg_690_a ? 'gG 690 В: ' + r.gg_690_a : '', r.am_a ? 'aM: ' + r.am_a : ''].filter(Boolean).join(' · '),
+          note: [r.examples && r.examples.length ? 'примеры: ' + r.examples.join(', ') : '', r.evidence || ''].filter(Boolean).join(' · '),
+          status: r.data_status || 'verified'
+        });
+        for (const r of f.cylindricalRows || []) items.push({
+          section: 'Цилиндрические вставки gG/aM', key: r.size || '—',
+          value: [r.gg ? 'gG: ' + r.gg : '', r.am ? 'aM: ' + r.am : '', r.breaking_ka ? r.breaking_ka + ' кА' : ''].filter(Boolean).join(' · '),
+          note: [r.series && r.series.length ? r.series.join(', ') : '', r.evidence || ''].filter(Boolean).join(' · '),
+          status: r.data_status || 'verified'
+        });
         for (const r of f.rules || []) items.push({
           section: 'Правила выбора', key: r.id || '—', value: r.text || '',
           note: r.warning || r.formula || '', status: r.data_status || top
@@ -1940,6 +2032,12 @@
           section: 'Серии MCCB ABB Tmax XT', key: x.model || '—',
           value: `${x.series || ''} · Iu ${x.iu_40c_a || '—'} А · Icu(415 В) ${x.icu_415v_ka || '—'} кА`,
           note: x.note || '', status: x.status || st
+        });
+        for (const x of m.acbSeries || []) items.push({
+          section: 'Воздушные выключатели (ACB)', key: `${x.manufacturer || '—'} ${x.series || ''}`.trim(),
+          value: `In ${(x.rated_currents_in_a || []).join('/') || '—'} А · Icu ${JSON.stringify(x.icu_kn || '—')} кА · ${(x.poles || []).join(', ') || '—'}`,
+          note: [x.mounting || '', x.note || ''].filter(Boolean).join(' · '),
+          status: x.status || st
         });
         for (const r of m.rules || []) items.push({
           section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
@@ -2014,6 +2112,11 @@
           note: [x.article ? 'арт. ' + x.article : '', x.un_v ? 'Un ' + x.un_v + ' В' : '', x.note || ''].filter(Boolean).join(' · '),
           status: x.status || st
         });
+        for (const x of d.multipoleAssemblies || []) items.push({
+          section: 'Многополюсные УЗИП', key: x.model || '—',
+          value: [x.iec_class, x.network, x.uc_vac ? 'Uc ' + x.uc_vac + ' В' : '', x.up_kv ? 'Up ' + x.up_kv + ' кВ' : '', x.currents ? JSON.stringify(x.currents) : ''].filter(Boolean).join(' · '),
+          note: x.evidence || '', status: x.data_status || 'verified'
+        });
         for (const r of d.rules || []) items.push({
           section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
           status: r.data_status || 'engineering_guideline'
@@ -2048,7 +2151,7 @@
           status: a.status || 'transcribed'
         });
         for (const x of r.series || []) items.push({
-          section: 'Серии УЗО EKF', key: x.series || '—',
+          section: 'Серии УЗО и дифавтоматов', key: `${x.manufacturer ? x.manufacturer + ' · ' : ''}${x.series || '—'}`,
           value: `${x.type || '—'} · ${(x.poles || []).join(', ') || '—'} · In ${x.rated_current_a || '—'} А · IΔn ${(x.sensitivity_ma || []).join('/') || '—'} мА · тип ${(x.types || []).join('/') || '—'}${x.icn_ka != null ? ' · ' + fmt(x.icn_ka, 1) + ' кА' : ''}`,
           note: x.note || '', status: x.status || 'transcribed'
         });
@@ -2531,7 +2634,7 @@
     }
     if (!(targetPower > 0) && !(targetCurrent > 0)) return;
     const summary = targetPower > 0 ? `P ≈ ${fmt(targetPower, 2)} кВт` : `I ≈ ${fmt(targetCurrent, 2)} А`;
-    const body = makeBlock(host, 'rb-coordination-table', 'Координация Type 2: таблицы Schneider TeSys', `${summary} · 400/415 В · Iq=50 кА`, 'Загрузка справочных данных…');
+    const body = makeBlock(host, 'rb-coordination-table', 'Координация Type 2: таблицы производителей', `${summary} · Schneider TeSys и ABB UMC22-FBP`, 'Загрузка справочных данных…');
     ensureProtectionData(api => {
       if (!body) return;
       if (!api) { body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>'; return; }
@@ -2548,10 +2651,10 @@
           }
         }
         entries.sort((a, b) => a.metric - b.metric || num(a.motor_kw) - num(b.motor_kw) || String(a.contactor).localeCompare(String(b.contactor), 'ru'));
-        const note = `<p class="rb-note"><b>Таблицы координации Type 2 (Schneider Electric, TeSys):</b> ${esc(summary)}. Источник — TeSys is IE3/IE4 Ready: Type 2 coordination charts, 400/415 В, 50/60 Гц, ожидаемый ток КЗ 50 кА; в таблицах — автомат/защита, контактор и тепловое реле. Таблица относится к указанным сериям, напряжению и условиям; для другого оборудования, напряжения или тока КЗ её нельзя переносить без проверки по документу изготовителя.</p>`;
+        const note = `<p class="rb-note"><b>Таблицы координации Type 1/2 (Schneider Electric TeSys и ABB UMC22-FBP):</b> ${esc(summary)}. Schneider TeSys — 400/415 В, 50/60 Гц, Iq=50 кА (Type 2); ABB UMC22-FBP — DOL 400 В 100 кА и 690 В 75 кА (Type 1/2). В таблицах — аппарат защиты, контактор и тепловое реле/UMC22; условия (напряжение, Iкз, режим нагрузки) указаны в строке и колонке таблицы. Для другого оборудования, напряжения или тока КЗ таблицу нельзя переносить без проверки по документу изготовителя.</p>`;
         paintListBlock(body, {
-          title: 'Координация Type 2: таблицы Schneider TeSys', summary,
-          subtitle: `${summary} · 400/415 В · Iq=50 кА · перенесено из руководства`,
+          title: 'Координация Type 1/2: таблицы производителей', summary,
+          subtitle: `${summary} · Schneider TeSys и ABB UMC22-FBP · перенесено из руководств`,
           note, dialogNote: note,
           columns: [
             {label: 'Схема пуска'}, {label: 'P, кВт', num: true}, {label: 'I, А', num: true},
@@ -2561,7 +2664,9 @@
           rowHtml: r => {
             const relayName = r.overload_relay || (r.overloadProtection === 'integrated_breaker' ? 'встроенная защита автомата' : '—');
             const range = r.relay_range_a || r.relay_setting_range_a || '—';
-            const overload = r.overloadProtection === 'integrated_breaker' ? 'встроенная в автомат' : 'отдельное тепловое реле';
+            const overload = r.overloadProtection === 'integrated_breaker' ? 'встроенная в автомат'
+              : r.overloadProtection === 'electronic_umc22' ? `UMC22-FBP · ${r.coordination_type || 'Type 1/2'} · ${r.rated_voltage_v || '—'} В · ${r.prospective_short_circuit_current_ka || '—'} кА`
+              : 'отдельное тепловое реле';
             return `<tr><td>${esc(r.tableTitle || '')}</td><td class="rb-num">${fmt(r.motor_kw, 2)}</td>`
               + `<td class="rb-num">${fmt(r.current_a, 2)}</td><td>${esc(r.circuit_breaker || '—')}</td>`
               + `<td><b>${esc(r.contactor || '—')}</b></td><td>${esc(relayName)}</td>`
@@ -2860,6 +2965,7 @@
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendTransformerBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendVfdCatalogBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendVfdAccessoriesBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {

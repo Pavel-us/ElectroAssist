@@ -241,9 +241,9 @@ assert.ok(pickedContactors.total >= 10 && pickedContactors.candidates.every(c =>
 assert.ok(pickedContactors.candidates.some(c => c.model === 'КМИ 11810' && c.coil_voltages_v.includes(230)));
 assert.equal(loadedProtection.selectContactors(18).candidates.length, 5, 'по умолчанию API контакторов сохраняет предел 5');
 const coordTables = loadedProtection.coordinationTables();
-assert.equal(coordTables.length, 2);
+assert.equal(coordTables.length, 3);
 const coordRows = coordTables.flatMap(t => t.rows);
-assert.ok(coordRows.length >= 60);
+assert.ok(coordRows.length >= 169);
 assert.ok(coordRows.some(r => r.motor_kw === 7.5 && r.contactor === 'LC1D25' && r.overload_relay === 'LRD21'));
 
 /* Интеграция с реальными результатами T.fn(): блок строится на штатных

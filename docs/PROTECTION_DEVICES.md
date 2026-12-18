@@ -76,6 +76,39 @@ pd.vfdDerating();                             // правила дерейтин
 сопоставляется с позициями 380 и 400 В, класс 220 — с 220 В (230 В
 приравнивается к 220 В). Пробелы G-18, G-19 и G-20 по ЧРП закрыты.
 
+## Данные релиза v3.7.0, перенесённые в нашу базу
+
+Релиз v3.7.0 — источник данных; наша структура `reference` / `catalogs` сохранена
+(`data/protection-devices/import_v3_7_0.py`):
+
+- **`vfd_peripherals`** — 167 строк (86 тормозных резисторов + 81 строка дросселей
+  и фильтров) из 8 источников; API `vfdPeripherals()`, `vfdAccessories()`
+  (201 нормализованная карточка), `selectVfdAccessories()`, `vfdAccessoryKinds()`;
+  инструмент `vfd_accessories` и блоки под `vfd_filter_select` /
+  `vfd_brake_resistor_select`; подробнее — `docs/VFD_CATALOG.md`;
+- **`gap_closure`** — сводные таблицы v3.7.0 (10 закрытых пробелов), API `gapClosure()`;
+- **MPCB:** 15 строк Schneider TeSys GV2ME получили `icu_400v_ka` (10 строк с
+  квалификатором `>`), источник `schneider_tesys_gv2_catalog`;
+- **Координация:** добавлена таблица `catalogs.coordination_tables.tables[2]`
+  `abb_umc22_fbp_dol` — 106 комбинаций Type 1/2 (81 Type 2 + 25 Type 1, 400 В 100 кА /
+  690 В 75 кА, DOL, normal/heavy);
+- **Тепловые реле:** `catalogs.thermal_relays.additional_series` — TF140DU (5 моделей;
+  TF140DU-125 помечен `article_exists: false` с заменой на -110/-135), электронные
+  ABB EF / Schneider LR9D / КЭАЗ РТЛ-Т / ИЭК РТИЭ, крупные LR9F / CHINT NXR-NR2 /
+  КЭАЗ РТТ-31 / ИЭК РТИЭ; API `thermalRelayAdditions()`;
+- **Предохранители:** `reference.fuses.nh_gG_aM_reference_rows` (6 размеров),
+  `cylindrical_fuse_reference_rows` (3 габарита), `nh_sizes_detailed`,
+  `am_table: true`, `nh_am_table_reference`; старые поля сохранены для совместимости;
+- **RCBO:** 5 серий в `reference.residual_current.manufacturer_series` (Schneider
+  iDPN N/H Vigi, ABB DS201/DS202C, IEK АВДТ-32/63) — всего 17 серий;
+- **ACB:** 3 серии в `reference.circuit_breakers.mccb.acb_series` (MasterPact MTZ,
+  SACE Emax 2, КЭАЗ ВА50) — 2000–6300 А;
+- **УЗИП:** 3 многополюсные сборки в `reference.surge_protective.multipole_assemblies`
+  (ABB OVR T1-T2 3N, DEHNguard M TNS 275, IEK ОПС1-B/C/D).
+
+Статусы записей — `verified`/`transcribed` с `source_key` (`gap_closure_doc_v3_6_0`,
+`abb_umc22_coordination_2cdc135006`, `schneider_tesys_gv2_catalog`) и датой 18.12.2026.
+
 ## Сборка и проверки
 
 ```bash

@@ -19,7 +19,7 @@
     ])},
     {key:"mot", title:"Двигатели и электроприводы", subsections:Object.freeze([
       {name:"Электродвигатели: параметры и подбор", ids:Object.freeze(["motor", "cap1", "step", "motor_current_power", "motor_measurements", "motor_speed_torque", "motor_select"])},
-      {name:"Приводы и ЧРП", ids:Object.freeze(["vfd_catalog", "vfdreactor", "vfd", "accel", "vfd_brake_resistor_select", "vfd_filter_select"])},
+      {name:"Приводы и ЧРП", ids:Object.freeze(["vfd_catalog", "vfd_accessories", "vfdreactor", "vfd", "accel", "vfd_brake_resistor_select", "vfd_filter_select"])},
       {name:"Пуск, пускатели и коммутация", ids:Object.freeze(["start", "motorstart", "motor_starter_select", "motor_reversing_starter", "motor_star_delta_check", "contactor_test_iec_60947_4"])},
       {name:"Защита и режимы работы двигателя", ids:Object.freeze(["motor_nec_430", "motor_duty_cycle_iec_60034_1", "motor_temp_rise_iec_60034_1", "overload_relay_iec_60947_4_1", "motor_losses_iec_60034_2_2"])},
       {name:"Справочник обмотчика", ids:Object.freeze(["motor_catalog", "winding_wire_parallel", "winding_slot_fill", "winding_recalc_voltage", "winding_recalc_poles", "winding_pitch_layout", "winding_length_copper_r20", "winding_from_stator_geometry"])}

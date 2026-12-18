@@ -74,6 +74,8 @@
       contactors: catalogs.contactors || {},
       coordination: catalogs.coordination_tables || {},
       vfd: data.variable_frequency_drives || {},
+      peripherals: data.vfd_peripherals || {},
+      gapClosure: data.gap_closure || {},
       summary: thermal.summary || {},
       mpcbSummary: (catalogs.mpcb || {}).summary || {}
     };
@@ -110,6 +112,12 @@
         referenceRows: ((s.vfd.generic_selection_reference || {}).rows || []).length,
         families: ((s.vfd.manufacturer_catalogs || {}).families || []).length,
         catalogRows: ((s.vfd.manufacturer_catalogs || {}).catalog_ranges || []).length
+      },
+      peripherals: {
+        brakeResistors: ((s.peripherals.brake_resistors || {}).total_rows) || 0,
+        chokesAndFilters: ((s.peripherals.chokes_and_filters || {}).total_rows) || 0,
+        totalRows: (((s.peripherals.brake_resistors || {}).total_rows) || 0) + (((s.peripherals.chokes_and_filters || {}).total_rows) || 0),
+        accessories: buildAccessories().length
       }
     };
   }
@@ -236,7 +244,8 @@
       rules: cb.selection_rules || [], dataStatus: section.data_status || null,
       standard: section.standard || null, applicabilityNotice: cb.applicability_notice || '',
       series: section.manufacturer_series || [],
-      mccbSeries: (cb.mccb && cb.mccb.manufacturer_series) || []
+      mccbSeries: (cb.mccb && cb.mccb.manufacturer_series) || [],
+      acbSeries: (cb.mccb && cb.mccb.acb_series) || []
     };
   }
 
@@ -309,7 +318,8 @@
       parameters: section.key_parameters_reference || null,
       ranges: section.reference_ranges || null,
       rules: section.selection_rules || [],
-      series: section.manufacturer_series || []
+      series: section.manufacturer_series || [],
+      multipoleAssemblies: section.multipole_assemblies || []
     };
   }
 
@@ -559,6 +569,180 @@
   }
   function vfdDerating(){ return (vfdSection().derating_reference || {}).items || []; }
 
+  /* ------------------------------------------ периферия ЧРП (v3.7.0) */
+
+  let accessoriesCache = null;
+  let accessoriesCacheSource = null;
+  function vfdPeripheralSection(){ return ensure().peripherals || {}; }
+  function vfdPeripherals(){ return vfdPeripheralSection(); }
+  function vfdPeripheralMeta(row, group, extra){
+    return Object.assign({
+      group: group,
+      sourceKey: row.source_key || null,
+      status: row.data_status || 'verified',
+      verificationDate: row.verification_date || null,
+      evidence: row.evidence || null,
+      raw: row
+    }, extra || {});
+  }
+  function buildAccessories(){
+    const sec = vfdPeripheralSection();
+    if (accessoriesCacheSource === sec && accessoriesCache) return accessoriesCache;
+    const out = [];
+    const br = sec.brake_resistors || {};
+    const cf = sec.chokes_and_filters || {};
+    const rowsOf = (obj) => (obj && Array.isArray(obj.rows)) ? obj.rows : [];
+    // KEB BR (RU)
+    rowsOf(br.keb_br_ru).forEach(function(row, i){
+      out.push(vfdPeripheralMeta(row, 'KEB BR (RU)', {
+        id: 'keb_br_ru:' + i, layer: 'brakes', kind: 'brake_resistor', kindLabel: 'Тормозной резистор',
+        manufacturer: 'KEB', series: row.series ? ('BR ' + row.series) : 'BR', model: row.article || ('BR #' + (i + 1)),
+        article: row.article, resistance_ohm: row.resistance_ohm, continuous_power_w: row.continuous_power_w,
+        pulse_power_w: row.pulse_power_w, drive_power_kw: row.drive_power_kw, modules_qty: row.modules_qty,
+        voltage: row.supply_class || (row.working_voltage_vdc ? row.working_voltage_vdc + ' В DC' : ''),
+        weight_kg: row.weight_kg, dimensions_mm: row.dimensions_mm, max_temp_c: row.max_temp_c
+      }));
+    });
+    // KEB OHM-A/B (EN)
+    rowsOf(br.keb_ohm_ab_en).forEach(function(row, i){
+      out.push(vfdPeripheralMeta(row, 'KEB OHM-A/B', {
+        id: 'keb_ohm_ab_en:' + i, layer: 'brakes', kind: 'brake_resistor', kindLabel: 'Тормозной резистор',
+        manufacturer: 'KEB', series: row.housing || 'OHM-A/B', model: row.part_no || ('OHM #' + (i + 1)),
+        article: row.part_no, resistance_ohm: row.resistance_ohm, continuous_power_w: row.continuous_power_w,
+        pulse_power_w: row.pulse_power_w, voltage: row.voltage_class || ''
+      }));
+    });
+    // INSTART LCI — подбор тормозных резисторов
+    rowsOf(br.selection_instart_lci).forEach(function(row, i){
+      const pw = row.resulting_power_kw != null ? num(row.resulting_power_kw) : NaN;
+      out.push(vfdPeripheralMeta(row, 'INSTART LCI', {
+        id: 'instart_brake:' + i, layer: 'brakes', kind: 'brake_selection', kindLabel: 'Подбор резисторов (привод)',
+        manufacturer: 'INSTART', series: 'LCI', model: row.drive_model, drive_model: row.drive_model,
+        duty: row.duty, braking_module: row.braking_module, resistance_ohm: row.resulting_resistance_ohm,
+        continuous_power_w: isFinite(pw) ? pw * 1000 : null,
+        resistor_qty: row.resistor_qty, resistor_ohm_each: row.resistor_ohm_each, resistor_kw_each: row.resistor_kw_each,
+        application: row.application, note: row.resulting_power_kw_note || null
+      }));
+    });
+    // ОВЕН ПЧВ — подбор тормозных резисторов
+    rowsOf(br.selection_oven_pchv).forEach(function(row, i){
+      out.push(vfdPeripheralMeta(row, 'ОВЕН ПЧВ (табл. 7.6)', {
+        id: 'owen_brake:' + i, layer: 'brakes', kind: 'brake_selection', kindLabel: 'Подбор резисторов (привод)',
+        manufacturer: 'ОВЕН', series: 'ПЧВ', model: row.drive_model, drive_model: row.drive_model,
+        rb1_400ohm_200w_qty: row.rb1_400ohm_200w_qty, rb1_80ohm_1kw_qty: row.rb1_80ohm_1kw_qty,
+        light_braking_rb3: row.light_braking_rb3, heavy_braking_rb4: row.heavy_braking_rb4,
+        resistance_ohm: null, continuous_power_w: null
+      }));
+    });
+    // INSTART LCI — дроссели и ЭМС-фильтры + индуктивности
+    const ind = {};
+    rowsOf(cf.instart_lci_inductance).forEach(function(row){
+      if (row.line_choke_model) ind[row.line_choke_model] = row.line_inductance_mh;
+      if (row.motor_choke_model) ind[row.motor_choke_model] = row.motor_inductance_mh;
+    });
+    rowsOf(cf.instart_lci_selection).forEach(function(row, i){
+      if (row.line_choke_model) out.push(vfdPeripheralMeta(row, 'INSTART LCI', {
+        id: 'instart_line:' + i, layer: 'filters', kind: 'line_reactor', kindLabel: 'Сетевой дроссель',
+        manufacturer: 'INSTART', series: 'LCI', model: row.line_choke_model, inductance_mh: ind[row.line_choke_model] != null ? ind[row.line_choke_model] : null
+      }));
+      if (row.motor_choke_model) out.push(vfdPeripheralMeta(row, 'INSTART LCI', {
+        id: 'instart_motor:' + i, layer: 'filters', kind: 'motor_reactor', kindLabel: 'Моторный дроссель',
+        manufacturer: 'INSTART', series: 'LCI', model: row.motor_choke_model, inductance_mh: ind[row.motor_choke_model] != null ? ind[row.motor_choke_model] : null
+      }));
+      if (row.emc_filter_model) out.push(vfdPeripheralMeta(row, 'INSTART LCI', {
+        id: 'instart_emc:' + i, layer: 'filters', kind: 'emc_filter', kindLabel: 'ЭМС-фильтр',
+        manufacturer: 'INSTART', series: 'LCI', model: row.emc_filter_model
+      }));
+    });
+    // ОВЕН ПЧВ — реакторы
+    rowsOf(cf.oven_pchv_reactors).forEach(function(row, i){
+      if (row.line_reactor) out.push(vfdPeripheralMeta(row, 'ОВЕН ПЧВ (табл. 7.7)', {
+        id: 'owen_line:' + i, layer: 'filters', kind: 'line_reactor', kindLabel: 'Сетевой реактор',
+        manufacturer: 'ОВЕН', series: 'РСО/РСТ', model: row.line_reactor, budget_model: row.line_reactor_budget,
+        drive_model: row.drive_model, supply: row.supply
+      }));
+      if (row.motor_reactor) out.push(vfdPeripheralMeta(row, 'ОВЕН ПЧВ (табл. 7.7)', {
+        id: 'owen_motor:' + i, layer: 'filters', kind: 'motor_reactor', kindLabel: 'Моторный реактор',
+        manufacturer: 'ОВЕН', series: 'РМО/РМТ', model: row.motor_reactor, budget_model: row.motor_reactor_budget,
+        drive_model: row.drive_model, supply: row.supply
+      }));
+    });
+    // Schaffner — синус-фильтры
+    rowsOf(cf.schaffner_sine_filters).forEach(function(row, i){
+      out.push(vfdPeripheralMeta(row, 'Schaffner FN5040/5045', {
+        id: 'schaffner_sine:' + i, layer: 'filters', kind: 'sine_filter', kindLabel: 'Синус-фильтр',
+        manufacturer: 'Schaffner', series: row.series || 'FN 5040/5045', model: row.model,
+        rated_current_a: row.rated_current_a_45c_50hz, rated_current_a_100hz: row.rated_current_a_45c_100hz,
+        typical_drive_kw: row.typical_drive_kw, inductance_mh: row.nominal_inductance_mh,
+        capacitance_uf: row.nominal_capacitance_uf, capacitance_connection: row.capacitance_connection,
+        min_switching_freq_khz: row.min_switching_freq_khz, power_loss_w: row.typical_power_loss_w, weight_kg: row.weight_kg
+      }));
+    });
+    // TDK/EPCOS — ЭМС-фильтры
+    rowsOf(cf.tdk_emc_filters).forEach(function(row, i){
+      out.push(vfdPeripheralMeta(row, 'TDK B84143A*R000', {
+        id: 'tdk_emc:' + i, layer: 'filters', kind: 'emc_filter', kindLabel: 'ЭМС-фильтр',
+        manufacturer: 'TDK/EPCOS', series: 'B84143A', model: row.ordering_code,
+        rated_current_a: row.rated_current_a, voltage_ac: row.rated_voltage_vac,
+        leakage_current_ma: row.leakage_current_ma, typical_resistance_mohm: row.typical_resistance_mohm,
+        terminal_cross_section_mm2: row.terminal_cross_section_mm2, weight_kg: row.approx_weight_kg
+      }));
+    });
+    accessoriesCache = out;
+    accessoriesCacheSource = sec;
+    return out;
+  }
+  function vfdAccessories(){ return buildAccessories().slice(); }
+  function vfdAccessoryHay(item){
+    return norm([item.layer, item.kind, item.kindLabel, item.manufacturer, item.series, item.model, item.article,
+      item.drive_model, item.group, item.supply, item.voltage, item.duty, item.light_braking_rb3, item.heavy_braking_rb4,
+      item.sourceKey].filter(function(x){ return x !== null && x !== undefined && x !== ''; }).join(' '));
+  }
+  function selectVfdAccessories(options){
+    const o = options || {};
+    const layer = o.layer === 'filters' ? 'filters' : (o.layer === 'brakes' ? 'brakes' : null);
+    const kind = o.kind ? String(o.kind) : '';
+    const manufacturer = norm(o.manufacturer);
+    const query = norm(o.query);
+    const currentMin = num(o.currentMin);
+    const powerMin = num(o.powerMin);
+    const resistanceMin = num(o.resistanceMin);
+    const list = buildAccessories().filter(function(item){
+      if (layer && item.layer !== layer) return false;
+      if (kind && item.kind !== kind) return false;
+      if (manufacturer && norm(item.manufacturer).indexOf(manufacturer) < 0) return false;
+      if (isFinite(currentMin) && currentMin > 0 && !(item.rated_current_a >= currentMin - 1e-9)) return false;
+      if (isFinite(powerMin) && powerMin > 0) {
+        const p = item.continuous_power_w;
+        if (!(p >= powerMin * 1000 - 1e-9)) return false;
+      }
+      if (isFinite(resistanceMin) && resistanceMin > 0 && !(item.resistance_ohm >= resistanceMin - 1e-9)) return false;
+      if (query) {
+        const hay = vfdAccessoryHay(item);
+        if (!query.split(' ').filter(Boolean).every(function(part){ return hay.indexOf(part) >= 0; })) return false;
+      }
+      return true;
+    }).sort(function(a, b){
+      return String(a.layer).localeCompare(String(b.layer))
+        || String(a.kind).localeCompare(String(b.kind))
+        || String(a.manufacturer).localeCompare(String(b.manufacturer), 'ru')
+        || String(a.series).localeCompare(String(b.series), 'ru')
+        || Number(a.resistance_ohm || 0) - Number(b.resistance_ohm || 0)
+        || String(a.model).localeCompare(String(b.model), 'ru');
+    });
+    return {ok: true, items: list, total: list.length, all: buildAccessories().length};
+  }
+  function vfdAccessoryKinds(layer){
+    const l = layer === 'filters' ? 'filters' : 'brakes';
+    const out = [];
+    buildAccessories().forEach(function(item){
+      if (item.layer === l && out.indexOf(item.kindLabel) < 0) out.push(item.kindLabel);
+    });
+    return out;
+  }
+  function gapClosure(){ return ensure().gapClosure || {}; }
+  function thermalRelayAdditions(){ return ensure().thermal && ensure().thermal.additional_series ? ensure().thermal.additional_series : {}; }
+
   /* ------------------------------------------------------------ предохранители */
 
   function fuses(){
@@ -567,6 +751,9 @@
     return {
       classes: section.classes || [], formFactors: section.form_factors || [],
       nhRows: section.nh_gg_reference_rows || [], nhAmRows: section.nh_am_series || [], rules: section.selection_rules || [],
+      nhGGAmRows: section.nh_gG_aM_reference_rows || [], cylindricalRows: section.cylindrical_fuse_reference_rows || [],
+      nhSizesDetailed: section.nh_sizes_detailed || [], amTable: !!section.am_table,
+      nhAmTableReference: section.nh_am_table_reference || null,
       structure: section.iec_60269_structure || null,
       dataStatus: section.data_status || null, scope: section.scope || '',
       normativeBasis: section.normative_basis || []
@@ -602,6 +789,7 @@
     mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
     vfdVoltageClasses, vfdReferenceRows, vfdFamilies, vfdCatalogRows, vfdCatalogRow, vfdSources,
     selectVfdCatalog, selectVfd, vfdResultRows, vfdDerating,
+    vfdPeripherals, vfdAccessories, selectVfdAccessories, vfdAccessoryKinds, gapClosure, thermalRelayAdditions,
     selectivity, coordinationGuidelines, contactors, selectContactors, coordinationTables,
     standards, search, fmt
   };
