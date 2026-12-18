@@ -45,11 +45,57 @@ const index = globalThis.EACableCatalogIndex;
 assert.ok(index && index.schema_version === '2.8.0');
 assert.ok(index.products.length >= 1500 && index.variants.length >= 30000);
 assert.ok(index.variants.every(v => typeof v[2] === 'number' && v[2] > 0));
+assert.ok(index.product_fields.includes('screen') && index.product_fields.includes('fire'), 'индекс содержит признаки экрана/брони и пожарные признаки');
+assert.ok(index.variant_fields.includes('rmax20') && index.variant_fields.includes('c') && index.variant_fields.includes('pairs'), 'индекс содержит Rmax20, C и число пар');
+assert.equal(index.accessories.length, 62, 'в индексе есть кабельные вводы и трубы');
 const indexed = blocks.fromIndex(index, {section: 2.5, mat: 'cu', ins: 'pvc', cores: null}, 6);
 assert.ok(indexed.length > 0 && indexed.length <= 6);
 assert.ok(indexed.every(c => c.mat === 'cu' && c.ins === 'pvc' && c.sec > 0));
 assert.ok(indexed.every((c, i) => i === 0 || c.sec >= 2.5 || indexed[i - 1].sec >= 2.5));
 assert.ok(indexed.some(c => c.m && c.display));
+
+/* 3b. Расширенный индекс, справочник IEC 60228, вводы, трубы и новые блоки. */
+const records = blocks.recordsFromIndex(index);
+assert.ok(records.length >= 30000);
+const vvg = records.find(c => c.m === 'ВВГ' && c.sec === 2.5 && c.r20 > 0);
+assert.ok(vvg && vvg.rmax20 > 0 && vvg.x > 0 && vvg.fire === 0 && vvg.armor === 'none', 'полная запись индекса');
+assert.deepEqual(blocks.fireList(3), ['нг', 'FR']);
+assert.equal(blocks.armorLabel('steel_tape'), 'стальная лента');
+const glands = blocks.selectGlands(index, 12);
+assert.ok(glands.length > 0 && glands.every(g => g.odMin <= 12 && g.odMax >= 12));
+assert.ok(blocks.selectGlands(index, 999).length === 0);
+const conduits = blocks.selectConduits(index, 3 * Math.PI * 100 / 4, 40);
+assert.ok(conduits.requiredInner > 27 && conduits.list.length > 0 && conduits.list.every(c => c.inner >= conduits.requiredInner - 1e-9));
+assert.equal(blocks.selectConduits(index, 0, 0).list.length, 0);
+
+const wireIndex = blocks.cableCriteria({id: 'cablebywire'}, {S: 2.5, mat: 'cu', insul: 'pvc'}, []);
+assert.deepEqual(wireIndex && [wireIndex.section, wireIndex.mat, wireIndex.ins], [2.5, 'cu', 'pvc']);
+const quickCable = blocks.cableCriteria({id: 'quick'}, {mat: 'cu', insul: 'xlpe'}, [['Сечение', 6, 'мм²']]);
+assert.deepEqual(quickCable && [quickCable.section, quickCable.ins], [6, 'xlpe']);
+assert.equal(blocks.cableCriteria({id: 'cablebywire'}, {S: 0, mat: 'cu', insul: 'pvc'}, []), null);
+
+const instr = blocks.instrumentCriteria({id: 'instrument_cable_check'}, {kind: '4-20mA', L: 100, S: 0.5, I: 0.02, U: 24, shield: true});
+assert.ok(instr && instr.categories.includes('instrumentation') && instr.L === 100);
+const loopInstr = blocks.instrumentCriteria({id: 'loop_voltage_budget'}, {L: 500, S: 0.75, I: 0.02, Vs: 24, mat: 'cu'});
+assert.ok(loopInstr && loopInstr.kind === '4-20mA' && loopInstr.U === 24);
+const pickedInstr = blocks.pickRecords(records, {mat: 'cu', categories: instr.categories, section: instr.S, limit: 7, hasR20: true, categoryRank: instr.categories});
+assert.ok(pickedInstr.length > 0 && pickedInstr.length <= 7 && pickedInstr.every(c => c.catId && c.r20 > 0));
+const routing = blocks.routingCriteria({id: 'cable_routing_planner'}, {kind: 'analog', route: 'tray', environment: 'normal', shield: 'appropriate'});
+assert.ok(routing && routing.categories.includes('instrumentation'));
+const routed = blocks.pickRecords(records, {categories: routing.categories, limit: 7, categoryRank: routing.categories, screenPrefer: true});
+assert.ok(routed.length > 0 && routed.every(c => routing.categories.includes(c.catId)));
+
+let wireReference = null;
+blocks.ensureCableReference(ref => { wireReference = ref; });
+assert.ok(wireReference && wireReference.class_2 && wireReference.class_2.cu['2.5'] === 7.41, 'IEC 60228 класс 2 загружается лениво');
+const wireRlsCriteria = blocks.wireRefCriteria({id: 'wireRls'}, {mat: 'cu', S: 2.5, L: 25, T: 20, parallel: 1, path: 'one'}, [['Сопротивление проводника', 0.1724, 'Ом']]);
+assert.equal(wireRlsCriteria && wireRlsCriteria.mat, 'cu');
+const wireLenCriteria = blocks.wireRefCriteria({id: 'wirelengthr'}, {mat: 'al', S: 4, R: 0.3, Rc: 0, T: 20, parallel: 1, path: 'one'}, []);
+assert.ok(wireLenCriteria && wireLenCriteria.S === 4);
+const wireSecCriteria = blocks.wireRefCriteria({id: 'wiresectionr'}, {mat: 'cu', R: 0.172, Rc: 0, L: 25, T: 20, parallel: 1, path: 'one'}, [['Расчётное сечение', 2.5, 'мм²']]);
+assert.ok(wireSecCriteria && wireSecCriteria.tool === 'wiresectionr');
+assert.equal(blocks.wireRefCriteria({id: 'wireRls'}, {mat: 'steel', S: 2.5, L: 25, T: 20, parallel: 1, path: 'one'}, []), null);
+assert.ok(!/https?:\/\//.test(fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8')), 'блоки результата не содержат внешних ссылок');
 
 /* 4. Извлечение требований и подбор электродвигателей. */
 const msel = blocks.motorCriteria({id: 'motor_select'}, {Pload: 11, sf: 1.15, margin: 10, poles: 4}, [
@@ -155,7 +201,11 @@ globalThis.EANormative = savedN;
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
 const html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 assert.ok(ui.includes('EAResultBlocks.render(t,v,r,'), 'калькулятор вызывает блоки под результатами');
+for (const fn of ['appendParamBlock','appendCableProtectCatalogBlock','appendInstrumentCatalogBlock','appendRoutingBlock','appendGlandBlock','appendConduitBlock','appendWireReferenceBlock','appendVlSipBlock']) {
+  assert.ok(ui.length && fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8').includes(fn + '('), 'блок подключён в рендере: ' + fn);
+}
 assert.ok(/<script src="result-blocks\.js" defer><\/script>/.test(html), 'result-blocks.js подключён с defer');
 assert.ok(/<script src="cable-catalog-index\.js" defer><\/script>/.test(html) === false, 'индекс кабелей не загружается статически');
+assert.ok(/<script src="cable-catalog-reference\.js" defer><\/script>/.test(html), 'справочник IEC 60228 подключён с defer');
 
-console.log('Блоки под результатами: нормативная основа, близкие кабели, двигатели, тепловые реле и пускатели — PASS');
+console.log('Блоки под результатами: нормативная основа, кабели/аксессуары, двигатели, тепловые реле и пускатели — PASS');

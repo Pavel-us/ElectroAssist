@@ -78,11 +78,41 @@ def num(value):
 
 standard_docs = {s["standard_id"]: s.get("document") for s in bundle["standards"]}
 family_names = {f["family_id"]: (f.get("names") or {}).get("ru") or f["family_id"] for f in bundle["families"]}
+def fire_mask(fire):
+    bits = 0
+    for bit, key in enumerate(("flame_retardant", "fire_resistant", "halogen_free", "low_smoke", "low_toxicity")):
+        if fire.get(key) is True:
+            bits |= 1 << bit
+    return bits
+
+manufacturer_names = {m["manufacturer_id"]: m.get("name") or m["manufacturer_id"] for m in bundle.get("manufacturers", [])}
+accessory_rows = []
+for accessory in bundle.get("accessories", []):
+    accessory_rows.append({
+        "id": accessory.get("accessory_id"),
+        "kind": accessory.get("kind"),
+        "mfr": manufacturer_names.get(accessory.get("manufacturer_id"), accessory.get("manufacturer_id") or ""),
+        "series": accessory.get("series"),
+        "type": accessory.get("type"),
+        "thread": accessory.get("thread"),
+        "threadSystem": accessory.get("thread_system"),
+        "material": accessory.get("material"),
+        "ip": accessory.get("ip_rating"),
+        "armor": accessory.get("armor_type"),
+        "odMin": num(accessory.get("cable_od_min_mm")),
+        "odMax": num(accessory.get("cable_od_max_mm")),
+        "outer": num(accessory.get("outer_diameter_mm")),
+        "inner": num(accessory.get("inner_diameter_mm")),
+        "standard": accessory.get("standard"),
+        "status": accessory.get("status"),
+    })
+
 product_rows = []
 product_index = {}
 for product in bundle["products"]:
     construction = product.get("construction") or {}
     ratings = product.get("ratings") or {}
+    fire = product.get("fire") or {}
     standards = "; ".join(dict.fromkeys(standard_docs.get(sid, sid) for sid in (product.get("standard_refs") or []) if sid))
     product_index[product["product_id"]] = len(product_rows)
     product_rows.append([
@@ -91,6 +121,11 @@ for product in bundle["products"]:
         construction.get("conductor_material") or "", construction.get("insulation") or "",
         construction.get("conductor_class") or "", num(ratings.get("k_a_sqrt_s_mm2")),
         num(ratings.get("conductor_max_c")), standards,
+        bool(construction.get("is_screened")) if construction.get("is_screened") is not None else None,
+        construction.get("armor") or None,
+        fire_mask(fire),
+        num(ratings.get("temp_min_c")), num(ratings.get("temp_max_c")),
+        num(ratings.get("temp_install_min_c")), ratings.get("voltage_system") or "",
     ])
 variant_rows = []
 for variant in bundle["variants"]:
@@ -101,18 +136,26 @@ for variant in bundle["variants"]:
     electrical = variant.get("electrical") or {}
     dims = variant.get("dimensions") or {}
     voltage = variant.get("voltage") or {}
+    bend = variant.get("bend_radius") or {}
     variant_rows.append([
         product_index[variant["product_id"]], variant.get("cores"), section,
         num(voltage.get("u_kv")), num(dims.get("od_mm")), num(variant.get("mass_kg_km")),
         num(electrical.get("r20_ohm_km")), num(electrical.get("x_ohm_km")),
         cfg.get("display") or variant.get("designation") or "",
+        num(electrical.get("r_max_20_ohm_km")), num(electrical.get("r90_ohm_km")),
+        num(electrical.get("c_nf_km")), num(electrical.get("l_mh_km")),
+        num(bend.get("static_mm")), num((variant.get("attrs") or {}).get("pairs")),
     ])
 index_payload = {
     "schema_version": bundle["schema_version"],
-    "product_fields": ["pid", "marking", "family", "category_id", "mat", "ins", "cls", "k", "tmax", "standard"],
-    "variant_fields": ["product", "cores", "sec", "ukv", "od", "mass", "r20", "x", "display"],
+    "product_fields": ["pid", "marking", "family", "category_id", "mat", "ins", "cls", "k", "tmax", "standard",
+                       "screen", "armor", "fire", "tmin", "tmax_amb", "ti_min", "vsystem"],
+    "variant_fields": ["product", "cores", "sec", "ukv", "od", "mass", "r20", "x", "display",
+                       "rmax20", "r90", "c", "l", "bend", "pairs"],
+    "fire_bits": ["flame_retardant", "fire_resistant", "halogen_free", "low_smoke", "low_toxicity"],
     "products": product_rows,
     "variants": variant_rows,
+    "accessories": accessory_rows,
 }
 
 sizes = {

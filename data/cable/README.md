@@ -24,7 +24,7 @@
 | `cable_catalog_v2.schema.json` | JSON Schema бандла | да |
 | `cable_catalog_v2/` | выход сборки: бандл 18 МБ, модули, аудит, манифест | **нет** (`.gitignore`) |
 | `cable_catalog.sqlite` | выход сборки: read-model 18 МБ (gzip ~2,1 МБ), встраивается в Tauri-бинарник | **нет** (`.gitignore`) |
-| `src/cable-catalog-index.js` | компактный индекс для блока «Близкие кабели» под расчётами (ленивая загрузка в вебе) | да (генерируется `cable:app`) |
+| `src/cable-catalog-index.js` | компактный индекс для кабельных блоков под расчётами: изделия, исполнения (R₂₀/Rmax₂₀/R₉₀/X/C/L/изгиб/пары/признаки), 62 аксессуара (вводы/трубы), ~3 МБ (ленивая загрузка в вебе) | да (генерируется `cable:app`) |
 | `CHANGELOG.md`, `cable_db_findings*.csv` | история версий и перечень находок аудита базы | да |
 
 Модули в `src/` (`cable-catalog.js`, `cable-catalog-data-core.js`,

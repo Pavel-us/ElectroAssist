@@ -85,4 +85,26 @@ assert.equal(byDrop.find(r=>r[0]==='Применённый пользовате�
 assert.ok(byDrop.find(r=>r[0]==='Максимальная длина по заданному падению')?.[1]<20,'profile voltage-drop limit affects maximum length');
 const insulation=byId('insnorm').fn(core2.vals(byId('insnorm'),{U:500,R:1,Rm:.5}));
 assert.equal(insulation.find(r=>r[0]==='Минимальный порог')?.[1],global.EANormative.criterion('insulation_min_mohm')?.value||.5);
+// Полный контекст кабельных таблиц: изоляция, число жил, способ прокладки.
+global.EANormative.save({profile:'iec',mode:'database',criteriaCsv:''});
+const wireIec=byId('cablebywire').fn(core2.vals(byId('cablebywire'),{S:2.5,mat:'cu',ph:3,install:'tray',temp:30,group:1,insul:'pvc'}));
+assert.match(wireIec.find(r=>r[0]==='Источник допустимого тока')?.[1]||'',/IEC 60364-5-52.*метод E/,'cablebywire передаёт способ прокладки и параметры кабеля в таблицу IEC');
+assert.ok(wireIec.find(r=>r[0]==='Базовый допустимый ток')?.[1]>0);
+const protectIec=byId('cable_protect').fn(core2.vals(byId('cable_protect'),{Ib:20,In:25,Iz:20,S:10,mat:'cu',insul:'xlpe',install:'tray',cores:3}));
+assert.match(protectIec.find(r=>r[0]==='Источник допустимого тока')?.[1]||'',/IEC 60364-5-52.*метод E.*XLPE/,'cable_protect учитывает изоляцию, жилы и способ прокладки');
+global.EANormative.save({profile:'pue',mode:'database',criteriaCsv:''});
+const wirePue=byId('cablebywire').fn(core2.vals(byId('cablebywire'),{S:2.5,mat:'cu',ph:3,install:'air',temp:30,group:1,insul:'pvc'}));
+assert.match(wirePue.find(r=>r[0]==='Источник допустимого тока')?.[1]||'',/ПУЭ.*табл\. 1\.3\.6/,'cablebywire использует ПУЭ для трёхфазной линии');
+assert.equal(wirePue.find(r=>r[0]==='Базовый допустимый ток')?.[1],25);
+const protectPue=byId('cable_protect').fn(core2.vals(byId('cable_protect'),{Ib:20,In:25,Iz:20,S:10,mat:'cu',insul:'pvc',install:'ground',cores:3}));
+assert.match(protectPue.find(r=>r[0]==='Источник допустимого тока')?.[1]||'',/ПУЭ.*1\.3\.6.*земле/,'cable_protect использует ПУЭ для кабеля в земле');
+const fillBoxOpen=byId('conduitfill').fn(core2.vals(byId('conduitfill'),{n1:4,d1:10,D:32,channel:'box-open'}));
+assert.equal(fillBoxOpen.find(r=>r[0]==='Применённый предел по ПУЭ 2.1.61')?.[1],40);
+global.EANormative.save({profile:'iec',mode:'database',criteriaCsv:''});
+const fillBoxOpenIec=byId('conduitfill').fn(core2.vals(byId('conduitfill'),{n1:4,d1:10,D:32,channel:'box-open',limit:30}));
+assert.match(fillBoxOpenIec.find(r=>r[0]==='Нормативное ограничение')?.[1]||'',/задан вручную/,'в профиле IEC предел короба не подменяется ПУЭ');
+assert.equal(fillBoxOpenIec.find(r=>r[0]==='Применённый предел по ПУЭ 2.1.61'),undefined);
+global.EANormative.save({profile:'pue',mode:'database',criteriaCsv:''});
+const fillBoxBlind=byId('conduitfill').fn(core2.vals(byId('conduitfill'),{n1:4,d1:10,D:32,channel:'box-blind'}));
+assert.equal(fillBoxBlind.find(r=>r[0]==='Применённый предел по ПУЭ 2.1.61')?.[1],35);
 console.log('Нормативные профили: IEC B.52.2–B.52.5, ПУЭ subset, ручные данные и запрет скрытых оценочных fallback — PASS');
