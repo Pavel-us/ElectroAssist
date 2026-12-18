@@ -35,6 +35,13 @@ assert.ok(data.pue && data.pue.paragraphs > 0, 'учтены требовани�
 assert.ok(data.tables.length > 0, 'учтены числовые таблицы расчёта');
 assert.ok(data.tables.some(x => /ПУЭ/.test(x.standard) && /^\d+\.\d+\.\d+$/.test(x.table)), 'таблицы ПУЭ перечислены с номерами');
 
+const drop = T.find(t => t.id === 'cablebydrop');
+const compact = blocks.normativeForJournal(drop, drop.v || {});
+assert.ok(compact && compact.version === 2, 'компактная сводка для журнала');
+assert.deepEqual(compact.puePoints, ['3.3.59', '3.4.5', '7.2.26', '7.7.14', '7.7.38'], 'в журнал попадают только пункты ПУЭ');
+assert.equal(compact.standards.length, 0, 'для профиля ПУЭ пространные документы не дублируются');
+assert.ok(!('tables' in compact), 'перечень числовых таблиц не попадает в журнал');
+
 const block = blocks.normativeBlock(cable, cable.v || {});
 assert.ok(block && block.html.includes('Нормативная основа:'), 'видимая строка статуса');
 assert.ok(block.html.includes('Нормативная справка'), 'один сворачиваемый блок справки');
@@ -63,8 +70,10 @@ assert.ok(ui.includes('norm-context norm-context-compact'), 'в полях ко�
 assert.ok(!/norm-result-warning|О статусе нормативных данных|numericLinksHtml|tableBindingHtml/.test(ui), 'в результатах нет старых дублирующих блоков');
 
 const journal = fs.readFileSync(path.join(src, 'journal.js'), 'utf8');
-assert.ok(/normative=window\.EAResultBlocks&&typeof window\.EAResultBlocks\.normativeFor==='function'/.test(journal), 'журнал читает нормативную сводку');
+assert.ok(journal.includes('normativeForJournal'), 'журнал сохраняет компактную нормативную сводку');
 assert.ok(/outputsDetailed,normative\}/.test(journal), 'нормативная сводка сохраняется в записи журнала');
+assert.ok(journal.includes('puePoints') && journal.includes('Пункты ПУЭ'), 'в протоколе выводятся пункты ПУЭ');
+assert.ok(!/Числовые таблицы/.test(journal.slice(journal.indexOf('function renderNormative('), journal.indexOf('function tabs('))), 'таблицы не раздувают протокол');
 assert.ok(journal.includes('function renderNormative(') && journal.includes('report-normative'), 'протокол печатает нормативную основу');
 assert.ok(journal.includes('renderNormative(x)'), 'карточка результата использует renderNormative');
 assert.ok(journal.includes('Нормативная основа') && journal.includes('normativeSummaryText(x.normative)'), 'нормативная основа есть в списке/таблице журнала');

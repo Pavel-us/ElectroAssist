@@ -38,16 +38,31 @@ function resText(){return readResultRows().map(x=>`${x.label}: ${x.value}${x.uni
 function formatInput(a){return `${a.label}${a.unit?' ('+a.unit+')':''}: ${a.value}`}
 function renderInputList(inputs){if(!inputs?.length)return '<span class="report-muted">Исходные данные не сохранены в этой записи.</span>';return `<ul class="report-data-list">${inputs.map(a=>`<li><span>${esc(a.label)}</span><b>${esc(a.value)}${a.unit?' '+esc(a.unit):''}</b></li>`).join('')}</ul>`}
 function renderOutputList(x){if(hasCorruptOutputs(x))return '<span class="report-muted">Эта запись сохранена с повреждённым отображением единиц в старой версии. Для достоверного протокола повторите расчёт и добавьте запись заново.</span>';if(Array.isArray(x.outputsDetailed)&&x.outputsDetailed.length)return `<ul class="report-data-list report-output-list">${x.outputsDetailed.map(o=>`<li class="${o.status==='warning'?'result-warning':''}"><span>${esc(o.label)}</span><b>${esc(o.value)}${o.unit?' '+esc(o.unit):''}</b></li>`).join('')}</ul>`;return `<div class="report-result-text">${esc(x.r||'Результат отсутствует')}</div>`}
+function puePointsText(points,max){
+ const list=(Array.isArray(points)?points:[]).map(String).filter(Boolean);
+ if(!list.length)return '';
+ const lim=max||24,shown=list.slice(0,lim);
+ return shown.join(', ')+(list.length>shown.length?` и ещё ${list.length-shown.length}`:'');
+}
+function normativeShortText(n){
+ if(!n)return '';
+ const parts=[[n.profile||'—',n.classLabel].filter(Boolean).join(' · ')];
+ if(Array.isArray(n.puePoints)&&n.puePoints.length)parts.push('ПУЭ: '+n.puePoints.length+' п.');
+ else if(n.pue)parts.push('ПУЭ: '+n.pue.paragraphs+' п.');
+ return parts.filter(Boolean).join(' · ');
+}
 function normativeSummaryText(n){
  if(!n)return '';
  const out=[];
  out.push([n.profile||'—',n.classLabel].filter(Boolean).join(' · '));
  if(n.revision)out.push('редакция: '+n.revision);
- if(n.manualTable||n.manualCriteria)out.push('ручные данные');
  if(Array.isArray(n.requirements)&&n.requirements.length)out.push('проверки: '+n.requirements.join('; '));
- for(const st of (n.standards||[]))out.push(String(st.standard||'')+(st.missing?' (нет в базе — не подтверждено)':''));
- if(n.pue)out.push('ПУЭ: '+n.pue.paragraphs+' п.'+(n.pue.tables?', '+n.pue.tables+' табл.':''));
- if(Array.isArray(n.tables)&&n.tables.length)out.push('таблицы: '+n.tables.map(t=>[t.standard,t.table?'табл. '+t.table:''].filter(Boolean).join(' ')).join('; '));
+ if(Array.isArray(n.puePoints)&&n.puePoints.length)out.push('пункты ПУЭ: '+puePointsText(n.puePoints,24));
+ else if(n.pue)out.push('ПУЭ: '+n.pue.paragraphs+' п.');
+ const stds=(Array.isArray(n.standards)?n.standards:[]).filter(st=>st&&st.standard&&(!n.profileId||n.profileId!=='pue'));
+ if(stds.length)out.push('документы: '+stds.map(st=>st.standard+(st.missing?' (нет в базе)':'')).join('; '));
+ if(n.manualTable||n.manualCriteria)out.push('ручные данные');
+ if(n.notConfirmed)out.push('результат не подтверждён');
  return out.filter(Boolean).join(' · ');
 }
 function renderNormative(x){
@@ -59,17 +74,19 @@ function renderNormative(x){
  const manual=[n.manualTable?'таблица допустимого тока пользователя':'',n.manualCriteria?'дополнительные критерии пользователя':''].filter(Boolean).join('; ');
  if(manual)rows.push(`<li><span>Пользовательские данные</span><b>${esc(manual)}</b></li>`);
  if(Array.isArray(n.requirements)&&n.requirements.length)rows.push(`<li><span>Затрагиваемые проверки</span><b>${esc(n.requirements.join('; '))}</b></li>`);
- if(Array.isArray(n.standards)&&n.standards.length)rows.push(`<li><span>Нормативные документы</span><b>${esc(n.standards.map(st=>[st.standard,st.scope,st.clauses,st.missing?'в базе отсутствует — результат не подтверждён':''].filter(Boolean).join(' — ')).join('; '))}</b></li>`);
- if(n.pue)rows.push(`<li><span>ПУЭ</span><b>${esc(n.pue.paragraphs+' п.'+(n.pue.tables?', '+n.pue.tables+' табл.':'')+' (открывается в справочнике ПУЭ)')}</b></li>`);
- if(Array.isArray(n.tables)&&n.tables.length)rows.push(`<li><span>Числовые таблицы</span><b>${esc(n.tables.map(t=>[t.standard,t.table?'табл. '+t.table:'',t.title].filter(Boolean).join(' — ')).join('; '))}</b></li>`);
- if(n.message)rows.push(`<li><span>Примечание</span><b>${esc(n.message)}</b></li>`);
+ const points=Array.isArray(n.puePoints)?n.puePoints:[];
+ if(points.length)rows.push(`<li><span>Пункты ПУЭ (${points.length})</span><b>${esc(puePointsText(points,24))}</b></li>`);
+ else if(n.pue)rows.push(`<li><span>ПУЭ</span><b>${esc(n.pue.paragraphs+' п.'+(n.pue.tables?', '+n.pue.tables+' табл.':''))}</b></li>`);
+ const stds=(Array.isArray(n.standards)?n.standards:[]).filter(st=>st&&st.standard&&(!n.profileId||n.profileId!=='pue'));
+ if(stds.length)rows.push(`<li><span>Нормативные документы</span><b>${esc(stds.map(st=>st.standard+(st.missing?' — в базе отсутствует, результат не подтверждён':'')).join('; '))}</b></li>`);
+ if(n.notConfirmed)rows.push(`<li><span>Статус подтверждения</span><b>${esc('результат не подтверждён: проверьте наличие стандарта и применимость')}</b></li>`);
  return `<ul class="report-data-list report-norm-list">${rows.join('')}</ul>`;
 }
 function tabs(){return `<div class="j-tabs"><button id="jtj" class="${MODE==='journal'?'active':''}">Журнал расчётов (${JR.length})</button><button id="jte" class="${MODE==='equipment'?'active':''}">Оборудование (${EQ.length})</button></div>`}
 function view(){const panel=$('#panel');if(!panel)return;$('#app').classList.add('open');if(MODE==='equipment'){viewEquipment();return}const projs=[...new Set(JR.map(x=>nm(x.p)))],list=JR.filter(x=>(!FILT||nm(x.p)===FILT)&&(!EFILT||x.eq===EFILT));
 panel.innerHTML=`${tabs()}<h2 style="margin:0 0 10px;font-size:18px">Журнал расчётов и замеров (${list.length})</h2>
 <div class="j-grid"><label>Проект или объект для новых записей<input id="jpn" value="${esc(PROJ)}" placeholder="Насосная №3, шкаф ШУ-1"></label><label>Привязать новые записи к оборудованию<select id="jeq"><option value="">Без привязки</option>${EQ.map(e=>`<option value="${esc(e.id)}"${e.id===ACTIVE_EQ?' selected':''}>${esc(eqName(e.id))}</option>`).join('')}</select></label><label>Фильтр по проекту<select id="jfl"><option value="">Все проекты</option>${projs.map(p=>`<option value="${esc(p)}"${p===FILT?' selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Фильтр по оборудованию<select id="jfeq"><option value="">Все оборудование</option>${EQ.map(e=>`<option value="${esc(e.id)}"${e.id===EFILT?' selected':''}>${esc(eqName(e.id))}</option>`).join('')}</select></label></div>
-<div class="res" style="margin-top:10px">${list.map(x=>`<div class="row"><span>${esc(entryTime(x))}<br><b>${esc(x.n)}</b><br><small><span>${esc(nm(x.p))}${x.eq?` · ${esc(eqName(x.eq))}`:''}</span></small></span><span style="text-align:right;max-width:48%">${esc(x.r)}${x.normative?`<br><small>Норматив: ${esc([x.normative.profile||'—',x.normative.classLabel].filter(Boolean).join(' · '))}${x.normative.tableCount?` · таблиц: ${Number(x.normative.tableCount)||0}`:''}</small>`:''}${x.chartHtml?'<br><small>в протоколе с графиком</small>':''}<br><button data-jdelete="${esc(String(x.jid??''))}" style="margin-top:6px">Удалить запись</button></span></div>`).join('')||`<div class="row">Пока пусто: откройте расчёт и нажмите «В журнал»</div>`}</div>
+<div class="res" style="margin-top:10px">${list.map(x=>`<div class="row"><span>${esc(entryTime(x))}<br><b>${esc(x.n)}</b><br><small><span>${esc(nm(x.p))}${x.eq?` · ${esc(eqName(x.eq))}`:''}</span></small></span><span style="text-align:right;max-width:48%">${esc(x.r)}${x.normative?`<br><small>Норматив: ${esc(normativeShortText(x.normative))}</small>`:''}${x.chartHtml?'<br><small>в протоколе с графиком</small>':''}<br><button data-jdelete="${esc(String(x.jid??''))}" style="margin-top:6px">Удалить запись</button></span></div>`).join('')||`<div class="row">Пока пусто: откройте расчёт и нажмите «В журнал»</div>`}</div>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="jpr">${list.length&&list.every(isWindingRecord)?'Паспорт перемотки: печать или PDF':'Протокол: печать или PDF'}</button><button id="jcp">Копировать таблицу</button><button id="jcsv">Скачать CSV</button><button id="jc">Очистить журнал</button></p>
 <div class="th">Записи хранятся локально в этом браузере/приложении. Для PDF выберите «Сохранить как PDF» в диалоге печати. «Копировать таблицу» вставляет данные в отдельные столбцы Excel/LibreOffice; CSV можно скачать отдельным файлом.</div>`}
 function viewEquipment(){const panel=$('#panel');panel.innerHTML=`${tabs()}<h2 style="margin:0 0 10px;font-size:18px">Карточки оборудования</h2><p class="th">Локальный справочник оборудования: записи остаются на этом устройстве и доступны без интернета.</p>
@@ -153,7 +170,7 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-report-conform
 document.addEventListener('input',e=>{if(e.target.id==='jpn'){PROJ=e.target.value;try{localStorage.setItem('proj',PROJ)}catch(x){}}});
 document.addEventListener('change',e=>{if(e.target.id==='jfl'){FILT=e.target.value;view()}else if(e.target.id==='jfeq'){EFILT=e.target.value;view()}else if(e.target.id==='jeq'){ACTIVE_EQ=e.target.value;saveEq();view()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-if(b.id==='jr'){if(!cur||!document.querySelector('#res .dry-result')){alert('Сначала выполните расчёт и убедитесь, что результат отображён.');return}const outputsDetailed=readResultRows();let normative=null;try{normative=window.EAResultBlocks&&typeof window.EAResultBlocks.normativeFor==='function'?window.EAResultBlocks.normativeFor(cur,cur.v):null}catch(e){}const now=new Date(),entry={jid:'jr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),t:window.EAFormat?window.EAFormat.dateTime(now):now.toLocaleString('ru'),ts:now.toISOString(),n:cur.n,p:PROJ,r:resText(),eq:ACTIVE_EQ||'',id:cur.id,inputs:cur.f.filter(([k])=>cur.v[k]!==undefined&&cur.v[k]!==null&&cur.v[k]!=='').map(([k,l,,u])=>({key:k,label:l,unit:u||'',value:cur.v[k]})),outputs:outputsDetailed.map(x=>`${x.label}: ${x.value}${x.unit?' '+x.unit:''}`),outputsDetailed,normative};const chartBox=document.querySelector('#res .tool-chart')||document.querySelector('#res .component-visual');if(chartBox&&document.getElementById('chartInJournal')?.checked)entry.chartHtml=chartBox.outerHTML;JR.unshift(entry);if(!saveJr()){JR.shift();alert('Запись не сохранена: хранилище браузера недоступно или заполнено. Экспортируйте журнал и освободите место.');b.textContent='Не сохранено';return}b.textContent='Записано ✓'}
+if(b.id==='jr'){if(!cur||!document.querySelector('#res .dry-result')){alert('Сначала выполните расчёт и убедитесь, что результат отображён.');return}const outputsDetailed=readResultRows();let normative=null;try{const B=window.EAResultBlocks;normative=B?(typeof B.normativeForJournal==='function'?B.normativeForJournal(cur,cur.v):(typeof B.normativeFor==='function'?B.normativeFor(cur,cur.v):null)):null}catch(e){}const now=new Date(),entry={jid:'jr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),t:window.EAFormat?window.EAFormat.dateTime(now):now.toLocaleString('ru'),ts:now.toISOString(),n:cur.n,p:PROJ,r:resText(),eq:ACTIVE_EQ||'',id:cur.id,inputs:cur.f.filter(([k])=>cur.v[k]!==undefined&&cur.v[k]!==null&&cur.v[k]!=='').map(([k,l,,u])=>({key:k,label:l,unit:u||'',value:cur.v[k]})),outputs:outputsDetailed.map(x=>`${x.label}: ${x.value}${x.unit?' '+x.unit:''}`),outputsDetailed,normative};const chartBox=document.querySelector('#res .tool-chart')||document.querySelector('#res .component-visual');if(chartBox&&document.getElementById('chartInJournal')?.checked)entry.chartHtml=chartBox.outerHTML;JR.unshift(entry);if(!saveJr()){JR.shift();alert('Запись не сохранена: хранилище браузера недоступно или заполнено. Экспортируйте журнал и освободите место.');b.textContent='Не сохранено';return}b.textContent='Записано ✓'}
 else if(b.id==='jl'){MODE='journal';view()}
 else if(b.id==='jtj'){MODE='journal';view()}
 else if(b.id==='jte'){MODE='equipment';view()}

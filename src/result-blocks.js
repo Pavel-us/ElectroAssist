@@ -140,9 +140,19 @@
     const links = (idx.links && idx.links[t.id]) || [];
     const chapters = (idx.chapterLinks && idx.chapterLinks[t.id]) || [];
     if (!links.length && !chapters.length) return null;
+    const points = [...new Set(links.filter(x => x[0] === 'p').map(x => String(x[2] || '')).filter(Boolean))];
+    points.sort((a, b) => {
+      const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d) return d;
+      }
+      return a.localeCompare(b);
+    });
     return {
-      paragraphs: links.filter(x => x[0] === 'p').length,
+      paragraphs: points.length,
       tables: links.filter(x => x[0] === 't').length,
+      points,
       linkCount: links.length,
       chapterCount: chapters.length
     };
@@ -213,6 +223,26 @@
       tables: tableData.tables,
       tableCount: tableData.tables.length,
       pue
+    };
+  }
+  /* Компактная нормативная сводка для журнала и протокола: только статус,
+   * редакция, проверки и пункты ПУЭ (без перечня числовых таблиц и описаний). */
+  function normativeForJournal(t, v){
+    const data = normativeFor(t, v);
+    if (!data) return null;
+    const pue = data.profileId === 'pue';
+    return {
+      version: 2,
+      profile: data.profile || '',
+      profileId: data.profileId || '',
+      classLabel: data.classLabel || '',
+      revision: data.revision || '',
+      requirements: (data.requirements || []).slice(),
+      manualTable: !!data.manualTable,
+      manualCriteria: !!data.manualCriteria,
+      notConfirmed: !data.available || data.gap || (data.standards || []).some(q => q.missing),
+      puePoints: data.pue && Array.isArray(data.pue.points) ? data.pue.points.slice() : [],
+      standards: pue ? [] : (data.standards || []).map(q => ({standard: q.standard || '', missing: !!q.missing})).filter(q => q.standard)
     };
   }
   function normativeBlock(t, v){
@@ -3105,7 +3135,7 @@
   }
 
   return {
-    render, normativeBlock, normativeFor, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
