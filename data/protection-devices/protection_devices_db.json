@@ -520,6 +520,455 @@
       "verification_date": "2026-12-18",
       "status": "transcribed",
       "note": "По таблице MCB–MCB back-up @415 В; сводные значения, для конкретных артикулов сверять по каталогу ABB."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические AV-6 до 63А AVERES EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D",
+       "K",
+       "L"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 6.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 260,
+      "sample_article": "mcb6-1-10B-av",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 260 артикулов; бренд Averes; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические AV-10 до 63А AVERES EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D",
+       "K",
+       "L"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 10.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 260,
+      "sample_article": "mcb10-1-10B-av",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 260 артикулов; бренд Averes; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические AV-6 DC до 63А AVERES EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "K",
+       "L"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 6.0,
+      "dc": true,
+      "no_thermal_release": false,
+      "articles_count": 160,
+      "sample_article": "mcb6-DC-1-10C-av",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 160 артикулов; бренд Averes; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63 DC 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P"
+      ],
+      "curves": [
+       "C"
+      ],
+      "rated_current_a": "1–32",
+      "icn_ka": 6.0,
+      "dc": true,
+      "no_thermal_release": false,
+      "articles_count": 6,
+      "sample_article": "mcb4763-DC-1-01C-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 6 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63 4.5кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 4.5,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 88,
+      "sample_article": "mcb4763-1-10B-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 88 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "10–63",
+      "icn_ka": 6.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 10,
+      "sample_article": "mcb4763-6-2-63B-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 10 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-100 (10кА) до 125А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "10–125",
+      "icn_ka": 10.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 93,
+      "sample_article": "mcb47100-1-20C-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 93 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-125 (15кА) до 125А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "10–125",
+      "icn_ka": 15.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 81,
+      "sample_article": "mcb47125-1-100C",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 81 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-29 (4.5кА) до 63А  Basic",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P"
+      ],
+      "curves": [
+       "B",
+       "C"
+      ],
+      "rated_current_a": "6–63",
+      "icn_ka": 4.5,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 41,
+      "sample_article": "mcb4729-1-10-B",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 41 артикулов; бренд Basic; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-100 (10кА) до 125А Basic",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C"
+      ],
+      "rated_current_a": "16–63",
+      "icn_ka": 10.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 4,
+      "sample_article": "mcb47100-1-16C-bas",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 4 артикулов; бренд Basic; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63М без теплового расцепителя 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "3P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "10–63",
+      "icn_ka": 6.0,
+      "dc": false,
+      "no_thermal_release": true,
+      "articles_count": 12,
+      "sample_article": "mcb4763m-6-1-16C-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 12 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту. Внимание: исполнение без теплового расцепителя (только магнитная защита)."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-100М без теплового расцепителя 10кА до 125А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "10–125",
+      "icn_ka": 10.0,
+      "dc": false,
+      "no_thermal_release": true,
+      "articles_count": 54,
+      "sample_article": "mcb47100m-1-100D-pro",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 54 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту. Внимание: исполнение без теплового расцепителя (только магнитная защита)."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63N 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 6.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 192,
+      "sample_article": "M636110B",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 192 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63N 4,5кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "B",
+       "C",
+       "D"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 4.5,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 167,
+      "sample_article": "M634110B",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 167 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические AV-125 до 125А AVERES EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "63–125",
+      "icn_ka": 10.0,
+      "dc": false,
+      "no_thermal_release": false,
+      "articles_count": 32,
+      "sample_article": "mcb125-1-100C-av",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 32 артикулов; бренд Averes; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические AV-10 DC до 63А AVERES EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P",
+       "4P"
+      ],
+      "curves": [
+       "C",
+       "K",
+       "L"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 10.0,
+      "dc": true,
+      "no_thermal_release": false,
+      "articles_count": 160,
+      "sample_article": "mcb10-DC-1-10C-av",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 160 артикулов; бренд Averes; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63N DC 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P"
+      ],
+      "curves": [
+       "C"
+      ],
+      "rated_current_a": "1–63",
+      "icn_ka": 6.0,
+      "dc": true,
+      "no_thermal_release": false,
+      "articles_count": 30,
+      "sample_article": "M63DC6110C",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 30 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту."
+     },
+     {
+      "manufacturer": "EKF",
+      "series": "Выключатели автоматические ВА 47-63N MA без теплового расцепителя 6кА до 63А PROXIMA EKF",
+      "standard": "IEC/EN 60898-1 / IEC/EN 60947-2 (по серии)",
+      "poles": [
+       "1P",
+       "2P",
+       "3P"
+      ],
+      "curves": [
+       "C",
+       "D"
+      ],
+      "rated_current_a": "6–63",
+      "icn_ka": 6.0,
+      "dc": false,
+      "no_thermal_release": true,
+      "articles_count": 60,
+      "sample_article": "M63MA6110C",
+      "source_key": "ekf_pricelist_2026_12_18",
+      "verification_date": "2026-12-18",
+      "status": "transcribed",
+      "note": "По прайс-листу EKF от 18.12.2026: 60 артикулов; бренд PROxima; выгрузка содержит артикул, наименование, вес/EAN, без времятоковых кривых — характеристики серии сверять по паспорту. Внимание: исполнение без теплового расцепителя (только магнитная защита)."
      }
     ]
    },
