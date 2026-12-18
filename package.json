@@ -1,6 +1,6 @@
 {
   "name": "elektropomoshnik",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "scripts": {
     "pretest": "node tests/temperature-data.test.js",

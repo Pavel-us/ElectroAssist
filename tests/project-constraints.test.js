@@ -35,6 +35,13 @@ assert(/\/discussions/.test(about) && /\/issues\/new\/choose/.test(about), 'Abou
 /* CSP запрещает встроенные скрипты, поэтому в index.html не должно быть
  * inline <script>, а все подключаемые файлы идут с defer. */
 assert(typeof tauri.app?.security?.csp === 'string' && /default-src 'self'/.test(tauri.app.security.csp), 'Tauri CSP must be enabled');
+/* Tauri добавляет nonce к статическому <style>, из-за чего 'unsafe-inline'
+ * перестаёт действовать и в WebView блокируются динамические <style> и
+ * inline-атрибуты style (ломается вёрстка в AppImage/Tauri). Отключаем
+ * модификацию только для style-src; script-src остаётся строгим. */
+const cspMod = tauri.app?.security?.dangerousDisableAssetCspModification;
+assert(Array.isArray(cspMod) && cspMod.includes('style-src'), 'Tauri must not inject style nonces: style-src keeps unsafe-inline for dynamic UI styles');
+assert(!cspMod.includes('script-src'), 'script-src CSP modification must stay enabled');
 assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'index.html must not contain inline scripts');
 const scriptTags = [...html.matchAll(/<script src="[^"]+"[^>]*><\/script>/g)].map(m => m[0]);
 assert(scriptTags.length >= 30, 'index.html loads the script bundle');
