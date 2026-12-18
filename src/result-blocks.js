@@ -1297,12 +1297,13 @@
         items = res.candidates || [];
         const required = res.requiredCurrentA;
         const families = typeof api.vfdFamilies === 'function' ? api.vfdFamilies() : [];
+        const covered = families.filter(f => f.catalog_rows > 0).map(f => f.manufacturer);
         const emptyFamilies = families.filter(f => !f.catalog_rows).map(f => f.manufacturer);
-        note = `<p class="rb-note"><b>ЧРП из каталога:</b> ${esc(summary)}. Ориентировочный ток двигателя ${fmt(res.motorCurrentA, 2)} А; с коэффициентом запаса ${fmt(res.factor, 2)} требуемый выходной ток ЧРП ${fmt(required, 2)} А. Найдено подтверждённых позиций: ${res.total} из ${res.catalogTotal} (Siemens G120C, Delta C2000 Plus, Dastech D12-S2).`
+        note = `<p class="rb-note"><b>ЧРП из каталога:</b> ${esc(summary)}. Ориентировочный ток двигателя ${fmt(res.motorCurrentA, 2)} А; с коэффициентом запаса ${fmt(res.factor, 2)} требуемый выходной ток ЧРП ${fmt(required, 2)} А. Найдено подтверждённых позиций: ${res.total} из ${res.catalogTotal} (${esc(covered.join(', ') || 'каталог производителей')}).`
           + (emptyFamilies.length ? ` Без подтверждённых позиционных таблиц остаются: ${esc(emptyFamilies.join(', '))}.` : '')
           + ' Ток по расчётной таблице ориентировочный (cos φ и КПД — инженерные допущения); проверяйте перегрузочный режим, дерейтинг и защиту входной цепи по паспорту привода.</p>';
         if (!items.length) {
-          body.innerHTML = note + '<div class="rb-empty">В подтверждённом каталоге нет ЧРП с требуемым током при этом напряжении. Проверьте напряжение, ток и режим перегрузки; для остальных семейств позиционные таблицы не переносились.</div>';
+          body.innerHTML = note + '<div class="rb-empty">В подтверждённом каталоге нет ЧРП с требуемым током при этом напряжении. Проверьте напряжение, ток и режим перегрузки.</div>';
           return;
         }
         const close = cr.powerKw > 0

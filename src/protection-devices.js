@@ -462,18 +462,23 @@
       evidence: v.evidence || null
     });
   }
-  function vfdVoltageTarget(voltageV){
+  function vfdVoltageClass(voltageV){
     const v = Number(voltageV);
     if (!isFinite(v)) return null;
-    if (v === 380) return 400;
-    if (v === 230) return 220;
-    return v;
+    if (v === 380 || v === 400) return '3~380/400';
+    if (v === 220 || v === 230) return '220';
+    return String(v);
+  }
+  function vfdVoltageMatch(rowVoltage, voltageV){
+    const target = vfdVoltageClass(voltageV);
+    if (!target) return false;
+    return vfdVoltageClass(rowVoltage) === target;
   }
   function selectVfdCatalog(options){
     const o = options || {};
     const rows = vfdCatalogRows().map(vfdCatalogRow);
     const status = o.status == null ? 'verified' : String(o.status);
-    const voltage = o.voltageV != null ? vfdVoltageTarget(o.voltageV) : null;
+    const voltage = o.voltageV != null ? Number(o.voltageV) : null;
     const minCurrent = num(o.minCurrent != null ? o.minCurrent : o.currentA);
     const powerMin = num(o.powerMin), powerMax = num(o.powerMax);
     const q = norm(o.query);
@@ -481,7 +486,7 @@
     const series = norm(o.series);
     const list = rows.filter(function(row){
       if (status !== 'all' && row.status !== status) return false;
-      if (voltage != null && Number(row.supply_voltage_v) !== voltage) return false;
+      if (voltage != null && !vfdVoltageMatch(row.supply_voltage_v, voltage)) return false;
       if (manufacturer && norm(row.manufacturer) !== manufacturer) return false;
       if (series && norm(row.series) !== series) return false;
       if (isFinite(minCurrent) && minCurrent > 0 && !(row.rated_output_current_a >= minCurrent - 1e-9)) return false;

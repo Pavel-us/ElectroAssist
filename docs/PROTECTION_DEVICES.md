@@ -32,10 +32,10 @@
 
 Под результатами `thermal_relay_select`, `motor_starter_select` и `motor_reversing_starter` блок из `src/result-blocks.js` показывает таблицу тепловых реле из каталога (до 7 записей: производитель, модель, диапазон уставки, класс, статус, артикул). Для расчётов пускателя отдельно выводятся предварительный номинал контактора и диапазон/класс реле из результата, а также блок «Контакторы из каталога» (IEK КМИ/ПМ12, КЭАЗ OptiStart K-F/K-AF и ABB AF); совместимость с конкретным реле и координацию проверяйте по таблицам изготовителя. Данные защиты догружаются лениво, если инструмент их ещё не загрузил.
 
-## ЧРП (VFD) из релиза v3.2.0
+## ЧРП (VFD) из релизов v3.2.0–v3.3.0
 
 В базу добавлен раздел `variable_frequency_drives`, перенесённый из релиза
-`ElectroAssist_Protection_Devices_Database_v3.2.0.json` (без замены остальных
+`ElectroAssist_Protection_Devices_Database_v3.3.0.json` (без замены остальных
 разделов нашей базы):
 
 - `voltage_classes`: 4 класса — 1~220, 3~220, 3~380/400, 3~690 В;
@@ -43,11 +43,17 @@
   ориентировочным током для 220/380/400/690 В; cos φ и КПД заданы диапазонами
   как `engineering_guideline`, строки — `calculated`;
 - `parameter_definitions`: 6 параметров подбора и перегрузочной способности;
-- `manufacturer_catalogs`: 113 подтверждённых позиций (`verified`, `source_key`,
-  дата и выдержка): Siemens SINAMICS G120C — 42 (LO/HO, 400 В), Delta C2000 Plus —
-  67 (220/400/690 В, HD), Dastech D12-S2 — 4 (1~220 В); 8 семейств, из них 5 без
-  позиционных таблиц (ABB ACS550/ACS880, Schneider Altivar, Eaton PowerXL, IEK IFD,
-  EKF EKFdrive) со статусом `requires_verification`; 3 источника;
+- `manufacturer_catalogs`: **324 подтверждённые позиции** (`verified`, `source_key`,
+  дата и выдержка) в 8 семействах и 8 источниках — все семейства с позиционными
+  таблицами:
+  - ABB ACS580-01 — 48 (400 В, LD/HD);
+  - Schneider Electric Altivar Machine ATV320 — 19 (220/400 В);
+  - Siemens SINAMICS G120C — 42 (400 В, LO/HO);
+  - Eaton PowerXL DG1 — 40 (400 В, CT/VT);
+  - IEK CONTROL L620/H800/C600 — 85 (380/400 В, HD/ND);
+  - EKF PROxima Vector VT100 — 19 (220/400 В);
+  - Delta Electronics VFD-C2000 Plus — 67 (220/400/690 В, HD);
+  - Dastech D12-S2 — 4 (220 В).
 - `selection_rules` (5 правил) и `derating_reference` (4 инженерных правила
   дерейтинга).
 
@@ -56,8 +62,8 @@ API:
 ```js
 pd.vfdVoltageClasses();                       // 4 класса напряжения
 pd.vfdReferenceRows({voltageV: 400});         // 33 строки мощность -> ток
-pd.vfdFamilies();                             // 8 семейств, включая requires_verification
-pd.vfdCatalogRows();                          // 113 подтверждённых позиций
+pd.vfdFamilies();                             // 8 семейств, все verified
+pd.vfdCatalogRows();                          // 324 подтверждённые позиции
 pd.selectVfd(7.5, {voltageV: 400});           // ток по таблице × 1,05 и кандидаты с I >= Iтреб
 pd.selectVfdCatalog({voltageV: 400, minCurrent: 16}); // выборка по каталогу
 pd.vfdResultRows(7.5, {voltageV: 400});       // строки результата
@@ -66,8 +72,9 @@ pd.vfdDerating();                             // правила дерейтин
 
 Под результатами `vfd`, `vfdreactor` и `vfd_filter_select` выводится блок
 «ЧРП из каталога: ориентировочный ток и подтверждённые позиции» (превью 7 строк,
-окно «Показать ещё» с поиском и фасетом производителя). Для 380 В каталог
-сопоставляется с классом 400 В, для 230 В — с 220 В.
+окно «Показать ещё» с поиском и фасетом производителя). Класс 3~380/400
+сопоставляется с позициями 380 и 400 В, класс 220 — с 220 В (230 В
+приравнивается к 220 В). Пробелы G-18, G-19 и G-20 по ЧРП закрыты.
 
 ## Сборка и проверки
 

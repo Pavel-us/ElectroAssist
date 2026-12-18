@@ -22929,33 +22929,39 @@
    "families": [
     {
      "manufacturer": "ABB",
-     "model_family": "ACS550 / ACS880",
+     "model_family": "ACS580 / ACS550 / ACS880",
      "voltage_classes": [
       "3~220",
       "3~400",
       "3~690"
      ],
-     "catalog_rows": 0,
-     "data_status": "requires_verification",
+     "catalog_rows": 48,
+     "data_status": "verified",
      "verification": {
-      "status": "requires_verification",
-      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "source_key": "abb_acs580_catalog",
+      "evidence": "ACS580-01, UN=480 В (380-480 В): LD и HD по 24 позиции."
      }
     },
     {
      "manufacturer": "Schneider Electric",
-     "model_family": "Altivar ATV12 / ATV32 / ATV71 / ATV630",
+     "model_family": "Altivar Machine ATV320 / ATV12 / ATV32 / ATV71 / ATV630",
      "voltage_classes": [
       "1~220",
       "3~220",
       "3~400",
       "3~690"
      ],
-     "catalog_rows": 0,
-     "data_status": "requires_verification",
+     "catalog_rows": 19,
+     "data_status": "verified",
      "verification": {
-      "status": "requires_verification",
-      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "source_key": "schneider_atv320_catalog",
+      "evidence": "Altivar Machine ATV320, 380-500 В (12) и 200-240 В (7)."
      }
     },
     {
@@ -22986,26 +22992,32 @@
       "3~400",
       "3~690"
      ],
-     "catalog_rows": 0,
-     "data_status": "requires_verification",
+     "catalog_rows": 40,
+     "data_status": "verified",
      "verification": {
-      "status": "requires_verification",
-      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "source_key": "eaton_dg1_manual",
+      "evidence": "PowerXL DG1 MN040002EN, 380-500 В: CT (20) и VT (20)."
      }
     },
     {
      "manufacturer": "IEK",
-     "model_family": "IFD / ARMAT IFD",
+     "model_family": "CONTROL L620 / H800 / C600 / IFD",
      "voltage_classes": [
       "1~220",
       "3~220",
       "3~400"
      ],
-     "catalog_rows": 0,
-     "data_status": "requires_verification",
+     "catalog_rows": 85,
+     "data_status": "verified",
      "verification": {
-      "status": "requires_verification",
-      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "source_key": "iek_control_catalogs",
+      "evidence": "CONTROL L620 (58), H800 (22), C600 (5) — 380 В."
      }
     },
     {
@@ -23016,11 +23028,14 @@
       "3~220",
       "3~400"
      ],
-     "catalog_rows": 0,
-     "data_status": "requires_verification",
+     "catalog_rows": 19,
+     "data_status": "verified",
      "verification": {
-      "status": "requires_verification",
-      "note": "Каталожные номиналы тока, мощности и напряжения не внесены: нет проверенного первоисточника с датой. Заполняется отдельным патчем."
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "source_key": "ekf_vector_catalog",
+      "evidence": "PROxima Vector VT100: 380-440 В (15) и 220-240 В (4)."
      }
     },
     {
@@ -25205,10 +25220,4019 @@
       "evidence": "Dastech catalog RU 2022, таблица модели D12-S2 (1~220 В): 0,4 кВт — 2,5 А, 0,75 — 5 А, 1,5 — 7 А, 2,2 — 10 А. 2.2 кВт: 10 А.",
       "source_key": "dastech_ru_cat"
      }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-02A1-4",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-02A1-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=2.1 A, P_Ld=1.0 HP -> 0.75 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-03A0-4",
+     "rated_power_kw": 1.12,
+     "rated_output_current_a": 3.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-03A0-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=3.0 A, P_Ld=1.5 HP -> 1.12 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-03A5-4",
+     "rated_power_kw": 1.49,
+     "rated_output_current_a": 3.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-03A5-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=3.5 A, P_Ld=2.0 HP -> 1.49 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-04A8-4",
+     "rated_power_kw": 2.24,
+     "rated_output_current_a": 4.8,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-04A8-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=4.8 A, P_Ld=3.0 HP -> 2.24 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-06A0-4",
+     "rated_power_kw": 2.24,
+     "rated_output_current_a": 6.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-06A0-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=6.0 A, P_Ld=3.0 HP -> 2.24 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-07A6-4",
+     "rated_power_kw": 3.73,
+     "rated_output_current_a": 7.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-07A6-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=7.6 A, P_Ld=5.0 HP -> 3.73 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-012A-4",
+     "rated_power_kw": 5.59,
+     "rated_output_current_a": 12.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-012A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=12.0 A, P_Ld=7.5 HP -> 5.59 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-014A-4",
+     "rated_power_kw": 7.46,
+     "rated_output_current_a": 14.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-014A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=14.0 A, P_Ld=10.0 HP -> 7.46 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-023A-4",
+     "rated_power_kw": 11.19,
+     "rated_output_current_a": 23.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-023A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=23.0 A, P_Ld=15.0 HP -> 11.19 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-027A-4",
+     "rated_power_kw": 14.92,
+     "rated_output_current_a": 27.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-027A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=27.0 A, P_Ld=20.0 HP -> 14.92 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-034A-4",
+     "rated_power_kw": 18.65,
+     "rated_output_current_a": 34.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-034A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=34.0 A, P_Ld=25.0 HP -> 18.65 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-044A-4",
+     "rated_power_kw": 22.38,
+     "rated_output_current_a": 44.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-044A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=44.0 A, P_Ld=30.0 HP -> 22.38 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-052A-4",
+     "rated_power_kw": 29.84,
+     "rated_output_current_a": 52.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-052A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=52.0 A, P_Ld=40.0 HP -> 29.84 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-065A-4",
+     "rated_power_kw": 37.3,
+     "rated_output_current_a": 65.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-065A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=65.0 A, P_Ld=50.0 HP -> 37.30 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-077A-4",
+     "rated_power_kw": 44.76,
+     "rated_output_current_a": 77.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-077A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=77.0 A, P_Ld=60.0 HP -> 44.76 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-096A-4",
+     "rated_power_kw": 55.95,
+     "rated_output_current_a": 96.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-096A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=96.0 A, P_Ld=75.0 HP -> 55.95 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-124A-4",
+     "rated_power_kw": 74.6,
+     "rated_output_current_a": 124.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-124A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=124.0 A, P_Ld=100.0 HP -> 74.60 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-156A-4",
+     "rated_power_kw": 93.25,
+     "rated_output_current_a": 156.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-156A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=156.0 A, P_Ld=125.0 HP -> 93.25 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-180A-4",
+     "rated_power_kw": 111.9,
+     "rated_output_current_a": 180.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-180A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=180.0 A, P_Ld=150.0 HP -> 111.90 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-240A-4",
+     "rated_power_kw": 149.2,
+     "rated_output_current_a": 240.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-240A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=240.0 A, P_Ld=200.0 HP -> 149.20 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-260A-4",
+     "rated_power_kw": 149.2,
+     "rated_output_current_a": 260.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-260A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=260.0 A, P_Ld=200.0 HP -> 149.20 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-302A-4",
+     "rated_power_kw": 186.5,
+     "rated_output_current_a": 302.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-302A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=302.0 A, P_Ld=250.0 HP -> 186.50 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-361A-4",
+     "rated_power_kw": 223.8,
+     "rated_output_current_a": 361.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-361A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=361.0 A, P_Ld=300.0 HP -> 223.80 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-414A-4",
+     "rated_power_kw": 261.1,
+     "rated_output_current_a": 414.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "LD (110%/1 мин)",
+     "article": "ACS580-01-414A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Ld=414.0 A, P_Ld=350.0 HP -> 261.10 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-02A1-4",
+     "rated_power_kw": 0.56,
+     "rated_output_current_a": 1.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-02A1-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=1.6 A, P_Hd=0.75 HP -> 0.56 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-03A0-4",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-03A0-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=2.1 A, P_Hd=1.0 HP -> 0.75 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-03A5-4",
+     "rated_power_kw": 1.12,
+     "rated_output_current_a": 3.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-03A5-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=3.0 A, P_Hd=1.5 HP -> 1.12 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-04A8-4",
+     "rated_power_kw": 1.49,
+     "rated_output_current_a": 3.4,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-04A8-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=3.4 A, P_Hd=2.0 HP -> 1.49 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-06A0-4",
+     "rated_power_kw": 2.24,
+     "rated_output_current_a": 4.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-06A0-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=4.0 A, P_Hd=3.0 HP -> 2.24 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-07A6-4",
+     "rated_power_kw": 2.24,
+     "rated_output_current_a": 4.8,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-07A6-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=4.8 A, P_Hd=3.0 HP -> 2.24 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-012A-4",
+     "rated_power_kw": 3.73,
+     "rated_output_current_a": 7.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-012A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=7.6 A, P_Hd=5.0 HP -> 3.73 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-014A-4",
+     "rated_power_kw": 5.59,
+     "rated_output_current_a": 11.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-014A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=11.0 A, P_Hd=7.5 HP -> 5.59 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-023A-4",
+     "rated_power_kw": 7.46,
+     "rated_output_current_a": 14.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-023A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=14.0 A, P_Hd=10.0 HP -> 7.46 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-027A-4",
+     "rated_power_kw": 11.19,
+     "rated_output_current_a": 21.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-027A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=21.0 A, P_Hd=15.0 HP -> 11.19 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-034A-4",
+     "rated_power_kw": 14.92,
+     "rated_output_current_a": 27.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-034A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=27.0 A, P_Hd=20.0 HP -> 14.92 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-044A-4",
+     "rated_power_kw": 18.65,
+     "rated_output_current_a": 34.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-044A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=34.0 A, P_Hd=25.0 HP -> 18.65 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-052A-4",
+     "rated_power_kw": 22.38,
+     "rated_output_current_a": 40.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-052A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=40.0 A, P_Hd=30.0 HP -> 22.38 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-065A-4",
+     "rated_power_kw": 29.84,
+     "rated_output_current_a": 52.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-065A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=52.0 A, P_Hd=40.0 HP -> 29.84 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-077A-4",
+     "rated_power_kw": 37.3,
+     "rated_output_current_a": 65.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-077A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=65.0 A, P_Hd=50.0 HP -> 37.30 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-096A-4",
+     "rated_power_kw": 44.76,
+     "rated_output_current_a": 77.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-096A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=77.0 A, P_Hd=60.0 HP -> 44.76 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-124A-4",
+     "rated_power_kw": 55.95,
+     "rated_output_current_a": 96.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-124A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=96.0 A, P_Hd=75.0 HP -> 55.95 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-156A-4",
+     "rated_power_kw": 74.6,
+     "rated_output_current_a": 124.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-156A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=124.0 A, P_Hd=100.0 HP -> 74.60 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-180A-4",
+     "rated_power_kw": 93.25,
+     "rated_output_current_a": 156.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-180A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=156.0 A, P_Hd=125.0 HP -> 93.25 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-240A-4",
+     "rated_power_kw": 111.9,
+     "rated_output_current_a": 180.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-240A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=180.0 A, P_Hd=150.0 HP -> 111.90 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-260A-4",
+     "rated_power_kw": 111.9,
+     "rated_output_current_a": 240.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-260A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=240.0 A, P_Hd=150.0 HP -> 111.90 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-302A-4",
+     "rated_power_kw": 149.2,
+     "rated_output_current_a": 260.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-302A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=260.0 A, P_Hd=200.0 HP -> 149.20 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-361A-4",
+     "rated_power_kw": 186.5,
+     "rated_output_current_a": 302.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-361A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=302.0 A, P_Hd=250.0 HP -> 186.50 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "ABB",
+     "series": "ACS580-01",
+     "model": "ACS580-01-414A-4",
+     "rated_power_kw": 223.8,
+     "rated_output_current_a": 361.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин)",
+     "article": "ACS580-01-414A-4",
+     "data_status": "verified",
+     "source_key": "abb_acs580_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "abb_acs580_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "ACS580 catalog, \"Ratings, types and voltages\", ACS580-01, UN=480 В (380-480 В): I_Hd=361.0 A, P_Hd=300.0 HP -> 223.80 кВт (1 HP=0,746 кВт).",
+      "source_key": "abb_acs580_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U04N4B",
+     "rated_power_kw": 0.37,
+     "rated_output_current_a": 1.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U04N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 0.37 кВт, макс. непрерывный выходной ток 1.5 А, артикул ATV320U04N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U06N4B",
+     "rated_power_kw": 0.55,
+     "rated_output_current_a": 1.9,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U06N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 0.55 кВт, макс. непрерывный выходной ток 1.9 А, артикул ATV320U06N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U07N4B",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U07N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 0.75 кВт, макс. непрерывный выходной ток 2.3 А, артикул ATV320U07N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U11N4B",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 3.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U11N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 1.1 кВт, макс. непрерывный выходной ток 3.0 А, артикул ATV320U11N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U15N4B",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U15N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 1.5 кВт, макс. непрерывный выходной ток 4.1 А, артикул ATV320U15N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U22N4B",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U22N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 2.2 кВт, макс. непрерывный выходной ток 5.5 А, артикул ATV320U22N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U30N4B",
+     "rated_power_kw": 3.0,
+     "rated_output_current_a": 7.1,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U30N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 3 кВт, макс. непрерывный выходной ток 7.1 А, артикул ATV320U30N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U40N4B",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 9.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U40N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 4 кВт, макс. непрерывный выходной ток 9.5 А, артикул ATV320U40N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U55N4B",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 14.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U55N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 5.5 кВт, макс. непрерывный выходной ток 14.3 А, артикул ATV320U55N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U75N4B",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 17.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U75N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 7.5 кВт, макс. непрерывный выходной ток 17.0 А, артикул ATV320U75N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320D11N4B",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 27.7,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320D11N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 11 кВт, макс. непрерывный выходной ток 27.7 А, артикул ATV320D11N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320D15N4B",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 33.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320D15N4B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"three-phase supply voltage 380...500 В\": мощность на шильдике 15 кВт, макс. непрерывный выходной ток 33.0 А, артикул ATV320D15N4B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U02M2B",
+     "rated_power_kw": 0.18,
+     "rated_output_current_a": 1.5,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U02M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 0.18 кВт, макс. непрерывный выходной ток 1.5 А, артикул ATV320U02M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U04M2B",
+     "rated_power_kw": 0.37,
+     "rated_output_current_a": 3.3,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U04M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 0.37 кВт, макс. непрерывный выходной ток 3.3 А, артикул ATV320U04M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U06M2B",
+     "rated_power_kw": 0.55,
+     "rated_output_current_a": 3.7,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U06M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 0.55 кВт, макс. непрерывный выходной ток 3.7 А, артикул ATV320U06M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U07M2B",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 4.8,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U07M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 0.75 кВт, макс. непрерывный выходной ток 4.8 А, артикул ATV320U07M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U11M2B",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 6.9,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U11M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 1.1 кВт, макс. непрерывный выходной ток 6.9 А, артикул ATV320U11M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U15M2B",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 8.0,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U15M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 1.5 кВт, макс. непрерывный выходной ток 8.0 А, артикул ATV320U15M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Schneider Electric",
+     "series": "Altivar Machine ATV320",
+     "model": "ATV320U22M2B",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 11.0,
+     "supply_voltage_v": 220,
+     "overload_mode": "1.5×In / 60 с (каждые 10 мин)",
+     "article": "ATV320U22M2B",
+     "data_status": "verified",
+     "source_key": "schneider_atv320_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "schneider_atv320_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Altivar Machine ATV320 catalog, \"single-phase supply voltage 200...240 В\": мощность на шильдике 2.2 кВт, макс. непрерывный выходной ток 11.0 А, артикул ATV320U22M2B.",
+      "source_key": "schneider_atv320_catalog"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-342D2FB-C21C",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.2,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-342D2FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 0.75 кВт, ток 2.2 А, каталожный номер DG1-342D2FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-343D3FB-C21C",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 3.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-343D3FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 1.1 кВт, ток 3.3 А, каталожный номер DG1-343D3FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-344D3FB-C21C",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-344D3FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 1.5 кВт, ток 4.3 А, каталожный номер DG1-344D3FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-345D6FB-C21C",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-345D6FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 2.2 кВт, ток 5.6 А, каталожный номер DG1-345D6FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-347D6FB-C21C",
+     "rated_power_kw": 3.0,
+     "rated_output_current_a": 7.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-347D6FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 3 кВт, ток 7.6 А, каталожный номер DG1-347D6FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-349D0FB-C21C",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 9.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-349D0FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 4 кВт, ток 9.0 А, каталожный номер DG1-349D0FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34012FB-C21C",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 12.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34012FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 5.5 кВт, ток 12.0 А, каталожный номер DG1-34012FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34016FB-C21C",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 16.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34016FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 7.5 кВт, ток 16.0 А, каталожный номер DG1-34016FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34023FB-C21C",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 23.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34023FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 11 кВт, ток 23.0 А, каталожный номер DG1-34023FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34031FB-C21C",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 31.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34031FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 15 кВт, ток 31.0 А, каталожный номер DG1-34031FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34038FB-C21C",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 38.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34038FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 18 кВт, ток 38.0 А, каталожный номер DG1-34038FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34046FB-C21C",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 46.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34046FB-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 22 кВт, ток 46.0 А, каталожный номер DG1-34046FB-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34061FN-C21C",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 61.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34061FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 30 кВт, ток 61.0 А, каталожный номер DG1-34061FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34072FN-C21C",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 72.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34072FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 37 кВт, ток 72.0 А, каталожный номер DG1-34072FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34087FN-C21C",
+     "rated_power_kw": 45.0,
+     "rated_output_current_a": 87.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34087FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 45 кВт, ток 87.0 А, каталожный номер DG1-34087FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34105FN-C21C",
+     "rated_power_kw": 55.0,
+     "rated_output_current_a": 105.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34105FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 55 кВт, ток 105.0 А, каталожный номер DG1-34105FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34140FN-C21C",
+     "rated_power_kw": 75.0,
+     "rated_output_current_a": 140.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34140FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 75 кВт, ток 140.0 А, каталожный номер DG1-34140FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34170FN-C21C",
+     "rated_power_kw": 90.0,
+     "rated_output_current_a": 170.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34170FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 90 кВт, ток 170.0 А, каталожный номер DG1-34170FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34205FN-C21C",
+     "rated_power_kw": 110.0,
+     "rated_output_current_a": 205.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34205FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 1.1e+02 кВт, ток 205.0 А, каталожный номер DG1-34205FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1-34245FN-C21C",
+     "rated_power_kw": 150.0,
+     "rated_output_current_a": 245.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "CT / High Overload (I_H)",
+     "article": "DG1-34245FN-C21C",
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Constant Torque, 400 В 50 Гц: 1.5e+02 кВт, ток 245.0 А, каталожный номер DG1-34245FN-C21C.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 1.1 кВт",
+     "rated_power_kw": 1.1,
+     "rated_output_current_a": 3.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 1.1 кВт, ток 3.3 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 1.5 кВт",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.3,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 1.5 кВт, ток 4.3 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 2.2 кВт",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 2.2 кВт, ток 5.6 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 3 кВт",
+     "rated_power_kw": 3.0,
+     "rated_output_current_a": 7.6,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 3 кВт, ток 7.6 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 4 кВт",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 9.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 4 кВт, ток 9.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 5.5 кВт",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 12.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 5.5 кВт, ток 12.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 7.5 кВт",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 16.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 7.5 кВт, ток 16.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 11 кВт",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 23.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 11 кВт, ток 23.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 15 кВт",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 31.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 15 кВт, ток 31.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 18 кВт",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 38.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 18 кВт, ток 38.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 22 кВт",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 46.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 22 кВт, ток 46.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 30 кВт",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 61.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 30 кВт, ток 61.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 37 кВт",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 72.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 37 кВт, ток 72.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 45 кВт",
+     "rated_power_kw": 45.0,
+     "rated_output_current_a": 87.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 45 кВт, ток 87.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 55 кВт",
+     "rated_power_kw": 55.0,
+     "rated_output_current_a": 105.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 55 кВт, ток 105.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 75 кВт",
+     "rated_power_kw": 75.0,
+     "rated_output_current_a": 140.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 75 кВт, ток 140.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 90 кВт",
+     "rated_power_kw": 90.0,
+     "rated_output_current_a": 170.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 90 кВт, ток 170.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 1.1e+02 кВт",
+     "rated_power_kw": 110.0,
+     "rated_output_current_a": 205.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 1.1e+02 кВт, ток 205.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 1.3e+02 кВт",
+     "rated_power_kw": 132.0,
+     "rated_output_current_a": 261.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 1.3e+02 кВт, ток 261.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "Eaton",
+     "series": "PowerXL DG1",
+     "model": "DG1 VT 1.6e+02 кВт",
+     "rated_power_kw": 160.0,
+     "rated_output_current_a": 310.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "VT / Low Overload (I_L)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "eaton_dg1_manual",
+     "verification": {
+      "status": "verified",
+      "source": "eaton_dg1_manual",
+      "verification_date": "2026-12-18",
+      "evidence": "PowerXL DG1 MN040002EN, Table 4 (Type 1/IP21, 380-500 В): Variable Torque, 400 В 50 Гц: 1.6e+02 кВт, ток 310.0 А. Каталожный номер не указан в строке VT — номер в таблице относится к CT-строке.",
+      "source_key": "eaton_dg1_manual"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 0.75 кВт",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 0.75, ток HD 2.5 А (ND 4.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 0.75 кВт (ND)",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 4.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 0.75, ток ND 4.0 А (HD 2.5 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.5 кВт",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.5, ток HD 4.0 А (ND 6.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.5 кВт (ND)",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 6.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.5, ток ND 6.0 А (HD 4.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.2 кВт",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 6.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.2, ток HD 6.0 А (ND 9.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.2 кВт (ND)",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 9.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.2, ток ND 9.0 А (HD 6.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4 кВт",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 9.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4, ток HD 9.0 А (ND 13.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4 кВт (ND)",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 13.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4, ток ND 13.0 А (HD 9.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 5.5 кВт",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 13.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 5.5, ток HD 13.0 А (ND 17.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 5.5 кВт (ND)",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 17.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 5.5, ток ND 17.0 А (HD 13.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 7.5 кВт",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 17.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 7.5, ток HD 17.0 А (ND 25.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 7.5 кВт (ND)",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 25.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 7.5, ток ND 25.0 А (HD 17.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 11 кВт",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 25.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 11, ток HD 25.0 А (ND 32.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 11 кВт (ND)",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 32.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 11, ток ND 32.0 А (HD 25.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 15 кВт",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 32.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 15, ток HD 32.0 А (ND 37.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 15 кВт (ND)",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 37.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 15, ток ND 37.0 А (HD 32.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 18 кВт",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 37.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 18, ток HD 37.0 А (ND 45.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 18 кВт (ND)",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 45.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 18, ток ND 45.0 А (HD 37.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 22 кВт",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 45.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 22, ток HD 45.0 А (ND 60.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 22 кВт (ND)",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 60.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 22, ток ND 60.0 А (HD 45.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 30 кВт",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 60.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 30, ток HD 60.0 А (ND 75.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 30 кВт (ND)",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 75.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 30, ток ND 75.0 А (HD 60.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 37 кВт",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 75.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 37, ток HD 75.0 А (ND 90.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 37 кВт (ND)",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 90.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 37, ток ND 90.0 А (HD 75.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 45 кВт",
+     "rated_power_kw": 45.0,
+     "rated_output_current_a": 90.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 45, ток HD 90.0 А (ND 110.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 45 кВт (ND)",
+     "rated_power_kw": 45.0,
+     "rated_output_current_a": 110.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 45, ток ND 110.0 А (HD 90.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 55 кВт",
+     "rated_power_kw": 55.0,
+     "rated_output_current_a": 110.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 55, ток HD 110.0 А (ND 150.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 55 кВт (ND)",
+     "rated_power_kw": 55.0,
+     "rated_output_current_a": 150.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 55, ток ND 150.0 А (HD 110.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 75 кВт",
+     "rated_power_kw": 75.0,
+     "rated_output_current_a": 150.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 75, ток HD 150.0 А (ND 170.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 75 кВт (ND)",
+     "rated_power_kw": 75.0,
+     "rated_output_current_a": 170.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 75, ток ND 170.0 А (HD 150.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 93 кВт",
+     "rated_power_kw": 93.0,
+     "rated_output_current_a": 170.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 93, ток HD 170.0 А (ND 210.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 93 кВт (ND)",
+     "rated_power_kw": 93.0,
+     "rated_output_current_a": 210.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 93, ток ND 210.0 А (HD 170.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.1e+02 кВт",
+     "rated_power_kw": 110.0,
+     "rated_output_current_a": 210.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.1e+02, ток HD 210.0 А (ND 250.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.1e+02 кВт (ND)",
+     "rated_power_kw": 110.0,
+     "rated_output_current_a": 250.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.1e+02, ток ND 250.0 А (HD 210.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.3e+02 кВт",
+     "rated_power_kw": 132.0,
+     "rated_output_current_a": 250.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.3e+02, ток HD 250.0 А (ND 300.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.3e+02 кВт (ND)",
+     "rated_power_kw": 132.0,
+     "rated_output_current_a": 300.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.3e+02, ток ND 300.0 А (HD 250.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.6e+02 кВт",
+     "rated_power_kw": 160.0,
+     "rated_output_current_a": 300.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.6e+02, ток HD 300.0 А (ND 342.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.6e+02 кВт (ND)",
+     "rated_power_kw": 160.0,
+     "rated_output_current_a": 342.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.6e+02, ток ND 342.0 А (HD 300.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.8e+02 кВт",
+     "rated_power_kw": 185.0,
+     "rated_output_current_a": 342.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.8e+02, ток HD 342.0 А (ND 380.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 1.8e+02 кВт (ND)",
+     "rated_power_kw": 185.0,
+     "rated_output_current_a": 380.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 1.8e+02, ток ND 380.0 А (HD 342.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2e+02 кВт",
+     "rated_power_kw": 200.0,
+     "rated_output_current_a": 380.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2e+02, ток HD 380.0 А (ND 426.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2e+02 кВт (ND)",
+     "rated_power_kw": 200.0,
+     "rated_output_current_a": 426.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2e+02, ток ND 426.0 А (HD 380.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.2e+02 кВт",
+     "rated_power_kw": 220.0,
+     "rated_output_current_a": 426.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.2e+02, ток HD 426.0 А (ND 480.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.2e+02 кВт (ND)",
+     "rated_power_kw": 220.0,
+     "rated_output_current_a": 480.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.2e+02, ток ND 480.0 А (HD 426.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.5e+02 кВт",
+     "rated_power_kw": 250.0,
+     "rated_output_current_a": 480.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.5e+02, ток HD 480.0 А (ND 520.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.5e+02 кВт (ND)",
+     "rated_power_kw": 250.0,
+     "rated_output_current_a": 520.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.5e+02, ток ND 520.0 А (HD 480.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.8e+02 кВт",
+     "rated_power_kw": 280.0,
+     "rated_output_current_a": 520.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.8e+02, ток HD 520.0 А (ND 600.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 2.8e+02 кВт (ND)",
+     "rated_power_kw": 280.0,
+     "rated_output_current_a": 600.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 2.8e+02, ток ND 600.0 А (HD 520.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 3.2e+02 кВт",
+     "rated_power_kw": 315.0,
+     "rated_output_current_a": 600.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 3.2e+02, ток HD 600.0 А (ND 680.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 3.2e+02 кВт (ND)",
+     "rated_power_kw": 315.0,
+     "rated_output_current_a": 680.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 3.2e+02, ток ND 680.0 А (HD 600.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 3.6e+02 кВт",
+     "rated_power_kw": 355.0,
+     "rated_output_current_a": 680.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 3.6e+02, ток HD 680.0 А (ND 750.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 3.6e+02 кВт (ND)",
+     "rated_power_kw": 355.0,
+     "rated_output_current_a": 750.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 3.6e+02, ток ND 750.0 А (HD 680.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4e+02 кВт",
+     "rated_power_kw": 400.0,
+     "rated_output_current_a": 750.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4e+02, ток HD 750.0 А (ND 820.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4e+02 кВт (ND)",
+     "rated_power_kw": 400.0,
+     "rated_output_current_a": 820.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4e+02, ток ND 820.0 А (HD 750.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4.5e+02 кВт",
+     "rated_power_kw": 450.0,
+     "rated_output_current_a": 820.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4.5e+02, ток HD 820.0 А (ND 900.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 4.5e+02 кВт (ND)",
+     "rated_power_kw": 450.0,
+     "rated_output_current_a": 900.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 4.5e+02, ток ND 900.0 А (HD 820.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 5e+02 кВт",
+     "rated_power_kw": 500.0,
+     "rated_output_current_a": 900.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "HD (150%/1 мин, 180%/20 с)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 5e+02, ток HD 900.0 А (ND 950.0 А), сеть 380-420 В; перегрузка 150% — 1 мин, 180% — 20 с.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL L620",
+     "model": "CONTROL L620 5e+02 кВт (ND)",
+     "rated_power_kw": 500.0,
+     "rated_output_current_a": 950.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "ND (лёгкий режим, повышенный ток)",
+     "article": null,
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL L620 каталог, таблица \"Доступные мощности\": кВт 5e+02, ток ND 950.0 А (HD 900.0 А), сеть 380-420 В.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 0075-015",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 3.4,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV0075-015TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 0.75 кВт / 3.4 А, ND 1.5 кВт / 4.1 А, артикул CNT-H800D33FV0075-015TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 0075-015 (ND)",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.1,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV0075-015TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 1.5 кВт / 4.1 А, HD 0.75 кВт / 3.4 А, артикул CNT-H800D33FV0075-015TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 015-022",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.8,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV015-022TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 1.5 кВт / 4.8 А, ND 2.2 кВт / 5.4 А, артикул CNT-H800D33FV015-022TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 015-022 (ND)",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.4,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV015-022TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 2.2 кВт / 5.4 А, HD 1.5 кВт / 4.8 А, артикул CNT-H800D33FV015-022TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 022-037",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.5,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV022-037TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 2.2 кВт / 5.5 А, ND 3.7 кВт / 6.9 А, артикул CNT-H800D33FV022-037TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 022-037 (ND)",
+     "rated_power_kw": 3.7,
+     "rated_output_current_a": 6.9,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV022-037TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 3.7 кВт / 6.9 А, HD 2.2 кВт / 5.5 А, артикул CNT-H800D33FV022-037TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 037-055",
+     "rated_power_kw": 3.7,
+     "rated_output_current_a": 9.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV037-055TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 3.7 кВт / 9.0 А, ND 5.5 кВт / 10.8 А, артикул CNT-H800D33FV037-055TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 037-055 (ND)",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 10.8,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV037-055TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 5.5 кВт / 10.8 А, HD 3.7 кВт / 9.0 А, артикул CNT-H800D33FV037-055TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 055-075",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 12.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV055-075TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 5.5 кВт / 12.0 А, ND 7.5 кВт / 13.0 А, артикул CNT-H800D33FV055-075TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 055-075 (ND)",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 13.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV055-075TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 7.5 кВт / 13.0 А, HD 5.5 кВт / 12.0 А, артикул CNT-H800D33FV055-075TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 075-11",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 18.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV075-11TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 7.5 кВт / 18.0 А, ND 11 кВт / 24.0 А, артикул CNT-H800D33FV075-11TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 075-11 (ND)",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 24.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV075-11TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 11 кВт / 24.0 А, HD 7.5 кВт / 18.0 А, артикул CNT-H800D33FV075-11TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 11-15",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 24.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV11-15TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 11 кВт / 24.0 А, ND 15 кВт / 31.0 А, артикул CNT-H800D33FV11-15TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 11-15 (ND)",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 31.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV11-15TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 15 кВт / 31.0 А, HD 11 кВт / 24.0 А, артикул CNT-H800D33FV11-15TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 15-18",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 31.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV15-18TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 15 кВт / 31.0 А, ND 18 кВт / 38.0 А, артикул CNT-H800D33FV15-18TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 15-18 (ND)",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 38.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV15-18TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 18 кВт / 38.0 А, HD 15 кВт / 31.0 А, артикул CNT-H800D33FV15-18TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 18-22",
+     "rated_power_kw": 18.5,
+     "rated_output_current_a": 39.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV18-22TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 18 кВт / 39.0 А, ND 22 кВт / 44.0 А, артикул CNT-H800D33FV18-22TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 18-22 (ND)",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 44.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV18-22TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 22 кВт / 44.0 А, HD 18 кВт / 39.0 А, артикул CNT-H800D33FV18-22TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 22-30",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 45.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV22-30TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 22 кВт / 45.0 А, ND 30 кВт / 58.0 А, артикул CNT-H800D33FV22-30TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 22-30 (ND)",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 58.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV22-30TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 30 кВт / 58.0 А, HD 22 кВт / 45.0 А, артикул CNT-H800D33FV22-30TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 30-37",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 60.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "HD / тяжёлый режим",
+     "article": "CNT-H800D33FV30-37TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: HD 30 кВт / 60.0 А, ND 37 кВт / 72.0 А, артикул CNT-H800D33FV30-37TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL H800",
+     "model": "CONTROL H800 30-37 (ND)",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 72.0,
+     "supply_voltage_v": 380,
+     "overload_mode": "ND / лёгкий режим",
+     "article": "CNT-H800D33FV30-37TE",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL H800 каталог, таблица 380 В 3Ф: ND 37 кВт / 72.0 А, HD 30 кВт / 60.0 А, артикул CNT-H800D33FV30-37TE.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL C600",
+     "model": "CONTROL C600 0.4 кВт",
+     "rated_power_kw": 0.4,
+     "rated_output_current_a": 1.5,
+     "supply_voltage_v": 380,
+     "overload_mode": "стандартный режим (перегрузка не указана в таблице)",
+     "article": "CNT-C600D33V0040TM",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL C600 каталог, таблица 380 В 3Ф: мощность 0.4 кВт, ток 1.5 А, артикул CNT-C600D33V0040TM.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL C600",
+     "model": "CONTROL C600 0.75 кВт",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.5,
+     "supply_voltage_v": 380,
+     "overload_mode": "стандартный режим (перегрузка не указана в таблице)",
+     "article": "CNT-C600D33V0075TM",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL C600 каталог, таблица 380 В 3Ф: мощность 0.75 кВт, ток 2.5 А, артикул CNT-C600D33V0075TM.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL C600",
+     "model": "CONTROL C600 1.5 кВт",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.2,
+     "supply_voltage_v": 380,
+     "overload_mode": "стандартный режим (перегрузка не указана в таблице)",
+     "article": "CNT-C600D33V015TM",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL C600 каталог, таблица 380 В 3Ф: мощность 1.5 кВт, ток 4.2 А, артикул CNT-C600D33V015TM.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL C600",
+     "model": "CONTROL C600 2.2 кВт",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.5,
+     "supply_voltage_v": 380,
+     "overload_mode": "стандартный режим (перегрузка не указана в таблице)",
+     "article": "CNT-C600D33V022TM",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL C600 каталог, таблица 380 В 3Ф: мощность 2.2 кВт, ток 5.5 А, артикул CNT-C600D33V022TM.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "IEK",
+     "series": "CONTROL C600",
+     "model": "CONTROL C600 3.7 кВт",
+     "rated_power_kw": 3.7,
+     "rated_output_current_a": 8.2,
+     "supply_voltage_v": 380,
+     "overload_mode": "стандартный режим (перегрузка не указана в таблице)",
+     "article": "CNT-C600D33V037TM",
+     "data_status": "verified",
+     "source_key": "iek_control_catalogs",
+     "verification": {
+      "status": "verified",
+      "source": "iek_control_catalogs",
+      "verification_date": "2026-12-18",
+      "evidence": "IEK CONTROL C600 каталог, таблица 380 В 3Ф: мощность 3.7 кВт, ток 8.2 А, артикул CNT-C600D33V037TM.",
+      "source_key": "iek_control_catalogs"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-0R7/1R5-3B",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 2.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-0R7/1R5-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 0.75 кВт, выходной ток 2.5 А, артикул VT100-0R7/1R5-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-1R5/2R2-3B",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 4.2,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-1R5/2R2-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 1.5 кВт, выходной ток 4.2 А, артикул VT100-1R5/2R2-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-2R2/4R0-3B",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 5.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-2R2/4R0-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 2.2 кВт, выходной ток 5.5 А, артикул VT100-2R2/4R0-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-4R0/5R5-3B",
+     "rated_power_kw": 4.0,
+     "rated_output_current_a": 9.5,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-4R0/5R5-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 4 кВт, выходной ток 9.5 А, артикул VT100-4R0/5R5-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-5R5/7R5-3B",
+     "rated_power_kw": 5.5,
+     "rated_output_current_a": 13.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-5R5/7R5-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 5.5 кВт, выходной ток 13.0 А, артикул VT100-5R5/7R5-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-7R5/011-3B",
+     "rated_power_kw": 7.5,
+     "rated_output_current_a": 17.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-7R5/011-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 7.5 кВт, выходной ток 17.0 А, артикул VT100-7R5/011-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-011/015-3B",
+     "rated_power_kw": 11.0,
+     "rated_output_current_a": 25.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-011/015-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 11 кВт, выходной ток 25.0 А, артикул VT100-011/015-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-015/018-3B",
+     "rated_power_kw": 15.0,
+     "rated_output_current_a": 32.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-015/018-3B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 15 кВт, выходной ток 32.0 А, артикул VT100-015/018-3B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-018/022-3",
+     "rated_power_kw": 18.0,
+     "rated_output_current_a": 37.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-018/022-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 18 кВт, выходной ток 37.0 А, артикул VT100-018/022-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-022/030-3",
+     "rated_power_kw": 22.0,
+     "rated_output_current_a": 45.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-022/030-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 22 кВт, выходной ток 45.0 А, артикул VT100-022/030-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-030/037-3",
+     "rated_power_kw": 30.0,
+     "rated_output_current_a": 60.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-030/037-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 30 кВт, выходной ток 60.0 А, артикул VT100-030/037-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-037/045-3",
+     "rated_power_kw": 37.0,
+     "rated_output_current_a": 75.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-037/045-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 37 кВт, выходной ток 75.0 А, артикул VT100-037/045-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-045/055-3",
+     "rated_power_kw": 45.0,
+     "rated_output_current_a": 90.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-045/055-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 45 кВт, выходной ток 90.0 А, артикул VT100-045/055-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-055/075-3",
+     "rated_power_kw": 55.0,
+     "rated_output_current_a": 110.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-055/075-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 55 кВт, выходной ток 110.0 А, артикул VT100-055/075-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-075/090-3",
+     "rated_power_kw": 75.0,
+     "rated_output_current_a": 152.0,
+     "supply_voltage_v": 400,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-075/090-3",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"3 Фазы, 380~440 В ±20%\": мощность двигателя 75 кВт, выходной ток 152.0 А, артикул VT100-075/090-3.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-0R4/0R7-1B",
+     "rated_power_kw": 0.4,
+     "rated_output_current_a": 2.3,
+     "supply_voltage_v": 220,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-0R4/0R7-1B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"1 Фаза, 220~240 В ±20%\": мощность двигателя 0.4 кВт, выходной ток 2.3 А, артикул VT100-0R4/0R7-1B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-0R7/1R5-1B",
+     "rated_power_kw": 0.75,
+     "rated_output_current_a": 4.0,
+     "supply_voltage_v": 220,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-0R7/1R5-1B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"1 Фаза, 220~240 В ±20%\": мощность двигателя 0.75 кВт, выходной ток 4.0 А, артикул VT100-0R7/1R5-1B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-1R5/2R2-1B",
+     "rated_power_kw": 1.5,
+     "rated_output_current_a": 7.0,
+     "supply_voltage_v": 220,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-1R5/2R2-1B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"1 Фаза, 220~240 В ±20%\": мощность двигателя 1.5 кВт, выходной ток 7.0 А, артикул VT100-1R5/2R2-1B.",
+      "source_key": "ekf_vector_catalog"
+     }
+    },
+    {
+     "manufacturer": "EKF",
+     "series": "PROxima Vector VT100",
+     "model": "VT100-2R2/4R0-1B",
+     "rated_power_kw": 2.2,
+     "rated_output_current_a": 9.6,
+     "supply_voltage_v": 220,
+     "overload_mode": "150%/60 с",
+     "article": "VT100-2R2/4R0-1B",
+     "data_status": "verified",
+     "source_key": "ekf_vector_catalog",
+     "verification": {
+      "status": "verified",
+      "source": "ekf_vector_catalog",
+      "verification_date": "2026-12-18",
+      "evidence": "Каталог EKF PROxima Vector, таблица \"1 Фаза, 220~240 В ±20%\": мощность двигателя 2.2 кВт, выходной ток 9.6 А, артикул VT100-2R2/4R0-1B.",
+      "source_key": "ekf_vector_catalog"
+     }
     }
    ],
-   "catalog_ranges_count": 113,
-   "note": "Попозиционные номиналы внесены по четырём проверенным каталогам из присланного справочника ссылок (Siemens G120C, Delta C2000 Plus, Dastech D12-S2). Каждая строка имеет source_key, дату и выдержку. Семейства без проверенных таблиц (ABB ACS580, Schneider Altivar, Eaton PowerXL, IEK, EKF) остаются в каркасе с пустыми catalog_rows и статусом requires_verification.",
+   "catalog_ranges_count": 324,
+   "note": "Попозиционные номиналы внесены по восьми проверенным каталогам: Siemens G120C (42), Delta C2000 Plus (67), Dastech D12-S2 (4), ABB ACS580 (48), Schneider ATV320 (19), Eaton PowerXL DG1 (40), IEK CONTROL (85), EKF Vector (19). Каждая строка имеет source_key, дату и выдержку. Все восемь семейств каталога заполнены; G-20 закрыт.",
    "sources": [
     {
      "key": "siemens_g120c_catalog",
@@ -25227,6 +29251,36 @@
      "title": "Dastech RU 2022 (D12-S2 table)",
      "quality": "official Russian catalog",
      "rows": 4
+    },
+    {
+     "key": "abb_acs580_catalog",
+     "title": "ABB ACS580 general purpose drives catalog (380-480 В, I_Ld/I_Hd)",
+     "quality": "official catalog via mirror",
+     "rows": 48
+    },
+    {
+     "key": "schneider_atv320_catalog",
+     "title": "Schneider Altivar Machine ATV320 catalog (200-240 В / 380-500 В)",
+     "quality": "official catalog via mirror",
+     "rows": 19
+    },
+    {
+     "key": "eaton_dg1_manual",
+     "title": "Eaton PowerXL DG1 manual MN040002EN (380-500 В, CT/VT, Tables 4/5)",
+     "quality": "official manual via mirror",
+     "rows": 40
+    },
+    {
+     "key": "iek_control_catalogs",
+     "title": "IEK CONTROL L620 / H800 / C600 catalogs (380 В, HD/ND)",
+     "quality": "official Russian catalogs",
+     "rows": 85
+    },
+    {
+     "key": "ekf_vector_catalog",
+     "title": "EKF PROxima Vector VT100 catalog (220/380 В)",
+     "quality": "official Russian catalog",
+     "rows": 19
     }
    ]
   },
