@@ -222,7 +222,9 @@
     return {
       poles: section.poles || [], ratedCurrents: section.rated_currents_in_a || [], curves: list,
       breakingCapacity: section.breaking_capacity_kn_reference || [],
-      conventionalTripping: section.conventional_tripping_reference || null
+      conventionalTripping: section.conventional_tripping_reference || null,
+      rules: cb.selection_rules || [], dataStatus: section.data_status || null,
+      standard: section.standard || null, applicabilityNotice: cb.applicability_notice || ''
     };
   }
 
@@ -372,6 +374,13 @@
     return rows;
   }
 
+  function selectivity(){
+    return ensure().reference.selectivity || {};
+  }
+  function coordinationGuidelines(){
+    return ensure().reference.motor_starter_guidelines || {};
+  }
+
   /* ------------------------------------------------------------ предохранители */
 
   function fuses(){
@@ -380,7 +389,9 @@
     return {
       classes: section.classes || [], formFactors: section.form_factors || [],
       nhRows: section.nh_gg_reference_rows || [], rules: section.selection_rules || [],
-      structure: section.iec_60269_structure || null
+      structure: section.iec_60269_structure || null,
+      dataStatus: section.data_status || null, scope: section.scope || '',
+      normativeBasis: section.normative_basis || []
     };
   }
 
@@ -411,6 +422,7 @@
     relayEntries, relayRows, selectRelays, relayResultRows,
     mcb, mcbCurvesFor, rcd, rcdSelect, rcdResultRows, spd, spdTypeFor,
     mpcb, selectMpcb, mpcbResultRows, fuses, fuseCableCheck,
+    selectivity, coordinationGuidelines,
     standards, search, fmt
   };
 });

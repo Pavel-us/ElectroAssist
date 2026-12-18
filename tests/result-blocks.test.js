@@ -204,6 +204,21 @@ assert.deepEqual(mpcbCrit && [mpcbCrit.current, mpcbCrit.Isc], [18, 6]);
 const mpcbResult = blocks.mpcbCandidates(loadedProtection, mpcbCrit);
 assert.ok(mpcbResult && mpcbResult.candidates.length === mpcbResult.total && mpcbResult.total > 5, 'MPCB для окна «Показать ещё» возвращает все найденные записи');
 assert.ok(mpcbResult.candidates.every(c => c.range[0] <= 18 && c.range[1] >= 18));
+/* Координация двигатель—защита—контактор—кабель: теперь тоже с таблицами. */
+const coordCrit = blocks.protectionCriteria({id: 'motor_coordination_check'}, {Ib: 18}, []);
+assert.deepEqual(coordCrit && [coordCrit.kind, coordCrit.current, coordCrit.factor, coordCrit.setting], ['coordination', 18, 1.05, 18.9]);
+const coordRelays = blocks.relayCandidates(loadedProtection, coordCrit);
+assert.ok(coordRelays && coordRelays.total > 5 && coordRelays.candidates.length === coordRelays.total);
+const coordMpcbCrit = blocks.mpcbCriteria({id: 'motor_coordination_check'}, {Ib: 18, Isc: 8}, []);
+assert.deepEqual(coordMpcbCrit && [coordMpcbCrit.current, coordMpcbCrit.Isc], [18, 8]);
+const coordMpcb = blocks.mpcbCandidates(loadedProtection, coordMpcbCrit);
+assert.ok(coordMpcb && coordMpcb.total > 5 && coordMpcb.candidates.every(c => c.range[0] <= 18 && c.range[1] >= 18));
+assert.ok(loadedProtection.coordinationGuidelines().templates.length >= 2, 'правила координации пускателя доступны');
+assert.ok(loadedProtection.selectivity().methods.length >= 3 && loadedProtection.selectivity().criteria.length >= 2, 'методы и критерии селективности доступны');
+assert.equal(loadedProtection.fuses().dataStatus, 'reference_only');
+assert.ok(loadedProtection.fuses().classes.some(c => c.class === 'aM') && loadedProtection.fuses().rules.length >= 2);
+assert.ok(loadedProtection.mcb().rules.length >= 3 && loadedProtection.mcb().dataStatus, 'правила и статус MCB доступны');
+assert.ok(loadedProtection.rcd().types.length >= 4 && loadedProtection.spd().types.length >= 3);
 
 /* Интеграция с реальными результатами T.fn(): блок строится на штатных
  * значениях, а строки результата остаются прежними. */
@@ -246,6 +261,9 @@ assert.ok(blocksSource.includes('Только близкие') && blocksSource.i
 assert.ok(blocksSource.includes('rbDialogFacets') && blocksSource.includes('data-rb-facet value=') && blocksSource.includes('data-rb-facet-reset'), 'в окне есть мультивыбор сброса и чекбоксы фильтра');
 assert.ok((blocksSource.match(/\{label: 'Семейство'\}/g) || []).length >= 6, 'семейство выводится колонкой в кабельных блоках');
 assert.ok(blocksSource.includes("label: 'Серия'") && blocksSource.includes("label: 'Производитель'"), 'аналогичные фильтры есть для двигателей, реле и арматуры');
+for (const fn of ['appendCoordinationGuidelinesBlock','appendFuseReferenceBlock','appendMcbReferenceBlock','appendSelectivityReferenceBlock','appendSpdReferenceBlock','appendRcdReferenceBlock','appendCableThermalCatalogBlock']) {
+  assert.ok(blocksSource.includes('function ' + fn + '(') && blocksSource.includes(fn + '(wrap'), 'новый табличный блок подключён: ' + fn);
+}
 assert.ok(blocksSource.includes('Наименование') && blocksSource.includes('tableHtml('), 'таблицы выводят полное наименование без обрезки');
 for (const fn of ['appendParamBlock','appendCableProtectCatalogBlock','appendInstrumentCatalogBlock','appendRoutingBlock','appendGlandBlock','appendConduitBlock','appendWireReferenceBlock','appendVlSipBlock']) {
   assert.ok(ui.length && fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8').includes(fn + '('), 'блок подключён в рендере: ' + fn);

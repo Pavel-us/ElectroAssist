@@ -13,7 +13,7 @@
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select']);
-  const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select']);
+  const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check']);
 
   function esc(value){
     return String(value === null || value === undefined ? '' : value)
@@ -1261,6 +1261,11 @@
       if (!(contactor > 0)) return null;
       return {kind: 'reversing', current: contactor, factor: 1, setting: contactor, contactor, relayRange: '', tripClass: '', category: rowText(rows, /^Категория/), manufacturer: 'all', status: 'verified', toolId: t.id};
     }
+    if (t.id === 'motor_coordination_check') {
+      const current = num(v.Ib);
+      if (!(current > 0)) return null;
+      return {kind: 'coordination', current, factor: 1.05, setting: Math.round(current * 1.05 * 1000) / 1000, manufacturer: 'all', status: 'verified', toolId: t.id};
+    }
     return null;
   }
 
@@ -1315,6 +1320,9 @@
     return parts.join(' · ');
   }
   function protectionIntroHtml(criteria){
+    if (criteria.kind === 'coordination') {
+      return `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя Ib = ${fmt(criteria.current, 2)} А, ориентир уставки ${fmt(criteria.setting, 2)} А (1,05·Ib). Это справочные варианты для проверки цепочки; совместимость с контактором и координация типа 1/2 требуют таблицы изготовителя.</p>`;
+    }
     if (criteria.kind === 'thermal') {
       return `<p class="rb-note"><b>Тепловые реле из каталога:</b> ток двигателя ${fmt(criteria.current, 2)} А, требуемая уставка ${fmt(criteria.setting, 2)} А (${fmt(criteria.factor, 2)}·Iном). Это справочные варианты для повторной проверки, а не автоматический выбор: сверяйте диапазон уставки, класс расцепления и артикул с паспортом реле.</p>`;
     }
@@ -1365,9 +1373,9 @@
   }
 
   function mpcbCriteria(t, v, rows){
-    if (!t || t.id !== 'motor_mpcb_select') return null;
+    if (!t || (t.id !== 'motor_mpcb_select' && t.id !== 'motor_coordination_check')) return null;
     for (const row of rows || []) if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return null;
-    const current = num(v.I), Isc = num(v.Isc);
+    const current = t.id === 'motor_coordination_check' ? num(v.Ib) : num(v.I), Isc = num(v.Isc);
     if (!(current > 0)) return null;
     return {current, Isc: Number.isFinite(Isc) ? Isc : null, toolId: t.id};
   }
@@ -1391,7 +1399,9 @@
           return;
         }
         const items = result.candidates;
-        const note = `<p class="rb-note"><b>MPCB из каталога:</b> ${esc(summary)}. Найдено ${result.total}. Показаны аппараты, диапазон уставки которых включает ток двигателя${cr.Isc != null ? '; для Icu проверено требование не ниже ожидаемого Iкз' : ''}. Диапазоны и Icu — из подтверждённых записей MPCB; перед выбором сверяйте магнитный расцепитель, пусковую кривую, координацию типа 1/2 и условный ток КЗ по паспорту изготовителя.</p>`;
+        const coordNote = cr.toolId === 'motor_coordination_check'
+          ? ' Это предварительный подбор по току двигателя и Icu; координация типа 1/2 не подтверждается без таблицы испытанной комбинации изготовителя.' : '';
+        const note = `<p class="rb-note"><b>MPCB из каталога:</b> ${esc(summary)}. Найдено ${result.total}. Показаны аппараты, диапазон уставки которых включает ток двигателя${cr.Isc != null ? '; для Icu проверено требование не ниже ожидаемого Iкз' : ''}. Диапазоны и Icu — из подтверждённых записей MPCB; перед выбором сверяйте магнитный расцепитель, пусковую кривую, координацию типа 1/2 и условный ток КЗ по паспорту изготовителя.${esc(coordNote)}</p>`;
         paintListBlock(body, {
           title: 'Автоматы защиты двигателя (MPCB) из каталога', summary,
           subtitle: `${summary} · каталог MPCB (подтверждённые записи)`,
@@ -1417,10 +1427,319 @@
     });
   }
 
+  const REF_STATUS = {
+    verified: 'подтверждено', partially_verified: 'подтверждено частично', reference_only: 'справочно',
+    classification_only: 'классификация', engineering_guideline: 'инженерное правило',
+    requires_verification: 'требует проверки', transcribed_reference: 'справочник (перенесено)'
+  };
+  function statusText(value){
+    const key = String(value || '');
+    return REF_STATUS[key] || key || '—';
+  }
+  function listText(value){
+    if (Array.isArray(value)) return value.join(', ');
+    if (value && typeof value === 'object') return Object.entries(value).map(([k, v]) => `${k}: ${listText(v)}`).join('; ');
+    return String(value == null ? '' : value);
+  }
+  function appendReferenceBlock(host, t, config){
+    if (!t || !config.tools.includes(t.id)) return;
+    const summary = typeof config.summary === 'function' ? config.summary(t) : (config.summary || '');
+    const body = makeBlock(host, config.className, config.title, summary, 'Загрузка справочных данных…');
+    ensureProtectionData(api => {
+      if (!body) return;
+      if (!api) {
+        body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>';
+        return;
+      }
+      try {
+        const model = config.build(api);
+        const items = Array.isArray(model.items) ? model.items : [];
+        const note = model.note || '';
+        paintListBlock(body, {
+          title: config.title, summary, subtitle: model.subtitle || summary,
+          note, dialogNote: model.dialogNote || note,
+          columns: [
+            {label: 'Раздел'}, {label: 'Обозначение'}, {label: 'Значение / требование'},
+            {label: 'Примечание'}, {label: 'Статус'}
+          ],
+          rowHtml: r => `<tr><td>${esc(r.section || '')}</td><td><b>${esc(r.key || '')}</b></td>`
+            + `<td>${esc(r.value || '')}</td><td>${esc(r.note || '')}</td><td>${esc(statusText(r.status))}</td></tr>`,
+          items, closeItems: items,
+          facet: model.facet || {label: 'Раздел', valueOf: r => r.section || 'Не указано'},
+          searchText: r => [r.section, r.key, r.value, r.note, statusText(r.status)].join(' '),
+          chunk: 50, searchPlaceholder: 'Поиск по разделу, обозначению, тексту…',
+          emptyText: model.emptyText || 'Справочных записей не найдено.'
+        });
+      } catch (error) {
+        body.innerHTML = `<div class="rb-empty">Не удалось построить справочную таблицу: ${esc(error && error.message || error)}</div>`;
+      }
+    });
+  }
+
+  function appendCoordinationGuidelinesBlock(host, t){
+    appendReferenceBlock(host, t, {
+      tools: ['motor_coordination_check'], className: 'rb-coordination-ref',
+      title: 'Координация пускателя: справочные правила',
+      summary: 'тип 1/2 — только по таблице изготовителя',
+      build(api){
+        const g = typeof api.coordinationGuidelines === 'function' ? api.coordinationGuidelines() || {} : {};
+        const st = g.data_status || 'engineering_guideline';
+        const items = [];
+        if (g.scpd_definition) items.push({section: 'Координация', key: 'SCPD', value: g.scpd_definition, status: st});
+        const cs = g.coordination_status || {};
+        if (cs.type_1_type_2) items.push({section: 'Координация', key: 'Типы 1/2', value: cs.type_1_type_2, status: st});
+        if (cs.rule) items.push({section: 'Координация', key: 'Правило', value: cs.rule, status: st});
+        if (cs.scpd_rule) items.push({section: 'Координация', key: 'SCPD в цепочке', value: cs.scpd_rule, status: st});
+        if (Array.isArray(cs.required_record) && cs.required_record.length) items.push({section: 'Координация', key: 'Обязательные данные', value: cs.required_record.join(', '), status: st});
+        for (const tpl of g.templates || []) {
+          for (const [key, value] of Object.entries(tpl.suggested_protection || {})) {
+            items.push({section: 'Шаблоны защиты', key: `${tpl.template_id} · ${key}`, value: String(value), status: tpl.data_status || st});
+          }
+        }
+        if (g.note) items.push({section: 'Координация', key: 'Примечание', value: g.note, status: st});
+        return {
+          items,
+          note: '<p class="rb-note"><b>Справочные правила координации:</b> база не содержит таблиц испытанных комбинаций контактор + реле перегрузки + SCPD; для типа 1/2 нужна таблица или отчёт изготовителя. Показанные правила — инженерные ориентиры, а не подтверждение координации.</p>',
+          emptyText: 'Справочных правил координации в базе нет.'
+        };
+      }
+    });
+  }
+
+  function appendFuseReferenceBlock(host, t, v){
+    appendReferenceBlock(host, t, {
+      tools: ['motor_fuse_select'], className: 'rb-fuse-ref',
+      title: 'Предохранители gG/aM: справочные данные',
+      summary: `Тип ${String(v.kind || '—')} · I = ${fmt(v.I, 1)} А`,
+      build(api){
+        const f = api.fuses();
+        const top = f.dataStatus || 'reference_only';
+        const items = [];
+        if (f.scope) items.push({section: 'Область', key: 'Назначение', value: f.scope, status: top});
+        for (const c of f.classes || []) items.push({
+          section: 'Классы', key: c.class || '—',
+          value: [c.description, c.breaking_range].filter(Boolean).join(' · '),
+          note: c.typical_use || '', status: (c.verification && c.verification.status) || c.data_status || top
+        });
+        for (const ff of f.formFactors || []) items.push({
+          section: 'Форм-факторы', key: ff.family || '—',
+          value: `${(ff.sizes || []).join(', ')}${ff.rated_current_span_a ? ' · ' + ff.rated_current_span_a + ' А' : ''}${ff.classes ? ' · ' + ff.classes.join('/') : ''}`,
+          note: (ff.verification && ff.verification.evidence) || '',
+          status: (ff.verification && ff.verification.status) || top
+        });
+        for (const r of f.nhRows || []) items.push({
+          section: 'Ряды NH gG', key: r.size || '—',
+          value: `${Array.isArray(r.rated_current_a) ? r.rated_current_a.join(', ') : (r.rated_current_a || '—')} А${r.uac_v ? ' · ' + r.uac_v + ' В' : ''}`,
+          note: r.note || '', status: top
+        });
+        for (const r of f.rules || []) items.push({
+          section: 'Правила выбора', key: r.id || '—', value: r.text || '',
+          note: r.warning || r.formula || '', status: r.data_status || top
+        });
+        for (const p of (f.structure && f.structure.parts) || []) items.push({
+          section: 'Структура IEC 60269', key: p.part || '—', value: p.scope || '',
+          status: (f.structure && f.structure.data_status) || top
+        });
+        return {
+          items, subtitle: `Предохранители gG/aM · ${statusText(top)}`,
+          note: `<p class="rb-note"><b>Справочник предохранителей:</b> классы gG/aM/aR, форм-факторы, ряд NH gG и правила выбора. Данные имеют статус «${esc(statusText(top))}»; конкретные модели и времятоковые характеристики проверяйте по каталогу изготовителя.</p>`,
+          emptyText: 'Справочных данных по предохранителям нет.'
+        };
+      }
+    });
+  }
+
+  function appendMcbReferenceBlock(host, t){
+    appendReferenceBlock(host, t, {
+      tools: ['mcb'], className: 'rb-mcb-ref',
+      title: 'Автоматические выключатели MCB: справочные ряды',
+      summary: 'кривые B/C/D/K/Z · IEC 60898-1 / 60947-2',
+      build(api){
+        const m = api.mcb();
+        const st = m.dataStatus || 'requires_verification';
+        const items = [];
+        if (m.standard || m.applicabilityNotice) items.push({
+          section: 'Стандарт', key: 'Основа', value: m.standard || '—',
+          note: m.applicabilityNotice || '', status: st
+        });
+        for (const c of m.curves || []) items.push({
+          section: 'Кривые расцепления', key: 'Кривая ' + (c.curve || '—'),
+          value: c.min != null && c.max != null ? `${fmt(c.min, 1)}…${fmt(c.max, 1)} × In` : '—',
+          note: c.load || '', status: c.status || st
+        });
+        if ((m.ratedCurrents || []).length) items.push({
+          section: 'Номиналы', key: 'Ряд In, А', value: m.ratedCurrents.join(', '),
+          note: `Полюса: ${(m.poles || []).join(', ') || '—'}`, status: st
+        });
+        if ((m.breakingCapacity || []).length) items.push({
+          section: 'Отключающая способность', key: 'Icn, кА',
+          value: m.breakingCapacity.join(', '), note: 'справочный ряд', status: st
+        });
+        const ct = m.conventionalTripping;
+        if (ct) {
+          items.push({section: 'Условное расцепление', key: 'Неотключение', value: ct.non_tripping_current || '—', note: ct.time_limit || '', status: ct.data_status || st});
+          items.push({section: 'Условное расцепление', key: 'Отключение', value: ct.tripping_current || '—', note: ct.time_limit || '', status: ct.data_status || st});
+        }
+        for (const r of m.rules || []) items.push({
+          section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
+          status: r.data_status || 'engineering_guideline'
+        });
+        return {
+          items,
+          note: `<p class="rb-note"><b>Справочные ряды MCB:</b> кривые, номиналы и отключающая способность — обобщённый типоряд IEC 60898-1 / IEC 60947-2 со статусом «${esc(statusText(st))}». Для конкретного автомата сверяйте кривую, Icn/Icu и ограничения по паспорту.</p>`,
+          emptyText: 'Справочных данных MCB нет.'
+        };
+      }
+    });
+  }
+
+  function appendSelectivityReferenceBlock(host, t){
+    appendReferenceBlock(host, t, {
+      tools: ['selectivity_check'], className: 'rb-selectivity-ref',
+      title: 'Селективность защит: методы и критерии',
+      summary: 'IEC 60947-2 · инженерные правила',
+      build(api){
+        const sel = typeof api.selectivity === 'function' ? api.selectivity() || {} : {};
+        const st = sel.data_status || 'engineering_guideline';
+        const items = [];
+        if (sel.scope) items.push({section: 'Область', key: 'Назначение', value: sel.scope, status: st});
+        for (const b of sel.normative_basis || []) items.push({
+          section: 'Нормативная база', key: b.standard || '—', value: b.role || '',
+          status: (b.verification && b.verification.status) || 'requires_verification'
+        });
+        for (const m of sel.methods || []) items.push({
+          section: 'Методы селективности', key: m.method || m.id || '—', value: m.description || '',
+          note: m.evidence_source || '', status: m.data_status || st
+        });
+        for (const c of sel.criteria || []) items.push({
+          section: 'Критерии', key: c.parameter || c.id || '—',
+          value: [c.recommended, c.applicability].filter(Boolean).join(' · '),
+          note: c.warning || '', status: c.data_status || st
+        });
+        return {
+          items,
+          note: `<p class="rb-note"><b>Справочные методы селективности:</b> данные имеют статус «${esc(statusText(st))}» и не заменяют таблицы селективности и времятоковые кривые изготовителя; точечная проверка в расчёте не доказывает селективность во всём диапазоне токов.</p>`,
+          emptyText: 'Справочных данных по селективности нет.'
+        };
+      }
+    });
+  }
+
+  function appendSpdReferenceBlock(host, t){
+    appendReferenceBlock(host, t, {
+      tools: ['spd_select', 'spd_check'], className: 'rb-spd-ref',
+      title: 'УЗИП: справочные типы, параметры и правила',
+      summary: 'IEC 61643-11 · справочные данные',
+      build(api){
+        const d = api.spd();
+        const items = [];
+        const st = 'requires_verification';
+        for (const x of d.types || []) items.push({
+          section: 'Типы УЗИП', key: x.code || '—',
+          value: `волна ${x.test_wave || '—'} · основной параметр ${x.main_parameter || '—'}`,
+          note: x.application || '', status: x.data_status || st
+        });
+        for (const [key, value] of Object.entries(d.parameters || {})) {
+          if (key === 'data_status') continue;
+          items.push({section: 'Параметры', key, value: listText(value), status: d.parameters.data_status || 'reference_only'});
+        }
+        for (const [key, value] of Object.entries(d.ranges || {})) {
+          if (key === 'data_status' || key === 'warning') continue;
+          items.push({section: 'Справочные ряды', key, value: listText(value), note: d.ranges.warning || '', status: d.ranges.data_status || st});
+        }
+        for (const r of d.rules || []) items.push({
+          section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
+          status: r.data_status || 'engineering_guideline'
+        });
+        return {
+          items,
+          note: `<p class="rb-note"><b>Справочник УЗИП:</b> типы, параметры и ряды значений — обобщённый типоряд IEC 61643-11 со статусом «${esc(statusText(st))}»; конкретные Uc, Up, In/Iimp и схему включения проверяйте по паспорту и проекту.</p>`,
+          emptyText: 'Справочных данных по УЗИП нет.'
+        };
+      }
+    });
+  }
+
+  function appendRcdReferenceBlock(host, t){
+    appendReferenceBlock(host, t, {
+      tools: ['rcd_type_select', 'uzosel', 'uzotest'], className: 'rb-rcd-ref',
+      title: 'УЗО: справочные типы, уставки и правила',
+      summary: 'IEC 61008-1 / 61009-1 · справочные данные',
+      build(api){
+        const r = api.rcd();
+        const items = [];
+        for (const x of r.types || []) items.push({
+          section: 'Типы УЗО', key: x.code || '—', value: x.detects || '',
+          status: x.data_status || 'reference_only'
+        });
+        for (const x of r.sensitivities || []) items.push({
+          section: 'Уставки IΔn', key: `${fmt(x.value_ma, 0)} мА`, value: x.typical_application || '',
+          status: x.data_status || 'engineering_guideline'
+        });
+        for (const rule of r.rules || []) items.push({
+          section: 'Правила выбора', key: rule.rule_id || '—', value: rule.text || '',
+          note: rule.warning || '', status: rule.data_status || 'engineering_guideline'
+        });
+        return {
+          items,
+          note: '<p class="rb-note"><b>Справочник УЗО:</b> типы AC/A/F/B, уставки и правила выбора — обобщённый справочный типоряд; подтверждение типов по каталогам и проверка уставки по конкретной сети обязательны.</p>',
+          emptyText: 'Справочных данных по УЗО нет.'
+        };
+      }
+    });
+  }
+
+  function appendCableThermalCatalogBlock(host, t, v){
+    if (!t || t.id !== 'cablethermal') return;
+    const Ik = num(v.Ik), tt = num(v.t), S = num(v.S);
+    if (!(Ik > 0) || !(tt > 0) || !(S > 0)) return;
+    const required = Ik * 1000 * Math.sqrt(tt);
+    const summary = `I·√t = ${fmt(required, 0)} А·√с · S = ${fmt(S, 3)} мм²`;
+    const body = makeBlock(host, 'rb-thermal-cables', 'Кабели из каталога по термической стойкости', summary);
+    ensureCableIndex(index => {
+      if (!body) return;
+      if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
+      const scored = [];
+      const seen = new Set();
+      for (const c of recordsFromIndex(index)) {
+        if (!(c.k > 0)) continue;
+        const key = [c.pid, c.sec, c.cores == null ? '' : c.cores, c.display].join('|');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const passes = c.k * c.sec >= required;
+        scored.push({c, passes, close: passes && isCloseSection(c.sec, S), diff: Math.abs(c.sec - S)});
+      }
+      scored.sort((a, b) => (a.passes === b.passes ? 0 : a.passes ? -1 : 1)
+        || a.diff - b.diff || a.c.sec - b.c.sec
+        || String(a.c.m).localeCompare(String(b.c.m), 'ru') || (a.c.cores || 0) - (b.c.cores || 0));
+      const items = scored.map(x => x.c);
+      const note = `<p class="rb-note"><b>Термическая стойкость по каталогу:</b> ${esc(summary)}; введено K = ${esc(fmt(v.K, 0))} А·√с/мм². Сначала показаны кабели, проходящие по k·S ≥ Iк·√t, затем остальные; k берётся из паспортных пределов материала/изоляции каталога. Проверяйте допустимый ток, способ прокладки и паспорт кабеля отдельно.</p>`;
+      paintListBlock(body, {
+        title: 'Кабели из каталога по термической стойкости', summary,
+        subtitle: `${summary} · введено K = ${fmt(v.K, 0)} А·√с/мм²`,
+        note, dialogNote: note,
+        columns: [
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'S, мм²', num: true}, {label: 'k', num: true},
+          {label: 'k·S, А·√с', num: true}, {label: 'Проверка'}, {label: 'Стандарт'}, {label: ''}
+        ],
+        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
+          + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${fmt(c.k, 0)}</td>`
+          + `<td class="rb-num">${fmt(c.k * c.sec, 0)}</td>`
+          + `<td>${c.k * c.sec >= required ? 'выполняется' : 'не выполняется'}</td>`
+          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+        items, closeItems: scored.filter(x => x.close).map(x => x.c),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
+        searchText: c => [c.m, c.fam, c.display, c.std, c.k].join(' '),
+        chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, исполнению…',
+        emptyText: 'В каталоге нет записей с коэффициентом k.'
+      });
+    });
+  }
+
   function appendProtectionBlock(host, t, v, rows){
     const criteria = protectionCriteria(t, v, rows);
     if (!criteria) return;
-    const title = criteria.kind === 'thermal' ? 'Тепловые реле из каталога' : 'Пускатель и тепловое реле';
+    const title = criteria.kind === 'starter' || criteria.kind === 'reversing' ? 'Пускатель и тепловое реле' : 'Тепловые реле из каталога';
     const body = makeBlock(host, 'rb-protection', title, protectionSummary(criteria), 'Загрузка каталога аппаратов защиты…');
     ensureProtectionData(api => {
       if (!body) return;
@@ -1488,6 +1807,13 @@
     try { appendVlSipBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendProtectionBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendMpcbBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendCoordinationGuidelinesBlock(wrap, t); } catch (error) { console.error(error); }
+    try { appendFuseReferenceBlock(wrap, t, v); } catch (error) { console.error(error); }
+    try { appendMcbReferenceBlock(wrap, t); } catch (error) { console.error(error); }
+    try { appendSelectivityReferenceBlock(wrap, t); } catch (error) { console.error(error); }
+    try { appendSpdReferenceBlock(wrap, t); } catch (error) { console.error(error); }
+    try { appendRcdReferenceBlock(wrap, t); } catch (error) { console.error(error); }
+    try { appendCableThermalCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
