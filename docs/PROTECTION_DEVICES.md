@@ -44,7 +44,7 @@ node tests/protection-devices.test.js
 ## Расширение справочных разделов
 
 - `reference.circuit_breakers.mcb.manufacturer_series`: серии Schneider Acti9 iC60A/N/H/L/LMA и ABB S200/S200M/S200P (кривые, номиналы, Icn/Icu по источнику).
-- `reference.circuit_breakers.mccb.manufacturer_series`: 31 позиция MCCB: 29 сочетаний ABB Tmax XT1–XT5 и ComPacT NSX/NSXm (Iu при 40 °C и Icu при 415 В по каталогу Tmax XT).
+- `reference.circuit_breakers.mccb.manufacturer_series`: 31 позиция MCCB: 29 сочетаний ABB Tmax XT1–XT5 и ComPacT NSX/NSXm (Iu/Icu по каталогам Tmax XT и ComPacT NSX).
 - `reference.residual_current.application_examples`: примеры нагрузок для типов AC/A/F/B по Hager RCD Selection.
 - `reference.surge_protective.manufacturer_series`: 53 модели УЗИП: 15 моделей ABB OVR, 12 ABB Furse ESP 415T1/240T1, 6 Phoenix Contact FLT-CP-PLUS, 2 Eaton SPD и 18 Rockwell Bulletin 4983 с Uc, Up, Iimp/Imax/In и артикулами.
 - `reference.fuses.nh_am_series`: 9 предохранителей Mersen NH aM 690 В (размеры 4 и 4a, 400…1000 А, 120 кА).
