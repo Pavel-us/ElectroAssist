@@ -110,6 +110,19 @@ const rankedAll = blocks.rankRecords(records, {mat: 'cu', section: 1.5, hasR20: 
 assert.ok(rankedAll.length > 100 && rankedAll[0].sec > 0);
 assert.equal(blocks.pickRecords(records, {mat: 'cu', section: 1.5, limit: 7}).length, 7);
 
+/* 3d. Мультивыбор семейств/серий в окне «Показать ещё». */
+const familyFacet = {label: 'Семейство', valueOf: c => c.fam || 'Не указано'};
+const families = blocks.uniqueFacets(records, familyFacet);
+assert.ok(families.length > 5, 'список семейств строится по полной выборке');
+assert.ok(families.every((x, i) => i === 0 || families[i - 1].value.localeCompare(x.value, 'ru') <= 0), 'семейства отсортированы');
+assert.ok(families.some(x => x.count > 1) && families.every(x => x.value && x.count > 0));
+const chosenFamily = families[0].value;
+const filteredFamily = blocks.filterByFacets(records, familyFacet, new Set([chosenFamily]));
+assert.ok(filteredFamily.length === families[0].count && filteredFamily.every(c => (c.fam || 'Не указано') === chosenFamily));
+assert.equal(blocks.filterByFacets(records, familyFacet, new Set()).length, records.length, 'пустой набор — без фильтра');
+const multiFamily = blocks.filterByFacets(records, familyFacet, new Set(families.slice(0, 2).map(x => x.value)));
+assert.equal(multiFamily.length, families[0].count + families[1].count, 'мультивыбор объединяет выбранные семейства');
+
 /* 4. Извлечение требований и подбор электродвигателей. */
 const msel = blocks.motorCriteria({id: 'motor_select'}, {Pload: 11, sf: 1.15, margin: 10, poles: 4}, [
   ['Ближайшая стандартная мощность не ниже расчётной', 15, 'кВт'],
@@ -230,6 +243,9 @@ const blocksSource = fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8')
 assert.ok(blocksSource.includes('data-rb-more') && blocksSource.includes('Показать ещё'), 'в блоках есть кнопка «Показать ещё»');
 assert.ok(blocksSource.includes('data-rb-dialog-more') && blocksSource.includes('rbResultDialog'), 'есть общее окно со списком и догрузкой');
 assert.ok(blocksSource.includes('Только близкие') && blocksSource.includes('Все подходящие'), 'в окне есть фильтр близких и всех подходящих');
+assert.ok(blocksSource.includes('rbDialogFacets') && blocksSource.includes('data-rb-facet value=') && blocksSource.includes('data-rb-facet-reset'), 'в окне есть мультивыбор сброса и чекбоксы фильтра');
+assert.ok((blocksSource.match(/\{label: 'Семейство'\}/g) || []).length >= 6, 'семейство выводится колонкой в кабельных блоках');
+assert.ok(blocksSource.includes("label: 'Серия'") && blocksSource.includes("label: 'Производитель'"), 'аналогичные фильтры есть для двигателей, реле и арматуры');
 assert.ok(blocksSource.includes('Наименование') && blocksSource.includes('tableHtml('), 'таблицы выводят полное наименование без обрезки');
 for (const fn of ['appendParamBlock','appendCableProtectCatalogBlock','appendInstrumentCatalogBlock','appendRoutingBlock','appendGlandBlock','appendConduitBlock','appendWireReferenceBlock','appendVlSipBlock']) {
   assert.ok(ui.length && fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8').includes(fn + '('), 'блок подключён в рендере: ' + fn);

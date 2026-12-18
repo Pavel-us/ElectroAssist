@@ -76,6 +76,17 @@
       + '.rb-dialog-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--sf)}'
       + '.rb-dialog-tools input{flex:1 1 220px;min-width:0;padding:9px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}'
       + '.rb-dialog-tabs{display:flex;gap:6px;flex-wrap:wrap}.rb-dialog-tabs button{font-size:12px;padding:6px 10px;border-radius:8px}.rb-dialog-tabs button.on{border-color:var(--ac);color:var(--ac)}'
+      + '.rb-multiselect{position:relative;min-width:160px;max-width:280px;flex:0 1 240px;font-size:12px}'
+      + '.rb-multiselect>summary{list-style:none;cursor:pointer;padding:9px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.rb-multiselect>summary::-webkit-details-marker{display:none}.rb-multiselect>summary::after{content:" ▾";color:var(--mu)}'
+      + '.rb-multiselect-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--bg);box-shadow:0 14px 36px #0004;padding:6px}'
+      + '.rb-multiselect-list .rb-multiselect-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;border-bottom:1px solid var(--bd);margin-bottom:4px;color:var(--mu)}'
+      + '.rb-multiselect-list .rb-multiselect-head button{font-size:11px;padding:2px 7px;border-radius:7px}'
+      + '.rb-multiselect-list label{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;border-radius:7px;cursor:pointer;line-height:1.35}'
+      + '.rb-multiselect-list label:hover{background:var(--sf)}'
+      + '.rb-multiselect-list input{margin:2px 0 0;flex:0 0 auto}'
+      + '.rb-multiselect-list label span{flex:1 1 auto;overflow-wrap:anywhere}'
+      + '.rb-multiselect-list label small{color:var(--mu);flex:0 0 auto}'
       + '.rb-dialog-note{padding:0 16px;background:var(--bg)}.rb-dialog-note .rb-note{margin:8px 0}'
       + '.rb-dialog-body{min-height:0;overflow:auto;padding:10px clamp(12px,2vw,18px) 18px;background:var(--bg)}'
       + '.rb-dialog-body .rb-scroll{margin-top:0}'
@@ -355,6 +366,25 @@
   function normSearch(value){
     return String(value == null ? '' : value).toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
   }
+  function facetValue(item, facet){
+    if (!facet || typeof facet.valueOf !== 'function') return '';
+    try { const value = facet.valueOf(item); return String(value == null ? '' : value); } catch (_) { return ''; }
+  }
+  function uniqueFacets(items, facet){
+    if (!facet) return [];
+    const counts = new Map();
+    for (const item of items || []) {
+      const value = facetValue(item, facet);
+      if (!value) continue;
+      counts.set(value, (counts.get(value) || 0) + 1);
+    }
+    return [...counts.entries()].map(([value, count]) => ({value, count}))
+      .sort((a, b) => a.value.localeCompare(b.value, 'ru'));
+  }
+  function filterByFacets(items, facet, selected){
+    if (!facet || !selected || !selected.size) return items;
+    return items.filter(item => selected.has(facetValue(item, facet)));
+  }
   function tableHtml(items, columns, rowHtml){
     const head = columns.map(c => `<th${c.num ? ' class="rb-num"' : ''}>${esc(c.label)}</th>`).join('');
     return '<div class="rb-scroll"><table class="rb-table"><thead><tr>' + head + '</tr></thead><tbody>'
@@ -394,6 +424,7 @@
       + '<div class="rb-dialog-head"><div class="rb-dialog-title"><h2 id="rbDialogTitle"></h2><p id="rbDialogSub"></p></div>'
       + '<button type="button" class="rb-dialog-close" data-rb-dialog-close aria-label="Закрыть окно">✕</button></div>'
       + '<div class="rb-dialog-tools"><input type="search" id="rbDialogSearch" autocomplete="off" aria-label="Поиск по таблице">'
+      + '<details class="rb-multiselect" id="rbDialogFacets"><summary id="rbDialogFacetSummary"></summary><div class="rb-multiselect-list" id="rbDialogFacetList"></div></details>'
       + '<div class="rb-dialog-tabs"><button type="button" data-rb-filter="all"></button><button type="button" data-rb-filter="close"></button></div></div>'
       + '<div class="rb-dialog-note" id="rbDialogNote"></div>'
       + '<div class="rb-dialog-body" id="rbDialogBody"></div>'
@@ -424,13 +455,63 @@
       resultDialogState.limit += (resultDialogState.state.chunk || 50);
       paintResultDialog();
     });
+    const facetList = resultDialog.querySelector('#rbDialogFacetList');
+    facetList.addEventListener('change', event => {
+      if (!resultDialogState || !event.target || !event.target.matches || !event.target.matches('[data-rb-facet]')) return;
+      if (event.target.checked) resultDialogState.facets.add(event.target.value);
+      else resultDialogState.facets.delete(event.target.value);
+      resultDialogState.limit = resultDialogState.state.chunk || 50;
+      const body = resultDialog.querySelector('#rbDialogBody');
+      if (body) body.scrollTop = 0;
+      paintResultDialog();
+    });
+    facetList.addEventListener('click', event => {
+      if (!resultDialogState || !event.target || !event.target.closest) return;
+      if (!event.target.closest('[data-rb-facet-reset]')) return;
+      resultDialogState.facets.clear();
+      facetList.querySelectorAll('[data-rb-facet]').forEach(input => { input.checked = false; });
+      resultDialogState.limit = resultDialogState.state.chunk || 50;
+      const body = resultDialog.querySelector('#rbDialogBody');
+      if (body) body.scrollTop = 0;
+      paintResultDialog();
+    });
     resultDialog.addEventListener('close', () => { resultDialogState = null; });
     return resultDialog;
   }
-  function filteredDialogItems(){
+  function buildFacetControl(dialog, state){
+    const wrap = dialog.querySelector('#rbDialogFacets');
+    const list = dialog.querySelector('#rbDialogFacetList');
+    const summary = dialog.querySelector('#rbDialogFacetSummary');
+    if (!wrap || !list || !summary) return;
+    const facet = state.facet;
+    if (!facet || !facet.label || typeof facet.valueOf !== 'function') {
+      wrap.hidden = true;
+      list.innerHTML = '';
+      summary.textContent = '';
+      return;
+    }
+    wrap.hidden = false;
+    wrap.open = false;
+    const values = uniqueFacets(state.items, facet);
+    list.innerHTML = `<div class="rb-multiselect-head"><span>${esc(facet.label)}</span><button type="button" data-rb-facet-reset>Сбросить</button></div>`
+      + values.map(v => `<label><input type="checkbox" data-rb-facet value="${esc(v.value)}"><span>${esc(v.value)}</span><small>${v.count}</small></label>`).join('');
+    summary.textContent = `${facet.label}: все`;
+    summary.title = `${facet.label}: все`;
+  }
+  function updateFacetSummary(dialog, state){
+    const facet = state.facet;
+    const summary = dialog.querySelector('#rbDialogFacetSummary');
+    if (!facet || !summary) return;
+    const selected = resultDialogState && resultDialogState.facets ? [...resultDialogState.facets] : [];
+    const text = !selected.length ? `${facet.label}: все` : selected.length === 1 ? `${facet.label}: ${selected[0]}` : `${facet.label}: выбрано ${selected.length}`;
+    summary.textContent = text;
+    summary.title = selected.length ? `${facet.label}: ${selected.join('; ')}` : `${facet.label}: все`;
+  }
+  function dialogItemsFor(tab){
     if (!resultDialogState) return [];
     const st = resultDialogState.state;
-    const base = resultDialogState.filter === 'close' ? closeItemsFor(st) : st.items;
+    let base = tab === 'close' ? closeItemsFor(st) : st.items;
+    base = filterByFacets(base, st.facet, resultDialogState.facets);
     const q = normSearch(resultDialogState.search);
     if (!q) return base;
     const tokens = q.split(' ').filter(Boolean);
@@ -440,6 +521,9 @@
       return tokens.every(token => hay.includes(token));
     });
   }
+  function filteredDialogItems(){
+    return resultDialogState ? dialogItemsFor(resultDialogState.filter) : [];
+  }
   function paintResultDialog(){
     if (!resultDialog || !resultDialogState) return;
     const st = resultDialogState.state;
@@ -447,24 +531,27 @@
     const shown = found.slice(0, resultDialogState.limit);
     const body = resultDialog.querySelector('#rbDialogBody');
     body.innerHTML = shown.length ? tableHtml(shown, st.columns, st.rowHtml)
-      : '<div class="rb-empty">По этому запросу ничего не найдено.</div>';
+      : '<div class="rb-empty">По этому запросу ничего не найдено. Измените поиск или фильтр.</div>';
     const foot = resultDialog.querySelector('#rbDialogFoot');
     foot.textContent = found.length ? `Показаны ${shown.length} из ${found.length}` : '';
     const more = resultDialog.querySelector('[data-rb-dialog-more]');
     more.hidden = found.length <= shown.length;
     const allButton = resultDialog.querySelector('[data-rb-filter="all"]');
     const closeButton = resultDialog.querySelector('[data-rb-filter="close"]');
+    const allCount = dialogItemsFor('all').length;
+    const closeBaseCount = dialogItemsFor('close').length;
     const closeTotal = closeItemsFor(st).length;
-    allButton.textContent = `Все подходящие (${st.items.length})`;
-    closeButton.textContent = `Только близкие (${closeTotal})`;
+    allButton.textContent = `Все подходящие (${allCount})`;
+    closeButton.textContent = `Только близкие (${closeBaseCount})`;
     allButton.classList.toggle('on', resultDialogState.filter !== 'close');
     closeButton.classList.toggle('on', resultDialogState.filter === 'close');
     closeButton.hidden = closeTotal === st.items.length;
+    updateFacetSummary(resultDialog, st);
   }
   function openResultDialog(state){
     const dialog = ensureResultDialog();
     if (!dialog) return;
-    resultDialogState = {state, filter: 'all', search: '', limit: state.chunk || 50};
+    resultDialogState = {state, filter: 'all', search: '', limit: state.chunk || 50, facets: new Set()};
     dialog.querySelector('#rbDialogTitle').textContent = state.title || '';
     dialog.querySelector('#rbDialogSub').textContent = state.subtitle || state.summary || '';
     const note = dialog.querySelector('#rbDialogNote');
@@ -473,6 +560,7 @@
     const search = dialog.querySelector('#rbDialogSearch');
     search.value = '';
     search.placeholder = state.searchPlaceholder || 'Поиск по наименованию, стандарту…';
+    buildFacetControl(dialog, state);
     paintResultDialog();
     if (!dialog.open) dialog.showModal();
   }
@@ -578,6 +666,7 @@
         note, dialogNote: note,
         columns: cableColumns(), rowHtml: c => cableRowHtml(c, criteria),
         items, closeItems: items.filter(c => c.close),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.mat, c.ins].join(' '),
         chunk: 100, searchPlaceholder: 'Поиск по марке, семейству, исполнению, стандарту…',
         emptyText: 'Подходящих исполнений рядом с расчётным сечением не найдено.'
@@ -612,7 +701,7 @@
         subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
         note, dialogNote: note,
         columns: [
-          {label: 'Наименование'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'Rmax₂₀', num: true},
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'Rmax₂₀', num: true},
           {label: 'X, Ом/км', num: true}, {label: 'R(T), Ом', num: true}, {label: 'ΔU, %', num: true},
           {label: 'Потери, Вт', num: true}, {label: 'Стандарт'}, {label: ''}
         ],
@@ -624,7 +713,7 @@
           const factor = ph === 3 ? Math.sqrt(3) : 2;
           const du = rT != null ? factor * I * (rT * cos + xLine * sin) / U * 100 : null;
           const loss = rT != null ? (ph === 3 ? 3 : 2) * I * I * rT : null;
-          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
             + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
             + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
             + `<td class="rb-num">${fmt(c.x || 0, 3)}</td>`
@@ -634,6 +723,7 @@
             + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
         },
         items, closeItems: items.filter(c => isCloseSection(c.sec, section)),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.mat, c.ins].join(' '),
         chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, семейству, стандарту…',
         emptyText: 'Подходящих записей каталога при выбранных материале и сечении не найдено.'
@@ -672,15 +762,16 @@
         subtitle: `${summary} · введено k = ${fmt(v.k, 0)} А·√с/мм²`,
         note, dialogNote: note,
         columns: [
-          {label: 'Наименование'}, {label: 'S, мм²', num: true}, {label: 'k', num: true},
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'S, мм²', num: true}, {label: 'k', num: true},
           {label: 'k·S, А·√с', num: true}, {label: 'Проверка'}, {label: 'Стандарт'}, {label: ''}
         ],
-        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
           + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${fmt(c.k, 0)}</td>`
           + `<td class="rb-num">${fmt(c.k * c.sec, 0)}</td>`
           + `<td>${c.k * c.sec >= required ? 'выполняется' : 'не выполняется'}</td>`
           + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
         items, closeItems: scored.filter(x => x.close).map(x => x.c),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.k].join(' '),
         chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
         emptyText: 'В каталоге нет записей с коэффициентом k для выбранного материала.'
@@ -725,7 +816,7 @@
         subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
         note, dialogNote: note,
         columns: [
-          {label: 'Наименование'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'R петли, Ом', num: true},
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'R₂₀, Ом/км', num: true}, {label: 'R петли, Ом', num: true},
           {label: 'ΔU, В', num: true}, {label: 'ΔU, %', num: true}, {label: 'C, нФ/км', num: true},
           {label: 'Экран / броня'}, {label: 'Ø, мм', num: true}, {label: 'Стандарт'}, {label: ''}
         ],
@@ -734,7 +825,7 @@
           const rLoop = r20 != null ? 2 * r20 * cr.L / 1000 : null;
           const du = rLoop != null ? cr.I * rLoop : null;
           const pct = du != null && cr.U > 0 ? du / cr.U * 100 : null;
-          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
             + `<td class="rb-num">${r20 == null ? '—' : fmt(r20, 3)}</td>`
             + `<td class="rb-num">${rLoop == null ? '—' : fmt(rLoop, 2)}</td>`
             + `<td class="rb-num">${du == null ? '—' : fmt(du, 3)}</td>`
@@ -745,6 +836,7 @@
             + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
         },
         items, closeItems: items.filter(c => Math.abs(c.sec - cr.S) <= Math.max(cr.S * 0.5, 0.1)),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.catId].join(' '),
         chunk: 100, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
         emptyText: 'Подходящих записей каталога при выбранных материале, сечении и категории не найдено.'
@@ -791,21 +883,22 @@
         subtitle: `${summary} · каталог provisional`,
         note, dialogNote: note,
         columns: [
-          {label: 'Наименование'}, {label: 'Категория'}, {label: 'Экран'}, {label: 'Броня'},
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'Категория'}, {label: 'Экран'}, {label: 'Броня'},
           {label: 'Пожарные признаки'}, {label: 'T, °C', num: true}, {label: 'Ø, мм', num: true},
           {label: 'Rизг, мм', num: true}, {label: 'Стандарт'}, {label: ''}
         ],
         rowHtml: c => {
           const temp = c.tmin == null && c.tmaxAmb == null ? '—'
             : `${c.tmin == null ? '—' : fmt(c.tmin, 0)}…${c.tmaxAmb == null ? '—' : fmt(c.tmaxAmb, 0)}`;
-          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
-            + `<td>${esc(catLabel[c.catId] || c.fam)}</td><td>${esc(screenLabel(c))}</td>`
+          return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
+            + `<td>${esc(catLabel[c.catId] || c.catId || '—')}</td><td>${esc(screenLabel(c))}</td>`
             + `<td>${esc(armorLabel(c.armor))}</td><td>${esc(fireList(c.fire).join(', ') || '—')}</td>`
             + `<td class="rb-num">${esc(temp)}</td><td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
             + `<td class="rb-num">${c.bend == null ? '—' : fmt(c.bend, 0)}</td>`
             + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
         },
         items, closeItems: items,
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, catLabel[c.catId] || c.catId, armorLabel(c.armor)].join(' '),
         chunk: 100, searchPlaceholder: 'Поиск по марке, категории, исполнению, стандарту…',
         emptyText: 'Подходящих записей каталога при выбранных условиях не найдено.'
@@ -844,6 +937,7 @@
           + `<td class="rb-num">${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)}</td><td>${esc(a.material || '—')}</td>`
           + `<td>${a.ip == null ? '—' : esc(String(a.ip))}</td><td>${esc(a.status || '')}</td></tr>`,
         items: list, closeItems: list,
+        facet: {label: 'Производитель', valueOf: a => a.mfr || 'Не указано'},
         searchText: a => [a.mfr, a.series, a.type, a.thread, a.material, a.status].join(' '),
         chunk: 50, searchPlaceholder: 'Поиск по производителю, серии, резьбе…',
         emptyText: `Кабельных вводов с диапазоном, включающим ${fmt(d, 2)} мм, в каталоге не найдено.`
@@ -896,6 +990,7 @@
             + `<td>${esc(a.status || '')}</td></tr>`;
         },
         items: list, closeItems: list.filter(a => a.inner <= requiredInner * 1.5 + 1e-9),
+        facet: {label: 'Производитель / тип', valueOf: a => [a.mfr, a.type].filter(Boolean).join(' · ') || 'Не указано'},
         searchText: a => [a.mfr, a.type, a.material, a.status, a.outer, a.inner].join(' '),
         chunk: 50, searchPlaceholder: 'Поиск по производителю, типу, материалу…',
         emptyText: `Труб с внутренним диаметром не менее ${fmt(requiredInner, 1)} мм в каталоге не найдено.`
@@ -1002,11 +1097,11 @@
         subtitle: `${summary} · каталог provisional; R₂₀ — расчётная модель`,
         note, dialogNote: note,
         columns: [
-          {label: 'Наименование'}, {label: 'S, мм²', num: true}, {label: 'R₂₀, Ом/км', num: true},
+          {label: 'Наименование'}, {label: 'Семейство'}, {label: 'S, мм²', num: true}, {label: 'R₂₀, Ом/км', num: true},
           {label: 'Rmax₂₀', num: true}, {label: 'X, Ом/км', num: true}, {label: 'Ø, мм', num: true},
           {label: 'Стандарт'}, {label: ''}
         ],
-        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td>`
+        rowHtml: c => `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '—')}</td>`
           + `<td class="rb-num">${fmt(c.sec, 2)}</td>`
           + `<td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td>`
           + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
@@ -1014,7 +1109,8 @@
           + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
           + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
         items: scored, closeItems: scored.filter(c => c.sec <= minSection * 1.5 + 1e-9),
-        searchText: c => [c.m, c.display, c.std, c.sec].join(' '),
+        facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
+        searchText: c => [c.m, c.fam, c.display, c.std, c.sec].join(' '),
         chunk: 50, searchPlaceholder: 'Поиск по марке, исполнению, стандарту…',
         emptyText: 'Подходящих записей СИП в каталоге не найдено.'
       });
@@ -1123,6 +1219,7 @@
           + `<td><button type="button" data-rb-open-tool="motor_catalog" data-rb-query="${esc(item.m)}">В каталог</button></td></tr>`;
       },
       items: ranked, closeItems: ranked.filter(x => x.close),
+      facet: {label: 'Серия', valueOf: x => seriesMap.get(x.item.s) || x.item.s || 'Не указано'},
       searchText: x => [x.item.m, seriesMap.get(x.item.s) || x.item.s, x.item.P, x.item.I, x.item.U].join(' '),
       chunk: 100, searchPlaceholder: 'Поиск по модели, серии, мощности, току…',
       emptyText: 'Похожих двигателей в каталоге не найдено.'
@@ -1312,6 +1409,7 @@
               + `<td>${esc(c.article || '—')}</td><td>${esc(meta.label || '')}</td></tr>`;
           },
           items, closeItems: items,
+          facet: {label: 'Производитель / серия', valueOf: c => [c.manufacturer, c.series].filter(Boolean).join(' · ') || 'Не указано'},
           searchText: c => [c.manufacturer, c.series, c.model, c.tripClass, c.article, c.range && c.range.join(' ')].join(' '),
           chunk: 50, searchPlaceholder: 'Поиск по производителю, серии, модели, артикулу…'
         });
@@ -1351,6 +1449,7 @@
           ],
           rowHtml: c => relayRowHtml(c, api, rowMap),
           items, closeItems: items.filter(c => c.covers === 'setting'),
+          facet: {label: 'Производитель', valueOf: c => c.manufacturer || 'Не указано'},
           searchText: c => {
             const rowInfo = rowMap.get(c.rowId);
             const trip = c.trippingClass || (rowInfo && Array.isArray(rowInfo.tripClass) ? rowInfo.tripClass.join(' ') : '');
@@ -1416,7 +1515,7 @@
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
-    recordsFromIndex, fireList, armorLabel, screenLabel,
+    recordsFromIndex, fireList, armorLabel, screenLabel, facetValue, uniqueFacets, filterByFacets,
     instrumentCriteria, routingCriteria, wireRefCriteria,
     selectGlands, selectConduits, ensureCableIndex, ensureCableReference, ensureStyle
   };
