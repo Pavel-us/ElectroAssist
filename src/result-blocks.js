@@ -14,6 +14,7 @@
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
+  const TRANSFORMER_TOOLS = new Set(['trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'control_transformer_select', 'transformer_winding', 'transformer_turns']);
 
   function esc(value){
     return String(value === null || value === undefined ? '' : value)
@@ -1235,6 +1236,232 @@
       searchText: x => [x.item.m, seriesMap.get(x.item.s) || x.item.s, x.item.P, x.item.I, x.item.U].join(' '),
       chunk: 100, searchPlaceholder: 'Поиск по модели, серии, мощности, току…',
       emptyText: 'Похожих двигателей в каталоге не найдено.'
+    });
+  }
+
+  /* ------------------------------------- трансформаторы (справочник) */
+
+  function transformerCriteria(t, v, rows){
+    if (!t || !TRANSFORMER_TOOLS.has(t.id)) return null;
+    for (const row of rows || []) {
+      if (row && /^(Ошибка ввода|Расчёт остановлен|Расчёт не выполнен)$/.test(String(row[0] || ''))) return null;
+    }
+    const o = v || {};
+    let cr = null;
+    if (t.id === 'trafo') {
+      const S = num(o.S), U1 = num(o.U1), U2 = num(o.U2), uk = num(o.uk);
+      if (!(S > 0)) return null;
+      cr = {power_kva: S};
+      if (U1 > 0) cr.hv_kv = U1;
+      if (U2 > 0) cr.lv_kv = U2;
+      if (uk > 0) cr.uk_percent = uk;
+    } else if (t.id === 'trafoinrush') {
+      const S = num(o.S), U = num(o.U);
+      if (!(S > 0)) return null;
+      cr = {power_kva: S};
+      if (U > 0) cr.hv_kv = U > 100 ? U / 1000 : U;
+    } else if (t.id === 'trafo_perf') {
+      const S = num(o.S), uk = num(o.uk);
+      if (!(S > 0)) return null;
+      cr = {power_kva: S};
+      if (uk > 0) cr.uk_percent = uk;
+    } else if (t.id === 'transformer_parallel_compat') {
+      const S1 = num(o.S1), S2 = num(o.S2), U1 = num(o.U1), V1 = num(o.V1), uk1 = num(o.uk1), uk2 = num(o.uk2);
+      const S = Math.max(S1 || 0, S2 || 0);
+      if (!(S > 0)) return null;
+      cr = {power_kva: S};
+      if (U1 > 0) cr.hv_kv = U1 > 100 ? U1 / 1000 : U1;
+      if (V1 > 0) cr.lv_kv = V1 > 100 ? V1 / 1000 : V1;
+      if (uk1 > 0 || uk2 > 0) cr.uk_percent = ((uk1 > 0 ? uk1 : 0) + (uk2 > 0 ? uk2 : 0)) / ((uk1 > 0 ? 1 : 0) + (uk2 > 0 ? 1 : 0));
+    } else if (t.id === 'control_transformer_select' || t.id === 'transformer_winding' || t.id === 'transformer_turns') {
+      /* В справочном реестре специальные трансформаторы представлены
+       * шаблонными рядами с другими номиналами, поэтому для этих расчётов
+       * показываем категорию целиком (с поиском и фасетом бренда). */
+      cr = {category: 'Специальные трансформаторы'};
+    }
+    if (!cr) return null;
+    Object.keys(cr).forEach(k => { if (cr[k] === null || cr[k] === undefined || (typeof cr[k] === 'number' && !Number.isFinite(cr[k]))) delete cr[k]; });
+    return cr;
+  }
+
+  function transformerSummary(cr){
+    const parts = [];
+    if (cr.category) parts.push(cr.category);
+    if (cr.power_kva > 0) parts.push(`P ≥ ${fmt(cr.power_kva, 3)} кВА`);
+    if (cr.hv_kv > 0) parts.push(`ВН ≈ ${fmt(cr.hv_kv, 2)} кВ`);
+    if (cr.lv_kv > 0) parts.push(`НН ≈ ${fmt(cr.lv_kv, 3)} кВ`);
+    if (cr.uk_percent > 0) parts.push(`uк ≈ ${fmt(cr.uk_percent, 2)} %`);
+    if (cr.input_v > 0) parts.push(`${fmt(cr.input_v, 0)} В →`);
+    if (cr.output_v > 0) parts.push(`${fmt(cr.output_v, 0)} В`);
+    return parts.join(' · ');
+  }
+
+  function transformerParamText(m){
+    const p = m.parameters || {};
+    const parts = [];
+    const add = (label, value, digits) => {
+      if (value === null || value === undefined || value === '') return;
+      parts.push(label + ' ' + (typeof value === 'number' ? fmt(value, digits) : String(value)));
+    };
+    const cat = String(m.category || '');
+    if (cat === 'Силовые и распределительные трансформаторы') {
+      add('P', p.power_kva, 3); if (p.power_kva != null) parts.push('кВА');
+      if (p.hv_kv != null || p.lv_kv != null) parts.push(`${p.hv_kv != null ? fmt(p.hv_kv, 2) : '—'}/${p.lv_kv != null ? fmt(p.lv_kv, 3) : '—'} кВ`);
+      add('гр.', p.vector_group); add('uк', p.uk_percent, 2); if (p.uk_percent != null) parts.push('%');
+      add('исп.', p.construction); add('охл.', p.cooling); add('f', p.frequency_hz, 0); if (p.frequency_hz != null) parts.push('Гц');
+      add('P₀', p.no_load_loss_w, 0); if (p.no_load_loss_w != null) parts.push('Вт');
+      add('Pк', p.load_loss_w, 0); if (p.load_loss_w != null) parts.push('Вт');
+      add('i₀', p.no_load_current_percent, 2); if (p.no_load_current_percent != null) parts.push('%');
+      add('РПН', p.tap_changer); add('стандарт', p.standard); add('IP', p.ip_rating);
+    } else if (cat === 'Трансформаторы тока (CT)') {
+      add('I₁', p.primary_current_a, 1); add('I₂', p.secondary_current_a, 1);
+      if (p.primary_current_a != null || p.secondary_current_a != null) parts.push('А');
+      add('кл.', p.accuracy_class); add('S', p.burden_va, 1); if (p.burden_va != null) parts.push('ВА');
+      add('U', p.rated_voltage_kv, 2); if (p.rated_voltage_kv != null) parts.push('кВ');
+      add('исп.', p.execution); add('f', p.frequency_hz, 0); add('стандарт', p.standard);
+      add('Iтерм', p.thermal_current_ka, 2); if (p.thermal_current_ka != null) parts.push('кА');
+      add('Iдин', p.dynamic_current_ka, 2); if (p.dynamic_current_ka != null) parts.push('кА');
+      add('изол.', p.insulation_level_kv, 2); if (p.insulation_level_kv != null) parts.push('кВ');
+      add('IP', p.ip_rating);
+    } else if (cat === 'Трансформаторы напряжения (VT/PT)') {
+      add('U₁', p.primary_voltage_kv, 2); if (p.primary_voltage_kv != null) parts.push('кВ');
+      add('U₂', p.secondary_voltage_v, 1); if (p.secondary_voltage_v != null) parts.push('В');
+      add('кл.', p.accuracy_class); add('S', p.burden_va, 1); if (p.burden_va != null) parts.push('ВА');
+      add('тип', p.vt_type); add('схема', p.connection); add('f', p.frequency_hz, 0); add('стандарт', p.standard);
+      add('изол.', p.insulation_level_kv, 2); if (p.insulation_level_kv != null) parts.push('кВ'); add('IP', p.ip_rating);
+    } else {
+      add('подтип', p.subtype); add('P', p.power_kva, 3); if (p.power_kva != null) parts.push('кВА');
+      if (p.input_v != null || p.output_v != null) parts.push(`${p.input_v != null ? fmt(p.input_v, 0) : '—'} В → ${p.output_v != null ? fmt(p.output_v, 0) : '—'} В`);
+      add('кл. изол.', p.insulation_class); add('IP', p.ip_rating); add('режим', p.duty_cycle);
+      add('f', p.frequency_hz, 0); if (p.frequency_hz != null) parts.push('Гц'); add('охл.', p.cooling);
+    }
+    return parts.join(' · ');
+  }
+
+  let transformerWaiters = null;
+  function ensureTransformerData(callback){
+    const bridge = root.EATransformerCatalog;
+    if (bridge && typeof bridge.ready === 'function' && bridge.ready()) { callback(bridge); return; }
+    if (typeof require === 'function') {
+      let api = bridge;
+      try {
+        if (!api) api = require('./transformer-catalog.js');
+        if (!api || !api.ready || !api.ready()) require('./transformer-catalog-data.js');
+        if (!api && root.EATransformerCatalog) api = root.EATransformerCatalog;
+        callback(api && api.ready && api.ready() ? api : null);
+      } catch (_) { callback(null); }
+      return;
+    }
+    if (typeof document === 'undefined') { callback(null); return; }
+    if (transformerWaiters) { transformerWaiters.push(callback); return; }
+    transformerWaiters = [callback];
+    const finish = ok => {
+      const list = transformerWaiters || [];
+      transformerWaiters = null;
+      const api = ok && root.EATransformerCatalog && root.EATransformerCatalog.ready && root.EATransformerCatalog.ready()
+        ? root.EATransformerCatalog : null;
+      list.forEach(fn => { try { fn(api); } catch (error) { console.error(error); } });
+    };
+    const script = document.createElement('script');
+    script.src = 'transformer-catalog-data.js';
+    script.async = true;
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }
+
+  function appendTransformerBlock(host, t, v, rows){
+    const cr = transformerCriteria(t, v, rows);
+    if (!cr) return;
+    const summary = transformerSummary(cr);
+    const verifiedBody = makeBlock(host, 'rb-transformers-verified', 'Трансформаторы из каталога: подтверждённые изделия', summary, 'Загрузка справочника трансформаторов…');
+    const referenceBody = makeBlock(host, 'rb-transformers-reference', 'Трансформаторы: серии и модели (справочно)', summary, 'Загрузка справочника трансформаторов…');
+    const factsBody = makeBlock(host, 'rb-transformers-facts', 'Трансформаторы: подтверждённые факты по семействам', summary, 'Загрузка справочника трансформаторов…');
+    ensureTransformerData(api => {
+      if (!api) {
+        const msg = '<div class="rb-empty">Справочник трансформаторов не загружен: обновите страницу.</div>';
+        if (verifiedBody) verifiedBody.innerHTML = msg;
+        if (referenceBody) referenceBody.innerHTML = msg;
+        if (factsBody) factsBody.innerHTML = msg;
+        return;
+      }
+      try {
+        const status = typeof api.statusLabel === 'function' ? api.statusLabel : s => s;
+        /* 1. Подтверждённые изделия из PDF-каталогов. */
+        if (verifiedBody) {
+          const items = api.rankVerified(cr);
+          const note = `<p class="rb-note"><b>Подтверждённые изделия:</b> ${esc(summary)}. Записи перенесены из каталожных PDF со статусом «подтверждено»; указаны только извлечённые обозначение, мощность/класс и напряжение. Перед применением сверяйте полные данные с актуальной редакцией документа. Для отбора по мощности показаны изделия с номиналом не ниже введённого; «только близкие» — ближайшие по мощности и напряжению.</p>`;
+          paintListBlock(verifiedBody, {
+            title: 'Трансформаторы из каталога: подтверждённые изделия', summary,
+            subtitle: `${summary} · подтверждённые изделия (${items.length})`,
+            note, dialogNote: note,
+            columns: [
+              {label: 'Обозначение'}, {label: 'Бренд / изготовитель'}, {label: 'Серия'}, {label: 'Категория'},
+              {label: 'Мощность / класс'}, {label: 'Напряжение, кВ'}, {label: 'Документ'}, {label: 'Статус'}
+            ],
+            rowHtml: p => {
+              const brand = p.manufacturer || p.brand || '—';
+              return `<tr><td><b>${esc(p.designation || '')}</b></td><td>${esc(brand)}${p.standard ? '<br><small>' + esc(p.standard) + '</small>' : ''}</td>`
+                + `<td>${esc(p.series || '')}</td><td>${esc(p.category || '')}</td>`
+                + `<td class="rb-num">${esc(p.parameters && p.parameters.power_or_class != null ? p.parameters.power_or_class : '—')}</td>`
+                + `<td>${esc(p.parameters && p.parameters.voltage_kv ? p.parameters.voltage_kv : '—')}</td>`
+                + `<td>${esc(p.source_document || '—')}</td><td>${esc(status(p.status))}</td></tr>`;
+            },
+            items, closeItems: items.filter(x => x.close),
+            facet: {label: 'Бренд / изготовитель', valueOf: p => p.manufacturer || p.brand || 'Не указано'},
+            searchText: p => [p.designation, p.series, p.brand, p.manufacturer, p.standard, p.category, p.parameters && p.parameters.power_or_class, p.parameters && p.parameters.voltage_kv, p.source_document, status(p.status)].join(' '),
+            chunk: 50, searchPlaceholder: 'Поиск по обозначению, серии, бренду, документу…',
+            emptyText: 'Среди подтверждённых изделий нет записей под введённые параметры. Реестр серий и моделей приведён в следующем блоке.'
+          });
+        }
+        /* 2. Справочный реестр серий и моделей (типовые шаблоны). */
+        if (referenceBody) {
+          const items = api.rankModels(cr);
+          const note = `<p class="rb-note"><b>Реестр серий и моделей:</b> ${esc(summary)}. Записи имеют статус «справочно»: обозначения сформированы по шаблонам серий, параметры — типовые ориентиры (catalog_template_typical), а не паспортные данные. Отбор по параметрам выполнен по правилам категорий; решение о применении принимает пользователь после сверки с каталогом производителя.</p>`;
+          paintListBlock(referenceBody, {
+            title: 'Трансформаторы: серии и модели (справочно)', summary,
+            subtitle: `${summary} · справочный реестр (${items.length})`,
+            note, dialogNote: note,
+            columns: [
+              {label: 'Обозначение'}, {label: 'Бренд'}, {label: 'Серия'}, {label: 'Категория'},
+              {label: 'Параметры (типовой ориентир)'}, {label: 'Статус'}
+            ],
+            rowHtml: m => `<tr><td><b>${esc(m.model || '')}</b></td><td>${esc(m.brand || '')}</td>`
+              + `<td>${esc(m.series || '')}</td><td>${esc(m.category || '')}</td>`
+              + `<td>${esc(transformerParamText(m))}</td>`
+              + `<td>${esc(status(m.status))}<br><small>${esc(m.parameter_origin || '')}</small></td></tr>`,
+            items, closeItems: items.filter(x => x.close),
+            facet: {label: 'Бренд', valueOf: m => m.brand || 'Не указано'},
+            searchText: m => [m.model, m.brand, m.series, m.category, transformerParamText(m), status(m.status), m.parameter_origin, m.designation_source].join(' '),
+            chunk: 50, searchPlaceholder: 'Поиск по обозначению, бренду, серии, параметрам…',
+            emptyText: 'В справочном реестре нет записей под введённые параметры.'
+          });
+        }
+        /* 3. Подтверждённые факты по семействам. */
+        if (factsBody) {
+          const facts = api.facts();
+          const note = '<p class="rb-note"><b>Подтверждённые факты по семействам:</b> диапазоны и свойства серий из официальных документов производителей. Факт подтверждает семейство и диапазон, но не конкретный артикул.</p>';
+          paintListBlock(factsBody, {
+            title: 'Трансформаторы: подтверждённые факты по семействам', summary: `${cr.category || 'все категории'} · фактов: ${facts.length}`,
+            subtitle: `${summary} · факты по семействам (${facts.length})`,
+            note, dialogNote: note,
+            columns: [{label: 'Бренд'}, {label: 'Серия'}, {label: 'Категория'}, {label: 'Факт'}, {label: 'Параметры'}, {label: 'Статус'}],
+            rowHtml: f => `<tr><td>${esc(f.brand || '')}</td><td><b>${esc(f.series || '')}</b></td><td>${esc(f.category || '')}</td>`
+              + `<td>${esc(f.fact || '')}${f.scope_note ? '<br><small>' + esc(f.scope_note) + '</small>' : ''}</td>`
+              + `<td>${esc(Object.entries(f.parameters || {}).map(([k, val]) => k + ': ' + val).join('; '))}</td>`
+              + `<td>${esc(status(f.status))}</td></tr>`,
+            items: facts, closeItems: facts,
+            facet: {label: 'Категория', valueOf: f => f.category || 'Не указано'},
+            searchText: f => [f.brand, f.series, f.category, f.fact, f.scope_note, Object.entries(f.parameters || {}).map(([k, val]) => k + ' ' + val).join(' ')].join(' '),
+            chunk: 50, searchPlaceholder: 'Поиск по бренду, серии, факту…'
+          });
+        }
+      } catch (error) {
+        const msg = `<div class="rb-empty">Не удалось построить справочник трансформаторов: ${esc(error && error.message || error)}</div>`;
+        if (verifiedBody) verifiedBody.innerHTML = msg;
+        if (referenceBody) referenceBody.innerHTML = msg;
+        if (factsBody) factsBody.innerHTML = msg;
+      }
     });
   }
 
@@ -2535,6 +2762,7 @@
     try { appendRcdReferenceBlock(wrap, t); } catch (error) { console.error(error); }
     try { appendCableThermalCatalogBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendMotorBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+    try { appendTransformerBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
@@ -2563,6 +2791,7 @@
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
     recordsFromIndex, fireList, armorLabel, screenLabel, facetValue, uniqueFacets, filterByFacets,
     instrumentCriteria, routingCriteria, wireRefCriteria,
+    transformerCriteria, transformerParamText, ensureTransformerData,
     selectGlands, selectConduits, ensureCableIndex, ensureCableReference, ensureStyle
   };
 });
