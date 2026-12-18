@@ -14,7 +14,8 @@
    "reference_only",
    "classification_only",
    "engineering_guideline",
-   "requires_verification"
+   "requires_verification",
+   "transcribed"
   ]
  },
  "normative_references": {
@@ -10497,6 +10498,18 @@
      "verification_date": "2026-12-17",
      "evidence": "IEK ARMAT, руководство по эксплуатации GV2P: табл. 1.1 — In 0,16…45 А, категория AC-3, Ui 690 В; табл. 1.2 — 15 артикулов AR-MPCB-A1A16…B6C45 с Ir и Icu/Ics при 230/400/480/690 В (100/25/50 кА при 400 В); маркировка корпуса — Class 10.",
      "note": "IEK ARMAT GV2P: 15 артикулов AR-MPCB-… от 0,1…0,16 до 32…45 А; Icu = Ics 100 кА при 400 В до 10 А, 25 кА для 16…32 А, 50 кА для 45 А. Прежняя запись «до 100 кА при 400 В» относится только к уставкам до 10 А."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "model_family": "OptiStart MP",
+     "setting_range": "0.1-100 A",
+     "features": "тепловой и магнитный расцепитель, класс расцепления 10A (MP-32RH) / 10 (MP-63R, MP-100R), защита от обрыва фазы, температурная компенсация -20…+60 °C, Icu до 100 кА при 400 В AC",
+     "contactor_compatibility": "контакторы OptiStart K-F через соединительные модули; заявлена координация типа 1/2 по каталогу",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 411–413: автоматические выключатели защиты двигателя на токи до 100 А (45 кВт при 400 В), 21 исполнение с тепловой защитой (MP-32RH, MP-63R, MP-100R), Icu 20/50/100 кА при 400 В; версии MP-32RHI — только магнитный расцепитель.",
+     "note": "В подбор MPCB включены только исполнения с тепловой защитой от перегрузки (21 позиция). Исполнения MP-32RHI (только КЗ, без теплового расцепителя) в таблицу диапазонов уставок не входят. Детальные таблицы координации Type 1/2 в каталоге отсутствуют — проверять по руководству изготовителя."
     }
    ],
    "ranges": [
@@ -13383,6 +13396,321 @@
      "source_key": "iek_armat_manual",
      "verification_date": "2026-12-17",
      "evidence": "IEK ARMAT, руководство по эксплуатации выключателя автоматического защиты двигателя GV2P, табл. 1.2: AR-MPCB-B6C45 — In 45 А, диапазон регулирования уставки теплового расцепителя 32–45 А, Icu = Ics 50 кА при 400 В."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-0,16-T2",
+     "setting_range_a": "0.1-0.16",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340132",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-0,16-T2, диапазон уставок 0.1-0.16 А, Icu 100 кА при 400 В AC, артикул 340132; Pдвиг=0,03 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-0,25-T2",
+     "setting_range_a": "0.16-0.25",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340133",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-0,25-T2, диапазон уставок 0.16-0.25 А, Icu 100 кА при 400 В AC, артикул 340133; Pдвиг=0,06 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-0,4-T2",
+     "setting_range_a": "0.25-0.4",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340134",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-0,4-T2, диапазон уставок 0.25-0.4 А, Icu 100 кА при 400 В AC, артикул 340134; Pдвиг=0,09 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-0,63-T2",
+     "setting_range_a": "0.4-0.63",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340135",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-0,63-T2, диапазон уставок 0.4-0.63 А, Icu 100 кА при 400 В AC, артикул 340135; Pдвиг=0,18 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-1-T2",
+     "setting_range_a": "0.63-1",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340136",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-1-T2, диапазон уставок 0.63-1 А, Icu 100 кА при 400 В AC, артикул 340136; Pдвиг=0,25 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-1,6-T2",
+     "setting_range_a": "1-1.6",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340137",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-1,6-T2, диапазон уставок 1-1.6 А, Icu 100 кА при 400 В AC, артикул 340137; Pдвиг=0,55 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-2,5-T2",
+     "setting_range_a": "1.6-2.5",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340141",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-2,5-T2, диапазон уставок 1.6-2.5 А, Icu 100 кА при 400 В AC, артикул 340141; Pдвиг=0,75 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-4-T2",
+     "setting_range_a": "2.5-4",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340145",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-4-T2, диапазон уставок 2.5-4 А, Icu 100 кА при 400 В AC, артикул 340145; Pдвиг=1,5 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-6,5-T2",
+     "setting_range_a": "4-6.5",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340146",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-6,5-T2, диапазон уставок 4-6.5 А, Icu 100 кА при 400 В AC, артикул 340146; Pдвиг=3 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-10-T2",
+     "setting_range_a": "6.3-10",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340138",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-10-T2, диапазон уставок 6.3-10 А, Icu 100 кА при 400 В AC, артикул 340138; Pдвиг=4 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-14-T2",
+     "setting_range_a": "9-14",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340139",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-14-T2, диапазон уставок 9-14 А, Icu 100 кА при 400 В AC, артикул 340139; Pдвиг=5,5 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-18-T2",
+     "setting_range_a": "13-18",
+     "tripping_class": "10A",
+     "icu_400v_ka": 100,
+     "ics_400v_ka": null,
+     "article": "340140",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-18-T2, диапазон уставок 13-18 А, Icu 100 кА при 400 В AC, артикул 340140; Pдвиг=7,5 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-23-T2",
+     "setting_range_a": "17-23",
+     "tripping_class": "10A",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "340142",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-23-T2, диапазон уставок 17-23 А, Icu 50 кА при 400 В AC, артикул 340142; Pдвиг=11 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-25-T2",
+     "setting_range_a": "20-25",
+     "tripping_class": "10A",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "340143",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-25-T2, диапазон уставок 20-25 А, Icu 50 кА при 400 В AC, артикул 340143; Pдвиг=11 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-32-T2",
+     "setting_range_a": "24-32",
+     "tripping_class": "10A",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "340144",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-32-T2, диапазон уставок 24-32 А, Icu 50 кА при 400 В AC, артикул 340144; Pдвиг=15 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-32RH",
+     "model": "OptiStart MP-32RH-40-T2",
+     "setting_range_a": "30-40",
+     "tripping_class": "10A",
+     "icu_400v_ka": 20,
+     "ics_400v_ka": null,
+     "article": "357845",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-32RH-40-T2, диапазон уставок 30-40 А, Icu 20 кА при 400 В AC, артикул 357845; Pдвиг=18,5 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-63R",
+     "model": "OptiStart MP-63R-50-T2",
+     "setting_range_a": "34-50",
+     "tripping_class": "10",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "348546",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-63R-50-T2, диапазон уставок 34-50 А, Icu 50 кА при 400 В AC, артикул 348546; Pдвиг=22 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-63R",
+     "model": "OptiStart MP-63R-63-T2",
+     "setting_range_a": "45-63",
+     "tripping_class": "10",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "348544",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-63R-63-T2, диапазон уставок 45-63 А, Icu 50 кА при 400 В AC, артикул 348544; Pдвиг=30 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-100R",
+     "model": "OptiStart MP-100R-75-T2",
+     "setting_range_a": "55-75",
+     "tripping_class": "10",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "348547",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-100R-75-T2, диапазон уставок 55-75 А, Icu 50 кА при 400 В AC, артикул 348547; Pдвиг=37 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-100R",
+     "model": "OptiStart MP-100R-90-T2",
+     "setting_range_a": "70-90",
+     "tripping_class": "10",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "348537",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-100R-90-T2, диапазон уставок 70-90 А, Icu 50 кА при 400 В AC, артикул 348537; Pдвиг=45 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
+    },
+    {
+     "manufacturer": "КЭАЗ",
+     "series": "OptiStart MP-100R",
+     "model": "OptiStart MP-100R-100-T2",
+     "setting_range_a": "80-100",
+     "tripping_class": "10",
+     "icu_400v_ka": 50,
+     "ics_400v_ka": null,
+     "article": "348538",
+     "status": "transcribed",
+     "source_key": "keaz_optistart_mp_catalogue32t",
+     "verification_date": "2026-12-18",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart MP, с. 413, таблица артикулов: OptiStart MP-100R-100-T2, диапазон уставок 80-100 А, Icu 50 кА при 400 В AC, артикул 348538; Pдвиг=55 кВт (справочно).",
+     "designation_meaning": "MP — автоматический выключатель защиты электродвигателя; RH — ручка поворотного типа с повышенной отключающей способностью; T2 — исполнение; I в суффиксе RHI — только электромагнитный расцепитель (без тепловой защиты от перегрузки, в подбор MPCB не включён)."
     }
    ],
    "removed_families": [
@@ -13421,11 +13749,12 @@
     }
    ],
    "summary": {
-    "families_count": 12,
-    "ranges_count": 206,
-    "series_count": 15,
+    "families_count": 13,
+    "ranges_count": 227,
+    "series_count": 18,
     "statuses": {
-     "verified": 206
+     "verified": 206,
+     "transcribed": 21
     }
    }
   },
@@ -13441,6 +13770,16 @@
      "accessed_at": "2026-12-18",
      "status": "transcribed",
      "notes": "Ассортимент и технические характеристики контакторов КМИ и ПМ12; внешние ссылки не входят в базу."
+    },
+    {
+     "key": "keaz_optistart_k_catalogue32t",
+     "title": "КЭАЗ. Пускорегулирующая аппаратура: OptiStart K (каталог catalogue-32t)",
+     "publisher": "КЭАЗ",
+     "edition": "catalogue-32t",
+     "year": null,
+     "accessed_at": "2026-12-18",
+     "status": "transcribed",
+     "notes": "Контакторы OptiStart K-F и K-AF, трёхполюсные исполнения -30- с катушками AC/DC/AC-DC, номиналы AC-3 9…630 А (P до 355 кВт при 400 В); внешние ссылки не входят в базу."
     }
    ],
    "series": [
@@ -13451,6 +13790,14 @@
     {
      "id": "PM12",
      "label": "ПМ12 — контакторы 10…63 А"
+    },
+    {
+     "id": "K-F",
+     "label": "OptiStart K-F — контакторы 9…630 А AC-3"
+    },
+    {
+     "id": "K-AF",
+     "label": "OptiStart K-AF — контакторы с электронной катушкой AC/DC 40…400 А AC-3 (45…200 кВт)"
     }
    ],
    "items": [
@@ -14809,14 +15156,2419 @@
      "insulation_voltage_v": 660,
      "impulse_voltage_kv": 6,
      "ambient_c": "-25…+50"
+    },
+    {
+     "model": "OptiStart K-AF-40",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334955",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334956",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334957",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 18.5
+     },
+     "power_ac3_kw": {
+      "400": 18.5
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-40, Ie AC-3 400 В = 40 А, P = 18.5 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-50",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 50.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334958",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334959",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334960",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 22.0
+     },
+     "power_ac3_kw": {
+      "400": 22.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-50, Ie AC-3 400 В = 50 А, P = 22 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-65",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 65.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334961",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334962",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334963",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 30.0
+     },
+     "power_ac3_kw": {
+      "400": 30.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-65, Ie AC-3 400 В = 65 А, P = 30 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-80",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 80.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334967",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334968",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334969",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 37.0
+     },
+     "power_ac3_kw": {
+      "400": 37.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-80, Ie AC-3 400 В = 80 А, P = 37 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-94",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 94.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334976",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334977",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334978",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 45.0
+     },
+     "power_ac3_kw": {
+      "400": 45.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-94, Ie AC-3 400 В = 94 А, P = 45 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-95",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 95.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334891",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334892",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334893",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 45.0
+     },
+     "power_ac3_kw": {
+      "400": 45.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-95, Ie AC-3 400 В = 95 А, P = 45 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-115",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 115.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334907",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334908",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334909",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 55.0
+     },
+     "power_ac3_kw": {
+      "400": 55.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-115, Ie AC-3 400 В = 115 А, P = 55 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-150",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 150.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334920",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334921",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334922",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 75.0
+     },
+     "power_ac3_kw": {
+      "400": 75.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-150, Ie AC-3 400 В = 150 А, P = 75 кВт; объединены исполнения по катушкам и вспомогательным контактам (3 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-160",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 160.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334931",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334932",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334933",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334934",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 75.0
+     },
+     "power_ac3_kw": {
+      "400": 75.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-160, Ie AC-3 400 В = 160 А, P = 75 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-195",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 195.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334939",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334940",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334941",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334942",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 90.0
+     },
+     "power_ac3_kw": {
+      "400": 90.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-195, Ie AC-3 400 В = 195 А, P = 90 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-230",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 230.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334947",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334948",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334949",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334950",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 110.0
+     },
+     "power_ac3_kw": {
+      "400": 110.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-230, Ie AC-3 400 В = 230 А, P = 110 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-265",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 265.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "370923",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "370924",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "370925",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "370926",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 132.0
+     },
+     "power_ac3_kw": {
+      "400": 132.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-265, Ie AC-3 400 В = 265 А, P = 132 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-330",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 330.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "370931",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "370932",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "370933",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "370934",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 160.0
+     },
+     "power_ac3_kw": {
+      "400": 160.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-330, Ie AC-3 400 В = 330 А, P = 160 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-AF-400",
+     "series": "OptiStart K-AF",
+     "rated_current_ac3_a": 400.0,
+     "coil_voltages_v": [
+      24,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "370939",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 110,
+       "article": "370940",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 230,
+       "article": "370941",
+       "contacts": "0",
+       "coil_type": "E"
+      },
+      {
+       "voltage_v": 400,
+       "article": "370942",
+       "contacts": "0",
+       "coil_type": "E"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 200.0
+     },
+     "power_ac3_kw": {
+      "400": 200.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-AF-400, Ie AC-3 400 В = 400 А, P = 200 кВт; объединены исполнения по катушкам и вспомогательным контактам (4 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-09",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 9.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334548",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334562",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334549",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334563",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334550",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334564",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334551",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334565",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334552",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334566",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334553",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334567",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334554",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334568",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334555",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334569",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334556",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334570",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334557",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334571",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334558",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334572",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334559",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334573",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334560",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334574",
+       "contacts": "1з",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334561",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334575",
+       "contacts": "1з",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 4.2
+     },
+     "power_ac3_kw": {
+      "400": 4.2
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-09, Ie AC-3 400 В = 9 А, P = 4.2 кВт; объединены исполнения по катушкам и вспомогательным контактам (28 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-12",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 12.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334595",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334609",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334596",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334610",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334597",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334611",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334598",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334612",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334599",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334613",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334600",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334614",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334601",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334615",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334602",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334616",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334603",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334617",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334604",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334618",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334605",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334619",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334606",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334620",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334607",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334621",
+       "contacts": "1з",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334608",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334622",
+       "contacts": "1з",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 5.7
+     },
+     "power_ac3_kw": {
+      "400": 5.7
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-12, Ie AC-3 400 В = 12 А, P = 5.7 кВт; объединены исполнения по катушкам и вспомогательным контактам (28 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-18",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 18.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334628",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334642",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334629",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334643",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334630",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334644",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334631",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334645",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334632",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334646",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334633",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334647",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334634",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334648",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334635",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334649",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334636",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334650",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334637",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334651",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334638",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334652",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334639",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334653",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334640",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334654",
+       "contacts": "1з",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334641",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334655",
+       "contacts": "1з",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 7.5
+     },
+     "power_ac3_kw": {
+      "400": 7.5
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-18, Ie AC-3 400 В = 18 А, P = 7.5 кВт; объединены исполнения по катушкам и вспомогательным контактам (28 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-25",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 25.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334698",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334712",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334699",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334713",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334700",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334714",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334701",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334715",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334702",
+       "contacts": "1н",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334716",
+       "contacts": "1з",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334703",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334717",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334704",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334718",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334705",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334719",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334706",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334720",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334707",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334721",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334708",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334722",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334709",
+       "contacts": "1н",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334723",
+       "contacts": "1з",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334710",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334724",
+       "contacts": "1з",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334711",
+       "contacts": "1н",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334725",
+       "contacts": "1з",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "1з",
+      "1н"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 12.5
+     },
+     "power_ac3_kw": {
+      "400": 12.5
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-25, Ie AC-3 400 В = 25 А, P = 12.5 кВт; объединены исполнения по катушкам и вспомогательным контактам (28 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-26",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 26.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334726",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334727",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334728",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334729",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334730",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334731",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334732",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334733",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334734",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334735",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334736",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334737",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334738",
+       "contacts": "0",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334739",
+       "contacts": "0",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 13.0
+     },
+     "power_ac3_kw": {
+      "400": 13.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-26, Ie AC-3 400 В = 26 А, P = 13 кВт; объединены исполнения по катушкам и вспомогательным контактам (14 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-32",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 32.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334780",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334781",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334782",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334783",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334784",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334785",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334786",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334787",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334788",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334789",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334790",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334791",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334792",
+       "contacts": "0",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334793",
+       "contacts": "0",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 16.0
+     },
+     "power_ac3_kw": {
+      "400": 16.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-32, Ie AC-3 400 В = 32 А, P = 16 кВт; объединены исполнения по катушкам и вспомогательным контактам (14 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-38",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 38.0,
+     "coil_voltages_v": [
+      12,
+      24,
+      48,
+      60,
+      110,
+      125,
+      220,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334794",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334795",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334796",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334797",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334798",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 12,
+       "article": "334799",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334800",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334801",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 60,
+       "article": "334802",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334803",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 125,
+       "article": "334804",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 220,
+       "article": "334805",
+       "contacts": "0",
+       "coil_type": "D"
+      },
+      {
+       "voltage_v": 24,
+       "article": "334806",
+       "contacts": "0",
+       "coil_type": "Z"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334807",
+       "contacts": "0",
+       "coil_type": "Z"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 18.5
+     },
+     "power_ac3_kw": {
+      "400": 18.5
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-38, Ie AC-3 400 В = 38 А, P = 18.5 кВт; объединены исполнения по катушкам и вспомогательным контактам (14 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-40",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 40.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334836",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334837",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334838",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334839",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334840",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 18.5
+     },
+     "power_ac3_kw": {
+      "400": 18.5
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-40, Ie AC-3 400 В = 40 А, P = 18.5 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-50",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 50.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334846",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334847",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334848",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334849",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334850",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 22.0
+     },
+     "power_ac3_kw": {
+      "400": 22.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-50, Ie AC-3 400 В = 50 А, P = 22 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-65",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 65.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334856",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334857",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334858",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334859",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334860",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 30.0
+     },
+     "power_ac3_kw": {
+      "400": 30.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-65, Ie AC-3 400 В = 65 А, P = 30 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-80",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 80.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334866",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334867",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334868",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334869",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334870",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 37.0
+     },
+     "power_ac3_kw": {
+      "400": 37.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-80, Ie AC-3 400 В = 80 А, P = 37 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-94",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 94.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334881",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334882",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334883",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334884",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334885",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 45.0
+     },
+     "power_ac3_kw": {
+      "400": 45.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-94, Ie AC-3 400 В = 94 А, P = 45 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-95",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 95.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334886",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334887",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334888",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334889",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334890",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 45.0
+     },
+     "power_ac3_kw": {
+      "400": 45.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-95, Ie AC-3 400 В = 95 А, P = 45 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-115",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 115.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334902",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334903",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334904",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334905",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334906",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 55.0
+     },
+     "power_ac3_kw": {
+      "400": 55.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-115, Ie AC-3 400 В = 115 А, P = 55 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-150",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 150.0,
+     "coil_voltages_v": [
+      24,
+      48,
+      110,
+      230,
+      400
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 24,
+       "article": "334915",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 48,
+       "article": "334916",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 110,
+       "article": "334917",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 230,
+       "article": "334918",
+       "contacts": "0",
+       "coil_type": "A"
+      },
+      {
+       "voltage_v": 400,
+       "article": "334919",
+       "contacts": "0",
+       "coil_type": "A"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 75.0
+     },
+     "power_ac3_kw": {
+      "400": 75.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-150, Ie AC-3 400 В = 150 А, P = 75 кВт; объединены исполнения по катушкам и вспомогательным контактам (5 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-500",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 500.0,
+     "coil_voltages_v": [
+      48,
+      60,
+      110,
+      220,
+      380,
+      440
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 48,
+       "article": "335094",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 60,
+       "article": "335095",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 110,
+       "article": "335090",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 220,
+       "article": "335091",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 380,
+       "article": "335092",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 440,
+       "article": "335093",
+       "contacts": "0",
+       "coil_type": "U"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 290.0
+     },
+     "power_ac3_kw": {
+      "400": 290.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-500, Ie AC-3 400 В = 500 А, P = 290 кВт; объединены исполнения по катушкам и вспомогательным контактам (6 артикулов)."
+    },
+    {
+     "model": "OptiStart K-F-630",
+     "series": "OptiStart K-F",
+     "rated_current_ac3_a": 630.0,
+     "coil_voltages_v": [
+      48,
+      60,
+      110,
+      220,
+      380,
+      440
+     ],
+     "coil_options": [
+      {
+       "voltage_v": 48,
+       "article": "335112",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 60,
+       "article": "335113",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 110,
+       "article": "335108",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 220,
+       "article": "335109",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 380,
+       "article": "335110",
+       "contacts": "0",
+       "coil_type": "U"
+      },
+      {
+       "voltage_v": 440,
+       "article": "335111",
+       "contacts": "0",
+       "coil_type": "U"
+      }
+     ],
+     "aux_contacts": [
+      "0"
+     ],
+     "status": "transcribed",
+     "source_key": "keaz_optistart_k_catalogue32t",
+     "verification_date": "2026-12-18",
+     "rated_power_ac3_kw": {
+      "400": 355.0
+     },
+     "power_ac3_kw": {
+      "400": 355.0
+     },
+     "standard": "ГОСТ IEC 60947-4-1-2021",
+     "evidence": "КЭАЗ, каталог «Пускорегулирующая аппаратура» (catalogue-32t), OptiStart K, таблица артикулов: OptiStart K-F-630, Ie AC-3 400 В = 630 А, P = 355 кВт; объединены исполнения по катушкам и вспомогательным контактам (6 артикулов)."
     }
    ],
    "summary": {
-    "models": 24,
+    "models": 55,
     "kmi_models": 15,
     "pm12_models": 9,
+    "keaz_models": 31,
     "statuses": {
-     "transcribed": 24
+     "transcribed": 55
     }
    }
   },

@@ -2126,8 +2126,8 @@
     else if (t.id === 'motor_coordination_check') required = num(v.Icont) || num(v.Ib);
     else if (t.id === 'contactor_test_iec_60947_4') required = num(v.Ie);
     if (!(required > 0)) return;
-    const summary = `требуемый ток ≥ ${fmt(required, 1)} А · каталог IEK (КМИ / ПМ12)`;
-    const body = makeBlock(host, 'rb-contactors', 'Контакторы из каталога IEK', summary, 'Загрузка каталога аппаратов защиты…');
+    const summary = `требуемый ток ≥ ${fmt(required, 1)} А · каталог IEK (КМИ / ПМ12) и КЭАЗ (OptiStart K)`;
+    const body = makeBlock(host, 'rb-contactors', 'Контакторы из каталога', summary, 'Загрузка каталога аппаратов защиты…');
     ensureProtectionData(api => {
       if (!body) return;
       if (!api) { body.innerHTML = '<div class="rb-empty">База аппаратов защиты не загружена: откройте подбор защиты или обновите страницу.</div>'; return; }
@@ -2135,9 +2135,9 @@
         if (typeof api.selectContactors !== 'function') { body.innerHTML = '<div class="rb-empty">В базе нет каталога контакторов.</div>'; return; }
         const result = api.selectContactors(required, {limit: 0});
         const items = result && result.ok ? result.candidates : [];
-        const note = `<p class="rb-note"><b>Контакторы из каталога IEK:</b> ${esc(summary)}. Показаны модели с номинальным рабочим током AC-3 не ниже требуемого; в таблице — мощность AC-3 при 400 В, варианты напряжения катушки и артикулы, вспомогательные контакты и условный ток КЗ. Данные перенесены из официального каталога ИЭК (кат. 7); совместимость с тепловым реле, механическую и электрическую износостойкость проверяйте по паспорту и таблицам изготовителя.</p>`;
+        const note = `<p class="rb-note"><b>Контакторы из каталога:</b> ${esc(summary)}. Показаны модели с номинальным рабочим током AC-3 не ниже требуемого; в таблице — мощность AC-3 при 400 В, варианты напряжения катушки и артикулы, вспомогательные контакты и условный ток КЗ (где указан). Данные перенесены из каталогов ИЭК (кат. 7: КМИ, ПМ12) и КЭАЗ (catalogue-32t: OptiStart K-F и K-AF); совместимость с тепловым реле, механическую и электрическую износостойкость проверяйте по паспорту и таблицам изготовителя. Для КЭАЗ в модели объединены исполнения с разными вспомогательными контактами и катушками; номиналы выше 630 А и четырёхполюсные исполнения в подбор не включены.</p>`;
         paintListBlock(body, {
-          title: 'Контакторы из каталога IEK', summary,
+          title: 'Контакторы из каталога', summary,
           subtitle: `${summary} · перенесено из каталога`,
           note, dialogNote: note,
           columns: [
@@ -2337,7 +2337,7 @@
     }).sort((a, b) => a.metric - b.metric || num(a.row.z0_ohm) - num(b.row.z0_ohm));
     const summary = `f = ${fmt(f, 0)} МГц · VF = ${fmt(v.k, 2)} · введено α = ${fmt(v.att, 1)} дБ/100 м`;
     const body = makeBlock(host, 'rb-coax-ref', 'Коаксиальные кабели: Z₀, VF и затухание', summary);
-    const note = `<p class="rb-note"><b>Коаксиальные кабели:</b> ${esc(summary)}. Z₀, VF, погонная ёмкость и затухание на стандартных частотах — справочные данные по ГОСТ 11326 / MIL-C-17. Значение α при текущей частоте получено степенным пересчётом α(f) ≈ α(f₁)·(f/f₁)^0,55 и является оценкой; сверяйте с паспортом конкретного кабеля.</p>`;
+    const note = `<p class="rb-note"><b>Коаксиальные кабели:</b> ${esc(summary)}. Z₀, VF, погонная ёмкость и затухание на стандартных частотах — справочные данные по ГОСТ 11326 / MIL-C-17; для LMR-300-75 добавлены паспортные значения Times Microwave на 30–2500 МГц. Значение α при частоте вне таблицы получено степенным пересчётом α(f) ≈ α(f₁)·(f/f₁)^0,55 и является оценкой; сверяйте с паспортом конкретного кабеля.</p>`;
     paintListBlock(body, {
       title: 'Коаксиальные кабели: Z₀, VF и затухание', summary,
       subtitle: `${summary} · справочные данные`,
@@ -2374,11 +2374,22 @@
       alpha: `850: ${x.alpha_850_db_km == null ? '—' : fmt(x.alpha_850_db_km, 2)}; 1300: ${x.alpha_1300_db_km == null ? '—' : fmt(x.alpha_1300_db_km, 2)} дБ/км`,
       bend: '—', purpose: [x.reach_10g_sr ? '10GBASE-SR: ' + x.reach_10g_sr : '', x.reach_100g_sr4 ? '100GBASE-SR4: ' + x.reach_100g_sr4 : ''].filter(Boolean).join('; '), standard: x.standard || ''
     }));
-    const items = single.concat(multi);
+    const vendor = (ref.vendorFibers ? ref.vendorFibers() : []).map(x => ({
+      kind: 'Многомодовое (производитель)', cls: `${x.manufacturer} ${x.product}`, fiber: x.core_cladding_um || '—',
+      alpha: `850: ${x.alpha_850_db_km == null ? '—' : fmt(x.alpha_850_db_km, 2)}; 1300: ${x.alpha_1300_db_km == null ? '—' : fmt(x.alpha_1300_db_km, 2)} дБ/км`,
+      bend: [x.macrobend_15mm_2turn_db ? '15 мм/2 витка: ' + x.macrobend_15mm_2turn_db : '', x.macrobend_7_5mm_2turn_db ? '7,5 мм/2 витка: ' + x.macrobend_7_5mm_2turn_db : ''].filter(Boolean).join('; '),
+      purpose: [x.purpose, x.ofl_850_1300_mhz_km ? 'OFL 850/1300: ' + x.ofl_850_1300_mhz_km + ' МГц·км' : '', x.emb_850_mhz_km ? 'EMB 850: ' + x.emb_850_mhz_km : ''].filter(Boolean).join('; '),
+      standard: x.standard || ''
+    }));
+    const items = single.concat(multi, vendor);
     const alphaInput = num(v.a) || num(v.α) || num(v.alpha);
     const summary = alphaInput > 0 ? `введено α = ${fmt(alphaInput, 3)} дБ/км` : 'справочные классы волокон ITU-T / ISO';
     const body = makeBlock(host, 'rb-optical-ref', 'Оптические волокна: затухание и изгиб', summary);
-    const note = `<p class="rb-note"><b>Оптические волокна:</b> ${esc(summary)}. Нормативные значения одномодовых (ITU-T G.652/G.655/G.657, OS1/OS2) и многомодовых (OM1–OM5, ITU-T G.651.1) волокон. Значения α — предельные по классу волокна, а не паспорт конкретного кабеля; для бюджета линии учитывайте сварки, разъёмы, запас и дисперсию.</p>`;
+    const norms = ref.lossNorms ? ref.lossNorms() : null;
+    const normsText = norms && norms.values && norms.values.length
+      ? '<br><b>Ориентиры потерь (инженерное правило, сверять с проектом):</b> ' + norms.values.map(x => `${esc(x.type)} — ${esc(x.calc_reserve_db != null ? fmt(x.calc_reserve_db, 2) : '—')} дБ`).join('; ') + '.'
+      : '';
+    const note = `<p class="rb-note"><b>Оптические волокна:</b> ${esc(summary)}. Нормативные значения одномодовых (ITU-T G.652/G.655/G.657, OS1/OS2) и многомодовых (OM1–OM5, ITU-T G.651.1) волокон; отдельно показаны паспортные параметры Corning ClearCurve OM2/OM3/OM4 (PI-1468). Значения α — предельные по классу волокна или паспорту производителя, а не паспорт конкретного кабеля; для бюджета линии учитывайте сварки, разъёмы, запас и дисперсию.${normsText}</p>`;
     paintListBlock(body, {
       title: 'Оптические волокна: затухание и изгиб', summary,
       subtitle: `${summary} · справочные данные`,

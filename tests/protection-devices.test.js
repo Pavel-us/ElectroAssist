@@ -53,18 +53,27 @@ assert.ok(thermal.removed_entries.length >= 3, 'удалённые записи 
 
 /* 3. MPCB: каталожные строки и семейства. */
 const mpcb = data.catalogs.mpcb;
-assert.equal(mpcb.ranges.length, 206);
-assert.equal(mpcb.families.length, 12);
-assert.equal(mpcb.summary.series_count, 15);
+assert.equal(mpcb.ranges.length, 227);
+assert.equal(mpcb.families.length, 13);
+assert.equal(mpcb.summary.series_count, 18);
 assert.equal(mpcb.summary.statuses.verified, 206);
-assert.ok(mpcb.families.every(f => f.status === 'verified' && f.source_key), 'все семейства MPCB подтверждены');
+assert.equal(mpcb.summary.statuses.transcribed, 21);
+assert.ok(mpcb.families.every(f => (f.status === 'verified' || f.status === 'transcribed') && f.source_key), 'все семейства MPCB имеют источник');
+assert.ok(mpcb.families.some(f => f.manufacturer === 'КЭАЗ' && f.model_family === 'OptiStart MP' && f.status === 'transcribed'), 'добавлено семейство КЭАЗ OptiStart MP');
+assert.equal(mpcb.ranges.filter(r => r.manufacturer === 'КЭАЗ' && r.series === 'OptiStart MP-32RH').length, 16);
+assert.ok(mpcb.ranges.some(r => r.model === 'OptiStart MP-100R-100-T2' && r.setting_range_a === '80-100' && r.icu_400v_ka === 50 && r.article === '348538' && r.status === 'transcribed'));
 const contactors = data.catalogs.contactors;
-assert.equal(contactors.summary.models, 24, 'каталог контакторов IEK: 15 КМИ + 9 ПМ12');
+assert.equal(contactors.summary.models, 55, 'каталог контакторов: 15 КМИ + 9 ПМ12 + 31 КЭАЗ OptiStart K');
 assert.equal(contactors.summary.kmi_models, 15);
 assert.equal(contactors.summary.pm12_models, 9);
-assert.ok(contactors.items.every(c => c.status === 'transcribed' && c.source_key === 'iek_commutation_catalog_7' && c.verification_date));
+assert.equal(contactors.summary.keaz_models, 31);
+assert.ok(contactors.items.every(c => c.status === 'transcribed' && c.source_key && c.verification_date));
+assert.ok(contactors.items.filter(c => c.source_key === 'iek_commutation_catalog_7').length === 24);
+assert.ok(contactors.items.filter(c => c.source_key === 'keaz_optistart_k_catalogue32t').length === 31);
 assert.ok(contactors.items.some(c => c.model === 'КМИ 11810' && c.rated_current_ac3_a === 18 && c.rated_power_ac3_kw['400'] === 7.5));
 assert.ok(contactors.items.some(c => c.model === 'ПМ12-063150' && c.rated_current_ac3_a === 63));
+assert.ok(contactors.items.some(c => c.model === 'OptiStart K-F-09' && c.rated_current_ac3_a === 9 && c.rated_power_ac3_kw['400'] === 4.2 && c.coil_voltages_v.includes(230)), 'КЭАЗ OptiStart K-F-09');
+assert.ok(contactors.items.some(c => c.model === 'OptiStart K-AF-400' && c.rated_current_ac3_a === 400 && c.rated_power_ac3_kw['400'] === 200 && c.coil_voltages_v.includes(230)), 'КЭАЗ OptiStart K-AF-400');
 const coordination = data.catalogs.coordination_tables;
 assert.equal(coordination.tables.length, 2);
 assert.equal(coordination.summary.rows, 63);
@@ -100,7 +109,7 @@ const info = catalog.info();
 assert.equal(info.ranges, 32);
 assert.equal(info.entries, 271);
 assert.equal(info.uniqueModels, 244);
-assert.deepEqual(info.mpcb, {families: 12, ranges: 206});
+assert.deepEqual(info.mpcb, {families: 13, ranges: 227});
 
 const selected = catalog.selectRelays(18, {status: 'verified'});
 assert.equal(selected.ok, true);
