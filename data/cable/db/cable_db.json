@@ -3257,6 +3257,20 @@
    "accessed_at": "2026-12-18",
    "status": "transcribed",
    "notes": "Локальный документ пользователя ElectroAssist_burovye_kabeli_rasshirenny_v3.docx: расширенная таблица «Буровые кабели» (63 строки: марка, подгруппа, жилы, сечение, U, Ø или плоский размер, R20, X0, Iz, Tmax, масса, «В расчёт», стандарт/назначение) и правила расчёта R(T), ΔU с X0. Перекрывает прежнюю выгрузку v2; старые варианты обновлены по совпадению конфигурации, новые добавлены."
+  },
+  {
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "source_class": "manufacturer",
+   "source_kind": "catalog",
+   "title": "Гибкие двустенные гофрированные трубы ДКС: техническое описание",
+   "publisher": "ДКС (копия на om-ek.ru)",
+   "document_number": null,
+   "edition": null,
+   "year": null,
+   "url": "https://om-ek.ru/_files/etm/TechDesc/9440e7e9df6178d27b355be9072e4b5b.pdf",
+   "accessed_at": "2026-12-18",
+   "status": "used",
+   "notes": "Таблица номенклатуры гибких двустенных гофрированных труб: наружный D 50–200 мм, внутренний d 41,5–172 мм; ТУ 2248-015-47022248-2006; IP44/55/67; монтаж −25…+90 °C, эксплуатация −55…+90 °C. Перенесены диаметры 9 исполнений."
   }
  ],
  "products": [
@@ -1519172,6 +1519186,105 @@
    "standard": null,
    "source_id": "src_ekf_frhf",
    "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_50",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 50,
+   "inner_diameter_mm": 41.5,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_63",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 63,
+   "inner_diameter_mm": 51.5,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_75",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 75,
+   "inner_diameter_mm": 62.5,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_90",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 90,
+   "inner_diameter_mm": 77,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_110",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 110,
+   "inner_diameter_mm": 94,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_125",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 125,
+   "inner_diameter_mm": 107,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_140",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 140,
+   "inner_diameter_mm": 120,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_160",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 160,
+   "inner_diameter_mm": 137,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
+  },
+  {
+   "conduit_id": "cnd_dks_flex_double_200",
+   "manufacturer": "ДКС",
+   "type": "Гибкая двустенная гофрированная",
+   "material": "ПНД/ПВД",
+   "outer_diameter_mm": 200,
+   "inner_diameter_mm": 172,
+   "standard": "ТУ 2248-015-47022248-2006",
+   "source_id": "src_dkc_flex_double_wall_doc",
+   "status": "provisional"
   }
  ],
  "gland_types": [
@@ -1541801,9 +1541914,9 @@
  "validation": {
   "family_count": 114,
   "family_profile_count": 114,
-  "source_count": 102,
+  "source_count": 103,
   "standard_count": 82,
-  "manufacturer_count": 16,
+  "manufacturer_count": 17,
   "note": "Счётчики пересчитаны finalize_db.mjs по фактическим массивам; вердикт даёт validate_cable_db.py."
  },
  "enrichment_log": [
@@ -1546501,6 +1546614,16 @@
    "aliases": [],
    "country": "CN",
    "country_source_id": "src_gydta_ribbon",
+   "status": "provisional"
+  },
+  {
+   "manufacturer_id": "mfr_dks",
+   "name": "ДКС",
+   "aliases": [
+    "DKC"
+   ],
+   "country": null,
+   "country_source_id": null,
    "status": "provisional"
   }
  ]

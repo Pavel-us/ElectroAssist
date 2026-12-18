@@ -2237,10 +2237,13 @@
       if (norm !== 'iec') {
         const wire = String(v.wire || '');
         if (wire === 'AC') brands = ['АС']; else if (wire === 'AJ') brands = ['АЖ'];
+        else if (wire === 'A') brands = ['А', 'АН']; else if (wire === 'M') brands = ['М'];
         else if (wire === 'steel') brands = ['ПС'];
       } else {
         const m = String(v.iecMaterial || '');
-        if (m === 'al-steel') brands = ['АС']; else if (m === 'al-alloy') brands = ['АЖ', 'АН']; else if (m === 'steel') brands = ['ПС'];
+        if (m === 'al-steel') brands = ['АС']; else if (m === 'al-alloy') brands = ['АЖ', 'АН'];
+        else if (m === 'al') brands = ['А']; else if (m === 'copper') brands = ['М'];
+        else if (m === 'steel') brands = ['ПС'];
       }
       items = ref.filter({minSection, brands});
       if (!items.length) items = ref.filter({minSection});
@@ -2258,7 +2261,7 @@
       summary = `Ø ≥ ${fmt(minDia, 2)} мм · ГОСТ 839-2019`;
     }
     const body = makeBlock(host, 'rb-vl-bare', title, summary);
-    const note = `<p class="rb-note"><b>${esc(title)}:</b> ${esc(summary)}. Справочные параметры неизолированных проводов АС, АЖ, АН и ПС по ГОСТ 839-2019, ПУЭ и ТУ 14-4-661-91: конструкция, диаметр, R₀ при 20 °C, разрывное усилие, масса и допустимый длительный ток (ПУЭ — при воздухе +25 °C и проводе +70 °C). Для АЖ/АН допустимый ток принимается на 5–7 % ниже провода марки А аналогичного сечения. Применяемость марки и сечения проверяйте по условиям ВЛ и действующей редакции стандарта.</p>`;
+    const note = `<p class="rb-note"><b>${esc(title)}:</b> ${esc(summary)}. Справочные параметры неизолированных проводов АС, АЖ, АН, А, М и ПС по ГОСТ 839-2019 (Приложение А, таблицы А.1–А.4), ПУЭ и ТУ 14-4-661-91: конструкция, диаметр, R₀ при 20 °C, разрывное усилие, масса и допустимый длительный ток (ПУЭ — при воздухе +25 °C и проводе +70 °C; для А и М столбцы Iдоп не заполнены — уточняйте по ПУЭ и проекту). Для АЖ/АН допустимый ток принимается на 5–7 % ниже провода марки А аналогичного сечения. Применяемость марки и сечения проверяйте по условиям ВЛ и действующей редакции стандарта.</p>`;
     paintListBlock(body, {
       title, summary, subtitle: `${summary} · справочник проводов ВЛ`,
       note, dialogNote: note,

@@ -22,7 +22,7 @@ assert.equal(info.products, 1593);
 assert.equal(info.variants, 32280);
 assert.equal(info.families, 114);
 assert.equal(info.placeholders, 51);
-assert.equal(info.accessories, 62);
+assert.equal(info.accessories, 71);
 
 // 1а. Расширенный справочник буровых кабелей (v3): 63 строки, 21 новый типоразмер, 5 новых изделий.
 assert.equal(catalog.variants('prd_kgreb_na').length, 15, 'КГРЭБ дополнен сечениями 1,5/120/150/185/240 мм²');
@@ -120,6 +120,9 @@ const pg = catalog.matchGlands(12, {threadSystem: 'PG'});
 assert.ok(pg.every(g => g.thread_system === 'PG'));
 const conduits = catalog.matchConduits(20);
 assert.ok(conduits.length > 0);
+const dksConduits = catalog.matchConduits(80).filter(c => c.manufacturer_id === 'mfr_dks');
+assert.ok(dksConduits.length > 0, 'трубы ДКС из технического описания доступны в подборе');
+assert.ok(dksConduits.every(c => c.standard === 'ТУ 2248-015-47022248-2006'), 'у труб ДКС заполнен стандарт');
 for (let i = 1; i < conduits.length; i += 1) {
   assert.ok(conduits[i - 1].inner_diameter_mm <= conduits[i].inner_diameter_mm, 'трубы отсортированы по внутреннему диаметру');
 }

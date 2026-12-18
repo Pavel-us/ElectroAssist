@@ -12,6 +12,7 @@
 - [`PROTECTION_DEVICES.md`](PROTECTION_DEVICES.md) — база аппаратов защиты: состав, API, инструменты и ограничения.
 - [`DIAGNOSTICS_DATA.md`](DIAGNOSTICS_DATA.md) — диагностические коды: исходник, схема, ленивая загрузка и проверки.
 - [`RESULT_BLOCKS.md`](RESULT_BLOCKS.md) — блоки под результатами: нормативная основа, близкие кабели и электродвигатели.
+- [`DATA_SOURCES_FOUND.md`](DATA_SOURCES_FOUND.md) — найденные пользователем источники и ссылки для пополнения базы (что уже перенесено, что ждёт сверки).
 - [`TEST_PLAN.md`](TEST_PLAN.md) — автоматические и ручные проверки.
 - [`MAINTAINER.md`](MAINTAINER.md), [`PUBLICATION_CHECKLIST.md`](PUBLICATION_CHECKLIST.md)
   и [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — GitHub, релизы и правила изменений.
