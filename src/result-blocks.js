@@ -1613,6 +1613,11 @@
           note: [x.poles ? 'полюса: ' + x.poles.join(', ') : '', x.magnetics || '', x.note || ''].filter(Boolean).join(' · '),
           status: x.status || st
         });
+        for (const x of m.mccbSeries || []) items.push({
+          section: 'Серии MCCB ABB Tmax XT', key: x.model || '—',
+          value: `${x.series || ''} · Iu ${x.iu_40c_a || '—'} А · Icu(415 В) ${x.icu_415v_ka || '—'} кА`,
+          note: x.note || '', status: x.status || st
+        });
         for (const r of m.rules || []) items.push({
           section: 'Правила выбора', key: r.rule_id || '—', value: r.text || '',
           status: r.data_status || 'engineering_guideline'
@@ -2329,8 +2334,9 @@
     for (const x of ref.exLevels) items.push({section: 'Уровни Ex', key: x.level, value: `EPL ${x.epl}; код РФ ${x.code_ru}`, note: `Среда: ${x.media}; зоны: ${x.zones}`, status: 'reference_only'});
     for (const x of ref.exProtection) items.push({section: 'Виды взрывозащиты Ex', key: x.code, value: x.name, note: x.principle, status: 'reference_only'});
     for (const x of ref.exTemp) items.push({section: 'Температурные классы Ex', key: x.class, value: x.max_temp, note: x.substances, status: 'reference_only'});
+    for (const x of (ref.exEnclosures || [])) items.push({section: 'Ex-оболочки ROSE IG', key: x.product_exe, value: `${x.height_mm}×${x.width_mm}×${x.depth_mm} мм · ${x.weight_g} г · IP66 · 316L`, note: `Ex e: ${x.order_no_exe}; Ex empty: ${x.order_no_empty} (${x.product_empty}); Ex i: ${x.order_no_exi} (${x.product_exi})`, status: 'transcribed'});
     const close = items.filter(x => x.section === 'Ваш IP' || x.section === 'Совместимость IP и Ex');
-    const note = `<p class="rb-note"><b>IP и Ex:</b> ${esc(summary)}. Справочник по ГОСТ 14254-2015 (IEC 60529), ГОСТ 31610.0-2019 (IEC 60079-0) и ТР ТС 012/2011. Защита IP не заменяет взрывозащиту Ex; кабельный ввод должен иметь собственный сертификат Ex, соответствующий виду защиты оболочки, и IP не ниже IP оболочки. Для пылевых сред Ex t: зоны 20/21 и IIIC — не ниже IP6X, зона 22 (IIIA/IIIB) — не ниже IP5X; для Ex e — IP54/IP44 по условиям.</p>`;
+    const note = `<p class="rb-note"><b>IP и Ex:</b> ${esc(summary)}. Справочник по ГОСТ 14254-2015 (IEC 60529), ГОСТ 31610.0-2019 (IEC 60079-0), ТР ТС 012/2011 и каталогу ROSE Ex (нержавеющие оболочки IG, IP66, −55…+135 °C). Защита IP не заменяет взрывозащиту Ex; кабельный ввод должен иметь собственный сертификат Ex, соответствующий виду защиты оболочки, и IP не ниже IP оболочки. Для пылевых сред Ex t: зоны 20/21 и IIIC — не ниже IP6X, зона 22 (IIIA/IIIB) — не ниже IP5X; для Ex e — IP54/IP44 по условиям.</p>`;
     paintListBlock(body, {
       title: 'IP/Ex: расшифровка и совместимость', summary,
       subtitle: `${summary} · справочные таблицы IP/Ex`,

@@ -228,7 +228,8 @@
       conventionalTripping: section.conventional_tripping_reference || null,
       rules: cb.selection_rules || [], dataStatus: section.data_status || null,
       standard: section.standard || null, applicabilityNotice: cb.applicability_notice || '',
-      series: section.manufacturer_series || []
+      series: section.manufacturer_series || [],
+      mccbSeries: (cb.mccb && cb.mccb.manufacturer_series) || []
     };
   }
 

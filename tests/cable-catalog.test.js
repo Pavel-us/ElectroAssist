@@ -22,7 +22,7 @@ assert.equal(info.products, 1593);
 assert.equal(info.variants, 32280);
 assert.equal(info.families, 114);
 assert.equal(info.placeholders, 51);
-assert.equal(info.accessories, 114);
+assert.equal(info.accessories, 140);
 
 // 1а. Расширенный справочник буровых кабелей (v3): 63 строки, 21 новый типоразмер, 5 новых изделий.
 assert.equal(catalog.variants('prd_kgreb_na').length, 15, 'КГРЭБ дополнен сечениями 1,5/120/150/185/240 мм²');
@@ -126,6 +126,8 @@ const semco = catalog.matchGlands(20).filter(g => g.manufacturer_id === 'mfr_sem
 assert.ok(semco.length > 0 && semco.every(g => g.series === 'C2K'), 'вводы Semco C2K доступны в подборе');
 const amp = catalog.matchGlands(20).filter(g => g.manufacturer_id === 'mfr_amphenol');
 assert.ok(amp.length > 0 && amp.every(g => g.series === 'EX-20' && g.ip_rating.includes('IP68')), 'вводы Amphenol EX-20 доступны в подборе');
+const fort = catalog.matchGlands(12).filter(g => g.manufacturer_id === 'mfr_fortisflex');
+assert.ok(fort.length > 0 && fort.every(g => g.ip_rating === 'IP68'), 'вводы Fortisflex MGM/PGM доступны в подборе');
 const dksConduits = catalog.matchConduits(80).filter(c => c.manufacturer_id === 'mfr_dks');
 assert.ok(dksConduits.length > 0, 'трубы ДКС из технического описания доступны в подборе');
 assert.ok(dksConduits.every(c => c.standard === 'ТУ 2248-015-47022248-2006'), 'у труб ДКС заполнен стандарт');

@@ -107,6 +107,8 @@ assert.ok(data.reference.fuses.classes.some(c => c.class === 'gG'));
 assert.ok(data.reference.fuses.classes.some(c => c.class === 'aM'));
 assert.ok(data.reference.selectivity.methods.length > 0);
 assert.equal(data.reference.circuit_breakers.mcb.manufacturer_series.length, 8, 'серии MCB Schneider iC60 и ABB S200');
+assert.equal(data.reference.circuit_breakers.mccb.manufacturer_series.length, 29, 'серии MCCB ABB Tmax XT1–T5');
+assert.ok(data.reference.circuit_breakers.mccb.manufacturer_series.some(x => x.model === 'T4H 320' && x.icu_415v_ka === 70));
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'Acti9 iC60N' && x.icn_ka === 6 && x.curves.includes('D')));
 assert.ok(data.reference.circuit_breakers.mcb.manufacturer_series.some(x => x.series === 'S200P' && String(x.icu_415v_ka).includes('25')));
 assert.equal(data.reference.residual_current.application_examples.length, 4);

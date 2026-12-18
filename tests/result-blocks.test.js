@@ -47,7 +47,7 @@ assert.ok(index.products.length >= 1500 && index.variants.length >= 30000);
 assert.ok(index.variants.every(v => typeof v[2] === 'number' && v[2] > 0));
 assert.ok(index.product_fields.includes('screen') && index.product_fields.includes('fire'), 'индекс содержит признаки экрана/брони и пожарные признаки');
 assert.ok(index.variant_fields.includes('rmax20') && index.variant_fields.includes('c') && index.variant_fields.includes('pairs'), 'индекс содержит Rmax20, C и число пар');
-assert.equal(index.accessories.length, 114, 'в индексе есть кабельные вводы и трубы');
+assert.equal(index.accessories.length, 140, 'в индексе есть кабельные вводы и трубы');
 const indexed = blocks.fromIndex(index, {section: 2.5, mat: 'cu', ins: 'pvc', cores: null}, 6);
 assert.ok(indexed.length > 0 && indexed.length <= 6);
 assert.ok(indexed.every(c => c.mat === 'cu' && c.ins === 'pvc' && c.sec > 0));
@@ -302,6 +302,9 @@ assert.match(globalThis.EAIPExReference.parseIp('IP66').second.condition, /ст�
 assert.equal(globalThis.EAIPExReference.minExIp(21), 'IP6X');
 assert.equal(globalThis.EAIPExReference.minExIp(22), 'IP5X');
 assert.ok(globalThis.EAIPExReference.compatibility.length >= 4 && globalThis.EAIPExReference.exProtection.length >= 10);
+assert.equal(globalThis.EAIPExReference.exEnclosures.length, 18, '18 размеров нержавеющих Ex-оболочек ROSE IG');
+assert.equal(globalThis.EAIPExReference.exEnclosureMeta.ingress_protection, 'IP66 по EN 60529');
+assert.equal(globalThis.EAIPExReference.exEnclosures[0].product_exe, 'IGExe 35010');
 assert.equal(globalThis.EAVlConductorsReference.items().length, 245, 'провода ВЛ: АС + АЖ/АН/А1/А2 + А + М + ПС + термостойкие и плакированные по ГОСТ 839-2019');
 assert.ok(globalThis.EAVlConductorsReference.filter({brands: ['А']}).length === 21 && globalThis.EAVlConductorsReference.filter({brands: ['М']}).length === 13, 'марки А и М добавлены по ГОСТ 839-2019, таблицы А.1–А.2');
 assert.equal(globalThis.EAVlConductorsReference.filter({brands: ['А']}).find(x => x.model === 'А 35').r20_ohm_km, 0.8347, 'R20 провода А 35 по ГОСТ 839-2019');

@@ -210,6 +210,238 @@
       "substances": "Сероуглерод, этилнитрит"
     }
   ],
+  "ex_enclosures": {
+    "source": "ROSE Systemtechnik. EX-EQUIPMENT (каталог Ex-оборудования)",
+    "series": "Stainless steel Ex enclosures IG",
+    "meta": {
+      "material": "Нержавеющая сталь 1.25 или 1.5 мм; 1.4404/316L",
+      "ingress_protection": "IP66 по EN 60529",
+      "explosion_protection": "II 2 G Ex eb IIC T6/T5/T4 Gb; Ex ia; Ex db eb ia [ia] mb IIC T6/T5/T4 Gb; II 3 G Ex eb db mb ia [ia Ga] nA nC [op is] IIC T6/T5/T4 Gc; II 2 D Ex tb IIIC T85/T100/T135 °C Db IP66",
+      "certificates": "PTB 00 ATEX 1101U; IECEx PTB 07.0059U; EAC RU C-DE.AA87.B.00637",
+      "temperature_c": "-55…+135",
+      "impact_j": "7 Дж по EN 60079-0",
+      "status": "transcribed",
+      "verification_date": "2026-12-18"
+    },
+    "items": [
+      {
+        "order_no_exe": "35.10 10 06",
+        "product_exe": "IGExe 35010",
+        "order_no_empty": "34.10 10 06",
+        "product_empty": "IGExB 34010",
+        "order_no_exi": "36.10 10 06",
+        "product_exi": "IGExi 36010",
+        "height_mm": 100,
+        "width_mm": 100,
+        "depth_mm": 61,
+        "weight_g": 581
+      },
+      {
+        "order_no_exe": "35.15 10 06",
+        "product_exe": "IGExe 35015",
+        "order_no_empty": "34.15 10 06",
+        "product_empty": "IGExB 34015",
+        "order_no_exi": "36.15 10 06",
+        "product_exi": "IGExi 36015",
+        "height_mm": 100,
+        "width_mm": 150,
+        "depth_mm": 61,
+        "weight_g": 737
+      },
+      {
+        "order_no_exe": "35.15 15 08",
+        "product_exe": "IGExe 35020",
+        "order_no_empty": "34.15 15 08",
+        "product_empty": "IGExB 34020",
+        "order_no_exi": "36.15 15 08",
+        "product_exi": "IGExi 36020",
+        "height_mm": 150,
+        "width_mm": 150,
+        "depth_mm": 81,
+        "weight_g": 1195
+      },
+      {
+        "order_no_exe": "35.20 10 06",
+        "product_exe": "IGExe 35025",
+        "order_no_empty": "34.20 10 06",
+        "product_empty": "IGExB 34025",
+        "order_no_exi": "36.20 10 06",
+        "product_exi": "IGExi 36025",
+        "height_mm": 100,
+        "width_mm": 200,
+        "depth_mm": 61,
+        "weight_g": 934
+      },
+      {
+        "order_no_exe": "35.20 20 08",
+        "product_exe": "IGExe 35030",
+        "order_no_empty": "34.20 20 08",
+        "product_empty": "IGExB 34030",
+        "order_no_exi": "36.20 20 08",
+        "product_exi": "IGExi 36030",
+        "height_mm": 200,
+        "width_mm": 200,
+        "depth_mm": 81,
+        "weight_g": 1812
+      },
+      {
+        "order_no_exe": "35.20 20 12",
+        "product_exe": "IGExe 35035",
+        "order_no_empty": "34.20 20 12",
+        "product_empty": "IGExB 34035",
+        "order_no_exi": "36.20 20 12",
+        "product_exi": "IGExi 36035",
+        "height_mm": 200,
+        "width_mm": 200,
+        "depth_mm": 121,
+        "weight_g": 2126
+      },
+      {
+        "order_no_exe": "35.30 15 08",
+        "product_exe": "IGExe 35040",
+        "order_no_empty": "34.30 15 08",
+        "product_empty": "IGExB 34040",
+        "order_no_exi": "36.30 15 08",
+        "product_exi": "IGExi 36040",
+        "height_mm": 150,
+        "width_mm": 300,
+        "depth_mm": 81,
+        "weight_g": 1913
+      },
+      {
+        "order_no_exe": "35.30 20 08",
+        "product_exe": "IGExe 35045",
+        "order_no_empty": "34.30 20 08",
+        "product_empty": "IGExB 34045",
+        "order_no_exi": "36.30 20 08",
+        "product_exi": "IGExi 36045",
+        "height_mm": 200,
+        "width_mm": 300,
+        "depth_mm": 81,
+        "weight_g": 2387
+      },
+      {
+        "order_no_exe": "35.30 20 12",
+        "product_exe": "IGExe 35050",
+        "order_no_empty": "34.30 20 12",
+        "product_empty": "IGExB 34050",
+        "order_no_exi": "36.30 20 12",
+        "product_exi": "IGExi 36050",
+        "height_mm": 200,
+        "width_mm": 300,
+        "depth_mm": 121,
+        "weight_g": 2790
+      },
+      {
+        "order_no_exe": "35.30 30 12",
+        "product_exe": "IGExe 35055",
+        "order_no_empty": "34.30 30 12",
+        "product_empty": "IGExB 34055",
+        "order_no_exi": "36.30 30 12",
+        "product_exi": "IGExi 36055",
+        "height_mm": 300,
+        "width_mm": 300,
+        "depth_mm": 121,
+        "weight_g": 3812
+      },
+      {
+        "order_no_exe": "35.30 30 16",
+        "product_exe": "IGExe 35060",
+        "order_no_empty": "34.30 30 16",
+        "product_empty": "IGExB 34060",
+        "order_no_exi": "36.30 30 16",
+        "product_exi": "IGExi 36060",
+        "height_mm": 300,
+        "width_mm": 300,
+        "depth_mm": 161,
+        "weight_g": 4121
+      },
+      {
+        "order_no_exe": "35.38 38 16",
+        "product_exe": "IGExe 35065",
+        "order_no_empty": "34.38 38 16",
+        "product_empty": "IGExB 34065",
+        "order_no_exi": "36.38 38 16",
+        "product_exi": "IGExi 36065",
+        "height_mm": 380,
+        "width_mm": 380,
+        "depth_mm": 161,
+        "weight_g": 5858
+      },
+      {
+        "order_no_exe": "35.40 15 08",
+        "product_exe": "IGExe 35070",
+        "order_no_empty": "34.40 15 08",
+        "product_empty": "IGExB 34070",
+        "order_no_exi": "36.40 15 08",
+        "product_exi": "IGExi 36070",
+        "height_mm": 150,
+        "width_mm": 400,
+        "depth_mm": 81,
+        "weight_g": 2390
+      },
+      {
+        "order_no_exe": "35.40 20 12",
+        "product_exe": "IGExe 35075",
+        "order_no_empty": "34.40 20 12",
+        "product_empty": "IGExB 34075",
+        "order_no_exi": "36.40 20 12",
+        "product_exi": "IGExi 36075",
+        "height_mm": 200,
+        "width_mm": 400,
+        "depth_mm": 121,
+        "weight_g": 3403
+      },
+      {
+        "order_no_exe": "35.40 30 16",
+        "product_exe": "IGExe 35080",
+        "order_no_empty": "34.40 30 16",
+        "product_empty": "IGExB 34080",
+        "order_no_exi": "36.40 30 16",
+        "product_exi": "IGExi 36080",
+        "height_mm": 300,
+        "width_mm": 400,
+        "depth_mm": 161,
+        "weight_g": 5288
+      },
+      {
+        "order_no_exe": "35.50 30 16",
+        "product_exe": "IGExe 35085",
+        "order_no_empty": "34.50 30 16",
+        "product_empty": "IGExB 34085",
+        "order_no_exi": "36.50 30 16",
+        "product_exi": "IGExi 36085",
+        "height_mm": 300,
+        "width_mm": 500,
+        "depth_mm": 161,
+        "weight_g": 6257
+      },
+      {
+        "order_no_exe": "35.50 40 16",
+        "product_exe": "IGExe 35090",
+        "order_no_empty": "34.50 40 16",
+        "product_empty": "IGExB 34090",
+        "order_no_exi": "36.50 40 16",
+        "product_exi": "IGExi 36090",
+        "height_mm": 400,
+        "width_mm": 500,
+        "depth_mm": 161,
+        "weight_g": 7353
+      },
+      {
+        "order_no_exe": "35.60 20 12",
+        "product_exe": "IGExe 35095",
+        "order_no_empty": "34.60 20 12",
+        "product_empty": "IGExB 34095",
+        "order_no_exi": "36.60 20 12",
+        "product_exi": "IGExi 36095",
+        "height_mm": 200,
+        "width_mm": 600,
+        "depth_mm": 121,
+        "weight_g": 5818
+      }
+    ]
+  },
   "compatibility": [
     {
       "id": "ip-ex-independent",
@@ -272,5 +504,5 @@
     return null;
   }
   function api(){ return DATA; }
-  root.EAIPExReference = {version: DATA.schema_version, parseIp, minExIp, data: api, ipFirst: DATA.ip_first, ipSecond: DATA.ip_second, exLevels: DATA.ex_levels, exProtection: DATA.ex_protection, exTemp: DATA.ex_temp_classes, compatibility: DATA.compatibility, ipLetters: DATA.ip_letters};
+  root.EAIPExReference = {version: DATA.schema_version, parseIp, minExIp, data: api, ipFirst: DATA.ip_first, ipSecond: DATA.ip_second, exLevels: DATA.ex_levels, exProtection: DATA.ex_protection, exTemp: DATA.ex_temp_classes, compatibility: DATA.compatibility, ipLetters: DATA.ip_letters, exEnclosures: DATA.ex_enclosures.items, exEnclosureMeta: DATA.ex_enclosures.meta};
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
