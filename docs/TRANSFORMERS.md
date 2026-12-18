@@ -14,7 +14,7 @@
 
 | Раздел | Содержимое |
 |---|---|
-| `verified_products` | 385 подтверждённых изделий (`status: verified`, `source_status: confirmed_from_catalog`) из 13 PDF-каталогов: обозначение, бренд/изготовитель, серия, категория, мощность/класс, напряжение, документ и дата. |
+| `verified_products` | 385 подтверждённых изделий (`status: verified`, `source_status: confirmed_from_catalog`) из 13 PDF-каталогов: обозначение, бренд/изготовитель, серия, категория, мощность/класс, напряжение, документ и дата (документ хранится в данных и API, в таблице блока не выводится). |
 | `verification_facts` | 8 фактов по семействам (`status: verified`, `series_family_confirmed` / `portfolio_confirmed`): GEAFOL, Trihal, Trihal Connected, RESIBLOC, сухие и масляные портфели Hitachi Energy, UMC CT. Подтверждают семейство и диапазон, но не артикул. |
 | `categories` | 4 категории с правилами сопоставления параметров (`minimum`, `exact`, `enum`, `range`) и критериями сравнения. |
 | `series` | 617 серий (`status: reference_only`, `source_status: needs_verification`): бренд, категория, схема параметров, число моделей. |

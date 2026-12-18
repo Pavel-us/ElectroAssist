@@ -1397,7 +1397,7 @@
             note, dialogNote: note,
             columns: [
               {label: 'Обозначение'}, {label: 'Бренд / изготовитель'}, {label: 'Серия'}, {label: 'Категория'},
-              {label: 'Мощность / класс'}, {label: 'Напряжение, кВ'}, {label: 'Документ'}, {label: 'Статус'}
+              {label: 'Мощность / класс'}, {label: 'Напряжение, кВ'}, {label: 'Статус'}
             ],
             rowHtml: p => {
               const brand = p.manufacturer || p.brand || '—';
@@ -1405,12 +1405,12 @@
                 + `<td>${esc(p.series || '')}</td><td>${esc(p.category || '')}</td>`
                 + `<td class="rb-num">${esc(p.parameters && p.parameters.power_or_class != null ? p.parameters.power_or_class : '—')}</td>`
                 + `<td>${esc(p.parameters && p.parameters.voltage_kv ? p.parameters.voltage_kv : '—')}</td>`
-                + `<td>${esc(p.source_document || '—')}</td><td>${esc(status(p.status))}</td></tr>`;
+                + `<td>${esc(status(p.status))}</td></tr>`;
             },
             items, closeItems: items.filter(x => x.close),
             facet: {label: 'Бренд / изготовитель', valueOf: p => p.manufacturer || p.brand || 'Не указано'},
-            searchText: p => [p.designation, p.series, p.brand, p.manufacturer, p.standard, p.category, p.parameters && p.parameters.power_or_class, p.parameters && p.parameters.voltage_kv, p.source_document, status(p.status)].join(' '),
-            chunk: 50, searchPlaceholder: 'Поиск по обозначению, серии, бренду, документу…',
+            searchText: p => [p.designation, p.series, p.brand, p.manufacturer, p.standard, p.category, p.parameters && p.parameters.power_or_class, p.parameters && p.parameters.voltage_kv, status(p.status)].join(' '),
+            chunk: 50, searchPlaceholder: 'Поиск по обозначению, серии, бренду…',
             emptyText: 'Среди подтверждённых изделий нет записей под введённые параметры. Реестр серий и моделей приведён в следующем блоке.'
           });
         }
