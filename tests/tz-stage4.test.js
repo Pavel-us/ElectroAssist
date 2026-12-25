@@ -152,7 +152,9 @@ function simulatePid(input){
   const result = rows('pipe_sizing_flow', TYPICAL.pipe_sizing_flow);
   const Q = 10 / 3600, D = 0.05, A = Math.PI * D * D / 4;
   const vel = Q / A, Re = 1000 * vel * D / 0.001;
-  close(rowValue(result, 'Площадь сечения'), A, 1e-15, 'the cross-section');
+  const areaRow = rowOf(result, 'Площадь сечения');
+  assert.equal(areaRow[2], 'см²', 'small pipe cross-section is shown in cm² instead of rounding to 0 m²');
+  close(areaRow[1], A * 1e4, 1e-12, 'the cross-section');
   close(rowValue(result, 'Расчётная средняя скорость'), vel, 1e-12, 'the velocity');
   close(rowValue(result, 'Число Рейнольдса'), Re, 1e-6, 'the Reynolds number');
   close(rowValue(result, 'Линейные и местные потери давления (Дарси—Вейсбах)'),
@@ -194,6 +196,18 @@ function simulatePid(input){
   const hidden = rows('pipe_sizing_flow', { friction: 'colebrook', f: 0.025 });
   assert.notEqual(rowValue(hidden, 'Коэффициент трения Дарси'), rowValue(visible, 'Коэффициент трения Дарси'));
   assert.ok(fieldActive(tool('pipe_sizing_flow'), { friction: 'colebrook' }, 'f') === false, 'the entered factor is hidden in the calculated mode');
+  const small = rows('pipe_sizing_flow', { friction: 'manual', Q: 0.1, D: 10, vmax: 2, L: 1, rho: 1000, mu: 0.001, f: 0.025, K: 0 });
+  const smallArea = rowOf(small, 'Площадь сечения');
+  assert.equal(smallArea[2], 'мм²', 'very small pipe cross-section is shown in mm²');
+  close(smallArea[1], Math.PI * 0.01 * 0.01 / 4 * 1e6, 1e-9, 'small cross-section in mm²');
+  assert.match(String(rowValue(rows('pipe_sizing_flow', TYPICAL.pipe_sizing_flow), 'Способ определения коэффициента трения')), /^Коэффициент трения введён пользователем$/);
+}
+
+/* The friction factor method text uses the correct scientist name. */
+{
+  const result = rows('pipe_sizing_flow', Object.assign({}, TYPICAL.pipe_sizing_flow, { friction: 'colebrook', rough: 0.045 }));
+  assert.match(String(rowValue(result, 'Способ определения коэффициента трения')), /Коулбрука–Уайта/);
+  assert.ok(!/Коуэрбру/.test(JSON.stringify(result)), 'no misspelled Colebrook name in pipe result');
 }
 
 /* --------------------------- 4. process_second_order_smith -------------- */
