@@ -54,6 +54,7 @@
       {name:"Уровень и гидравлика", ids:Object.freeze(["lvlvol", "lvlrange", "hydro", "pipe_sizing_flow"])},
       {name:"Расход", ids:Object.freeze(["flowpulse", "dpflow", "massflow", "gas_standard_conditions_full", "dpflow_iso5167_equation"])},
       {name:"Давление и поверка датчиков", ids:Object.freeze(["pcal", "vari"])},
+      {name:"Весоизмерительные датчики и весы", ids:Object.freeze(["strain_gauge_bridge", "load_cell_verify", "weighing_scales_r76"])},
       {name:"Сигналы, интерфейсы и ЭМС", ids:Object.freeze(["plc_sensor_compat", "signal_isolator_select", "emc_coupling_estimate", "signal_scaling_diagnostics", "loop_voltage_budget", "emc_cable_guidance"])},
       {name:"Искробезопасность", ids:Object.freeze(["intrinsic_safety_loop_check"])},
       {name:"Погрешность и градуировка канала", ids:Object.freeze(["kip_channel_error", "calibration_curve_points"])}
