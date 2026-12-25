@@ -21,8 +21,12 @@ const near = (actual, expected, tol, message) => {
     mode: 'double-earth', U: 66000, c: 1.1,
     R1d: 2.35, X1d: 17, R1f: 1.7, X1f: 4, R0f: 3.2, X0f: 14
   }));
-  near(row(rows, 'Начальный ток двух одновременных замыканий на землю I″kEE (модуль)')[1], 1.732, 0.002, 'Annex A I_kEE magnitude');
-  assert.equal(row(rows, 'Составляющие I″kEE: Re + j·Im')[1], '0.285265 − j1.708831 кА');
+  const ikRow = row(rows, 'Начальный ток двух одновременных замыканий на землю I″kEE (модуль)');
+  near(ikRow[1], 1.732, 0.002, 'Annex A I_kEE magnitude');
+  assert.equal(ikRow[2], 'кА', 'large fault current stays in kA');
+  const comp = row(rows, 'Составляющие I″kEE: Re + j·Im');
+  assert.equal(comp[1], '0.285265 − j1.708831', 'complex components carry value without duplicate unit');
+  assert.equal(comp[2], 'кА', 'complex components unit is displayed once');
   near(row(rows, '|6Z(1)d + 2Z(1)f + Z(0)f|')[1], Math.hypot(20.7, 124), 0.001, 'denominator magnitude');
 
   const peak = tool.fn(vals(tool, {
@@ -30,6 +34,29 @@ const near = (actual, expected, tol, message) => {
     R1d: 2.35, X1d: 17, R1f: 1.7, X1f: 4, R0f: 3.2, X0f: 14, kappa: 1.8
   }));
   near(row(peak, 'Пиковый ток ipEE = κ·√2·I″kEE')[1], 1.8 * Math.SQRT2 * 1.7324776, 0.002, 'ipEE = κ√2·I″kEE');
+  assert.equal(row(peak, 'Пиковый ток ipEE = κ·√2·I″kEE')[2], 'кА');
+}
+
+/* Отчёт 0.4 кВ: малый ток двух замыканий на землю показывается в амперах,
+ * чтобы не терять значащие цифры при округлении до сотых кА. */
+{
+  const rows = tool.fn(vals(tool, {
+    mode: 'double-earth', U: 400, c: 1.1,
+    R1d: 2.35, X1d: 17, R1f: 1.7, X1f: 4, R0f: 3.2, X0f: 14, kappa: 0
+  }));
+  const ikRow = row(rows, 'Начальный ток двух одновременных замыканий на землю I″kEE (модуль)');
+  near(ikRow[1], 10.499864, 0.001, '0.4 kV small fault current is shown in amperes');
+  assert.equal(ikRow[2], 'А');
+  const comp = row(rows, 'Составляющие I″kEE: Re + j·Im');
+  assert.equal(comp[1], '1.729 − j10.357', 'small-current components are shown in amperes with meaningful precision');
+  assert.equal(comp[2], 'А');
+  assert.ok(!/кА кА/.test(String(comp[1])), 'unit is not duplicated');
+  const peak = tool.fn(vals(tool, {
+    mode: 'double-earth', U: 400, c: 1.1,
+    R1d: 2.35, X1d: 17, R1f: 1.7, X1f: 4, R0f: 3.2, X0f: 14, kappa: 1.8
+  }));
+  near(row(peak, 'Пиковый ток ipEE = κ·√2·I″kEE')[1], 1.8 * Math.SQRT2 * 10.499864, 0.002, 'peak small current also shown in amperes');
+  assert.equal(row(peak, 'Пиковый ток ipEE = κ·√2·I″kEE')[2], 'А');
 }
 
 /* Section 7 example: steel earth wire, rho = 1000 ohm*m, d_QL = 6 m, 50 Hz. */

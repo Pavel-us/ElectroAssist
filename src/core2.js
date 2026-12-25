@@ -64,7 +64,7 @@ const cxSub=(a,b)=>({r:a.r-b.r,i:a.i-b.i});
 const cxScale=(a,k)=>({r:a.r*k,i:a.i*k});
 const cxDiv=(a,b)=>{const d=b.r*b.r+b.i*b.i;return{r:(a.r*b.r+a.i*b.i)/d,i:(a.i*b.r-a.r*b.i)/d}};
 const cxAbs=a=>Math.hypot(a.r,a.i);
-const cxStr=a=>`${a.r.toFixed(6)} ${a.i>=0?'+':'−'} j${Math.abs(a.i).toFixed(6)}`;
+const cxStr=(a,digits=6)=>`${a.r.toFixed(digits)} ${a.i>=0?'+':'−'} j${Math.abs(a.i).toFixed(digits)}`;
 const MU0_KM=4*Math.PI*1e-4;
 function iec60909Delta(rho,f){const omega=2*Math.PI*f,mu0=4*Math.PI*1e-7;return 1.851*Math.sqrt(rho/(omega*mu0))}
 function networkSc(v){
@@ -87,15 +87,22 @@ function networkSc(v){
   if(cxAbs(den)<=0)return[['Ошибка','Суммарный импеданс равен нулю','','bad']];
   const d2=den.r*den.r+den.i*den.i;
   const Ik={r:num*den.r/d2,i:-num*den.i/d2};
+  const ikMag=cxAbs(Ik);
+  /* Для малых токов КЗ (например, сети 0,4 кВ) показываем амперы, чтобы
+   * округление до сотых кА не теряло значащие цифры. */
+  const useAmps=ikMag<1;
+  const curUnit=useAmps?'А':'кА';
+  const curFactor=useAmps?1000:1;
+  const ikDisp=useAmps?{r:Ik.r*1000,i:Ik.i*1000}:Ik;
   const rows=[
-   ['Начальный ток двух одновременных замыканий на землю I″kEE (модуль)',cxAbs(Ik),'кА',''],
-   ['Составляющие I″kEE: Re + j·Im',cxStr(Ik)+' кА','кА',''],
+   ['Начальный ток двух одновременных замыканий на землю I″kEE (модуль)',ikMag*curFactor,curUnit,''],
+   ['Составляющие I″kEE: Re + j·Im',cxStr(ikDisp,useAmps?3:6),curUnit,''],
    ['R(1)d',v.R1d,'Ом',''],['X(1)d',v.X1d,'Ом',''],['R(1)f',v.R1f,'Ом',''],['X(1)f',v.X1f,'Ом',''],['R(0)f',v.R0f,'Ом',''],['X(0)f',v.X0f,'Ом',''],
    ['|6Z(1)d + 2Z(1)f + Z(0)f|',cxAbs(den),'Ом',''],
    ['Коэффициент напряжения c',c,'','']
   ];
   const kappa=Number.isFinite(v.kappa)?v.kappa:0;
-  if(kappa>0)rows.push(['Пиковый ток ipEE = κ·√2·I″kEE',kappa*Math.SQRT2*cxAbs(Ik),'кА','']);
+  if(kappa>0)rows.push(['Пиковый ток ipEE = κ·√2·I″kEE',kappa*Math.SQRT2*ikMag*curFactor,curUnit,'']);
   rows.push(['Формула','I″kEE = 3cU_n / (6Z(1)d + 2Z(1)f + Z(0)f) — IEC 60909-3:2009, 5.1.2, таблица 1, формула (8) для одноцепной радиальной линии при Z(1)=Z(2), M(1)=M(2).','','']);
   rows.push(['Ограничение','Применимо для сети с изолированной или резонансно-заземлённой нейтралью и простой радиальной схемы; при питании с двух сторон или сложной схеме используйте общие уравнения (5) с комплексными взаимными импедансами. Пиковый ток ipEE требует κ по IEC 60909-0.','','warn']);
   return rows;
