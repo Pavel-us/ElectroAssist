@@ -138,25 +138,25 @@ node tests/protection-devices.test.js
 
 В клиентскую базу и `src/` ссылки не входят; ниже — документы, по которым перенесены справочные данные (проверяйте действующие редакции):
 
-- Schneider Electric. TeSys is IE3/IE4 Ready — Type 2 coordination charts, IND2018T2CV1: <https://download.se.com/files?p_Doc_Ref=TeSys_Selection_Guide&p_enDocType=User+guide> (перенесены таблицы DOL Type 2).
-- IEK GROUP. Коммутационное оборудование и устройства управления, каталог 7: <https://www.iek.ru/upload/pictures/katalogi/ru_ru/7_catalog_commutation_sm.pdf> (перенесены контакторы КМИ и ПМ12).
-- КЭАЗ. Пускорегулирующая аппаратура (catalogue-32t): <https://files.keaz.ru/f/120/catalogue-32t-1.pdf> (перенесены OptiStart MP, OptiStart K-F и K-AF).
-- ABB. AF contactors and overload relays catalog (1SXU100109C0201): <https://library.e.abb.com/public/61814700dfa77cd185257bf00066965f/AF%20contactors_overload%20relays%20catalog_1SXU100109C0201.pdf> (перенесены AF09…AF370).
-- ABB. MCB technical details 9AKK107991A8329 (S200/S200M/S200P, selectivity/back-up): <https://library.e.abb.com/public/c874b174d67c4892b7d28f5b94aa48b9/B_ELSB_Cat_2022_01_MCBs.pdf>.
-- Schneider Electric. Acti9 iC60 catalogue 2011_12 (зеркало): <https://amazen.com.vn/images/img/files/mcb-schneider-acti9-iC60-catalogue.pdf>.
-- ABB. OVR surge protective devices 1TXH000083C0201: <https://library.e.abb.com/public/d614bdefa272767ac125784c005b65e8/1TXH000083C0201_ABB%20OVR%20%20RANGE%20SYSTEM%20proM_2011.pdf>.
-- ABB Furse. Surge Protection Devices product catalogue 11/01/24: <https://library.e.abb.com/public/365951879c6a4af8936f0a2c7e463325/ABB_Furse_Surge_Protection_Devices_Product_Catalogue_110124.pdf>.
-- Phoenix Contact. Surge protection for power supplies / FLASHTRAB compact PLUS (52005654-01_EN, зеркало): <https://www.soselectronic.com/a_info/resource/Phoenix/52005654-01_EN.pdf>.
-- Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: <https://us.mersen.com/sites/default/files/medias/PIM/files/DS-NH-fuse-links-aM-690VAC-top-indicator-live-gripping-lugs-size-4-4a-EN.pdf>.
-- Hager. RCD Selection: <https://assets.hager.com/step-content/P/HA_79103159/Document/std.lang.all/RCD%20Selection.pdf>.
-- EKF. Прайс-лист 2026-12-18 (XLSX, официальная выгрузка): <https://api.ekfgroup.com/storage/prices/ekf_pricelist_2026-12-18.xlsx> (18 серий MCB, 12 серий УЗО/АВДТ, 28 позиций УЗИП; артикулы, номиналы, кривые, Icn, IΔn, Iimp/In/Uc).
-- RUICHI (РУ Электроникс). Прайс-лист 18.12.2026 (XLSX): <https://ruelectronics.com/upload/catalog.xlsx> (35 уникальных сочетаний кабельных вводов RUICHI с резьбой, диапазоном диаметра и материалом).
-- ABB. SACE Tmax XT T1–T5 catalog (EN), зеркало: <https://www.elektric.cz/files/uploads/upload/01%20Kompaktni%20a%20vzduchove%20vykonove%20jistice/01%20KATALOGY/01%20KOMPAKTANI%20JISTICE%20TMAX/Katalog_SACE_Tmax%20T1-T5_EN.pdf>.
-- Eaton. SPD datasheets SPD160480D3B и SPD250400Y4B (DigiKey CDN): <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_109819.pdf>, <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8398/PdfFile_251041.pdf>.
-- Rockwell Automation. Bulletin 4983 Surge & Filter Protection brochure (Routeco CDN): <https://che-routeco.mo.cloudinary.net/PRODUCT/DOCUMENT/PictureServer/Default.aspx/4983-br001_-en-p.pdf>.
-- Schneider Electric. Compact NSX & NSXm catalogue (RS CDN): <https://docs.rs-online.com/a162/A700000008106498.pdf>.
-- КЭАЗ. Пускорегулирующая аппаратура: <https://ru-keaz.com/puskoreguliruyuschaya-apparatura/> — страница просмотрена, структурированные таблицы для переноса не извлечены.
-- ABB. Motor protection: <https://new.abb.com/low-voltage/products/motor-protection> — на момент загрузки страница не ответила; данные не переносились.
+- Schneider Electric. TeSys is IE3/IE4 Ready — Type 2 coordination charts, IND2018T2CV1:  (перенесены таблицы DOL Type 2).
+- IEK GROUP. Коммутационное оборудование и устройства управления, каталог 7:  (перенесены контакторы КМИ и ПМ12).
+- КЭАЗ. Пускорегулирующая аппаратура (catalogue-32t):  (перенесены OptiStart MP, OptiStart K-F и K-AF).
+- ABB. AF contactors and overload relays catalog (1SXU100109C0201):  (перенесены AF09…AF370).
+- ABB. MCB technical details 9AKK107991A8329 (S200/S200M/S200P, selectivity/back-up): .
+- Schneider Electric. Acti9 iC60 catalogue 2011_12 (зеркало): .
+- ABB. OVR surge protective devices 1TXH000083C0201: .
+- ABB Furse. Surge Protection Devices product catalogue 11/01/24: .
+- Phoenix Contact. Surge protection for power supplies / FLASHTRAB compact PLUS (52005654-01_EN, зеркало): .
+- Mersen. NH fuse-links aM 690VAC size 4/4a datasheet DS-LFBCATI64-05-0822_EN: .
+- Hager. RCD Selection: .
+- EKF. Прайс-лист 2026-12-18 (XLSX, официальная выгрузка):  (18 серий MCB, 12 серий УЗО/АВДТ, 28 позиций УЗИП; артикулы, номиналы, кривые, Icn, IΔn, Iimp/In/Uc).
+- RUICHI (РУ Электроникс). Прайс-лист 18.12.2026 (XLSX):  (35 уникальных сочетаний кабельных вводов RUICHI с резьбой, диапазоном диаметра и материалом).
+- ABB. SACE Tmax XT T1–T5 catalog (EN), зеркало: .
+- Eaton. SPD datasheets SPD160480D3B и SPD250400Y4B (DigiKey CDN): , .
+- Rockwell Automation. Bulletin 4983 Surge & Filter Protection brochure (Routeco CDN): .
+- Schneider Electric. Compact NSX & NSXm catalogue (RS CDN): .
+- КЭАЗ. Пускорегулирующая аппаратура:  — страница просмотрена, структурированные таблицы для переноса не извлечены.
+- ABB. Motor protection:  — на момент загрузки страница не ответила; данные не переносились.
 
 Присланные справочники проекта: `IP_Ex_ElectroAssist_Reference.docx` (IP/Ex), `Bare_Conductors_VL_AS_AZh_Steel_ElectroAssist.docx` (провода ВЛ), `Coax_Optical_Attenuation_Impedance_ElectroAssist.docx` (коаксиальные и оптические кабели) — перенесены в модули `src/ip-ex-reference.js`, `src/vl-conductors-reference.js`, `src/coax-optical-reference.js`.
 

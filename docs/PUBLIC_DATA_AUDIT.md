@@ -9,7 +9,9 @@
 - сгенерированные модули `src/pue-data-*`, `src/pteep-data-*`,
   `src/standards-data-*`, поисковые индексы, читалки и панели-обёртки;
 - `src/pue-assets`, `src/pteep-assets` — изображения из нормативных документов;
-- связанные тесты читалок и устаревшие документы об источниках корпусов.
+- связанные тесты читалок и устаревшие документы об источниках корпусов;
+- исторические аудиты и реестры источников (`NORMATIVE_AUDIT_*`, `NORMATIVE_STATUS_R104`, `ADVANCED_MODE_AUDIT`, `DATA_SOURCES_FOUND`, `NEEDED_SOURCES`, `DIAGNOSTICS_*_R91` и др.);
+  краткий реестр источников методик перенесён в `docs/METHOD_SOURCES.md`.
 
 ## Что осталось
 
@@ -41,6 +43,8 @@
 - `node tests/normative-registry-build.test.js` — реестр и числовые таблицы
   согласованы; корпуса `data/pue`, `data/pteep`, `data/standards` и читалки
   отсутствуют;
+- `node tests/public-clean.test.js` — проверка отсутствия ссылок на удалённые
+  читалки/корпуса/исторические документы и проверка локальных ссылок документации;
 - `node tests/no-external-references.test.js` — в `src/` нет внешних ссылок;
 - `node tests/source-syntax.test.js` — все исходники разбираются, все
   подключённые страницей файлы существуют;

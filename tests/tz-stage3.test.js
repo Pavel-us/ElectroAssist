@@ -71,7 +71,7 @@ const TYPICAL = {
   mm: { x: 4.5, p: 0.5, N: 3, res: 0.001, trms: 1, form: 0 }
 };
 
-const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/NORMATIVE_SOURCES_R106.md'), 'utf8');
+const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/METHOD_SOURCES.md'), 'utf8');
 const allowed = new Set(Object.values(methods.CONCLUSION));
 
 /* ------------------------------- 1. Method, sources and conclusion ------- */
@@ -88,7 +88,7 @@ for (const id of STAGE3){
   }
   assert.ok(Array.isArray(declared.sources) && declared.sources.length >= 1, id + ' declares at least one source');
   for (const source of declared.sources){
-    assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/NORMATIVE_SOURCES_R106.md');
+    assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/METHOD_SOURCES.md');
   }
   const result = rows(id, TYPICAL[id]);
   for (const label of ['Методика', 'Нормативная основа', 'Область применимости', 'Источники']){

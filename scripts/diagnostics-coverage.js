@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
 const pkg=require(path.join(root,'package.json'));
 const sandbox={window:{},console};vm.createContext(sandbox);
-for(const f of ['src/core.js','src/core2.js','src/diagnostics.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),sandbox,{filename:f});
+for(const f of ['src/core.js','src/lighting-data.js','src/core2.js','src/diagnostics.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),sandbox,{filename:f});
 const api=sandbox.window.EADiagnostics;
 const areas=[
  {tool:'fault_vfd',key:'drv',name:'Частотные приводы'},
@@ -34,5 +34,5 @@ out.push(`- Дубликаты кодов внутри модели: **${rows.re
 out.push('', '## Полный список моделей и недостающих источников', '');
 for(const a of areas){out.push(`### ${a.name}`,'','| Производитель | Модель / серия | Уникальных записей | Статус | Требуемый документ для полной сверки |','|---|---|---|---|---|');for(const x of rows.filter(r=>r.area===a.name))out.push(`| ${x.maker} | ${x.model} | ${x.count} | НЕИЗВЕСТНО: ${x.count?'полнота перечня не подтверждена':'нет модельных записей'} | ${x.requiredDocument.replace(/\|/g,'/')} |`);out.push('');}
 out.push('## Критерии завершения','','Модель нельзя переводить в статус «полная база», пока в карточке для каждого применимого кода/состояния заполнены код/индикация, название, причина, проверки, измерения/данные для считывания, безопасность, первичный источник и применимость (модель/исполнение/версия ПО), а контрольный список документа полностью сверен. Общие карты неисправностей не считаются заводскими кодами.');
-fs.writeFileSync(path.join(root,'docs/DIAGNOSTICS_COVERAGE_R91.md'),out.join('\n')+'\n');
+fs.mkdirSync(path.join(root,'.local-reports'),{recursive:true});fs.writeFileSync(path.join(root,'.local-reports/diagnostics-coverage.md'),out.join('\n')+'\n');
 console.log(JSON.stringify({summaries,totalModels:rows.length,withRecords:rows.filter(x=>x.count>0).length,withoutRecords:rows.filter(x=>x.count===0).length,fullyVerified:0,apiVerifiedRecords:records.length,uniqueModelRecordKeys:uniqueRecords.size,emptyRequiredFields:rows.reduce((n,x)=>n+x.missingFields,0),duplicateCodeFindings:rows.reduce((n,x)=>n+x.duplicates.length,0)},null,2));

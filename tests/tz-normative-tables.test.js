@@ -15,7 +15,7 @@ const { T, vals, fieldOptions, toolProfile, fieldActive } = require('../src/core
 global.window=global;
 require('../src/normative-extra-data.js');
 require('../src/normative.js');
-const registry = fs.readFileSync(path.join(ROOT, 'docs/NORMATIVE_SOURCES_R106.md'), 'utf8');
+const registry = fs.readFileSync(path.join(ROOT, 'docs/METHOD_SOURCES.md'), 'utf8');
 
 const tool = id => T.find(t => t.id === id);
 const rows = (id, input) => tool(id).fn(vals(tool(id), input));

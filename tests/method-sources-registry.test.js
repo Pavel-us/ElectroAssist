@@ -2,7 +2,7 @@
 /* Registered sources of every declared method.
  *
  * A calculation that declares `m.sources` must point only at identifiers that
- * exist in docs/NORMATIVE_SOURCES_R106.md. Earlier the check ran over a fixed
+ * exist in docs/METHOD_SOURCES.md. Earlier the check ran over a fixed
  * list of pilot tools, so `vfd_filter_select` and `rs485_termination` shipped
  * with four and three unregistered identifiers respectively. This test scans
  * the whole registry instead of a hand-maintained list.
@@ -17,7 +17,7 @@ global.window=global;
 require('../src/iec-ampacity-db.js');
 const {T}=require('../src/core2.js');
 
-const registry=fs.readFileSync(path.join(__dirname,'..','docs','NORMATIVE_SOURCES_R106.md'),'utf8');
+const registry=fs.readFileSync(path.join(__dirname,'..','docs','METHOD_SOURCES.md'),'utf8');
 
 const declared=T.filter(t=>t.m&&Array.isArray(t.m.sources)&&t.m.sources.length);
 assert.ok(declared.length>=20,`expected the declared-method set, got ${declared.length} tools`);

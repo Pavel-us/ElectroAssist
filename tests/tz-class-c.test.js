@@ -37,7 +37,7 @@ const conclusion = list => {
 const close = (actual, expected, tolerance, message) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, message + ': ' + actual + ' != ' + expected);
 
-const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/NORMATIVE_SOURCES_R106.md'), 'utf8');
+const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/METHOD_SOURCES.md'), 'utf8');
 const allowed = new Set(Object.values(methods.CONCLUSION));
 
 /* --------------------------------------- 1. kty84: the sensor model ------ */

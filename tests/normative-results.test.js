@@ -114,7 +114,7 @@ assert.ok(!/norm-result-warning|О статусе нормативных дан�
 const journal = fs.readFileSync(path.join(src, 'journal.js'), 'utf8');
 assert.ok(journal.includes('normativeForJournal'), 'журнал сохраняет компактную нормативную сводку');
 assert.ok(/outputsDetailed,normative\}/.test(journal), 'нормативная сводка сохраняется в записи журнала');
-assert.ok(journal.includes('puePoints') && journal.includes('Пункты ПУЭ'), 'в протоколе выводятся пункты ПУЭ');
+assert.ok(!journal.includes('puePoints') && !journal.includes('Пункты ПУЭ'), 'в публичной версии журнал не выводит пункты удалённой читалки ПУЭ');
 assert.ok(!/Числовые таблицы/.test(journal.slice(journal.indexOf('function renderNormative('), journal.indexOf('function tabs('))), 'таблицы не раздувают протокол');
 assert.ok(journal.includes('function renderNormative(') && journal.includes('report-normative'), 'протокол печатает нормативную основу');
 assert.ok(journal.includes('renderNormative(x)'), 'карточка результата использует renderNormative');

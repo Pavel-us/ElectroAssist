@@ -191,7 +191,7 @@ const entry = {
   id: 'cable_sizing_full', n: 'Комплексный подбор кабеля: ток, падение, КЗ и параллельные жилы', p: '', ts: '2026-12-19T09:00:00Z',
   r: 'Итог расчёта: Расчёт с ограничениями; Сечение: 25 мм²',
   outputsDetailed: [{label: 'Итог расчёта', value: 'Расчёт с ограничениями', unit: '', status: 'warning'}, {label: 'Рекомендуемое сечение', value: '25', unit: 'мм²', status: 'ok'}],
-  normative: {profile: 'ПУЭ / ГОСТ', revision: 'ПУЭ, гл. 1.3', classLabel: 'связан с нормативом', requirements: ['Допустимый ток и выбор сечения'], puePoints: ['1.3.4']}
+  normative: {profile: 'ПУЭ / ГОСТ', revision: 'ПУЭ, гл. 1.3', classLabel: 'связан с нормативом', requirements: ['Допустимый ток и выбор сечения']}
 };
 const rf = Protocols.recordFields([entry], P.active());
 assert.equal(rf.object_name, entry.n, 'без проекта объект заполняется названием расчёта');

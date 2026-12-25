@@ -21,6 +21,6 @@ for(const r of rows){
  md.push('',`- Тест-векторов: ${r.testVectorCount}; guard обнаружен: ${r.hasValidationGuard?'да':'не найден'}; статус: ${r.status}.`,'');
 }
 const report=md.join('\n');
-fs.writeFileSync(path.join(__dirname,'../docs/CALCULATION_FUNCTION_AUDIT_R65.md'),report+'\n');
-fs.writeFileSync(path.join(__dirname,'../docs/CALCULATION_FUNCTION_AUDIT_R65.json'),JSON.stringify({generatedAt:new Date().toISOString(),summary,tools:rows},null,2)+'\n');
+const reports=path.join(__dirname,'../.local-reports');fs.mkdirSync(reports,{recursive:true});fs.writeFileSync(path.join(reports,'calculation-function-audit.md'),report+'\n');
+fs.writeFileSync(path.join(reports,'calculation-function-audit.json'),JSON.stringify({generatedAt:new Date().toISOString(),summary,tools:rows},null,2)+'\n');
 console.log(JSON.stringify(summary,null,2));

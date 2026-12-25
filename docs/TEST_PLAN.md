@@ -14,14 +14,15 @@ npm test
 
 ```bash
 npm run docs
+npm run audit
 npm run norm-matrix
 npm run norm-audit
-npm run norm-integration-audit
 npm run calc-audit
+npm run diagnostics-coverage
 npm run normative:check
 ```
 
-Генерируемые отчёты при необходимости просматривайте отдельно: автоматический отчёт не является независимой инженерной экспертизой.
+`docs/PROJECT_AUDIT.md` и `docs/NORMATIVE_APPLICABILITY_MATRIX.md` — актуальные сводки в репозитории; остальные генерируемые отчёты пишутся в `.local-reports/` и не коммитятся. Автоматический отчёт не является независимой инженерной экспертизой.
 
 ## Ручная проверка перед публикацией
 

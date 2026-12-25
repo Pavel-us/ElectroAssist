@@ -25731,7 +25731,7 @@
    },
    {
     "standard": "IEC 61800-3 / ГОСТ IEC 61800-3-2016",
-    "role": "ЭМС-совместимость и категории C1-C4; используются в расчёте vfd_filter_select (реестр NORMATIVE_SOURCES_R106).",
+    "role": "ЭМС-совместимость и категории C1-C4; используются в расчёте vfd_filter_select (реестр METHOD_SOURCES).",
     "verification": {
      "status": "requires_verification"
     }

@@ -50,18 +50,9 @@ function renderCatalog(x){
   return `<div class="report-catalog-block"><h5>${esc(g.title||'Данные каталога')}</h5>${g.summary?`<p class="report-muted">${esc(g.summary)}</p>`:''}${table}</div>`;
  }).join('');
 }
-function puePointsText(points,max){
- const list=(Array.isArray(points)?points:[]).map(String).filter(Boolean);
- if(!list.length)return '';
- const lim=max||24,shown=list.slice(0,lim);
- return shown.join(', ')+(list.length>shown.length?` и ещё ${list.length-shown.length}`:'');
-}
 function normativeShortText(n){
  if(!n)return '';
- const parts=[[n.profile||'—',n.classLabel].filter(Boolean).join(' · ')];
- if(Array.isArray(n.puePoints)&&n.puePoints.length)parts.push('ПУЭ: '+n.puePoints.length+' п.');
- else if(n.pue)parts.push('ПУЭ: '+n.pue.paragraphs+' п.');
- return parts.filter(Boolean).join(' · ');
+ return [n.profile||'—',n.classLabel].filter(Boolean).join(' · ');
 }
 function normativeSummaryText(n){
  if(!n)return '';
@@ -69,8 +60,6 @@ function normativeSummaryText(n){
  out.push([n.profile||'—',n.classLabel].filter(Boolean).join(' · '));
  if(n.revision)out.push('редакция: '+n.revision);
  if(Array.isArray(n.requirements)&&n.requirements.length)out.push('проверки: '+n.requirements.join('; '));
- if(Array.isArray(n.puePoints)&&n.puePoints.length)out.push('пункты ПУЭ: '+puePointsText(n.puePoints,24));
- else if(n.pue)out.push('ПУЭ: '+n.pue.paragraphs+' п.');
  const stds=(Array.isArray(n.standards)?n.standards:[]).filter(st=>st&&st.standard&&(!n.profileId||n.profileId!=='pue'));
  if(stds.length)out.push('документы: '+stds.map(st=>st.standard).join('; '));
  if(n.manualTable||n.manualCriteria)out.push('ручные данные');
@@ -85,9 +74,6 @@ function renderNormative(x){
  const manual=[n.manualTable?'таблица допустимого тока пользователя':'',n.manualCriteria?'дополнительные критерии пользователя':''].filter(Boolean).join('; ');
  if(manual)rows.push(`<li><span>Пользовательские данные</span><b>${esc(manual)}</b></li>`);
  if(Array.isArray(n.requirements)&&n.requirements.length)rows.push(`<li><span>Затрагиваемые проверки</span><b>${esc(n.requirements.join('; '))}</b></li>`);
- const points=Array.isArray(n.puePoints)?n.puePoints:[];
- if(points.length)rows.push(`<li><span>Пункты ПУЭ (${points.length})</span><b>${esc(puePointsText(points,24))}</b></li>`);
- else if(n.pue)rows.push(`<li><span>ПУЭ</span><b>${esc(n.pue.paragraphs+' п.'+(n.pue.tables?', '+n.pue.tables+' табл.':''))}</b></li>`);
  const stds=(Array.isArray(n.standards)?n.standards:[]).filter(st=>st&&st.standard&&(!n.profileId||n.profileId!=='pue'));
  if(stds.length)rows.push(`<li><span>Нормативные документы</span><b>${esc(stds.map(st=>st.standard).join('; '))}</b></li>`);
  return `<ul class="report-data-list report-norm-list">${rows.join('')}</ul>`;

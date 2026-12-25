@@ -4,9 +4,8 @@
 
 Актуально на 2026-12-25 (релиз 1.0.0). Подробная карта ограничений и действий — в
 [`NORMATIVE_COVERAGE_PLAN.md`](NORMATIVE_COVERAGE_PLAN.md), матрица по инструментам —
-в [`NORMATIVE_APPLICABILITY_MATRIX.md`](NORMATIVE_APPLICABILITY_MATRIX.md).
-Документы `NORMATIVE_STATUS_R104.md`, `NORMATIVE_AUDIT_MASTER_R64.*`, `NORMATIVE_SOURCES_R106.md`
-и `NORMATIVE_AUDIT_0.2.0.md` — исторические срезы старых версий.
+в [`NORMATIVE_APPLICABILITY_MATRIX.md`](NORMATIVE_APPLICABILITY_MATRIX.md),
+краткий реестр источников методик — в [`METHOD_SOURCES.md`](METHOD_SOURCES.md).
 
 ## Реестр привязок
 

@@ -34,7 +34,7 @@ const conclusion = list => {
 
 /* ------------------------------------------------- 1. Method and sources */
 
-const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/NORMATIVE_SOURCES_R106.md'), 'utf8');
+const sourceRegistry = fs.readFileSync(path.join(ROOT, 'docs/METHOD_SOURCES.md'), 'utf8');
 /* A typical, valid input per pilot tool. */
 const TYPICAL = {
   cable_overload_pue: { kind: 'short', place: 'ground', base: '0.6', t: '0.5' },
@@ -51,7 +51,7 @@ for (const id of PILOT){
   }
   assert.ok(Array.isArray(current.m.sources) && current.m.sources.length >= 1, id + ' declares at least one source');
   for (const source of current.m.sources){
-    assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/NORMATIVE_SOURCES_R106.md');
+    assert.ok(sourceRegistry.includes(source), id + ': the source ' + source + ' is registered in docs/METHOD_SOURCES.md');
   }
   const result = rows(id, TYPICAL[id]);
   for (const label of ['Методика', 'Нормативная основа', 'Область применимости', 'Источники']){

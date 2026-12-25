@@ -125,7 +125,7 @@ tc.analogues('ТМГ-630/10', {limit: 10});    // похожие по парам
 
 ```bash
 python3 data/transformers/import_transformer_package.py \
-  "/home/user/Рабочий стол/Папка/для проекта/трансформаторы/transformer_database.json" \
+  "путь/к/transformer_database.json" \
   data/transformers/transformer_db.json      # импорт и нормализация пакета
 npm run transformer:build                     # JSON → src/transformer-catalog-data.js
 node tests/transformer-catalog.test.js

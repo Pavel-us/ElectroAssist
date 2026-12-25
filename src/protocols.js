@@ -141,18 +141,17 @@ function temperatureNormative(type) {
   if (type === 'winding-test' || type === 'thermal-series') return {
     profile: 'IEC / ПУЭ / ГОСТ',
     revision: 'IEC 60034-1 п. 8.6.2.2; ГОСТ 183-74; ПУЭ гл. 1.8 (п. 1.8.4–1.8.5)',
-    requirements: ['Метод сопротивления и предельные превышения температуры обмоток'],
-    puePoints: ['1.8.4', '1.8.5']
+    requirements: ['Метод сопротивления и предельные превышения температуры обмоток']
   };
   if (type === 'experiment') return {
     profile: 'JCGM 100 / ГОСТ 6651-2009',
     revision: 'JCGM 100 (GUM), разд. 5.1; ГОСТ 6651-2009 / IEC 60751',
-    requirements: ['Оценивание TCR и неопределённости'], puePoints: []
+    requirements: ['Оценивание TCR и неопределённости']
   };
   if (type === 'correction') return {
     profile: 'IEC / ПУЭ / ГОСТ',
     revision: 'IEC 60051-1; ГОСТ 6651-2009 / IEC 60751; ПУЭ гл. 1.8',
-    requirements: ['Температурная поправка сопротивления'], puePoints: ['1.8.4', '1.8.5']
+    requirements: ['Температурная поправка сопротивления']
   };
   return {};
 }
@@ -437,7 +436,6 @@ function recordFields(entries, profile){
     for (const n of norms) {
       if (n.revision) basis.push(n.revision);
       if (Array.isArray(n.requirements) && n.requirements.length) basis.push('Проверки: ' + n.requirements.join('; '));
-      if (Array.isArray(n.puePoints) && n.puePoints.length) basis.push('ПУЭ: ' + n.puePoints.join(', '));
     }
     const uniqueBasis = uniq(basis);
     if (uniqueBasis.length) out.normative_basis = uniqueBasis.join('. ');

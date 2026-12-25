@@ -99,7 +99,7 @@ const rowValue = (list, label) => {
 }
 
 /* The values of table 1.3.12 are confirmed against an independent
- * reproduction of ПУЭ 7 (ruscable.ru) — see docs/NORMATIVE_SOURCES_R106.md. */
+ * reproduction of ПУЭ 7 (docs/METHOD_SOURCES.md) — see docs/METHOD_SOURCES.md. */
 {
   const normative = fs.readFileSync(path.join(__dirname, '..', 'src', 'normative.js'), 'utf8');
   assert.ok(/\[\[2,2,\.85\],\[3,9,\.75\],\[10,11,\.70\],\[12,14,\.65\],\[15,18,\.60\]\]/.test(normative),
