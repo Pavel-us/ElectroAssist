@@ -61,6 +61,10 @@ for (const rel of ['README.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/TEST_
 for (const rel of ['docs/MARKING.md', 'docs/TEMPERATURE_RESISTANCE.md', 'docs/PROTECTION_DEVICES.md']) {
   assert.ok(!/https?:\/\//.test(read(rel)), rel + ': внешние ссылки на источники удалены');
 }
+for (const rel of ['NOTICE.md', 'README.md', 'docs/NORMATIVE_STATUS.md', 'docs/ROADMAP.md', 'docs/PUBLIC_DATA_AUDIT.md']) {
+  const text = read(rel);
+  assert.ok(!/приватн\p{L}*\s+репозитор|private\s+repo|закрыт\p{L}*\s+репозитор/iu.test(text), rel + ': приватный репозиторий не упоминается');
+}
 
 /* Локальные ссылки в активной документации не битые. */
 const docs = ['README.md', 'CONTRIBUTING.md', 'NOTICE.md', ...fs.readdirSync(path.join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(f => 'docs/' + f)];
