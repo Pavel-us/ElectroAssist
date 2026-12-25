@@ -1,0 +1,3281 @@
+{
+ "source": {
+  "source_id": "src_eti_mining",
+  "source_class": "reference",
+  "source_kind": "webpage",
+  "title": "Кабели, провода и шнуры для горных разработок и землеройных работ (справочник ЕТИ)",
+  "publisher": "ЕТИ",
+  "document_number": "раздел 6",
+  "edition": null,
+  "year": null,
+  "url": "https://eti.su/spravochnik/kabel-provod/kabel-provod_82.html",
+  "accessed_at": "2026-12-17",
+  "status": "used",
+  "notes": "Вторичный справочник: табл. 6.1 (номенклатура и ГОСТ/ТУ), 6.2 (сортамент), 6.4 (КШВГТ-10), 6.5 (ЭВТ), 6.7 (КГЭШ/КГЭШТ), 6.9 (ГРШЭП), 6.10 (КГВЭУШ), 6.11 (КГЭШУ), 6.12 (КОГВЭШ)."
+ },
+ "db_updated_at": "2026-12-17",
+ "checked_date": "2026-12-17",
+ "replace_variants": [
+  "prd_kgesh_na",
+  "prd_kgesht_na"
+ ],
+ "products": [
+  {
+   "product_id": "prd_kshvgt_10_eti",
+   "marking": "КШВГТ-10",
+   "brand": "КШВГТ-10",
+   "manufacturer": "не указан",
+   "category_id": "excavator",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": "mv",
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": null,
+   "tu": "ТУ 16.705.101-79",
+   "family_id": "sp_excavator",
+   "notes": "Гибкий высоковольтный кабель для стационарной и подвижной прокладки и присоединения подвижных механизмов к сетям переменного напряжения 10 кВ (ЕТИ, табл. 6.1, 6.2, 6.4). 3 основные + 3 жилы заземления, классы жил 4/5 по ГОСТ 22483-77. Диаметр и масса — табл. 6.4.",
+   "standards": [
+    "ТУ 16.705.101-79"
+   ]
+  },
+  {
+   "product_id": "prd_evt_eti",
+   "marking": "ЭВТ",
+   "brand": "ЭВТ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "none",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": "mv",
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": null,
+   "tu": "ТУ 16.505.934-76",
+   "family_id": "sp_mining",
+   "notes": "ЭВТ — кабель силовой шахтный для передачи электрической энергии в установках на переменное напряжение до 6 кВ для периодической переноски (ЕТИ, табл. 6.1, 6.2, 6.5). Исполнения на 1,14 и 6 кВ; диаметр и масса — табл. 6.5.",
+   "standards": [
+    "ТУ 16.505.934-76"
+   ]
+  },
+  {
+   "product_id": "prd_kgesh_na",
+   "marking": "КГЭШ",
+   "brand": "КГЭШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина шахтная (Ш)",
+   "armor": "none",
+   "screen": "semiconductive",
+   "flame_retardant": true,
+   "temp_min_c": -30,
+   "temp_max_c": 50,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "standard": "ГОСТ 10694-78",
+   "tu": null,
+   "family_id": "sp_mining_screened",
+   "notes": "КГЭШ: гибкий шахтный с резиновой изоляцией, в оболочке, экранированный, для эксплуатации в забоях и очистных лавах при переменном напряжении 1,14 кВ (ЕТИ, табл. 6.1). Основные жилы 1,14 кВ, вспомогательные 0,22 кВ. Диаметр и масса — табл. 6.7 (4- и 7-жильные исполнения)."
+  },
+  {
+   "product_id": "prd_kgesht_na",
+   "marking": "КГЭШТ",
+   "brand": "КГЭШТ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина шахтная (Ш)",
+   "armor": "none",
+   "screen": "semiconductive",
+   "flame_retardant": true,
+   "temp_min_c": -30,
+   "temp_max_c": 50,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "standard": "ГОСТ 10694-78",
+   "tu": null,
+   "family_id": "sp_mining_screened",
+   "notes": "КГЭШТ: то же с изоляцией из резины повышенной нагревостойкости (ЕТИ, табл. 6.1). Основные жилы 1,14 кВ, вспомогательные 0,22 кВ. Диаметр и масса — табл. 6.7 (4- и 7-жильные исполнения)."
+  },
+  {
+   "product_id": "prd_grshep_eti",
+   "marking": "ГРШЭП",
+   "brand": "ГРШЭП",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": null,
+   "tu": "ТУ 16.505.833-75",
+   "family_id": "sp_mining",
+   "notes": "ГРШЭП — кабель шахтный гибкий, экранированный для питания комбайнов на пластах крутого падения (ЕТИ, табл. 6.1); 3 основные + 1 заземляющая + 5 вспомогательных жил, 0,66/0,22 кВ (табл. 6.2). Диаметр и масса — табл. 6.9.",
+   "standards": [
+    "ТУ 16.505.833-75"
+   ]
+  },
+  {
+   "product_id": "prd_kgveush_eti",
+   "marking": "КГВЭУШ",
+   "brand": "КГВЭУШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "pvc",
+   "sheath_material": "ПВХ пластикат",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": null,
+   "tu": "ТУ 16.505.826-75",
+   "family_id": "sp_mining_screened",
+   "notes": "КГВЭУШ — кабель шахтный с изоляцией и в оболочке из ПВХ пластиката, гибкий, для систем электроснабжения с опережающим отключением повышенной прочности (ЕТИ, табл. 6.1). 6 основных + 5 вспомогательных жил. В табл. 6.10 даны две массы: с металлокордом и со стальным канатом; в масса кабеля внесена масса с металлокордом.",
+   "standards": [
+    "ТУ 16.505.826-75"
+   ]
+  },
+  {
+   "product_id": "prd_kgeshu_eti",
+   "marking": "КГЭШУ",
+   "brand": "КГЭШУ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": null,
+   "tu": "ТУ 16.705.924-83",
+   "family_id": "sp_mining_screened",
+   "notes": "КГЭШУ — кабель силовой гибкий, экранированный для присоединения передвижных машин и механизмов к сети на номинальное переменное напряжение 1140 В на основных и 220 В на вспомогательных жилах (ЕТИ, табл. 6.1). Диаметр и масса — табл. 6.11.",
+   "standards": [
+    "ТУ 16.705.924-83"
+   ]
+  },
+  {
+   "product_id": "prd_kogvesh_eti",
+   "marking": "КОГВЭШ",
+   "brand": "КОГВЭШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "pvc",
+   "sheath_material": "ПВХ пластикат маслостойкий",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 10695-80",
+   "tu": null,
+   "family_id": "sp_mining_screened",
+   "notes": "КОГВЭШ — кабель особо гибкий, шахтный, с ПВХ изоляцией, экранированный, для присоединения шахтного бурильного электроинструмента к сети переменного напряжения 660 В (ЕТИ, табл. 6.1); 3 основные + 1 заземляющая + 1 вспомогательная жила. Диаметр и масса — табл. 6.12."
+  }
+ ],
+ "variants": [
+  {
+   "variant_id": "var_kshvgt_10_eti_3_25_3_6",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×25 + 3×6",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 66.5,
+   "mass_kg_km": 5679.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_35_3_6",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×35 + 3×6",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 71.6,
+   "mass_kg_km": 6637.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_50_3_10",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×50 + 3×10",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 74.0,
+   "mass_kg_km": 7461.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_70_3_10",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×70 + 3×10",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 78.7,
+   "mass_kg_km": 8635.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_95_3_16",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×95 + 3×16",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 85.6,
+   "mass_kg_km": 10674.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_120_3_16",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×120 + 3×16",
+   "cross_section_mm2": 120.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 91.0,
+   "mass_kg_km": 12092.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_kshvgt_10_eti_3_150_3_25",
+   "product_id": "prd_kshvgt_10_eti",
+   "cores": 6,
+   "core_configuration": "3×150 + 3×25",
+   "cross_section_mm2": 150.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 25.0,
+   "voltage_rating_kv": 10.0,
+   "voltage_rating_text": "10 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 96.7,
+   "mass_kg_km": 13825.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "КШВГТ-10: 3 основные жилы + 3 жилы заземления; классы жил 4/5 по ГОСТ 22483-77 (ЕТИ, табл. 6.4)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_35_1_10_4_4_1_14kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×35 + 1×10 + 4×4",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 43.2,
+   "mass_kg_km": 4050.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ЭВТ, напряжение 1,14 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_50_1_10_4_4_1_14kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×50 + 1×10 + 4×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 45.6,
+   "mass_kg_km": 4750.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ЭВТ, напряжение 1,14 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_70_1_10_4_4_1_14kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×70 + 1×10 + 4×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.6,
+   "mass_kg_km": 5620.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ЭВТ, напряжение 1,14 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_95_1_10_4_4_1_14kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×95 + 1×10 + 4×4",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.2,
+   "mass_kg_km": 6550.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ЭВТ, напряжение 1,14 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_120_1_10_4_4_1_14kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×120 + 1×10 + 4×4",
+   "cross_section_mm2": 120.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 56.0,
+   "mass_kg_km": 7690.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ЭВТ, напряжение 1,14 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_16_1_10_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 4,
+   "core_configuration": "3×16 + 1×10",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 43.6,
+   "mass_kg_km": 3740.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_25_1_10_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 4,
+   "core_configuration": "3×25 + 1×10",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 46.3,
+   "mass_kg_km": 4300.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_35_1_10_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 4,
+   "core_configuration": "3×35 + 1×10",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 49.6,
+   "mass_kg_km": 4850.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_16_1_10_4_4_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×16 + 1×10 + 4×4",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 47.1,
+   "mass_kg_km": 4400.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_25_1_10_4_4_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×25 + 1×10 + 4×4",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.4,
+   "mass_kg_km": 4800.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_evt_eti_3_35_1_10_4_4_6kv",
+   "product_id": "prd_evt_eti",
+   "cores": 8,
+   "core_configuration": "3×35 + 1×10 + 4×4",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.1,
+   "mass_kg_km": 5480.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "ЭВТ, напряжение 6 кВ (ЕТИ, табл. 6.5)."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_4_1_2_5_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×4 + 1×2,5",
+   "cross_section_mm2": 4.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 22.8,
+   "mass_kg_km": 750.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×4 + 1×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_4_1_2_5_3_1_5_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×4 + 1×2,5 + 3×1,5",
+   "cross_section_mm2": 4.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 28.2,
+   "mass_kg_km": 1133.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×4 + 1×2,5 + 3×1,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_6_1_4_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×6 + 1×4",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 4.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 26.5,
+   "mass_kg_km": 1099.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×6 + 1×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_6_1_4_3_2_5_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×6 + 1×4 + 3×2,5",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 4.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 31.0,
+   "mass_kg_km": 1423.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×6 + 1×4 + 3×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_10_1_6_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×10 + 1×6",
+   "cross_section_mm2": 10.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 29.2,
+   "mass_kg_km": 1301.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×10 + 1×6 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_10_1_6_3_2_5_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×10 + 1×6 + 3×2,5",
+   "cross_section_mm2": 10.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 34.0,
+   "mass_kg_km": 1753.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×10 + 1×6 + 3×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_16_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×16 + 1×10",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 33.7,
+   "mass_kg_km": 1820.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×16 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_16_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×16 + 1×10 + 3×4",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 37.7,
+   "mass_kg_km": 2252.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×16 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_25_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×25 + 1×10",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 36.4,
+   "mass_kg_km": 2259.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×25 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_25_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×25 + 1×10 + 3×4",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 40.2,
+   "mass_kg_km": 2695.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×25 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_35_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×35 + 1×10",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 39.2,
+   "mass_kg_km": 2741.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×35 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_35_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×35 + 1×10 + 3×4",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 44.5,
+   "mass_kg_km": 3369.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×35 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_50_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×50 + 1×10",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 43.0,
+   "mass_kg_km": 3220.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×50 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_50_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×50 + 1×10 + 3×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.1,
+   "mass_kg_km": 4076.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×50 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_70_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×70 + 1×10",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.3,
+   "mass_kg_km": 4427.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×70 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_70_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×70 + 1×10 + 3×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 52.1,
+   "mass_kg_km": 7988.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×70 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ. В источнике значения масс КГЭШ и КГЭШТ заметно расходятся; перенесено как в таблице."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_95_1_10_4zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 4,
+   "core_configuration": "3×95 + 1×10",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 52.9,
+   "mass_kg_km": 5503.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×95 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesh_na_3_95_1_10_3_4_7zh",
+   "product_id": "prd_kgesh_na",
+   "cores": 7,
+   "core_configuration": "3×95 + 1×10 + 3×4",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 56.3,
+   "mass_kg_km": 6056.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШ, исполнение 3×95 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_4_1_2_5_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×4 + 1×2,5",
+   "cross_section_mm2": 4.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 22.8,
+   "mass_kg_km": 726.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×4 + 1×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_4_1_2_5_3_1_5_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×4 + 1×2,5 + 3×1,5",
+   "cross_section_mm2": 4.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 28.2,
+   "mass_kg_km": 1096.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×4 + 1×2,5 + 3×1,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_6_1_4_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×6 + 1×4",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 4.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 26.5,
+   "mass_kg_km": 996.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×6 + 1×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_6_1_4_3_2_5_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×6 + 1×4 + 3×2,5",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 4.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 31.0,
+   "mass_kg_km": 1374.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×6 + 1×4 + 3×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_10_1_6_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×10 + 1×6",
+   "cross_section_mm2": 10.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 29.2,
+   "mass_kg_km": 1261.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×10 + 1×6 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_10_1_6_3_2_5_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×10 + 1×6 + 3×2,5",
+   "cross_section_mm2": 10.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 34.0,
+   "mass_kg_km": 1698.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×10 + 1×6 + 3×2,5 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_16_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×16 + 1×10",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 33.7,
+   "mass_kg_km": 1764.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×16 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_16_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×16 + 1×10 + 3×4",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 37.7,
+   "mass_kg_km": 2181.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×16 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_25_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×25 + 1×10",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 36.4,
+   "mass_kg_km": 2194.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×25 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_25_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×25 + 1×10 + 3×4",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 40.2,
+   "mass_kg_km": 2614.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×25 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_35_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×35 + 1×10",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 39.2,
+   "mass_kg_km": 2664.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×35 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_35_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×35 + 1×10 + 3×4",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 44.5,
+   "mass_kg_km": 3271.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×35 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_50_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×50 + 1×10",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 43.0,
+   "mass_kg_km": 3331.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×50 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_50_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×50 + 1×10 + 3×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.1,
+   "mass_kg_km": 3972.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×50 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_70_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×70 + 1×10",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.3,
+   "mass_kg_km": 4324.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×70 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_70_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×70 + 1×10 + 3×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 52.1,
+   "mass_kg_km": 4870.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×70 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_95_1_10_4zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 4,
+   "core_configuration": "3×95 + 1×10",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 52.9,
+   "mass_kg_km": 5389.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×95 + 1×10 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_kgesht_na_3_95_1_10_3_4_7zh",
+   "product_id": "prd_kgesht_na",
+   "cores": 7,
+   "core_configuration": "3×95 + 1×10 + 3×4",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 56.3,
+   "mass_kg_km": 5927.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШТ, исполнение 3×95 + 1×10 + 3×4 (ЕТИ, табл. 6.7). Диаметр общий для КГЭШ/КГЭШТ, масса — колонка КГЭШТ."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_10_1_6_5_2_5",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×10 + 1×6 + 5×2,5",
+   "cross_section_mm2": 10.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 6.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 38.0,
+   "mass_kg_km": 2264.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_16_1_10_5_2_5",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×16 + 1×10 + 5×2,5",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 40.8,
+   "mass_kg_km": 2704.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_25_1_10_5_4",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×25 + 1×10 + 5×4",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 47.5,
+   "mass_kg_km": 3722.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_35_1_10_5_4",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×35 + 1×10 + 5×4",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 49.0,
+   "mass_kg_km": 4138.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_50_1_10_5_4",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×50 + 1×10 + 5×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.8,
+   "mass_kg_km": 4835.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_grshep_eti_3_70_1_10_5_4",
+   "product_id": "prd_grshep_eti",
+   "cores": 9,
+   "core_configuration": "3×70 + 1×10 + 5×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 55.1,
+   "mass_kg_km": 5701.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "ГРШЭП: 3 основные + 1 заземляющая + 5 вспомогательных жил (ЕТИ, табл. 6.9)."
+  },
+  {
+   "variant_id": "var_kgveush_eti_6_6_5_1_5",
+   "product_id": "prd_kgveush_eti",
+   "cores": 11,
+   "core_configuration": "6×6 + 5×1,5",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 1.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 42.0,
+   "mass_kg_km": 2526.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГВЭУШ: 6×6 + 5×1,5 (ЕТИ, табл. 6.10). Масса с металлокордом 2526 кг/км; со стальным канатом 2688 кг/км."
+  },
+  {
+   "variant_id": "var_kgveush_eti_6_25_5_2_5",
+   "product_id": "prd_kgveush_eti",
+   "cores": 11,
+   "core_configuration": "6×25 + 5×2,5",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.0,
+   "mass_kg_km": 4180.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГВЭУШ: 6×25 + 5×2,5 (ЕТИ, табл. 6.10). Масса с металлокордом 4180 кг/км; со стальным канатом 4941 кг/км."
+  },
+  {
+   "variant_id": "var_kgveush_eti_6_35_5_2_5",
+   "product_id": "prd_kgveush_eti",
+   "cores": 11,
+   "core_configuration": "6×35 + 5×2,5",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 54.1,
+   "mass_kg_km": 5597.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГВЭУШ: 6×35 + 5×2,5 (ЕТИ, табл. 6.10). Масса с металлокордом 5597 кг/км; со стальным канатом 5758 кг/км."
+  },
+  {
+   "variant_id": "var_kgveush_eti_6_50_5_2_5",
+   "product_id": "prd_kgveush_eti",
+   "cores": 11,
+   "core_configuration": "6×50 + 5×2,5",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 2.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 54.5,
+   "mass_kg_km": 6703.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГВЭУШ: 6×50 + 5×2,5 (ЕТИ, табл. 6.10). Масса с металлокордом 6703 кг/км; со стальным канатом 6864 кг/км."
+  },
+  {
+   "variant_id": "var_kgeshu_eti_3_70_1_10_6_2_5",
+   "product_id": "prd_kgeshu_eti",
+   "cores": 10,
+   "core_configuration": "3×70 + 1×10 + 6×2,5",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.8,
+   "mass_kg_km": 5071.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШУ: 3×70 + 1×10 + 6×2,5 (ЕТИ, табл. 6.11); основные жилы 1,14 кВ, вспомогательные 0,22 кВ."
+  },
+  {
+   "variant_id": "var_kgeshu_eti_3_95_1_10_6_2_5",
+   "product_id": "prd_kgeshu_eti",
+   "cores": 10,
+   "core_configuration": "3×95 + 1×10 + 6×2,5",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 56.9,
+   "mass_kg_km": 6096.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШУ: 3×95 + 1×10 + 6×2,5 (ЕТИ, табл. 6.11); основные жилы 1,14 кВ, вспомогательные 0,22 кВ."
+  },
+  {
+   "variant_id": "var_kgeshu_eti_3_50_1_10_9_2_5",
+   "product_id": "prd_kgeshu_eti",
+   "cores": 13,
+   "core_configuration": "3×50 + 1×10 + 9×2,5",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 50.2,
+   "mass_kg_km": 4525.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШУ: 3×50 + 1×10 + 9×2,5 (ЕТИ, табл. 6.11); основные жилы 1,14 кВ, вспомогательные 0,22 кВ."
+  },
+  {
+   "variant_id": "var_kgeshu_eti_3_70_1_10_9_2_5",
+   "product_id": "prd_kgeshu_eti",
+   "cores": 13,
+   "core_configuration": "3×70 + 1×10 + 9×2,5",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 53.3,
+   "mass_kg_km": 5364.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШУ: 3×70 + 1×10 + 9×2,5 (ЕТИ, табл. 6.11); основные жилы 1,14 кВ, вспомогательные 0,22 кВ."
+  },
+  {
+   "variant_id": "var_kgeshu_eti_3_95_1_10_9_2_5",
+   "product_id": "prd_kgeshu_eti",
+   "cores": 13,
+   "core_configuration": "3×95 + 1×10 + 9×2,5",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 56.9,
+   "mass_kg_km": 6212.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГЭШУ: 3×95 + 1×10 + 9×2,5 (ЕТИ, табл. 6.11); основные жилы 1,14 кВ, вспомогательные 0,22 кВ."
+  },
+  {
+   "variant_id": "var_kogvesh_eti_5_1_5",
+   "product_id": "prd_kogvesh_eti",
+   "cores": 5,
+   "core_configuration": "5×1,5",
+   "cross_section_mm2": 1.5,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 16.6,
+   "mass_kg_km": 321.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГВЭШ: 5 жил (ЕТИ, табл. 6.12)."
+  },
+  {
+   "variant_id": "var_kogvesh_eti_5_2_5",
+   "product_id": "prd_kogvesh_eti",
+   "cores": 5,
+   "core_configuration": "5×2,5",
+   "cross_section_mm2": 2.5,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 17.5,
+   "mass_kg_km": 456.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГВЭШ: 5 жил (ЕТИ, табл. 6.12)."
+  },
+  {
+   "variant_id": "var_kogvesh_eti_5_4",
+   "product_id": "prd_kogvesh_eti",
+   "cores": 5,
+   "core_configuration": "5×4",
+   "cross_section_mm2": 4.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 20.8,
+   "mass_kg_km": 582.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГВЭШ: 5 жил (ЕТИ, табл. 6.12)."
+  },
+  {
+   "variant_id": "var_kogvesh_eti_5_6",
+   "product_id": "prd_kogvesh_eti",
+   "cores": 5,
+   "core_configuration": "5×6",
+   "cross_section_mm2": 6.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 22.8,
+   "mass_kg_km": 743.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГВЭШ: 5 жил (ЕТИ, табл. 6.12)."
+  }
+ ],
+ "provenance": [
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_25_3_6",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 3×6 → наружный диаметр 66,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_25_3_6",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 3×6 → масса 5679 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_25_3_6",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 3×6, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_35_3_6",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 3×6 → наружный диаметр 71,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_35_3_6",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 3×6 → масса 6637 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_35_3_6",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 3×6, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_50_3_10",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 3×10 → наружный диаметр 74 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_50_3_10",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 3×10 → масса 7461 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_50_3_10",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 3×10, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_70_3_10",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 3×10 → наружный диаметр 78,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_70_3_10",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 3×10 → масса 8635 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_70_3_10",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 3×10, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_95_3_16",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 3×16 → наружный диаметр 85,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_95_3_16",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 3×16 → масса 10674 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_95_3_16",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 3×16, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_120_3_16",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×120 + 3×16 → наружный диаметр 91 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_120_3_16",
+   "field_group": "mass",
+   "locator": "Таблица: 3×120 + 3×16 → масса 12092 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_120_3_16",
+   "field_group": "construction",
+   "locator": "Таблица: 3×120 + 3×16, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_150_3_25",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×150 + 3×25 → наружный диаметр 96,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_150_3_25",
+   "field_group": "mass",
+   "locator": "Таблица: 3×150 + 3×25 → масса 13825 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kshvgt_10_eti_3_150_3_25",
+   "field_group": "construction",
+   "locator": "Таблица: 3×150 + 3×25, 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kshvgt_10_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1 (номенклатура), 6.2 (сортамент), 6.4 (конструктивные данные)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kshvgt_10_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: гибкий высоковольтный для стационарной и подвижной прокладки 10 кВ; табл. 6.4: 3 основные + 3 жилы заземления, классы 4/5",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kshvgt_10_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ТУ 16.705.101-79",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kshvgt_10_eti",
+   "field_group": "ratings",
+   "locator": "ЕТИ, табл. 6.2: U = 10 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_1_14kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4 → наружный диаметр 43,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_1_14kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4 → масса 4050 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_1_14kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_50_1_10_4_4_1_14kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 4×4 → наружный диаметр 45,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_50_1_10_4_4_1_14kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 4×4 → масса 4750 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_50_1_10_4_4_1_14kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 4×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_70_1_10_4_4_1_14kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 4×4 → наружный диаметр 48,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_70_1_10_4_4_1_14kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 4×4 → масса 5620 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_70_1_10_4_4_1_14kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 4×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_95_1_10_4_4_1_14kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 4×4 → наружный диаметр 51,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_95_1_10_4_4_1_14kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 4×4 → масса 6550 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_95_1_10_4_4_1_14kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 4×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_120_1_10_4_4_1_14kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×120 + 1×10 + 4×4 → наружный диаметр 56 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_120_1_10_4_4_1_14kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×120 + 1×10 + 4×4 → масса 7690 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_120_1_10_4_4_1_14kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×120 + 1×10 + 4×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 → наружный диаметр 43,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 → масса 3740 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 → наружный диаметр 46,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 → масса 4300 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 → наружный диаметр 49,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 → масса 4850 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_4_4_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 + 4×4 → наружный диаметр 47,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_4_4_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 + 4×4 → масса 4400 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_16_1_10_4_4_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10 + 4×4, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_4_4_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 + 4×4 → наружный диаметр 48,4 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_4_4_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 + 4×4 → масса 4800 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_25_1_10_4_4_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10 + 4×4, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_6kv",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4 → наружный диаметр 51,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_6kv",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4 → масса 5480 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_evt_eti_3_35_1_10_4_4_6kv",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10 + 4×4, 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_evt_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.5 (ЭВТ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_evt_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: кабель силовой шахтный для периодической переноски на напряжение до 6 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_evt_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ТУ 16.505.934-76",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×4 + 1×2,5 → наружный диаметр 22,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×4 + 1×2,5 → масса 750 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×4 + 1×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5 → наружный диаметр 28,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5 → масса 1133 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×6 + 1×4 → наружный диаметр 26,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×6 + 1×4 → масса 1099 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×6 + 1×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5 → наружный диаметр 31 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5 → масса 1423 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×10 + 1×6 → наружный диаметр 29,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×10 + 1×6 → масса 1301 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×10 + 1×6, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5 → наружный диаметр 34 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5 → масса 1753 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 → наружный диаметр 33,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 → масса 1820 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4 → наружный диаметр 37,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4 → масса 2252 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_16_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 → наружный диаметр 36,4 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 → масса 2259 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4 → наружный диаметр 40,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4 → масса 2695 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_25_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 → наружный диаметр 39,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 → масса 2741 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4 → наружный диаметр 44,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4 → масса 3369 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_35_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 → наружный диаметр 43 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 → масса 3220 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4 → наружный диаметр 48,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4 → масса 4076 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_50_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 → наружный диаметр 48,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 → масса 4427 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4 → наружный диаметр 52,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4 → масса 7988 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_70_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 → наружный диаметр 52,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 → масса 5503 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4 → наружный диаметр 56,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4 → масса 6056 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesh_na_3_95_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesh_na",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.7 (КГЭШ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesh_na",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: гибкий шахтный с резиновой изоляцией, в оболочке, экранированный, для эксплуатации в забоях и очистных лавах при переменном напряжении 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesh_na",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ГОСТ 10694-78",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×4 + 1×2,5 → наружный диаметр 22,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×4 + 1×2,5 → масса 726 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×4 + 1×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5 → наружный диаметр 28,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5 → масса 1096 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_4_1_2_5_3_1_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×4 + 1×2,5 + 3×1,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×6 + 1×4 → наружный диаметр 26,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×6 + 1×4 → масса 996 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×6 + 1×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5 → наружный диаметр 31 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5 → масса 1374 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_6_1_4_3_2_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×6 + 1×4 + 3×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×10 + 1×6 → наружный диаметр 29,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×10 + 1×6 → масса 1261 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×10 + 1×6, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5 → наружный диаметр 34 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5 → масса 1698 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_10_1_6_3_2_5_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×10 + 1×6 + 3×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 → наружный диаметр 33,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 → масса 1764 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4 → наружный диаметр 37,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4 → масса 2181 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_16_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 → наружный диаметр 36,4 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 → масса 2194 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4 → наружный диаметр 40,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4 → масса 2614 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_25_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 → наружный диаметр 39,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 → масса 2664 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4 → наружный диаметр 44,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4 → масса 3271 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_35_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 → наружный диаметр 43 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 → масса 3331 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4 → наружный диаметр 48,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4 → масса 3972 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_50_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 → наружный диаметр 48,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 → масса 4324 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4 → наружный диаметр 52,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4 → масса 4870 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_70_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_4zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 → наружный диаметр 52,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_4zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 → масса 5389 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_4zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_3_4_7zh",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4 → наружный диаметр 56,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_3_4_7zh",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4 → масса 5927 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgesht_na_3_95_1_10_3_4_7zh",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 3×4, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesht_na",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.7 (КГЭШТ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesht_na",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: то же с изоляцией из резины повышенной нагревостойкости",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgesht_na",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ГОСТ 10694-78",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_10_1_6_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×10 + 1×6 + 5×2,5 → наружный диаметр 38 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_10_1_6_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×10 + 1×6 + 5×2,5 → масса 2264 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_10_1_6_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×10 + 1×6 + 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_16_1_10_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×10 + 5×2,5 → наружный диаметр 40,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_16_1_10_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×10 + 5×2,5 → масса 2704 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_16_1_10_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×10 + 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_25_1_10_5_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×25 + 1×10 + 5×4 → наружный диаметр 47,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_25_1_10_5_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×25 + 1×10 + 5×4 → масса 3722 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_25_1_10_5_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×25 + 1×10 + 5×4, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_35_1_10_5_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×35 + 1×10 + 5×4 → наружный диаметр 49 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_35_1_10_5_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×35 + 1×10 + 5×4 → масса 4138 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_35_1_10_5_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×35 + 1×10 + 5×4, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_50_1_10_5_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 5×4 → наружный диаметр 51,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_50_1_10_5_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 5×4 → масса 4835 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_50_1_10_5_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 5×4, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_70_1_10_5_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 5×4 → наружный диаметр 55,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_70_1_10_5_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 5×4 → масса 5701 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_grshep_eti_3_70_1_10_5_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 5×4, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_grshep_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.9 (ГРШЭП)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_grshep_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: кабель шахтный гибкий, экранированный для питания комбайнов на пластах крутого падения",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_grshep_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ТУ 16.505.833-75",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_6_5_1_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 6×6 + 5×1,5 → наружный диаметр 42 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_6_5_1_5",
+   "field_group": "mass",
+   "locator": "Таблица: 6×6 + 5×1,5 → масса 2526 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_6_5_1_5",
+   "field_group": "construction",
+   "locator": "Таблица: 6×6 + 5×1,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_25_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 6×25 + 5×2,5 → наружный диаметр 51 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_25_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 6×25 + 5×2,5 → масса 4180 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_25_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 6×25 + 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_35_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 6×35 + 5×2,5 → наружный диаметр 54,1 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_35_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 6×35 + 5×2,5 → масса 5597 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_35_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 6×35 + 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_50_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 6×50 + 5×2,5 → наружный диаметр 54,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_50_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 6×50 + 5×2,5 → масса 6703 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgveush_eti_6_50_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 6×50 + 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgveush_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.10 (КГВЭУШ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgveush_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: шахтный гибкий с ПВХ изоляцией и оболочкой для систем с опережающим отключением",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgveush_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ТУ 16.505.826-75",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_6_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 6×2,5 → наружный диаметр 51,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_6_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 6×2,5 → масса 5071 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_6_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 6×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_6_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 6×2,5 → наружный диаметр 56,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_6_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 6×2,5 → масса 6096 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_6_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 6×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_50_1_10_9_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 9×2,5 → наружный диаметр 50,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_50_1_10_9_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 9×2,5 → масса 4525 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_50_1_10_9_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 9×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_9_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 9×2,5 → наружный диаметр 53,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_9_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 9×2,5 → масса 5364 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_70_1_10_9_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 9×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_9_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 9×2,5 → наружный диаметр 56,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_9_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 9×2,5 → масса 6212 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeshu_eti_3_95_1_10_9_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 9×2,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeshu_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.11 (КГЭШУ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeshu_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: силовой гибкий экранированный для передвижных машин, 1140 В основные / 220 В вспомогательные",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeshu_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ТУ 16.705.924-83",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_1_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 5×1,5 → наружный диаметр 16,6 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_1_5",
+   "field_group": "mass",
+   "locator": "Таблица: 5×1,5 → масса 321 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_1_5",
+   "field_group": "construction",
+   "locator": "Таблица: 5×1,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_2_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 5×2,5 → наружный диаметр 17,5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_2_5",
+   "field_group": "mass",
+   "locator": "Таблица: 5×2,5 → масса 456 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_2_5",
+   "field_group": "construction",
+   "locator": "Таблица: 5×2,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 5×4 → наружный диаметр 20,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_4",
+   "field_group": "mass",
+   "locator": "Таблица: 5×4 → масса 582 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_4",
+   "field_group": "construction",
+   "locator": "Таблица: 5×4, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_6",
+   "field_group": "geometry",
+   "locator": "Таблица: 5×6 → наружный диаметр 22,8 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_6",
+   "field_group": "mass",
+   "locator": "Таблица: 5×6 → масса 743 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogvesh_eti_5_6",
+   "field_group": "construction",
+   "locator": "Таблица: 5×6, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogvesh_eti",
+   "field_group": "identity",
+   "locator": "ЕТИ, табл. 6.1, 6.2, 6.12 (КОГВЭШ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogvesh_eti",
+   "field_group": "construction",
+   "locator": "ЕТИ, табл. 6.1: особо гибкий шахтный с ПВХ изоляцией, экранированный, для бурильного электроинструмента",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogvesh_eti",
+   "field_group": "standards",
+   "locator": "ЕТИ, табл. 6.1: ГОСТ 10695-80",
+   "basis": "source"
+  }
+ ]
+}

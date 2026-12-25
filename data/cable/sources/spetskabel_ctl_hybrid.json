@@ -1,0 +1,251 @@
+{
+ "source": {
+  "source_id": "src_spetskabel_site",
+  "source_class": "manufacturer",
+  "source_kind": "webpage/catalog",
+  "title": "Каталог завод «Спецкабель» (spetskabel.ru)",
+  "publisher": "Завод «Спецкабель»",
+  "document_number": null,
+  "edition": null,
+  "year": null,
+  "url": "https://spetskabel.ru/",
+  "accessed_at": "2026-12-17",
+  "status": "used",
+  "notes": "Карточки продукции разделов 1–18 spetskabel.ru. Диаметры, наружные размеры и массы сняты с таблиц массогабарита. Сечение жил считается по диаметру (π·D²/4) с provenance src_calc_model. Производитель: Спецкабель (RU). core_configuration не парсится (build_v2 не разбирает \"N×2×D\"); pairs хранится в логике Variants."
+ },
+ "db_updated_at": "2026-12-17",
+ "checked_date": "2026-12-17",
+ "replace_variants": [
+  "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+  "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+  "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u"
+ ],
+ "products": [
+  {
+   "product_id": "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+   "marking": "СПЕЦКАБЕЛЬ 2x1,0+4x2х0,60 У",
+   "brand": "СПЕЦКАБЕЛЬ 2x1,0+4x2х0,60 У",
+   "manufacturer": "Спецкабель",
+   "category_id": "signal",
+   "product_type": "signal",
+   "conductor_material": "cu",
+   "conductor_class": null,
+   "insulation_material": "pe",
+   "sheath_material": "pe",
+   "armor": "none",
+   "screen": null,
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": -10.0,
+   "temp_max_c": 70.0,
+   "standard": null,
+   "tu": "ТУ 16.К99-045-2010",
+   "family_id": "ctl_hybrid",
+   "standards": [
+    "ТУ 16.К99-045-2010"
+   ],
+   "notes": "Источник: завод «Спецкабель», spetskabel.ru (13_370.html). ТУ: ТУ 16.К99-045-2010. Назначение: Кабель комбинированный для автоматизированных систем управления технологическими процессами подвижных объектов, одиночной прокладки СПЕЦКАБЕЛЬ 2x1,0+4x2х0,60 У."
+  },
+  {
+   "product_id": "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+   "marking": "СПЕЦКАБЕЛЬ 2x1,0+1x2х0,75 У",
+   "brand": "СПЕЦКАБЕЛЬ 2x1,0+1x2х0,75 У",
+   "manufacturer": "Спецкабель",
+   "category_id": "signal",
+   "product_type": "signal",
+   "conductor_material": "cu",
+   "conductor_class": null,
+   "insulation_material": "pe",
+   "sheath_material": "pe",
+   "armor": "none",
+   "screen": null,
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": -10.0,
+   "temp_max_c": 70.0,
+   "standard": null,
+   "tu": "ТУ 16.К99-045-2010",
+   "family_id": "ctl_hybrid",
+   "standards": [
+    "ТУ 16.К99-045-2010"
+   ],
+   "notes": "Источник: завод «Спецкабель», spetskabel.ru (13_371.html). ТУ: ТУ 16.К99-045-2010. Назначение: Кабель комбинированный для автоматизированных систем управления технологическими процессами подвижных объектов, одиночной прокладки СПЕЦКАБЕЛЬ 2х1,0+1х2х0,75 У."
+  },
+  {
+   "product_id": "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u",
+   "marking": "СПЕЦКАБЕЛЬ 4x1,5+1x2х0,75 У",
+   "brand": "СПЕЦКАБЕЛЬ 4x1,5+1x2х0,75 У",
+   "manufacturer": "Спецкабель",
+   "category_id": "signal",
+   "product_type": "signal",
+   "conductor_material": "cu",
+   "conductor_class": null,
+   "insulation_material": "pe",
+   "sheath_material": "pe",
+   "armor": "none",
+   "screen": null,
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": -10.0,
+   "temp_max_c": 70.0,
+   "standard": null,
+   "tu": "ТУ 16.К99-045-2010",
+   "family_id": "ctl_hybrid",
+   "standards": [
+    "ТУ 16.К99-045-2010"
+   ],
+   "notes": "Источник: завод «Спецкабель», spetskabel.ru (13_372.html). ТУ: ТУ 16.К99-045-2010. Назначение: Кабель комбинированный для автоматизированных систем управления технологическими процессами подвижных объектов, одиночной прокладки СПЕЦКАБЕЛЬ 4x1,5+1x2х0,75 У."
+  }
+ ],
+ "variants": [
+  {
+   "variant_id": "var_setskabel_spetskabel_2x1_0_4x2h0_60_u_single_d10_5",
+   "product_id": "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+   "cores": null,
+   "core_configuration": null,
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 10.5,
+   "mass_kg_km": 133.8,
+   "min_bend_radius_mm": 105.0,
+   "bend_radius_factor": 10.0,
+   "bend_radius_source": "manufacturer_rule",
+   "ampacity_table_id": null,
+   "notes": "Спецкабель, разбор карточки: наружный размер 10.5 мм, масса 133.8 кг/км."
+  },
+  {
+   "variant_id": "var_setskabel_spetskabel_2x1_0_1x2h0_75_u_single_d10",
+   "product_id": "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+   "cores": null,
+   "core_configuration": null,
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 10.0,
+   "mass_kg_km": 121.7,
+   "min_bend_radius_mm": 100.0,
+   "bend_radius_factor": 10.0,
+   "bend_radius_source": "manufacturer_rule",
+   "ampacity_table_id": null,
+   "notes": "Спецкабель, разбор карточки: наружный размер 10.0 мм, масса 121.7 кг/км."
+  },
+  {
+   "variant_id": "var_setskabel_spetskabel_4x1_5_1x2h0_75_u_single_d12_5",
+   "product_id": "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u",
+   "cores": null,
+   "core_configuration": null,
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 12.5,
+   "mass_kg_km": 170.3,
+   "min_bend_radius_mm": 125.0,
+   "bend_radius_factor": 10.0,
+   "bend_radius_source": "manufacturer_rule",
+   "ampacity_table_id": null,
+   "notes": "Спецкабель, разбор карточки: наружный размер 12.5 мм, масса 170.3 кг/км."
+  }
+ ],
+ "provenance": [
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+   "field_group": "identity",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 2x1,0+4x2х0,60 У (раздел 13)",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+   "field_group": "construction",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 2x1,0+4x2х0,60 У: Оболочка:  безгалогенный термопластичный полиуретан оранжевого цвета",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_4x2h0_60_u",
+   "field_group": "standards",
+   "locator": "spetskabel.ru: ТУ ТУ 16.К99-045-2010",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+   "field_group": "identity",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 2x1,0+1x2х0,75 У (раздел 13)",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+   "field_group": "construction",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 2x1,0+1x2х0,75 У: Оболочка:  безгалогенный термопластичный полиуретан фиолетового цвета",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_2x1_0_1x2h0_75_u",
+   "field_group": "standards",
+   "locator": "spetskabel.ru: ТУ ТУ 16.К99-045-2010",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u",
+   "field_group": "identity",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 4x1,5+1x2х0,75 У (раздел 13)",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u",
+   "field_group": "construction",
+   "locator": "spetskabel.ru карточка СПЕЦКАБЕЛЬ 4x1,5+1x2х0,75 У: Оболочка:  безгалогенный термопластичный полиуретан фиолетового цвета",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_spetskabel_spetskabel_4x1_5_1x2h0_75_u",
+   "field_group": "standards",
+   "locator": "spetskabel.ru: ТУ ТУ 16.К99-045-2010",
+   "status": "provisional",
+   "basis": "source"
+  }
+ ]
+}

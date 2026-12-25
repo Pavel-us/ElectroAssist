@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ui=fs.readFileSync('src/ui.js','utf8');
+const html=fs.readFileSync('src/index.html','utf8');
+assert.match(ui,/function inputGuidance\(t,v,r=\[\],normStatus=null\)/);
+assert.match(ui,/<details class=\"input-guidance\"><summary>Подсказки по вводу и выбору результата/,'guidance must be inside a collapsed disclosure block');
+assert.match(ui,/не нормативное требование/,'defaults must not be misrepresented as normative values');
+assert.match(ui,/Нормативные проверки/,'relevant normative checks must be shown');
+assert.match(ui,/Исправьте отмеченные исходные данные/,'failed results must suggest corrective action');
+assert.match(ui,/id="inputGuidance"/,'guidance container must exist');
+assert.match(html,/\.input-guidance/,'guidance styles must exist');
+assert.match(html,/\.input-guidance>summary/,'disclosure summary must be styled and clickable');
+assert.match(ui,/guidance-count/,'collapsed block must show a hint count');
+console.log('Input guidance, safe default-value explanations and normative context: PASS');

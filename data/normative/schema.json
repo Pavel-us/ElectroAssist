@@ -1,0 +1,153 @@
+{
+  "title": "ElectroAssist — единый реестр нормативных привязок",
+  "description": "Схема data/normative/registry.json. Единственный источник правды по темам, профильным ссылкам, методикам, документам корпуса, ПУЭ, ПТЭЭП и числовым группам.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "topics",
+    "topicReferences",
+    "normFreeReasons",
+    "numericTableGroups",
+    "tools"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "topics": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "ids"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "topicReferences": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "enum": ["iec", "pue"] },
+        "additionalProperties": { "$ref": "#/definitions/reference" }
+      }
+    },
+    "normFreeReasons": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "numericTableGroups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "ids"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/tool" }
+    }
+  },
+  "definitions": {
+    "reference": {
+      "type": "object",
+      "required": ["standard", "clauses", "scope", "embedded"],
+      "additionalProperties": false,
+      "properties": {
+        "standard": { "type": "string", "minLength": 1 },
+        "clauses": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "embedded": { "type": "string", "minLength": 1 }
+      }
+    },
+    "methodVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "basis": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "references": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["iec", "pue"] },
+          "additionalProperties": { "$ref": "#/definitions/reference" }
+        },
+        "methodByProfile": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["iec", "pue"] },
+          "additionalProperties": { "$ref": "#/definitions/methodVariant" }
+        },
+        "normFree": { "type": "string", "minLength": 1 },
+        "gap": {
+          "type": "object",
+          "required": ["topic", "standard", "reason"],
+          "additionalProperties": false,
+          "properties": {
+            "topic": { "type": "string", "minLength": 1 },
+            "standard": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        },
+        "standardsDocs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "pue": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "chapters": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "paragraphs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "tables": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "implementedTables": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+          }
+        },
+        "pteep": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "chapters": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "paragraphs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "tables": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+          }
+        },
+        "numericGroups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

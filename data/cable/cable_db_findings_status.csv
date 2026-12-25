@@ -1,0 +1,41 @@
+﻿id;priority;area;status;what_was_done
+F01;P0;Интеграция;done;"75 URL вынесены в audit/sources_external.json; в поставляемых файлах ссылок 0 (проверка X01), тест no-external-references проходит"
+F02;P0;Контракт;done;JSON Schema 2.1.0, модули + manifest с sha256, детерминированная сборка build_v2.py
+F03;P0;Каталог;done;"125 заготовок вынесены в placeholders[] со статусом draft; в products осталось 55 изделий"
+F04;P0;Модель;done;family_id заполнен у 55/55 изделий, ссылка проверяется валидатором (R01)
+F05;P0;Модель;done;"у 75 атрибутов появился data_path; completeness() считает профиль по фактическим полям"
+F06;P0;Электрика;done;"R20/Rmax/R90/X/C/L/Z0/Ic посчитаны для 1185 вариантов по формулам IEC 60287-1-1 и геометрии; сверка с 19 типовыми типами: X ±5%, C 1–11%"
+F07;P0;Механика;done;"bend_radius = k·D по типу кабеля (10D/15D/5D) для 1147 вариантов; правило в model_params.json, уточняется по ТУ"
+F08;P0;Нормативы;done;дублирующее variant.ampacity_table_id убрано, связь только через ampacity_refs[] (711 вариантов)
+F09;P0;Нормативы;decided;"таблицы токов в bundle не входят: только ссылки и политика; снимок ПУЭ вынесен в optional/ для внешних инструментов"
+F10;P1;Нормативы;done;351 дубль ПВХ/резина свёрнут в снимке, хранится insulation_family
+F11;P1;Нормативы;partial;correction_factors перенесены в optional без потерь, но оси (группировка, глубина, грунт) не нормализованы
+F12;P1;Нормативы;partial;"добавлены u_min_kv/u_max_kv; пересекающиеся текстовые группы сохранены и видны как пересечения"
+F13;P1;Нормативы;partial;"thermal_constants (3 записи) перенесены в optional; матрица k не расширена — нет подтверждённых данных"
+F14;P1;Каталог;partial;"13 изготовителей, уникальность «марка + изготовитель»; MPN/GTIN пусты, страна известна у 6"
+F15;P1;Оптика;done;волокна в optical.fibre_count/min/max, битые строки «оптически×» исправлены, 21 вариант
+F16;P1;Модель;done;core_configuration {main, neutral, pe} разобран для 1185 вариантов
+F17;P1;Геометрия;partial;"dimensions {od, od_min, od_max, width, height, tolerance}; 38 вариантов без диаметра остаются"
+F18;P1;Нормативы;partial;"59 стандартов (53 каталожных + 6 национальных), связь через FK; 32 изделия без стандарта"
+F19;P1;Провенанс;partial;"провенанс агрегирован по источникам и вынесен в audit/; доля verified не изменилась — это работа с первоисточниками"
+F20;P1;Аксессуары;partial;"62 аксессуара, thread_system, matchGlands()/matchConduits(); armor_type и IP по-прежнему неполны"
+F21;P1;Покрытие;open;KPI добавлен (16/114 семейств, полнота 57%), наполнение не изменилось
+F22;P2;Данные;done;legacy_map в audit/, агрегат в product.legacy_id убран
+F23;P2;Стандарты;partial;"source_type/status — enum; verification_status стандартов остался свободной строкой"
+F24;P2;Нормативы;done;"pue_conductor_rows и pue_block_* в v2 не переносятся; снимок содержит только строки тока"
+F25;P2;Обозначения;done;crosswalk: 75 записей с family_id, match_basis и связью с изделиями и заготовками
+F26;P2;Данные;done;температурные пределы и k для КЗ заполнены по типу изоляции у 29 изделий (limits_basis=material_limits)
+F27;P2;Данные;partial;fire-блок расширен (low_toxicity, euroclass, fire_resistant_class, test_standards), значения пусты
+F28;P2;Данные;done;"tags/product_tags заменены структурными полями; поиск идёт по марке, семейству и обозначению"
+F29;P2;Формат;done;XLSX собирается из bundle: 11 листов, включая variants и crosswalk
+F30;P2;Процесс;done;build_v2.py + validate_catalog_v2.py (13 проверок), сборка детерминирована
+F31;P2;Упаковка;done;bundle 1,57 МБ, клиентские модули 1,16 МБ (core 449 КБ + variants 711 КБ), провенанс вне клиента
+F32;P2;Покрытие;open;профили ctl_coax/ctl_lan есть, данных по LAN и коаксиалу нет
+F33;P2;Покрытие;open;профили КИПиА есть, типоразмеров и параметров нет
+F34;P2;Покрытие;open;СН только 6–10 кВ, ВН отсутствует
+F35;P2;Покрытие;open;"лотки и барабаны не добавлены; границы зафиксированы в ampacity_policy и notes"
+F36;P2;Локализация;partial;"names{ru,en} у категорий и семейств; атрибуты только ru"
+F37;P3;Данные;open;поля awg/size_standard есть, данных и UL-стандартов нет
+F38;P3;Данные;partial;поля mpn/gtin/status/datasheet есть, значения пусты
+F39;P3;Данные;partial;"license/redistributable есть, значения null; внешние ссылки вынесены из поставки"
+F40;P3;Процесс;done;data_profile не переносится, профили берутся из family_profiles

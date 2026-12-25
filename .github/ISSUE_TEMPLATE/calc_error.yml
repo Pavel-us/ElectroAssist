@@ -1,0 +1,32 @@
+name: Ошибка в расчёте
+description: Результат не совпадает с формулой, нормативом или вашим расчётом
+title: "[Расчёт] "
+labels: ["calc-error"]
+body:
+  - type: markdown
+    attributes:
+      value: В программе кнопка ⚑ в любом расчёте копирует готовый текст, его можно вставить в поле «Ввод и результат».
+  - type: input
+    id: tool
+    attributes:
+      label: Инструмент
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Ввод и результат программы
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Как должно быть и откуда это известно
+      description: Формула, пункт норматива, паспорт прибора или ручной расчёт.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Где запускали
+      options: [Windows, Linux, Веб-версия]

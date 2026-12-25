@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ui = fs.readFileSync('src/ui.js', 'utf8');
+assert.match(ui, /Какие нормы использовать\?/);
+assert.match(ui, /Применить выбор/);
+assert.match(ui, /Дополнительные настройки/);
+assert.match(ui, /For specialists|Для специалистов: источники и ручные параметры/);
+assert.match(ui, /<details id="normAdvanced"/);
+assert.match(ui, /norm-context norm-context-compact/, 'в полях — компактная строка «Нормы: … Изменить нормы»');
+assert.ok(!/Технические подробности|О статусе нормативных данных|norm-result-warning|numericLinksHtml|pueReqHtml|iecReqHtml/.test(ui), 'дублирующие нормативные блоки удалены из результатов');
+assert.match(ui,/N\.selectableProfiles\|\|N\.profiles/,'main нормативный список uses only selectable profiles');
+assert.ok(!/toolNormBlock/.test(ui),'per-calculation нормативный список удалён из панели расчёта');
+assert.match(ui, /if\(window\.EANormative\)window\.EANormative\.openSettings=openNormSettings/);
+console.log('Нормативный интерфейс: простой выбор, расширенные настройки и единый блок нормативной справки — PASS');

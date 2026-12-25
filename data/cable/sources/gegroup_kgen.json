@@ -1,0 +1,468 @@
+{
+ "source": {
+  "source_id": "src_gegroup_kgen",
+  "source_class": "dealer",
+  "source_kind": "webpage",
+  "title": "Кабель КГЭН — GE Group",
+  "publisher": "GE Group",
+  "document_number": null,
+  "edition": null,
+  "year": null,
+  "url": "https://gegroup.ru/kgen-263",
+  "accessed_at": "2026-12-17",
+  "status": "used",
+  "notes": "Таблица диаметров и масс КГЭ/КГЭ-ХЛ/КГЭН и токовые нагрузки; ТУ 16.К73.02-88, радиус изгиба 6D."
+ },
+ "db_updated_at": "2026-12-17",
+ "checked_date": "2026-12-17",
+ "replace_variants": [
+  "prd_kgen_na"
+ ],
+ "products": [
+  {
+   "product_id": "prd_kgen_na",
+   "marking": "КГЭН",
+   "brand": "КГЭН",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина негорючая (Н)",
+   "armor": "none",
+   "screen": "semiconductive",
+   "voltage_class": null,
+   "max_conductor_temp_c": 75,
+   "short_circuit_temp_c": null,
+   "temp_min_c": -30,
+   "temp_max_c": 50,
+   "standard": "ГОСТ 31945-2012",
+   "tu": "ТУ 16.К73.02-88",
+   "family_id": "sp_mining_screened",
+   "notes": "Экскаваторный гибкий кабель КГЭН (не распространяющий горение): медные жилы, резиновая изоляция, экраны из электропроводящей резины. Основные жилы 6 кВ, вспомогательная 380 В; ТУ 16.К73.02-88. Диаметр и масса — таблица GE Group."
+  }
+ ],
+ "variants": [
+  {
+   "variant_id": "var_kgen_na_3_25_0_1_10__1___6",
+   "product_id": "prd_kgen_na",
+   "cores": 5,
+   "core_configuration": "3×25 + 1×10 + 1×6",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 44.4,
+   "mass_kg_km": 3101.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_35_0_1_10__1___6",
+   "product_id": "prd_kgen_na",
+   "cores": 5,
+   "core_configuration": "3×35 + 1×10 + 1×6",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.2,
+   "mass_kg_km": 4790.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_50_0_1_16__1___10",
+   "product_id": "prd_kgen_na",
+   "cores": 5,
+   "core_configuration": "3×50 + 1×16 + 1×10",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.9,
+   "mass_kg_km": 4600.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_70_0_1_16__1___10",
+   "product_id": "prd_kgen_na",
+   "cores": 5,
+   "core_configuration": "3×70 + 1×16 + 1×10",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 60.0,
+   "mass_kg_km": 6212.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_95_0_1_25__1___10",
+   "product_id": "prd_kgen_na",
+   "cores": 5,
+   "core_configuration": "3×95 + 1×25 + 1×10",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 25.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 63.5,
+   "mass_kg_km": 7418.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_25_0_1_10",
+   "product_id": "prd_kgen_na",
+   "cores": 4,
+   "core_configuration": "3×25 + 1×10",
+   "cross_section_mm2": 25.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 44.4,
+   "mass_kg_km": 3058.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_35_0_1_10",
+   "product_id": "prd_kgen_na",
+   "cores": 4,
+   "core_configuration": "3×35 + 1×10",
+   "cross_section_mm2": 35.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 48.2,
+   "mass_kg_km": 3750.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_50_0_1_16",
+   "product_id": "prd_kgen_na",
+   "cores": 4,
+   "core_configuration": "3×50 + 1×16",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 51.9,
+   "mass_kg_km": 4550.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_70_0_1_16",
+   "product_id": "prd_kgen_na",
+   "cores": 4,
+   "core_configuration": "3×70 + 1×16",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 60.0,
+   "mass_kg_km": 6009.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  },
+  {
+   "variant_id": "var_kgen_na_3_95_0_1_25",
+   "product_id": "prd_kgen_na",
+   "cores": 4,
+   "core_configuration": "3×95 + 1×25",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 25.0,
+   "voltage_rating_kv": 6.0,
+   "voltage_rating_text": "6 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 63.5,
+   "mass_kg_km": 7199.0,
+   "bend_radius_factor": 6,
+   "bend_radius_source": "normative_rule",
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "Исполнение КГЭН (не распространяющее горение). Основные жилы 6 кВ, вспомогательная 380 В (gегрупп: ТУ 16.К73.02-88). Радиус изгиба 6D."
+  }
+ ],
+ "provenance": [
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10__1___6",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10 + 1×6 → наружный диаметр 44.4 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10__1___6",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10 + 1×6 → масса 3101.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10__1___6",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10 + 1×6; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10__1___6",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10 + 1×6 → наружный диаметр 48.2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10__1___6",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10 + 1×6 → масса 4790.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10__1___6",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10 + 1×6; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16__1___10",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16 + 1×10 → наружный диаметр 51.9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16__1___10",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16 + 1×10 → масса 4600.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16__1___10",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16 + 1×10; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16__1___10",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16 + 1×10 → наружный диаметр 60.0 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16__1___10",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16 + 1×10 → масса 6212.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16__1___10",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16 + 1×10; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25__1___10",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25 + 1×10 → наружный диаметр 63.5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25__1___10",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25 + 1×10 → масса 7418.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25__1___10",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25 + 1×10; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10 → наружный диаметр 44.4 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10 → масса 3058.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_25_0_1_10",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×25 + 1×10; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10 → наружный диаметр 48.2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10 → масса 3750.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_35_0_1_10",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×35 + 1×10; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16 → наружный диаметр 51.9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16 → масса 4550.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_50_0_1_16",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×50 + 1×16; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16 → наружный диаметр 60.0 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16 → масса 6009.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_70_0_1_16",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×70 + 1×16; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25",
+   "field_group": "geometry",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25 → наружный диаметр 63.5 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25",
+   "field_group": "mass",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25 → масса 7199.0 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgen_na_3_95_0_1_25",
+   "field_group": "construction",
+   "locator": "Таблица размеров КГЭН: 3×95 + 1×25; основные жилы 6 кВ, вспомогательная 380 В",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgen_na",
+   "field_group": "identity",
+   "locator": "Карточка КГЭН, таблица «Число и номинальное сечение жил кабеля / Наружный диаметр / Масса»",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgen_na",
+   "field_group": "construction",
+   "locator": "Карточка КГЭН: гибкие медные жилы; резиновая изоляция; экраны из электропроводящей резины; допустимый радиус изгиба кратен 6 наружным диаметрам; ТУ 16.К73.02-88",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgen_na",
+   "field_group": "ratings",
+   "locator": "Карточка КГЭН: основные жилы 6 кВ, вспомогательная 380 В; температура эксплуатации КГЭН от −30 до +50 °C; длительно допустимая температура жил +75 °C",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgen_na",
+   "field_group": "standards",
+   "locator": "Карточка КГЭН: ТУ 16.К73.02-88",
+   "basis": "source"
+  }
+ ]
+}

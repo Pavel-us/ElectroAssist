@@ -1,0 +1,32 @@
+const assert = require('assert');
+const { T, vals } = require('../src/core2.js');
+const tool = T.find(x => x.id === 'passive_component_network_select');
+assert(tool, 'component network nominal selector must be registered');
+const run = overrides => tool.fn(vals(tool, overrides));
+const value = (rows, label) => rows.find(r => r[0] === label)?.[1];
+let r = run({kind:'R',connection:'series',target:200,unit:'ohm',count:2,series:'E24',tol:'5',Ptotal:5,margin:2,V:0,I:0});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),100);
+assert.strictEqual(value(r,'Реальный эквивалент из выбранных номиналов'),200);
+assert.strictEqual(value(r,'Рекомендуемая стандартная мощность каждого резистора'),'5 Вт');
+r = run({kind:'R',connection:'parallel',target:200,unit:'ohm',count:2,series:'E24',tol:'5',Ptotal:5,margin:2,V:0,I:0});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),390);
+assert.strictEqual(value(r,'Реальный эквивалент из выбранных номиналов'),195);
+r = run({kind:'C',connection:'parallel',target:100,unit:'nF',count:2,series:'E12',tol:'10',Ptotal:0,margin:2,V:50,I:0});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),47);
+r = run({kind:'C',connection:'series',target:100,unit:'nF',count:2,series:'E12',tol:'10',Ptotal:0,margin:2,V:50,I:0});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),220);
+r = run({kind:'L',connection:'series',target:10,unit:'uH',count:2,series:'E12',tol:'10',Ptotal:0,margin:2,V:0,I:1});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),22);
+r = run({kind:'L',connection:'parallel',target:10,unit:'uH',count:2,series:'E12',tol:'10',Ptotal:0,margin:2,V:0,I:1});
+assert.strictEqual(value(r,'Рекомендуемый стандартный номинал одного элемента'),4.7);
+r = run({kind:'R',connection:'series',target:200,unit:'ohm',count:0,series:'E24',tol:'5',Ptotal:5,margin:2,V:0,I:0});
+assert.strictEqual(r[0][3],'bad','zero component count must be rejected');
+r = run({kind:'R',connection:'series',target:200,unit:'nF',count:2,series:'E24',tol:'5',Ptotal:5,margin:2,V:0,I:0});
+assert.strictEqual(r[0][3],'bad','incompatible units must be rejected');
+for (const row of tool.t) {
+ const input = vals(tool,row[0]);
+ const output = tool.fn(input);
+ assert(output.length > 0);
+ for (const line of output) for (const cell of line) if (typeof cell === 'number') assert(Number.isFinite(cell), 'finite numeric output required');
+}
+console.log('passive component network nominal selection: PASS');

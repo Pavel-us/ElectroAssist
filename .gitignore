@@ -1,0 +1,62 @@
+# JavaScript / Node
+node_modules/
+npm-debug.log*
+*.log
+
+# Tauri / Rust build output
+src-tauri/target/
+src-tauri/gen/
+
+# Test and build artifacts
+coverage/
+dist/
+build/
+# Кабельный каталог: выход сборки (npm run cable:build), в git не хранится
+data/cable/cable_catalog_v2/
+data/cable/cable_catalog_v2.xlsx
+data/cable/cable_catalog.sqlite
+data/cable/cable_catalog.sqlite-journal
+data/cable/cable_catalog.sqlite-wal
+data/cable/cable_catalog.sqlite-shm
+/docs/TOOLS.md
+/docs/development/
+/.local-reports/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Archives
+*.zip
+
+# Локальные выгрузки и промежуточные файлы каталогов (не входят в проект)
+/catalog-data.json
+/final.json
+/merged.json
+/motor-catalog-data.js
+/vitk-extracted.json
+
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local environment files (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# Android signing material
+*.jks
+*.keystore
+keystore.properties
+
+# Extracted AppImage / local distribution mounts (not part of the project)
+squashfs-root/
+
+# Backups and temporary editor files
+*.bak
+*.bak[0-9]*
+*.orig
+*~

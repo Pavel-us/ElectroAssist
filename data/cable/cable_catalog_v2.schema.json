@@ -1,0 +1,1694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://electroassist.local/schema/cable-catalog-v2.schema.json",
+  "title": "ElectroAssist — универсальный каталог кабельной продукции (v2)",
+  "description": "Контракт данных универсального каталога кабельной продукции (v2.8.0). Один и тот же набор записей поставляется монолитом catalog_v2.json и срезами modules/*.json для ленивой загрузки. Нормативные таблицы допустимых токов в контракт не входят: они остаются в нормативном движке и связываются с каталогом ссылками (variant.ampacity_refs / family.ampacity_policy).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "meta",
+    "enums",
+    "attributes",
+    "categories",
+    "manufacturers",
+    "sources",
+    "families",
+    "products",
+    "variants"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.8.0"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_date",
+        "default_locale",
+        "units",
+        "license"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "release_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "default_locale": {
+          "enum": [
+            "ru",
+            "en"
+          ]
+        },
+        "units": {
+          "type": "object",
+          "description": "Единицы по умолчанию для числовых полей. Значения хранятся числами, единица задаётся именем поля.",
+          "additionalProperties": false,
+          "required": [
+            "length",
+            "mass",
+            "section",
+            "temperature",
+            "voltage",
+            "resistance"
+          ],
+          "properties": {
+            "length": {
+              "const": "mm"
+            },
+            "mass": {
+              "const": "kg/km"
+            },
+            "section": {
+              "const": "mm2"
+            },
+            "temperature": {
+              "const": "degC"
+            },
+            "voltage": {
+              "const": "kV"
+            },
+            "resistance": {
+              "const": "ohm/km"
+            }
+          }
+        },
+        "license": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "enums": {
+      "type": "object",
+      "description": "Контролируемые словари. Ключ — код значения, значение — локализованное имя. null в данных означает «неизвестно», код none — «явно отсутствует».",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/localized"
+        }
+      }
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/category"
+      }
+    },
+    "manufacturers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/manufacturer"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/family"
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/product"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "standards": {
+      "type": "array",
+      "description": "Нормативные документы (каталог стандартов и национальные стандарты, на которые ссылаются изделия).",
+      "items": {
+        "$ref": "#/$defs/standard"
+      }
+    },
+    "accessories": {
+      "type": "array",
+      "description": "Кабельная арматура: вводы, трубы, лотки (минимальный набор для подбора по наружному диаметру).",
+      "items": {
+        "$ref": "#/$defs/accessory"
+      }
+    },
+    "crosswalk": {
+      "type": "array",
+      "description": "Кросс-таблица обозначений типов (HAR/CENELEC, IEC, ГОСТ, UL) к семействам и изделиям.",
+      "items": {
+        "$ref": "#/$defs/crosswalkEntry"
+      }
+    },
+    "ampacity_refs": {
+      "type": "array",
+      "description": "Ссылки «вариант → таблица допустимых токов» без самих таблиц; таблицы живут в нормативном движке.",
+      "items": {
+        "$ref": "#/$defs/ampacityRef"
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "description": "Заготовки семейств: марки без изготовителя и без типоразмеров. Не являются изделиями и в products не входят.",
+      "items": {
+        "$ref": "#/$defs/placeholder"
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "Документация расчётной модели: формулы, коды допущений, уровни достоверности.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ru"
+      ],
+      "properties": {
+        "ru": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "provisional",
+        "verified",
+        "obsolete"
+      ]
+    },
+    "provenanceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^src_[a-z0-9_]+$"
+        },
+        "locator": {
+          "type": "string",
+          "description": "Таблица/пункт/страница/артикул в источнике"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "basis": {
+          "enum": [
+            "source",
+            "rule",
+            "computed"
+          ],
+          "description": "Происхождение значения: source — источник, rule — правило, computed — расчёт по формуле"
+        },
+        "formula": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Формула/правило, по которому получено значение (для basis=rule|computed)"
+        }
+      },
+      "description": "Запись провенанса: откуда взято значение. basis=source — из источника (паспорт, стандарт, каталог); basis=rule — нормативное правило по маркировке/семейству; basis=computed — расчёт по формуле (тогда обязательны formula и source_id=src_calc_model)."
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attribute_id",
+        "names",
+        "data_type",
+        "unit"
+      ],
+      "properties": {
+        "attribute_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "names": {
+          "$ref": "#/$defs/localized"
+        },
+        "data_type": {
+          "enum": [
+            "number",
+            "integer",
+            "string",
+            "boolean",
+            "enum",
+            "range",
+            "object"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enum_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Ключ в enums"
+        },
+        "applies_to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "profile_group или family_id"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "data_path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Путь к значению в записи: product.*, variant.* или attrs.<id>"
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category_id",
+        "names"
+      ],
+      "properties": {
+        "category_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "names": {
+          "$ref": "#/$defs/localized"
+        },
+        "sort_order": {
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "manufacturer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer_id",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "manufacturer_id": {
+          "type": "string",
+          "pattern": "^mfr_[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_type",
+        "title",
+        "status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^src_[a-z0-9_]+$"
+        },
+        "source_type": {
+          "enum": [
+            "standard",
+            "manufacturer_datasheet",
+            "manufacturer_catalog",
+            "industry_catalog",
+            "reference",
+            "dealer"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "document_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "locator_scheme": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redistributable": {
+          "type": "boolean"
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "used",
+            "scope_only",
+            "planned",
+            "unused"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "category_id",
+        "names",
+        "profile_group",
+        "status"
+      ],
+      "properties": {
+        "family_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "category_id": {
+          "type": "string"
+        },
+        "names": {
+          "$ref": "#/$defs/localized"
+        },
+        "profile_group": {
+          "enum": [
+            "power_lv",
+            "power_mv",
+            "power_hv",
+            "control",
+            "instrumentation",
+            "data",
+            "optical",
+            "coax_rf",
+            "special",
+            "accessory"
+          ]
+        },
+        "application": {
+          "type": "string"
+        },
+        "construction_summary": {
+          "type": "string"
+        },
+        "required_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ampacity_policy": {
+          "enum": [
+            "iec60364_applicable",
+            "iec60287_profile",
+            "manufacturer_only",
+            "not_applicable"
+          ]
+        },
+        "standards": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "direct": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "related": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "national_candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "construction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conductor_material": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Код из enums.conductor_material"
+        },
+        "conductor_class": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "1, 2, 5, 6 по IEC 60228"
+        },
+        "conductor_shape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "insulation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sheath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "armor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "screen": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "screen_section_mm2": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "filling": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_armored": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_screened": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "family_id",
+        "manufacturer_id",
+        "marking",
+        "construction",
+        "status"
+      ],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "pattern": "^prd_[a-z0-9_]+$"
+        },
+        "family_id": {
+          "type": "string"
+        },
+        "manufacturer_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "null допустим только для статуса provisional/draft"
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marking": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mpn": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Артикулы изготовителя; null — родовое изделие по ГОСТ/ТУ, артикул не применим"
+        },
+        "gtin": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{8,14}$"
+          },
+          "description": "GTIN; null — родовое изделие по ГОСТ/ТУ"
+        },
+        "designation_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "construction": {
+          "$ref": "#/$defs/construction"
+        },
+        "ratings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voltage_system": {
+              "enum": [
+                "lv",
+                "mv",
+                "hv",
+                "ehv",
+                "dc",
+                "signal",
+                "optical",
+                "none",
+                null
+              ]
+            },
+            "temp_min_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "temp_max_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "temp_install_min_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "conductor_max_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "short_circuit_max_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "k_a_sqrt_s_mm2": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "limits_basis": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "material_limits — пределы по типу изоляции"
+            }
+          }
+        },
+        "fire": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "flame_retardant": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fire_resistant": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "halogen_free": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "low_smoke": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "low_toxicity": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "euroclass": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "EN 50575 Aca…Fca"
+            },
+            "fire_resistant_class": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "E30/E60/E90, FE180 и т.п."
+            },
+            "test_standards": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "standard_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenanceRef"
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "description": "Домен-специфичные атрибуты, ключи — attribute_id из attributes"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variant_id",
+        "product_id",
+        "status"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "cross_section_mm2"
+          ]
+        },
+        {
+          "required": [
+            "awg"
+          ]
+        },
+        {
+          "required": [
+            "designation"
+          ]
+        }
+      ],
+      "properties": {
+        "variant_id": {
+          "type": "string",
+          "pattern": "^var_[a-z0-9_]+$"
+        },
+        "product_id": {
+          "type": "string"
+        },
+        "designation": {
+          "type": "string"
+        },
+        "cores": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "core_configuration": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "main_cores": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "main_section_mm2": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "neutral_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "neutral_section_mm2": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pe_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "pe_section_mm2": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "display": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "size_standard": {
+          "enum": [
+            "metric",
+            "awg",
+            "kcmil",
+            "mixed",
+            null
+          ]
+        },
+        "cross_section_mm2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "awg": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voltage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "u0_kv": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "u_kv": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "um_kv": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "dc_v": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "dimensions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "od_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "od_min_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "od_max_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "width_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "height_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tolerance_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "mass_kg_km": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "bend_radius": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "static_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "dynamic_mm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "factor_static": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "factor_dynamic": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "basis": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "rule — типовое правило R=k·D"
+            },
+            "confidence": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "electrical": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "r20_ohm_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "r_max_20_ohm_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "r90_ohm_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "x_ohm_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "c_nf_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "l_mh_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "z0_ohm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "attenuation_db_100m": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "velocity_factor": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "charging_current_a_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true,
+              "description": "Как получено значение: method=computed, confidence, tolerance_pct, inputs, assumptions (коды из model.assumption_codes).",
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "enum": [
+                    "medium",
+                    "low",
+                    "high",
+                    null
+                  ]
+                },
+                "tolerance_pct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "formulas": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "inputs": {
+                  "type": "object"
+                },
+                "assumptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "r_ac_ohm_km": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Rac при 50 Гц с поверхностным эффектом (v8)."
+            }
+          }
+        },
+        "mechanical": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tensile_install_n": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tensile_operating_n": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "crush_n": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "impact_j": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "torsion_deg_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "flex_cycles": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "optical": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fibre_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fibre_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "attenuation_db_km": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "dispersion_ps_nm_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pmd_ps_sqrtkm": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "buffer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "water_blocking": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "fire": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "euroclass": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "flame_test": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "smoke": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "halogen": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fire_resistance_min": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenanceRef"
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "description": "Домен-специфичные атрибуты, ключи — attribute_id из attributes"
+        },
+        "shape": {
+          "enum": [
+            "round",
+            "flat",
+            "sector",
+            "tube",
+            null
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "placeholder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "placeholder_id",
+        "marking",
+        "category_id",
+        "suggested_family_id",
+        "status"
+      ],
+      "properties": {
+        "placeholder_id": {
+          "type": "string",
+          "pattern": "^phd_[a-z0-9_]+$"
+        },
+        "marking": {
+          "type": "string"
+        },
+        "category_id": {
+          "type": "string"
+        },
+        "suggested_family_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "suggested_confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            null
+          ]
+        },
+        "source_product_id": {
+          "type": "string"
+        },
+        "construction": {
+          "$ref": "#/$defs/construction"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "const": "draft"
+        }
+      }
+    },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard_id",
+        "document",
+        "system",
+        "catalogued",
+        "verification_status"
+      ],
+      "properties": {
+        "standard_id": {
+          "type": "string",
+          "pattern": "^std_[a-z0-9_]+$"
+        },
+        "document": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "catalogued": {
+          "type": "boolean"
+        },
+        "verification_status": {
+          "type": "string"
+        },
+        "data_use": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "accessory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accessory_id",
+        "kind",
+        "manufacturer_id",
+        "status"
+      ],
+      "properties": {
+        "accessory_id": {
+          "type": "string",
+          "pattern": "^acc_[a-z0-9_]+$"
+        },
+        "kind": {
+          "enum": [
+            "gland",
+            "conduit",
+            "tray",
+            "lug",
+            "joint"
+          ]
+        },
+        "manufacturer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "series": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thread": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thread_system": {
+          "enum": [
+            "PG",
+            "metric",
+            "NPT",
+            "none",
+            null
+          ]
+        },
+        "material": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ip_rating": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "armor_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cable_od_min_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cable_od_max_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "outer_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "inner_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "standard": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "crosswalkEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crosswalk_id",
+        "system",
+        "designations",
+        "status"
+      ],
+      "properties": {
+        "crosswalk_id": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "har_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "standard": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "designations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "family_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "match_basis": {
+          "enum": [
+            "explicit",
+            "keyword",
+            "none"
+          ]
+        },
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "placeholder_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ampacityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variant_id",
+        "table_ids"
+      ],
+      "properties": {
+        "variant_id": {
+          "type": "string"
+        },
+        "table_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "criteria": {
+          "type": "object",
+          "description": "Условия выбора строки: способ прокладки, число нагруженных жил, температура среды"
+        }
+      }
+    }
+  }
+}

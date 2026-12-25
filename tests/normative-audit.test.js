@@ -1,0 +1,13 @@
+const fs=require('node:fs');const assert=require('node:assert');
+const db=JSON.parse(fs.readFileSync('src/iec-ampacity-db.json','utf8'));
+const cat=JSON.parse(fs.readFileSync('src/iec-installation-catalog.json','utf8'));
+const core=fs.readFileSync('src/core2.js','utf8');
+const audit=fs.readFileSync('scripts/normative-audit.js','utf8');
+for(const m of ['A1','A2','B1','B2','C','D1','D2'])assert(cat.items.some(x=>String(x.referenceMethod).trim()===m),`IEC catalogue must expose ${m}`);
+assert(cat.items.some(x=>String(x.referenceMethod).includes('E')),'IEC catalogue must include E-family installation cases');assert(cat.items.some(x=>String(x.referenceMethod).includes('F')),'IEC catalogue must include F-family installation cases');assert(cat.items.some(x=>String(x.referenceMethod).includes('G')),'IEC catalogue must include G-family installation cases');
+for(const m of ["'E','E —", "'F','F —", "'G','G —"])assert(core.includes(m),`base IEC method selector must expose ${m}`);
+assert(db.iec,'ampacity DB must have an IEC section');
+assert(audit.includes('fullNormativeDatabase:false'),'audit must not falsely declare the current data complete');
+assert(audit.includes('requiresOfficialLicensedSources:true'),'audit must identify the source/licensing gate');
+for(const p of ['PUE','IEC'])assert(audit.includes(`${p}:`),`audit profile missing: ${p}`);
+console.log('Normative audit coverage and IEC E/F/G selector: PASS (full database correctly remains unverified)');

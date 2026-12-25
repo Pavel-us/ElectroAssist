@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ui=fs.readFileSync('src/ui.js','utf8');
+const html=fs.readFileSync('src/index.html','utf8');
+assert.match(ui,/Итог расчёта/,'every calculator render should use a natural unified calculation summary');
+assert.match(ui,/caveatRows/,'caveats should be merged into the calculation summary instead of duplicated as separate result rows');
+assert.match(ui,/visibleRows\.map/,'summary and caveat rows should not be repeated in the result list');
+assert.match(ui,/firstNumeric\[0\].*fm\(firstNumeric\[1\]\)/,'calculation summary should use an actual finite numeric result when no explicit summary row exists');
+assert.match(ui,/Возможные варианты в рамках выбранной нормы/,'cable calculator should surface same-profile normative alternatives when a result is incomplete or failed');
+assert.match(ui,/recommendCableAlternatives\(ctx,profile\)/,'recommendations must come from the normative registry and selected profile');
+assert.ok(!/normButton\.hidden/.test(ui),'the Norms button must stay visible for every calculation');
+assert.match(html,/\.dry-result/,'dry conclusion styles must be present');
+assert.match(html,/\.norm-advice/,'normative advice styles must be present');
+console.log('Dry conclusion, profile-scoped cable advice, and always-visible norm selector: PASS');

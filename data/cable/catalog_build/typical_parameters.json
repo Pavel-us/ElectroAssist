@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "title": "Типовые параметры кабелей для сверки расчётной модели",
+    "purpose": "Только проверка модели (validate). В каталог изделий эти значения не переносятся.",
+    "source": "pandapower std_types (e2nIEE/pandapower, BSD-3-Clause), раздел linetypes; исходные значения — по Heuck, Elektrische Energieversorgung и Werth, Netzberechnung",
+    "units": {
+      "r_ohm_km": "Ом/км при 20 °C",
+      "x_ohm_km": "Ом/км",
+      "c_nf_km": "нФ/км"
+    },
+    "note": "Значения усреднённые, без изготовителя — то есть именно тот класс данных, который получается при отказе от привязки к бренду."
+  },
+  "types": [
+    {
+      "name": "NAYY 4x50 SE",
+      "r_ohm_km": 0.642,
+      "x_ohm_km": 0.083,
+      "c_nf_km": 210.0,
+      "section_mm2": 50.0,
+      "voltage": "LV"
+    },
+    {
+      "name": "NAYY 4x120 SE",
+      "r_ohm_km": 0.225,
+      "x_ohm_km": 0.08,
+      "c_nf_km": 264.0,
+      "section_mm2": 120.0,
+      "voltage": "LV"
+    },
+    {
+      "name": "NAYY 4x150 SE",
+      "r_ohm_km": 0.208,
+      "x_ohm_km": 0.08,
+      "c_nf_km": 261.0,
+      "section_mm2": 150.0,
+      "voltage": "LV"
+    },
+    {
+      "name": "NA2XS2Y 1x95 RM/25 12/20 kV",
+      "r_ohm_km": 0.313,
+      "x_ohm_km": 0.132,
+      "c_nf_km": 216.0,
+      "section_mm2": 95.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x185 RM/25 12/20 kV",
+      "r_ohm_km": 0.161,
+      "x_ohm_km": 0.117,
+      "c_nf_km": 273.0,
+      "section_mm2": 185.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x240 RM/25 12/20 kV",
+      "r_ohm_km": 0.122,
+      "x_ohm_km": 0.112,
+      "c_nf_km": 304.0,
+      "section_mm2": 240.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x95 RM/25 6/10 kV",
+      "r_ohm_km": 0.313,
+      "x_ohm_km": 0.123,
+      "c_nf_km": 315.0,
+      "section_mm2": 95.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x185 RM/25 6/10 kV",
+      "r_ohm_km": 0.161,
+      "x_ohm_km": 0.11,
+      "c_nf_km": 406.0,
+      "section_mm2": 185.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x240 RM/25 6/10 kV",
+      "r_ohm_km": 0.122,
+      "x_ohm_km": 0.105,
+      "c_nf_km": 456.0,
+      "section_mm2": 240.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x150 RM/25 12/20 kV",
+      "r_ohm_km": 0.206,
+      "x_ohm_km": 0.116,
+      "c_nf_km": 250.0,
+      "section_mm2": 150.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x120 RM/25 12/20 kV",
+      "r_ohm_km": 0.253,
+      "x_ohm_km": 0.119,
+      "c_nf_km": 230.0,
+      "section_mm2": 120.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x70 RM/25 12/20 kV",
+      "r_ohm_km": 0.443,
+      "x_ohm_km": 0.132,
+      "c_nf_km": 190.0,
+      "section_mm2": 70.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x150 RM/25 6/10 kV",
+      "r_ohm_km": 0.206,
+      "x_ohm_km": 0.11,
+      "c_nf_km": 360.0,
+      "section_mm2": 150.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x120 RM/25 6/10 kV",
+      "r_ohm_km": 0.253,
+      "x_ohm_km": 0.113,
+      "c_nf_km": 340.0,
+      "section_mm2": 120.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "NA2XS2Y 1x70 RM/25 6/10 kV",
+      "r_ohm_km": 0.443,
+      "x_ohm_km": 0.123,
+      "c_nf_km": 280.0,
+      "section_mm2": 70.0,
+      "voltage": "MV"
+    },
+    {
+      "name": "N2XS(FL)2Y 1x120 RM/35 64/110 kV",
+      "r_ohm_km": 0.153,
+      "x_ohm_km": 0.166,
+      "c_nf_km": 112.0,
+      "section_mm2": 120.0,
+      "voltage": "HV"
+    },
+    {
+      "name": "N2XS(FL)2Y 1x185 RM/35 64/110 kV",
+      "r_ohm_km": 0.099,
+      "x_ohm_km": 0.156,
+      "c_nf_km": 125.0,
+      "section_mm2": 185.0,
+      "voltage": "HV"
+    },
+    {
+      "name": "N2XS(FL)2Y 1x240 RM/35 64/110 kV",
+      "r_ohm_km": 0.075,
+      "x_ohm_km": 0.149,
+      "c_nf_km": 135.0,
+      "section_mm2": 240.0,
+      "voltage": "HV"
+    },
+    {
+      "name": "N2XS(FL)2Y 1x300 RM/35 64/110 kV",
+      "r_ohm_km": 0.06,
+      "x_ohm_km": 0.144,
+      "c_nf_km": 144.0,
+      "section_mm2": 300.0,
+      "voltage": "HV"
+    }
+  ]
+}

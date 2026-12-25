@@ -1,0 +1,336 @@
+{
+ "source": {
+  "source_id": "src_gydta_ribbon",
+  "source_class": "manufacturer",
+  "source_kind": "webpage",
+  "title": "Волоконно-оптический ленточный кабель GYDTA — GL-Fiber",
+  "publisher": "GL-Fiber",
+  "document_number": null,
+  "edition": null,
+  "year": null,
+  "url": "https://www.gl-fiber.com/ru/gydtacorrugated-aluminum-tape-armored-stranded-loose-tube-ribbon-cable.html",
+  "accessed_at": "2026-12-17",
+  "status": "used",
+  "notes": "Таблица ленточного оптического кабеля GYDTA: количество волокон 48–576, диаметр, вес; YD/T 981.3-2009."
+ },
+ "db_updated_at": "2026-12-17",
+ "checked_date": "2026-12-17",
+ "replace_variants": [
+  "prd_gydta_ribbon_glfiber"
+ ],
+ "products": [
+  {
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "marking": "GYDTA",
+   "brand": "GYDTA",
+   "manufacturer": "GL-FIBER",
+   "category_id": "optical",
+   "product_type": "optical",
+   "conductor_material": null,
+   "conductor_class": null,
+   "insulation_material": null,
+   "sheath_material": "Полиэтилен",
+   "armor": "al_tape",
+   "screen": "none",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": "optical",
+   "standard": "YD/T 981.3-2009",
+   "tu": null,
+   "standards": [
+    "YD/T 981.3-2009"
+   ],
+   "family_id": "opt_ribbon",
+   "notes": "GYDTA — волоконно-оптический ленточный кабель (ribbon, SM/MM 48–576 волокон) в гофрированной алюминиевой броне и оболочке PE; YD/T 981.3-2009. Диаметр и масса — таблица gl-fiber.com."
+  }
+ ],
+ "variants": [
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_48_144",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "48-144 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 17.2,
+   "mass_kg_km": 250.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 48-144, Ø 17.2 мм, масса 250.0 кг/км."
+  },
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_156_192",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "156-192 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 17.2,
+   "mass_kg_km": 256.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 156-192, Ø 17.2 мм, масса 256.0 кг/км."
+  },
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_204_216",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "204-216 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 18.7,
+   "mass_kg_km": 305.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 204-216, Ø 18.7 мм, масса 305.0 кг/км."
+  },
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_228_288",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "228-288 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 18.7,
+   "mass_kg_km": 308.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 228-288, Ø 18.7 мм, масса 308.0 кг/км."
+  },
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_300_432",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "300-432 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 20.6,
+   "mass_kg_km": 366.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 300-432, Ø 20.6 мм, масса 366.0 кг/км."
+  },
+  {
+   "variant_id": "var_gydta_ribbon_glfiber_444_576",
+   "product_id": "prd_gydta_ribbon_glfiber",
+   "cores": null,
+   "core_configuration": "444-576 волокон",
+   "cross_section_mm2": null,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": null,
+   "voltage_rating_kv": null,
+   "voltage_rating_text": null,
+   "shape": "round",
+   "outer_diameter_mm": 22.8,
+   "mass_kg_km": 442.0,
+   "min_bend_radius_mm": null,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": null,
+   "notes": "gl-fiber.com GYDTA: волокон 444-576, Ø 22.8 мм, масса 442.0 кг/км."
+  }
+ ],
+ "provenance": [
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_48_144",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 48-144",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_48_144",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 17.2 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_48_144",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 250 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_156_192",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 156-192",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_156_192",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 17.2 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_156_192",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 256 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_204_216",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 204-216",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_204_216",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 18.7 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_204_216",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 305 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_228_288",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 228-288",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_228_288",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 18.7 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_228_288",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 308 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_300_432",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 300-432",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_300_432",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 20.6 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_300_432",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 366 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_444_576",
+   "field_group": "construction",
+   "locator": "gl-fiber.com таблица GYDTA: количество волокон 444-576",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_444_576",
+   "field_group": "geometry",
+   "locator": "gl-fiber.com таблица GYDTA: диаметр 22.8 мм",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_gydta_ribbon_glfiber_444_576",
+   "field_group": "mass",
+   "locator": "gl-fiber.com таблица GYDTA: вес 442 кг/км",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_gydta_ribbon_glfiber",
+   "field_group": "identity",
+   "locator": "gl-fiber.com: карточка GYDTA (волоконно-оптический ленточный кабель)",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_gydta_ribbon_glfiber",
+   "field_group": "construction",
+   "locator": "gl-fiber.com: ленточный оптический кабель GYDTA, броня из гофрированной алюминиевой ленты, оболочка PE",
+   "status": "provisional",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_gydta_ribbon_glfiber",
+   "field_group": "standards",
+   "locator": "gl-fiber.com: YD/T 981.3-2009",
+   "status": "provisional",
+   "basis": "source"
+  }
+ ]
+}

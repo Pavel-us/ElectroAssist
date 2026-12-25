@@ -1,0 +1,651 @@
+{
+ "source": {
+  "source_id": "src_hold_cable_mining",
+  "source_class": "reference",
+  "source_kind": "webpage",
+  "title": "Допустимые токовые нагрузки на кабели для горнорудной промышленности (ООО «ХКА»)",
+  "publisher": "Holdcable / ООО «ХКА»",
+  "document_number": null,
+  "edition": null,
+  "year": null,
+  "url": "https://www.holdcable.com/catalog/spravochnaya-informatsiya/1394883/",
+  "accessed_at": "2026-12-17",
+  "status": "used",
+  "notes": "Таблицы токовых нагрузок, диаметров и масс: КГЭ/КГЭ-Т/КГЭ-ХЛ/КГЭН, КГЭЖШ/КГЭЖТШ, КГЭкШ/КГЭкТШ, КГпЭ-10, КГЭпШ/КГЭпТШ, КГЭШ/КГЭТШ, КОГЭШ/КОГРЭШ, КГВШУ. Перенесены диаметры, массы, токи (токи — в примечания вариантов)."
+ },
+ "db_updated_at": "2026-12-17",
+ "checked_date": "2026-12-17",
+ "replace_variants": [
+  "prd_kogesh_na",
+  "prd_kogresh_na"
+ ],
+ "products": [
+  {
+   "product_id": "prd_kogesh_na",
+   "marking": "КОГЭШ",
+   "brand": "КОГЭШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 31945-2012",
+   "tu": null,
+   "family_id": "sp_mining_screened",
+   "notes": "КОГЭШ: кабель силовой особо гибкий шахтный на напряжение 660 В по ТУ 16.К73.047-96. Соответствует требованиям ГОСТ 31945-2012. Наружный диаметр, масса и токовая нагрузка — таблица 7 справочника holdcable."
+  },
+  {
+   "product_id": "prd_kogresh_na",
+   "marking": "КОГРЭШ",
+   "brand": "КОГРЭШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 31945-2012",
+   "tu": null,
+   "family_id": "sp_mining_screened",
+   "notes": "КОГРЭШ: кабель силовой особо гибкий шахтный на напряжение 660 В по ТУ 16.К56.017-92. Соответствует требованиям ГОСТ 31945-2012. Наружный диаметр, масса и токовая нагрузка — таблица 7 справочника holdcable."
+  },
+  {
+   "product_id": "prd_kgeksh_hold",
+   "marking": "КГЭкШ",
+   "brand": "КГЭкШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": "mv",
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 31945-2012",
+   "tu": "ТУ 16.К73.059-2001",
+   "family_id": "sp_mining_screened",
+   "notes": "КГЭкШ: кабель силовой гибкий экранированный на напряжение 3,3 кВ, ТУ 16.К73.059-2001; соответствует ГОСТ 31945-2012. Таблица holdcable общая для КГЭкШ/КГЭкТШ (наружные диаметры и массы). Токовые нагрузки — табл. 3 holdcable.",
+   "standards": [
+    "ТУ 16.К73.059-2001"
+   ]
+  },
+  {
+   "product_id": "prd_kgektsh_hold",
+   "marking": "КГЭкТШ",
+   "brand": "КГЭкТШ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": "mv",
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 31945-2012",
+   "tu": "ТУ 16.К73.059-2001",
+   "family_id": "sp_mining_screened",
+   "notes": "КГЭкТШ: кабель силовой гибкий экранированный на напряжение 3,3 кВ (исполнение Т), ТУ 16.К73.059-2001; соответствует ГОСТ 31945-2012. Таблица holdcable общая для КГЭкШ/КГЭкТШ (наружные диаметры и массы). Токовые нагрузки — табл. 3 holdcable.",
+   "standards": [
+    "ТУ 16.К73.059-2001"
+   ]
+  },
+  {
+   "product_id": "prd_kgvshu_hold",
+   "marking": "КГВШУ",
+   "brand": "КГВШУ",
+   "manufacturer": "не указан",
+   "category_id": "mining",
+   "product_type": "special",
+   "conductor_material": "cu",
+   "conductor_class": "5",
+   "insulation_material": "rubber",
+   "sheath_material": "Резина",
+   "armor": "none",
+   "screen": "semiconductive",
+   "fire_performance": null,
+   "flame_retardant": null,
+   "fire_resistant": null,
+   "halogen_free": null,
+   "low_smoke": null,
+   "voltage_class": null,
+   "max_conductor_temp_c": null,
+   "short_circuit_temp_c": null,
+   "temp_min_c": null,
+   "temp_max_c": null,
+   "standard": "ГОСТ 31945-2012",
+   "tu": "ТУ 16.К73.021-90",
+   "family_id": "sp_mining_screened",
+   "notes": "КГВШУ — кабель шахтный гибкий повышенной прочности на напряжение 1140 В; ТУ 16.К73.021-90, соответствует ГОСТ 31945-2012. Диапазон максимального наружного диаметра 31,0–46,0 мм, масса 1837 кг/км, токовая нагрузка 80 А (табл. 8 holdcable).",
+   "standards": [
+    "ТУ 16.К73.021-90"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "variant_id": "var_kogesh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "product_id": "prd_kogesh_na",
+   "cores": 5,
+   "core_configuration": "3×1,5 + 1×1,5 + 1×1,5",
+   "cross_section_mm2": 1.5,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 1.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 15.3,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 365.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГЭШ: 15.3 мм, 365 кг/км; токовая нагрузка по источнику (не внесена в таблицы токов)."
+  },
+  {
+   "variant_id": "var_kogresh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "product_id": "prd_kogresh_na",
+   "cores": 5,
+   "core_configuration": "3×1,5 + 1×1,5 + 1×1,5",
+   "cross_section_mm2": 1.5,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 1.5,
+   "voltage_rating_kv": 0.66,
+   "voltage_rating_text": "0,66 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 16.9,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 365.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КОГРЭШ: 16.9 мм, 365 кг/км; токовая нагрузка по источнику (не внесена в таблицы токов)."
+  },
+  {
+   "variant_id": "var_kgeksh_hold_3_50_1_10_6_4",
+   "product_id": "prd_kgeksh_hold",
+   "cores": 10,
+   "core_configuration": "3×50 + 1×10 + 6×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 62.2,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 6300.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкШ: 62.2 мм, 6300 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgeksh_hold_3_70_1_10_6_4",
+   "product_id": "prd_kgeksh_hold",
+   "cores": 10,
+   "core_configuration": "3×70 + 1×10 + 6×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 63.7,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 6870.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкШ: 63.7 мм, 6870 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgeksh_hold_3_95_1_10_6_4",
+   "product_id": "prd_kgeksh_hold",
+   "cores": 10,
+   "core_configuration": "3×95 + 1×10 + 6×4",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 68.9,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 8025.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкШ: 68.9 мм, 8025 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgektsh_hold_3_50_1_10_6_4",
+   "product_id": "prd_kgektsh_hold",
+   "cores": 10,
+   "core_configuration": "3×50 + 1×10 + 6×4",
+   "cross_section_mm2": 50.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 62.2,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 6300.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкТШ: 62.2 мм, 6300 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgektsh_hold_3_70_1_10_6_4",
+   "product_id": "prd_kgektsh_hold",
+   "cores": 10,
+   "core_configuration": "3×70 + 1×10 + 6×4",
+   "cross_section_mm2": 70.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 63.7,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 6870.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкТШ: 63.7 мм, 6870 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgektsh_hold_3_95_1_10_6_4",
+   "product_id": "prd_kgektsh_hold",
+   "cores": 10,
+   "core_configuration": "3×95 + 1×10 + 6×4",
+   "cross_section_mm2": 95.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 10.0,
+   "voltage_rating_kv": 3.3,
+   "voltage_rating_text": "3,3 кВ",
+   "shape": "round",
+   "outer_diameter_mm": 68.9,
+   "outer_diameter_min_mm": null,
+   "outer_diameter_max_mm": null,
+   "mass_kg_km": 8025.0,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_10",
+   "notes": "КГЭкТШ: 68.9 мм, 8025 кг/км (табл. 3 holdcable)."
+  },
+  {
+   "variant_id": "var_kgvshu_hold_3_16_1_16_7_1_5",
+   "product_id": "prd_kgvshu_hold",
+   "cores": 11,
+   "core_configuration": "3×16 + 1×16 + 7×1,5",
+   "cross_section_mm2": 16.0,
+   "neutral_section_mm2": null,
+   "pe_section_mm2": 16.0,
+   "voltage_rating_kv": 1.14,
+   "voltage_rating_text": "1,14 кВ",
+   "shape": "round",
+   "outer_diameter_mm": null,
+   "outer_diameter_min_mm": 31.0,
+   "outer_diameter_max_mm": 46.0,
+   "mass_kg_km": 1837,
+   "bend_radius_factor": null,
+   "bend_radius_source": null,
+   "ampacity_table_id": "tbl_pue_1_3_8",
+   "notes": "КГВШУ: 3×16 + 1×16 + 7×1,5; максимальный наружный диаметр 31,0–46,0 мм; масса 1837 кг/км; токовая нагрузка 80 А (табл. 8 holdcable)."
+  }
+ ],
+ "provenance": [
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogesh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5 → наружный диаметр 15,3 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogesh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5 → масса 365 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogesh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogesh_na",
+   "field_group": "identity",
+   "locator": "Holdcable, справочник «Допустимые токовые нагрузки на кабели для горнорудной промышленности», табл. 7 (КОГЭШ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogesh_na",
+   "field_group": "construction",
+   "locator": "Holdcable, табл. 7: кабель силовой особо гибкий шахтный на напряжение 660 В по ТУ 16.К73.047-96; 3 основные + 1 заземляющая + 1 вспомогательная жила",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogesh_na",
+   "field_group": "standards",
+   "locator": "Holdcable, табл. 7: ГОСТ 31945-2012",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogresh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5 → наружный диаметр 16,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogresh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5 → масса 365 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kogresh_na_3_1_5_1_1_5_1_1_5_1_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×1,5 + 1×1,5 + 1×1,5, 0,66 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogresh_na",
+   "field_group": "identity",
+   "locator": "Holdcable, справочник «Допустимые токовые нагрузки на кабели для горнорудной промышленности», табл. 7 (КОГРЭШ)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogresh_na",
+   "field_group": "construction",
+   "locator": "Holdcable, табл. 7: кабель силовой особо гибкий шахтный на напряжение 660 В по ТУ 16.К56.017-92; 3 основные + 1 заземляющая + 1 вспомогательная жила",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kogresh_na",
+   "field_group": "standards",
+   "locator": "Holdcable, табл. 7: ГОСТ 31945-2012",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_50_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4 → наружный диаметр 62,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_50_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4 → масса 6300 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_50_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_70_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4 → наружный диаметр 63,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_70_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4 → масса 6870 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_70_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_95_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4 → наружный диаметр 68,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_95_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4 → масса 8025 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgeksh_hold_3_95_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeksh_hold",
+   "field_group": "identity",
+   "locator": "Holdcable, табл. 2–3: КГЭкШ по ТУ 16.К73.059-2001",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeksh_hold",
+   "field_group": "construction",
+   "locator": "Holdcable: кабель силовой гибкий экранированный на напряжение 3,3 кВ; 3 основные + 1 заземляющая + 6 вспомогательных жил",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgeksh_hold",
+   "field_group": "standards",
+   "locator": "Holdcable: ГОСТ 31945-2012; ТУ 16.К73.059-2001",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_50_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4 → наружный диаметр 62,2 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_50_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4 → масса 6300 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_50_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×50 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_70_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4 → наружный диаметр 63,7 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_70_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4 → масса 6870 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_70_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×70 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_95_1_10_6_4",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4 → наружный диаметр 68,9 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_95_1_10_6_4",
+   "field_group": "mass",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4 → масса 8025 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgektsh_hold_3_95_1_10_6_4",
+   "field_group": "construction",
+   "locator": "Таблица: 3×95 + 1×10 + 6×4, 3,3 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgektsh_hold",
+   "field_group": "identity",
+   "locator": "Holdcable, табл. 2–3: КГЭкТШ по ТУ 16.К73.059-2001",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgektsh_hold",
+   "field_group": "construction",
+   "locator": "Holdcable: кабель силовой гибкий экранированный на напряжение 3,3 кВ (исполнение Т); 3 основные + 1 заземляющая + 6 вспомогательных жил",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgektsh_hold",
+   "field_group": "standards",
+   "locator": "Holdcable: ГОСТ 31945-2012; ТУ 16.К73.059-2001",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgvshu_hold_3_16_1_16_7_1_5",
+   "field_group": "geometry",
+   "locator": "Таблица: 3×16 + 1×16 + 7×1,5 → наружный диаметр 31–46 мм",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgvshu_hold_3_16_1_16_7_1_5",
+   "field_group": "mass",
+   "locator": "Таблица: 3×16 + 1×16 + 7×1,5 → масса 1837 кг/км",
+   "basis": "source"
+  },
+  {
+   "entity_type": "variant",
+   "entity_id": "var_kgvshu_hold_3_16_1_16_7_1_5",
+   "field_group": "construction",
+   "locator": "Таблица: 3×16 + 1×16 + 7×1,5, 1,14 кВ",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgvshu_hold",
+   "field_group": "identity",
+   "locator": "Holdcable, табл. 8 (КГВШУ, ТУ 16.К73.021-90)",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgvshu_hold",
+   "field_group": "construction",
+   "locator": "Holdcable: кабель шахтный гибкий повышенной прочности на напряжение 1140 В, ГОСТ 31945-2012",
+   "basis": "source"
+  },
+  {
+   "entity_type": "product",
+   "entity_id": "prd_kgvshu_hold",
+   "field_group": "standards",
+   "locator": "Holdcable: ГОСТ 31945-2012; ТУ 16.К73.021-90",
+   "basis": "source"
+  }
+ ]
+}

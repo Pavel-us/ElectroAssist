@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+'use strict';
+/* Сборка и проверка единого реестра нормативных привязок.
+ *
+ * Источники правды:
+ *   data/normative/registry.json — привязки инструментов, тем, документов, ПУЭ,
+ *                                  ПТЭЭП, методик и числовых групп;
+ *   data/normative/tables.json   — числовые таблицы и карта соответствий профилей.
+ *
+ * Скрипт проверяет JSON-схемы, ссылки на инструменты, документы, пункты и
+ * таблицы, затем генерирует клиентские модули src/normative-registry.js и
+ * src/normative-tables.js.
+ *
+ *   node scripts/normative/build.js          — проверить и пересобрать
+ *   node scripts/normative/build.js --check  — только проверить актуальность
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const REGISTRY_PATH = path.join(ROOT, 'data', 'normative', 'registry.json');
+const TABLES_PATH = path.join(ROOT, 'data', 'normative', 'tables.json');
+const REGISTRY_TARGET = path.join(ROOT, 'src', 'normative-registry.js');
+const TABLES_TARGET = path.join(ROOT, 'src', 'normative-tables.js');
+const CHECK = process.argv.includes('--check');
+const SELECTABLE = ['iec', 'pue'];
+const REF_FIELDS = ['standard', 'clauses', 'scope', 'embedded'];
+
+function fail(message) {
+  console.error('normative:build: ' + message);
+  process.exitCode = 1;
+}
+
+function readJson(rel) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+}
+
+function toolRegistry() {
+  const store = new Map();
+  global.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+  global.window = global;
+  for (const f of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normative-data']) {
+    require(path.join(ROOT, 'src', f + '.js'));
+  }
+  return require(path.join(ROOT, 'src', 'core2.js')).T;
+}
+
+function resolveRef(rootSchema, ref) {
+  if (!ref.startsWith('#/')) throw new Error('неподдерживаемая ссылка схемы: ' + ref);
+  return ref.slice(2).split('/').reduce((node, part) => node && node[part], rootSchema);
+}
+
+function typeMatches(value, type) {
+  if (type === 'object') return value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (type === 'array') return Array.isArray(value);
+  if (type === 'integer') return Number.isInteger(value);
+  if (type === 'number') return typeof value === 'number' && Number.isFinite(value);
+  return typeof value === type;
+}
+
+/* Минимальный валидатор JSON Schema (draft-07 subset), достаточный для схем
+ * реестра и таблиц: без внешних зависимостей и сетевых обращений. */
+function validateSchema(value, schema, rootSchema, where) {
+  if (!schema || typeof schema !== 'object') return;
+  if (schema.$ref) return validateSchema(value, resolveRef(rootSchema, schema.$ref), rootSchema, where);
+  if (Object.prototype.hasOwnProperty.call(schema, 'const') && value !== schema.const) {
+    return fail(where + ': ожидается ' + JSON.stringify(schema.const));
+  }
+  if (schema.enum && !schema.enum.some(item => item === value)) {
+    return fail(where + ': значение не входит в допустимый перечень');
+  }
+  if (schema.type) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (!types.some(type => typeMatches(value, type))) {
+      return fail(where + ': ожидается тип ' + types.join('|'));
+    }
+  }
+  if (typeof value === 'string') {
+    if (schema.minLength != null && value.length < schema.minLength) {
+      fail(where + ': строка короче ' + schema.minLength);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems != null && value.length < schema.minItems) {
+      fail(where + ': элементов меньше ' + schema.minItems);
+    }
+    if (schema.uniqueItems && new Set(value.map(v => JSON.stringify(v))).size !== value.length) {
+      fail(where + ': элементы должны быть уникальны');
+    }
+    if (schema.items) value.forEach((item, index) => validateSchema(item, schema.items, rootSchema, where + '[' + index + ']'));
+  }
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    const keys = Object.keys(value);
+    if (schema.minProperties != null && keys.length < schema.minProperties) {
+      fail(where + ': свойств меньше ' + schema.minProperties);
+    }
+    for (const key of schema.required || []) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) fail(where + ': отсутствует поле ' + key);
+    }
+    if (schema.propertyNames) {
+      for (const key of keys) validateSchema(key, schema.propertyNames, rootSchema, where + '.<ключ ' + key + '>');
+    }
+    for (const key of keys) {
+      if (schema.properties && schema.properties[key]) {
+        validateSchema(value[key], schema.properties[key], rootSchema, where + '.' + key);
+      } else if (schema.additionalProperties === false) {
+        fail(where + ': неизвестное поле ' + key);
+      } else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+        validateSchema(value[key], schema.additionalProperties, rootSchema, where + '.' + key);
+      }
+    }
+  }
+}
+
+function validateReference(where, ref) {
+  if (!ref || typeof ref !== 'object') return fail(where + ': ссылка должна быть объектом');
+  for (const field of REF_FIELDS) {
+    if (!ref[field] || !String(ref[field]).trim()) fail(where + ': не заполнено поле ' + field);
+  }
+  if (ref.url) fail(where + ': внешние URL в реестре запрещены');
+}
+
+function checkNoUrls(value, where) {
+  if (typeof value === 'string') {
+    if (/https?:\/\//i.test(value)) fail(where + ': внешние URL в нормативных данных запрещены');
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, i) => checkNoUrls(item, where + '[' + i + ']'));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) checkNoUrls(item, where + '.' + key);
+  }
+}
+
+function sortedUnique(values) {
+  return Array.isArray(values) && new Set(values).size === values.length
+    && values.every((x, i) => i === 0 || String(values[i - 1]).localeCompare(String(x), 'ru') <= 0);
+}
+
+function generatedModule(rootName, sourceFile, payload) {
+  return '/* Сгенерировано scripts/normative/build.js из data/normative/' + sourceFile + '. Не редактировать вручную. */\n'
+    + '(function(root){ root.' + rootName + ' = ' + JSON.stringify(payload)
+    + '; })(typeof globalThis !== \'undefined\' ? globalThis : (typeof window !== \'undefined\' ? window : this));\n';
+}
+
+function main() {
+  const registry = readJson('data/normative/registry.json');
+  const tables = readJson('data/normative/tables.json');
+  const registrySchema = readJson('data/normative/schema.json');
+  const tablesSchema = readJson('data/normative/tables.schema.json');
+
+  validateSchema(registry, registrySchema, registrySchema, 'registry');
+  validateSchema(tables, tablesSchema, tablesSchema, 'tables');
+  checkNoUrls(registry, 'registry');
+  checkNoUrls(tables, 'tables');
+
+  const tools = toolRegistry();
+  const toolIds = new Set(tools.map(t => t.id));
+  if (registry.schemaVersion !== 1) fail('registry: ожидается schemaVersion: 1');
+  if (tables.schemaVersion !== 1) fail('tables: ожидается schemaVersion: 1');
+
+  const topics = registry.topics || {};
+  const topicKeys = Object.keys(topics);
+  for (const [key, topic] of Object.entries(topics)) {
+    const seen = new Set();
+    for (const id of topic.ids || []) {
+      if (!toolIds.has(id)) fail('topics.' + key + ': неизвестный инструмент ' + id);
+      if (seen.has(id)) fail('topics.' + key + ': дублирующийся инструмент ' + id);
+      seen.add(id);
+    }
+  }
+
+  for (const key of Object.keys(registry.topicReferences || {})) {
+    if (!topics[key]) fail('topicReferences.' + key + ': тема отсутствует в topics');
+  }
+  for (const [key, refs] of Object.entries(registry.topicReferences || {})) {
+    for (const profile of Object.keys(refs || {})) {
+      if (!SELECTABLE.includes(profile)) fail('topicReferences.' + key + ': недоступный профиль ' + profile);
+      validateReference('topicReferences.' + key + '.' + profile, refs[profile]);
+    }
+  }
+
+  /* В публичной сборке полные тексты нормативов не поставляются; проверка
+   * ссылок по корпусам выполняется только если локальный корпус присутствует. */
+  const standardsSourcesPath = path.join(ROOT, 'data', 'standards', 'sources.json');
+  const puePath = path.join(ROOT, 'data', 'pue', 'pue_db.json');
+  const pteepPath = path.join(ROOT, 'data', 'pteep', 'pteep_db.json');
+  let docIds = null, pueChapters = null, pueParagraphs = null, pueTables = null;
+  let pteepChapters = null, pteepParagraphs = null, pteepTables = null;
+  if (fs.existsSync(standardsSourcesPath)) {
+    docIds = new Set((readJson('data/standards/sources.json').docs || []).map(d => d.id));
+  }
+  if (fs.existsSync(puePath)) {
+    const pue = readJson('data/pue/pue_db.json');
+    pueChapters = new Set((pue.chapters || []).map(c => c.id));
+    pueParagraphs = new Set();
+    pueTables = new Set();
+    for (const ch of pue.chapters || []) {
+      for (const b of ch.blocks || []) {
+        if (b.type === 'paragraph' && b.n) pueParagraphs.add(String(b.n));
+        if (b.type === 'table' && b.id) pueTables.add(String(b.id));
+      }
+    }
+  }
+  if (fs.existsSync(pteepPath)) {
+    const pteepDb = readJson('data/pteep/pteep_db.json');
+    pteepChapters = new Set((pteepDb.chapters || []).map(c => c.id));
+    pteepParagraphs = new Set();
+    pteepTables = new Set();
+    for (const ch of pteepDb.chapters || []) {
+      for (const b of ch.blocks || []) {
+        if (b.type === 'paragraph') {
+          if (b.id) pteepParagraphs.add(String(b.id));
+          if (b.n) pteepParagraphs.add(String(b.n));
+        }
+        if (b.type === 'table' && b.id) pteepTables.add(String(b.id));
+      }
+    }
+  }
+
+  const tableIds = new Set(Object.keys(tables.tables || {}));
+  const profileMap = tables.profileMap || {};
+  for (const [fromId, mapped] of Object.entries(profileMap.pueToIec || {})) {
+    if (!Array.isArray(mapped)) fail('tables.profileMap.pueToIec.' + fromId + ': ожидается массив');
+    for (const id of mapped || []) if (!tableIds.has(id)) fail('tables.profileMap.pueToIec.' + fromId + ': неизвестная таблица ' + id);
+  }
+  const pueMinTable = (tables.tables || {})['PUE-2.1.1'];
+  for (const [key, use] of Object.entries(profileMap.pueMinUses || {})) {
+    if (!Array.isArray(use) || !use.length) {
+      fail('tables.profileMap.pueMinUses.' + key + ': ожидается непустой массив');
+      continue;
+    }
+    if (pueMinTable && Number(use[0]) >= pueMinTable.rows.length) {
+      fail('tables.profileMap.pueMinUses.' + key + ': строка вне таблицы PUE-2.1.1');
+    }
+  }
+
+  for (const [key, group] of Object.entries(registry.numericTableGroups || {})) {
+    for (const id of group.ids || []) {
+      if (id === 'EXTRA-AMPACITY') continue;
+      if (!tableIds.has(id)) fail('numericTableGroups.' + key + ': неизвестная таблица ' + id);
+    }
+  }
+
+  for (const [id, rec] of Object.entries(registry.tools || {})) {
+    if (!toolIds.has(id)) {
+      fail('tools.' + id + ': неизвестный инструмент');
+      continue;
+    }
+    if (rec.references) {
+      for (const profile of Object.keys(rec.references)) {
+        if (!SELECTABLE.includes(profile)) fail('tools.' + id + '.references: недоступный профиль ' + profile);
+        validateReference('tools.' + id + '.references.' + profile, rec.references[profile]);
+        if (!topicKeys.some(key => topics[key].ids.includes(id))) fail('tools.' + id + '.references: инструмент не входит ни в одну тему');
+      }
+    }
+    if (rec.methodByProfile) {
+      for (const [profile, variant] of Object.entries(rec.methodByProfile)) {
+        if (!SELECTABLE.includes(profile)) fail('tools.' + id + '.methodByProfile: недоступный профиль ' + profile);
+        if (variant.basis != null && !String(variant.basis).trim()) fail('tools.' + id + '.methodByProfile.' + profile + ': пустой basis');
+        if (variant.sources != null && (!Array.isArray(variant.sources) || variant.sources.some(s => !String(s || '').trim()))) {
+          fail('tools.' + id + '.methodByProfile.' + profile + ': пустые sources');
+        }
+        if (variant.basis == null && variant.sources == null) fail('tools.' + id + '.methodByProfile.' + profile + ': пустой вариант');
+      }
+    }
+    if (rec.normFree) {
+      if (!(registry.normFreeReasons || {})[rec.normFree]) fail('tools.' + id + ': неизвестная причина normFree');
+      if (rec.references) fail('tools.' + id + ': norm-free инструмент не может иметь профильные ссылки');
+    }
+    if (rec.gap) {
+      if (!rec.gap.topic || !topics[rec.gap.topic]) fail('tools.' + id + '.gap: тема отсутствует');
+      if (!rec.gap.standard || !rec.gap.reason) fail('tools.' + id + '.gap: неполное описание');
+    }
+    if (rec.standardsDocs) {
+      if (!sortedUnique(rec.standardsDocs)) fail('tools.' + id + '.standardsDocs: массив должен быть отсортирован без дублей');
+      if (docIds) for (const docId of rec.standardsDocs) if (!docIds.has(docId)) fail('tools.' + id + ': неизвестный документ ' + docId);
+    }
+    if (rec.pue) {
+      if (pueChapters) for (const c of rec.pue.chapters || []) if (!pueChapters.has(c)) fail('tools.' + id + '.pue: неизвестная глава ' + c);
+      if (pueParagraphs) for (const p of rec.pue.paragraphs || []) if (!pueParagraphs.has(p)) fail('tools.' + id + '.pue: неизвестный пункт ' + p);
+      if (pueTables) for (const t of rec.pue.tables || []) if (!pueTables.has(t)) fail('tools.' + id + '.pue: неизвестная таблица ' + t);
+      if (pueTables) for (const t of rec.pue.implementedTables || []) {
+        if (!pueTables.has(t)) fail('tools.' + id + '.pue.implementedTables: неизвестная таблица ' + t);
+        if (!(rec.pue.tables || []).includes(t)) fail('tools.' + id + '.pue.implementedTables: таблица не входит в привязанные');
+      }
+      if (!pueTables) for (const t of rec.pue.implementedTables || []) {
+        if (!(rec.pue.tables || []).includes(t)) fail('tools.' + id + '.pue.implementedTables: таблица не входит в привязанные');
+      }
+    }
+    if (rec.pteep) {
+      if (pteepChapters) for (const c of rec.pteep.chapters || []) if (!pteepChapters.has(c)) fail('tools.' + id + '.pteep: неизвестная глава ' + c);
+      if (pteepParagraphs) for (const p of rec.pteep.paragraphs || []) if (!pteepParagraphs.has(p)) fail('tools.' + id + '.pteep: неизвестный пункт ' + p);
+      if (pteepTables) for (const t of rec.pteep.tables || []) if (!pteepTables.has(t)) fail('tools.' + id + '.pteep: неизвестная таблица ' + t);
+    }
+    if (rec.numericGroups) {
+      const known = registry.numericTableGroups || {};
+      for (const group of rec.numericGroups) {
+        if (!known[group]) fail('tools.' + id + '.numericGroups: неизвестная группа ' + group);
+      }
+    }
+  }
+
+  if (process.exitCode) return;
+
+  const registryTarget = generatedModule('EANormativeRegistry', 'registry.json', registry);
+  const tablesTarget = generatedModule('EANormativeTables', 'tables.json', tables);
+  if (CHECK) {
+    const currentRegistry = fs.existsSync(REGISTRY_TARGET) ? fs.readFileSync(REGISTRY_TARGET, 'utf8') : '';
+    const currentTables = fs.existsSync(TABLES_TARGET) ? fs.readFileSync(TABLES_TARGET, 'utf8') : '';
+    if (currentRegistry !== registryTarget) {
+      fail('src/normative-registry.js устарел: выполните npm run normative:build');
+      return;
+    }
+    if (currentTables !== tablesTarget) {
+      fail('src/normative-tables.js устарел: выполните npm run normative:build');
+      return;
+    }
+    console.log('Нормативный реестр: ' + Object.keys(registry.tools || {}).length + ' инструментов, '
+      + tableIds.size + ' таблиц, привязки согласованы — PASS');
+    return;
+  }
+  fs.writeFileSync(REGISTRY_TARGET, registryTarget, 'utf8');
+  fs.writeFileSync(TABLES_TARGET, tablesTarget, 'utf8');
+  console.log('written src/normative-registry.js', (registryTarget.length / 1024).toFixed(1) + ' KB');
+  console.log('written src/normative-tables.js', (tablesTarget.length / 1024).toFixed(1) + ' KB');
+}
+
+main();
