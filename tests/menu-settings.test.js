@@ -77,7 +77,7 @@ assert.equal(M.sectionState('mot').checked, true, 'section is fully checked afte
 /* 3. Дерево содержит все 12 разделов и диагностику, итог — 249 инструментов. */
 const tree = M.tree();
 assert.equal(tree.length, 13, 'tree includes 12 calculation sections and diagnostics');
-assert.equal(tree.reduce((sum, sec) => sum + sec.total, 0), 261, 'tree covers 256 calculations and 5 diagnostics');
+assert.equal(tree.reduce((sum, sec) => sum + sec.total, 0), 265, 'tree covers 260 calculations and 5 diagnostics');
 assert.ok(tree.some(sec => sec.key === 'faults'), 'diagnostics section is present in the tree');
 assert.ok(tree.every(sec => sec.subsections.every(sub => sub.tools.length === sub.total)), 'subsection tools match counts');
 

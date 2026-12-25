@@ -107,6 +107,11 @@
       summary:'Термометры сопротивления, термопары, термисторы и интегральные датчики: диапазоны, градуировки и выбор.',
       tools:['rtd','kty84','tc','ntc','ics','signal_scaling_diagnostics']
     },
+    weighing: {
+      group:'electronics',
+      summary:'Тензорезисторы и мост Уитстона, 4/6-проводная схема, шунтовая калибровка, классы датчиков и весов, подбор, поверка и талевая система.',
+      tools:['strain_gauge_bridge','load_cell_verify','load_cell_calibration','load_cell_select','weighing_scales_r76','scale_verification_check','hook_load_indicator']
+    },
     diodes: {
       group:'electronics',
       summary:'Подключение диодов, диодных мостов и стабилитронов, падение напряжения и гашение самоиндукции.',

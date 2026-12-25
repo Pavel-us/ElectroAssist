@@ -15,7 +15,7 @@
 - [`VFD_CATALOG.md`](VFD_CATALOG.md) — каталог ЧРП: состав, API и ограничения.
 - [`NORMATIVE_REGISTRY.md`](NORMATIVE_REGISTRY.md) — реестр нормативных привязок и числовых таблиц.
 - [`../NOTICE.md`](../NOTICE.md) — нормативные материалы и авторские права.
-- [`PUBLIC_DATA_AUDIT.md`](PUBLIC_DATA_AUDIT.md) — аудит данных публичной сборки 1.0.0.
+- [`PUBLIC_DATA_AUDIT.md`](PUBLIC_DATA_AUDIT.md) — аудит данных публичной сборки 1.1.0.
 - [`METHOD_SOURCES.md`](METHOD_SOURCES.md) — краткий реестр источников методик расчётов.
 - [`NORMATIVE_COVERAGE_PLAN.md`](NORMATIVE_COVERAGE_PLAN.md) — покрытие нормативной базы и границы области.
 - [`DIAGNOSTICS_DATA.md`](DIAGNOSTICS_DATA.md) — диагностические коды: источник, схема и проверки.

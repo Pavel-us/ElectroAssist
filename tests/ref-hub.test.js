@@ -40,7 +40,7 @@ ctx.EAUi = {
   closeReference() { closed++; ctx.EARefHub.reset(); }
 };
 
-const files = ['pinout-data.js', 'pinout-svg.js', 'pinout-hub.js', 'ref-svg.js', 'ref.js', 'ref_temp.js', 'ref_light.js', 'ref_quality.js', 'ref_motor_diag.js', 'ref_ten.js', 'ref-hub.js'];
+const files = ['pinout-data.js', 'pinout-svg.js', 'pinout-hub.js', 'ref-svg.js', 'ref.js', 'ref_temp.js', 'ref_light.js', 'ref_quality.js', 'ref_motor_diag.js', 'ref_ten.js', 'ref_weighing.js', 'ref-hub.js'];
 for (const name of files) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', name), 'utf8'), ctx, {filename: name});
 }
@@ -71,6 +71,9 @@ assert.ok(H.refsForTool('cablebybreaker').some(r => r.id === 'mcbref'), 'cableby
 assert.ok(H.refsForTool('mcb').some(r => r.id === 'mcbref'), 'mcb links to breaker reference');
 assert.ok(H.refsForTool('heater').some(r => r.id === 'heating_elements'), 'heater links to heating elements reference');
 assert.ok(H.refsForTool('rtd').some(r => r.id === 'tempsens'), 'rtd links to temperature sensors reference');
+assert.ok(H.refsForTool('load_cell_calibration').some(r => r.id === 'weighing'), 'load_cell_calibration links to weighing reference');
+assert.ok(H.refsForTool('hook_load_indicator').some(r => r.id === 'weighing'), 'hook_load_indicator links to weighing reference');
+{const art=H.articleHtml('weighing',{backLabel:'← К расчёту'}); assert.match(art,/data-ref-figure="weighing"/); assert.match(art,/Мост Уитстона/); assert.match(art,/deadline anchor/); assert.ok(!/https?:\/\/|NaN|undefined|Infinity/.test(art));}
 assert.ok(H.refsForTool('comp').some(r => r.id === 'power_quality_compensation'), 'comp links to compensation reference');
 assert.ok(H.refsForTool('lighting_flux').length >= 3, 'lighting_flux links to several lighting references');
 assert.equal(H.refsForTool('unknown_calculator').length, 0, 'unknown calculator has no reference links');

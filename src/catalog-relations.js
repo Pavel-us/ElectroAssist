@@ -74,7 +74,13 @@
     ['comp', 'capacitor_kvar'],
     ['comp', 'harmonics_thd'],
     ['comp', 'phasebalance'],
-    ['twowatt', 'power']
+    ['twowatt', 'power'],
+    ['strain_gauge_bridge', 'load_cell_calibration'],
+    ['load_cell_verify', 'load_cell_select'],
+    ['load_cell_select', 'weighing_scales_r76'],
+    ['scale_verification_check', 'weighing_scales_r76'],
+    ['load_cell_calibration', 'load_cell_verify'],
+    ['hook_load_indicator', 'load_cell_select']
   ]);
   const BY_ID = Object.freeze((function(){
     const map = {};

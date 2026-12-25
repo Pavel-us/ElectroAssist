@@ -18,23 +18,23 @@ const T = sandbox.window.__T;
 const SEC = sandbox.window.__SEC;
 
 const approved = ['sil', 'mot', 'trafo', 'cab', 'prot', 'kip', 'asu', 'el', 'dg', 'met', 'cv', 'fot'];
-const expectedCounts = { sil: 23, mot: 33, trafo: 7, cab: 32, prot: 21, kip: 30, asu: 22, el: 26, dg: 5, met: 11, cv: 30, fot: 16 };
+const expectedCounts = { sil: 23, mot: 33, trafo: 7, cab: 32, prot: 21, kip: 34, asu: 22, el: 26, dg: 5, met: 11, cv: 30, fot: 16 };
 const faultIds = ['fault_vfd', 'fault_plc', 'fault_kip', 'fault_network', 'fault_all'];
 
 assert.deepEqual(structure.SECTIONS.map(section => section.key), approved, 'approved section order is stable');
 assert.deepEqual(structure.ALL.map(section => section.key), approved.slice(0, 7).concat('faults', approved.slice(7)), 'menu order puts diagnostics between АСУ ТП и автоматизация and Электроника и электрические цепи');
 assert.equal(structure.SECTIONS.length, 12, 'exactly 12 calculation sections');
 assert.equal(structure.SECTIONS.reduce((count, section) => count + section.subsections.length, 0), 68, 'exactly 68 subsections');
-assert.equal(structure.CALCULATION_COUNT, 256, 'exactly 256 calculation tools');
-assert.equal(structure.CALCULATION_IDS.length, 256, 'calculation ID map is complete');
+assert.equal(structure.CALCULATION_COUNT, 260, 'exactly 260 calculation tools');
+assert.equal(structure.CALCULATION_IDS.length, 260, 'calculation ID map is complete');
 assert.deepEqual(structure.counts(), expectedCounts, 'section distribution matches the approved structure');
-assert.deepEqual(structure.FAULT_IDS, faultIds, 'five diagnostic workflows stay outside the 256 calculations');
-assert.equal(new Set(structure.CALCULATION_IDS).size, 256, 'no duplicate calculation IDs');
+assert.deepEqual(structure.FAULT_IDS, faultIds, 'five diagnostic workflows stay outside the 260 calculations');
+assert.equal(new Set(structure.CALCULATION_IDS).size, 260, 'no duplicate calculation IDs');
 assert.equal(new Set(structure.FAULT_IDS).size, 5, 'no duplicate diagnostic IDs');
 
 const calculations = T.filter(tool => tool.s !== 'faults');
 const faults = T.filter(tool => tool.s === 'faults');
-assert.equal(calculations.length, 256, 'registry exposes 256 calculation tools');
+assert.equal(calculations.length, 260, 'registry exposes 260 calculation tools');
 assert.equal(faults.length, 5, 'registry keeps five diagnostic workflows');
 assert.deepEqual(Array.from(faults, tool => tool.id).sort(), faultIds.slice().sort(), 'diagnostic IDs are preserved');
 for (const tool of calculations) {
@@ -74,7 +74,7 @@ for (const [id, section] of Object.entries(moves)) {
 assert.equal(tags.TAGS.length, 32, 'exactly 32 approved tags');
 assert.equal(new Set(tags.TAGS.map(tag => tag.id)).size, 32, 'tag IDs are unique');
 assert.equal(new Set(tags.TAGS.map(tag => tag.label)).size, 32, 'tag labels are unique');
-assert.equal(Object.keys(tags.BY_TOOL).length, 256, 'all 256 calculation tools have tag entries');
+assert.equal(Object.keys(tags.BY_TOOL).length, 260, 'all 260 calculation tools have tag entries');
 const used = new Set();
 for (const tool of calculations) {
   const list = tags.tagsFor(tool.id);
@@ -103,4 +103,4 @@ for (const id of Object.keys(relations.BY_ID)) {
   for (const other of relations.related(id)) assert.ok(T.some(tool => tool.id === other), `${id}: relation ${other} exists`);
 }
 
-console.log('Catalog structure: 12 sections, 68 subsections, 256 calculations, 5 diagnostics, 24 moves, 32 tags and cross-section Wiki links PASS');
+console.log('Catalog structure: 12 sections, 68 subsections, 260 calculations, 5 diagnostics, 24 moves, 32 tags and cross-section Wiki links PASS');

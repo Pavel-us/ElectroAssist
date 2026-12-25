@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const R = require('../src/ref-svg.js');
 
-const ids = ['wires', 'mcbref', 'rcd', 'surge', 'varistor', 'diodes', 'earthing', 'coaxref', 'markings', 'led', 'tempsens', 'lighting_schemes', 'power_quality', 'motor_winding_connections', 'heating_elements'];
+const ids = ['wires', 'mcbref', 'rcd', 'surge', 'varistor', 'diodes', 'earthing', 'coaxref', 'markings', 'led', 'tempsens', 'lighting_schemes', 'power_quality', 'motor_winding_connections', 'heating_elements', 'weighing'];
 assert.deepEqual(R.supportedIds.slice().sort(), ids.slice().sort());
 for (const id of ids) {
   const html = R.forRef(id);
@@ -96,6 +96,15 @@ for (const id of ids) {
   assert.match(h, /#b45309/); assert.match(h, /#2563eb/); assert.match(h, /#16a34a/);
   assert.ok(!/https?:\/\//.test(h), 'heating_elements: offline');
 }
+
+{
+  const h = R.forRef('weighing');
+  for (const x of ['Мост Уитстона', 'R1 + ε', 'ΔR/R = K·ε', 'SIG+', 'SIG−', 'EX+', 'EX−', 'SENSE+', 'SENSE−', '4-проводная', '6-проводная', 'Rш', 'mэкв', 'ГОСТ 8.631-2013', 'ГОСТ OIML R 76-1-2011', 'ГОСТ 8.453-82', 'A: n = 50 000…∞', 'MPE', 'deadline anchor', 'T_fast', 'T_dead', 'W на крюке', 'SΣ', 'ЭМС ГОСТ 30804.6.2', 'Ex ГОСТ 31610.0']) assert.ok(h.includes(x), `weighing: ${x}`);
+  assert.equal((h.match(/<g transform="translate\(/g) || []).length, 6, 'weighing: six panels');
+  assert.match(h, /#2563eb/); assert.match(h, /#b45309/); assert.match(h, /#16a34a/);
+  assert.ok(!/https?:\/\//.test(h), 'weighing: offline');
+}
+
 assert.equal(R.forRef('unknown'), '');
 assert.equal(R.forRef(null), '');
 

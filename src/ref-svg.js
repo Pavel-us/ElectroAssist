@@ -1049,7 +1049,134 @@
       W,H);
   }
 
-  const RENDERERS = {wires, mcbref, rcd, surge, varistor, diodes, earthing, coaxref, markings, led, tempsens, lighting_schemes, power_quality, motor_winding_connections, heating_elements};
+  /* 16. Тензодатчики и весоизмерительные системы: мост, подключение, шунт, поверка и талевая система. */
+  function weighing(){
+    const ACC = '#2563eb', WARN = '#b45309', OK = '#16a34a', RED = '#dc2626';
+    const wire = (x1, y1, x2, y2, color, dash, width) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" fill="none" stroke="${color || 'currentColor'}" stroke-width="${width || 2}" stroke-linecap="round"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    const P = (x, y, title, inner) => `<g transform="translate(${x},${y})">` + rect(0, 0, 350, 236, 8) + text(10, 18, title, {size: 12, weight: 700, anchor: 'start'}) + inner + '</g>';
+    let body = text(380, 22, 'Тензодатчики и весоизмерительные системы', {size: 14.5, weight: 700}) +
+      text(380, 38, 'Мост Уитстона, 4/6-проводное подключение, шунтовая калибровка, выбор, поверка и талевая система', {size: 11, fill: MUTED});
+
+    /* 1. Мост Уитстона. */
+    let p1 = '';
+    const top = [175, 62], right = [286, 116], bottom = [175, 170], left = [64, 116];
+    p1 += wire(top[0], top[1], right[0], right[1], 'currentColor', false, 2) +
+      wire(right[0], right[1], bottom[0], bottom[1], 'currentColor', false, 2) +
+      wire(bottom[0], bottom[1], left[0], left[1], 'currentColor', false, 2) +
+      wire(left[0], left[1], top[0], top[1], 'currentColor', false, 2);
+    p1 += rect(105, 72, 42, 15, 3, 'ref-box', `stroke="${WARN}" stroke-width="2" fill="#fef3c7"`) +
+      text(94, 84, 'R1 + ε', {size: 10.5, weight: 700, anchor: 'end', fill: WARN}) +
+      rect(205, 74, 38, 15, 3) + text(232, 66, 'R2', {size: 10.5, weight: 700}) +
+      rect(88, 148, 38, 15, 3) + text(80, 160, 'R3', {size: 10.5, weight: 700, anchor: 'end'}) +
+      rect(224, 148, 38, 15, 3) + text(270, 160, 'R4', {size: 10.5, weight: 700}) +
+      circle(top[0], top[1], 3.5, 'ref-box', 'fill="currentColor"') + circle(bottom[0], bottom[1], 3.5, 'ref-box', 'fill="currentColor"') +
+      circle(left[0], left[1], 3.5, 'ref-box', 'fill="currentColor"') + circle(right[0], right[1], 3.5, 'ref-box', 'fill="currentColor"');
+    p1 += wire(175, 62, 175, 42, WARN, false, 2.4) + text(175, 34, '+ Uпит', {size: 12, weight: 700, fill: WARN}) +
+      wire(175, 170, 175, 188, 'currentColor', false, 2.4) + text(175, 203, '− Uпит', {size: 11.5, weight: 700}) +
+      wire(64, 116, 24, 116, ACC, false, 2.2) + text(22, 108, 'SIG+', {size: 10.5, weight: 700, anchor: 'start', fill: ACC}) +
+      wire(286, 116, 332, 116, ACC, false, 2.2) + text(332, 108, 'SIG−', {size: 10.5, weight: 700, anchor: 'end', fill: ACC}) +
+      text(175, 136, 'Vout', {size: 11, weight: 700, fill: ACC}) +
+      text(175, 218, 'ΔR/R = K·ε;  y = x/(4+2x) ≈ x/4', {size: 10.5, fill: MUTED});
+    body += P(20, 50, '1. Мост Уитстона: одно активное плечо', p1);
+
+    /* 2. 4- и 6-проводное подключение. */
+    let p2 = rect(14, 48, 86, 132, 7) + text(57, 96, 'индикатор', {size: 11.5, weight: 700}) +
+      text(57, 114, 'вход 4/6', {size: 10, fill: MUTED}) +
+      rect(236, 50, 98, 128, 7) + text(285, 94, 'тензодатчик', {size: 11, weight: 700}) +
+      text(285, 112, 'мост R1–R4', {size: 10, fill: MUTED}) +
+      text(285, 130, 'Sном, Rвх', {size: 10, fill: MUTED});
+    const wires = [
+      [100, 66, 236, 66, WARN, 'EX+'],
+      [100, 156, 236, 156, N_COLOR, 'EX−'],
+      [100, 94, 236, 94, OK, 'SIG+'],
+      [100, 128, 236, 128, '#7c3aed', 'SIG−'],
+      [100, 78, 236, 78, MUTED, 'SENSE+', true],
+      [100, 144, 236, 144, MUTED, 'SENSE−', true]
+    ];
+    wires.forEach(([x1, y1, x2, y2, color, label, dash]) => {
+      p2 += wire(x1, y1, x2, y2, color, !!dash, dash ? 1.4 : 2);
+      p2 += text(x2 - 4, y2 - 5, label, {size: 8.8, weight: 700, anchor: 'end', fill: color});
+    });
+    p2 += text(175, 200, '4-проводная: Uб = Uпит·R/(R+2Rлин)', {size: 10.3, fill: MUTED}) +
+      text(175, 218, '6-проводная: SENSE компенсирует линию', {size: 10.3, fill: MUTED});
+    body += P(390, 50, '2. Подключение датчика: 4 или 6 проводов', p2);
+
+    /* 3. Шунтовая калибровка. */
+    let p3 = '';
+    const st = [176, 58], sr = [286, 112], sb = [176, 166], sl = [66, 112];
+    p3 += wire(st[0], st[1], sr[0], sr[1], 'currentColor', false, 2) + wire(sr[0], sr[1], sb[0], sb[1], 'currentColor', false, 2) +
+      wire(sb[0], sb[1], sl[0], sl[1], 'currentColor', false, 2) + wire(sl[0], sl[1], st[0], st[1], 'currentColor', false, 2);
+    p3 += rect(103, 69, 38, 14, 3, 'ref-box', `stroke="${WARN}" stroke-width="2" fill="#fef3c7"`) +
+      text(92, 80, 'R', {size: 10.5, weight: 700, anchor: 'end', fill: WARN});
+    p3 += wire(90, 74, 86, 44, ACC, false, 1.8) + wire(86, 44, 266, 44, ACC, false, 1.8) + wire(266, 44, 266, 86, ACC, false, 1.8) +
+      wire(266, 86, 286, 112, ACC, false, 1.8) +
+      rect(162, 34, 48, 16, 3, 'ref-box', `stroke="${ACC}" stroke-width="1.8"`) + text(186, 46, 'Rш', {size: 10.5, weight: 700, fill: ACC}) +
+      text(186, 28, 'шунт параллельно плечу', {size: 9.5, fill: ACC});
+    p3 += wire(176, 58, 176, 40, WARN, false, 2.2) + text(176, 33, 'Uпит', {size: 10, weight: 700, fill: WARN}) +
+      wire(66, 112, 24, 112, ACC, false, 2) + text(20, 104, 'SIG+', {size: 10, weight: 700, anchor: 'start', fill: ACC}) +
+      wire(286, 112, 332, 112, ACC, false, 2) + text(332, 104, 'SIG−', {size: 10, weight: 700, anchor: 'end', fill: ACC});
+    p3 += text(175, 194, 'x = ΔR/R = −R/(R+Rш);  y = x/(4+2x)', {size: 10.2, fill: MUTED}) +
+      text(175, 214, 'mэкв = |y|·(Uб/Uпит)/Sном · Emax', {size: 10.2, fill: MUTED});
+    body += P(20, 300, '3. Шунтовая калибровка датчика', p3);
+
+    /* 4. Классы, весы и проверка. */
+    let p4 = text(14, 42, 'ГОСТ 8.631-2013 (OIML R 60): классы датчиков', {size: 10.5, weight: 700, anchor: 'start', fill: ACC}) +
+      text(14, 60, 'A: n = 50 000…∞;  B: 5 000…100 000', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 76, 'C: 500…10 000;  D: 100…1 000;  n = Emax/v', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 92, 'MPE = ±pLC·(0,5 / 1,0 / 1,5)·v; pLC = 0,7', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 116, 'ГОСТ OIML R 76-1-2011: весы I–IV', {size: 10.5, weight: 700, anchor: 'start', fill: WARN}) +
+      text(14, 134, 'n = Max/e;  e/d: d ≤ e ≤ 10d;  Min по табл. 3', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 150, 'MPE = ±0,5e / ±1,0e / ±1,5e; в эксплуатации 2·MPE', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 166, 'Поверка (ГОСТ 8.453-82): E = I − L, |E| ≤ MPE', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 182, 'Повторяемость: Imax − Imin ≤ MPE', {size: 9.8, anchor: 'start', fill: MUTED}) +
+      text(14, 206, 'Подбор: Emax ≥ Q·Max·R/N; nLC ≥ n;', {size: 9.8, weight: 600, anchor: 'start', fill: OK}) +
+      text(14, 222, 'vmin ≤ e·R/√N; Emin ≤ DL·R/N (R 76, прил. F)', {size: 9.8, weight: 600, anchor: 'start', fill: OK});
+    body += P(390, 300, '4. Классы датчиков, весы и проверка', p4);
+
+    /* 5. Талевая система. */
+    let p5 = '';
+    p5 += rect(110, 42, 130, 18, 5) + text(175, 55, 'кронблок (неподвижный)', {size: 9.2, fill: MUTED});
+    p5 += rect(120, 112, 110, 22, 5) + text(175, 127, 'талевый блок', {size: 9.5, weight: 700}) +
+      circle(175, 158, 12, 'ref-box', `stroke="${WARN}" stroke-width="2"`) + text(175, 162, 'крюк', {size: 9, weight: 700, fill: WARN}) +
+      wire(175, 134, 175, 146, WARN, false, 2.2);
+    for (let i = 0; i < 6; i++) {
+      const x = 132 + i * 17;
+      p5 += wire(x, 60, x, 112, i === 0 ? OK : (i === 5 ? RED : 'currentColor'), false, 1.8);
+    }
+    p5 += wire(132, 60, 132, 196, OK, false, 2) + text(132, 214, 'T_dead → deadline anchor', {size: 9.5, weight: 700, fill: OK}) +
+      wire(217, 60, 217, 42, RED, false, 2) + wire(217, 42, 300, 42, RED, false, 2) + text(300, 34, 'T_fast → лебёдка', {size: 9.5, weight: 700, anchor: 'end', fill: RED}) +
+      text(175, 194, 'W на крюке', {size: 11, weight: 700, fill: WARN}) +
+      text(175, 88, 'n струн', {size: 10, weight: 700, fill: ACC}) +
+      text(175, 208, 'SΣ = Ση^k;  T_fast = W/SΣ', {size: 9.8, fill: MUTED}) +
+      text(175, 224, 'T_dead = T_fast·η^(n−1)', {size: 9.8, fill: MUTED});
+    body += P(20, 550, '5. Талевая система и вес на крюке', p5);
+
+    /* 6. Проверка на объекте. */
+    let p6 = '';
+    const checks = [
+      ['1. Паспорт датчика:', 'Sном, Emax, R, vmin, nmax, Uпит, Imax'],
+      ['2. Подключение:', '4/6 проводов, экран, R линии, заземление'],
+      ['3. Шунт Rш:', 'ожидаемый мВ/В и эквивалентная масса'],
+      ['4. Весы:', 'e/d, n, Min, MPE, повторяемость'],
+      ['5. Талевая система:', 'n струн, КПД, T_fast/T_dead, W ≤ Wmax'],
+      ['6. Условия:', 'ЭМС ГОСТ 30804.6.2, Ex ГОСТ 31610.0, T/W']
+    ];
+    checks.forEach(([a, b], i) => {
+      const y = 46 + i * 29;
+      p6 += text(14, y, a, {size: 10.3, weight: 700, anchor: 'start', fill: ACC}) +
+        text(14, y + 14, b, {size: 9.7, anchor: 'start', fill: MUTED});
+    });
+    p6 += text(175, 224, 'Расчёт не заменяет поверку и паспорт оборудования', {size: 9.5, fill: WARN});
+    body += P(390, 550, '6. Что проверить на объекте', p6);
+
+    return figure('weighing', 'Тензодатчики и весоизмерительные системы: схемы и проверка',
+      'Шесть панелей: мост Уитстона с активным тензорезистором, 4- и 6-проводное подключение датчика, шунтовая калибровка Rш, классы датчиков и весов с MPE, талевая система с ходовой и неподвижной струнами и список проверок на объекте',
+      body,
+      'Схемы показывают принцип: мост Уитстона и шунт Rш, sense-жилы 6-проводной схемы, критерии R 76 и R 60, талевую систему с n струнами. Для реального оборудования используйте паспорт датчика, индикатора и талевой системы; поверка весов выполняется по ГОСТ 8.453-82 с применением применимой редакции и поверенных гирь.',
+      760, 800);
+  }
+
+  const RENDERERS = {wires, mcbref, rcd, surge, varistor, diodes, earthing, coaxref, markings, led, tempsens, lighting_schemes, power_quality, motor_winding_connections, heating_elements, weighing};
 
   function forRef(id){
     const renderer = RENDERERS[String(id || '')];
