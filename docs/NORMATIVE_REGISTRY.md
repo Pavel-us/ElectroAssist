@@ -8,7 +8,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `data/normative/registry.json` | единственный источник правды: темы, профильные ссылки `iec`/`pue`, `methodByProfile`, `normFree`, `gap`, документы справочника «Нормативы», главы/пункты/таблицы ПУЭ и ПТЭЭП, числовые группы |
+| `data/normative/registry.json` | единственный источник правды: темы, профильные ссылки `iec`/`pue`, `methodByProfile`, `normFree`, `gap`, названия документов, главы/пункты/таблицы ПУЭ и ПТЭЭП, числовые группы |
 | `data/normative/schema.json` | JSON-схема реестра |
 | `data/normative/tables.json` | числовые таблицы ПУЭ/IEC и карта соответствий таблиц между профилями |
 | `data/normative/tables.schema.json` | JSON-схема таблиц |
@@ -56,7 +56,7 @@
 3. Числовые таблицы вынесены из `src/normative-links.js` в
    `data/normative/tables.json`; regex-правила подбора таблиц заменены явными
    `numericGroups` в реестре.
-4. `tools`/`chapterTools`/`impl` перенесены из корпусов в реестр; эмиттеры
+4. `tools`/`chapterTools`/`impl` перенесены из текстовых модулей в реестр; эмиттеры
    строят индексы из реестра.
 5. Wiki берёт нормативные строки из реестра; статические списки `standards`
    в `src/wiki.js` удалены.

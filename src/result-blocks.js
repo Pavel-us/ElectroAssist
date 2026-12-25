@@ -169,12 +169,7 @@
       + '.rb-norm-badge-warn{color:var(--wn)}'
       + '.rb-norm-badge-bad{color:var(--er)}'
       + '.rb-norm-sub{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--tx)}'
-      + '.rb-norm-pue-line{margin:10px 0 0;font-size:12.5px}'
-      + '.rb-norm-pue-line .pue-link,.rb-pue-table-link{font-size:11.5px;padding:3px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--ac);cursor:pointer;white-space:normal;text-align:left}'
-      + '.rb-pue-table-link{font-size:11px;padding:2px 6px;white-space:nowrap}'
       + '.rb-norm-iec{margin-top:8px}.rb-norm-iec .pue-panel{margin:8px 0 0}'
-      + '.rb-blocks>.pteep-panel{margin:0;background:var(--sf)}'
-      + '.rb-blocks>.std-panel{margin:0;background:var(--sf)}'
       + '.rb-norm-tables{margin:10px 0 0;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg)}'
       + '.rb-norm-tables>summary{cursor:pointer;font-size:12.5px;color:var(--tx)}'
       + '.rb-norm-tables-body{font-size:12px;line-height:1.45;margin-top:6px;overflow-x:auto}'
@@ -194,8 +189,6 @@
       + '.rb-norm-list li small{overflow-wrap:anywhere}'
       + '.rb-norm-tables{padding:7px 8px}.rb-norm-tables-body{overflow-x:auto;max-width:100%}'
       + '.rb-norm-tables-body .norm-link-table{min-width:520px}'
-      + '.rb-norm-pue-line .pue-link{width:100%;white-space:normal;text-align:left}'
-      + '.rb-pue-table-link{white-space:normal}'
       + '.rb-dialog-head{padding:8px 10px;gap:8px;align-items:flex-start}'
       + '.rb-dialog-title h2{font-size:16px;line-height:1.2;overflow-wrap:anywhere}'
       + '.rb-dialog-title p{margin-top:2px;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
@@ -261,40 +254,6 @@
     TP.setActiveProfile(profileId);
     try { return fn(); } finally { TP.setActiveProfile(null); }
   }
-  function pueSummary(t, profileId){
-    if (profileId !== 'pue' || !t) return null;
-    const idx = root.EAPueIndex;
-    if (!idx) return null;
-    let allowedChapters = null;
-    const N = root.EANormative;
-    if (N && typeof N.applicableStandardsFor === 'function') {
-      const set = new Set();
-      for (const ref of N.applicableStandardsFor(t, 'pue') || []) {
-        if (!/ПУЭ/i.test(String(ref.standard || ''))) continue;
-        for (const match of String(ref.standard).matchAll(/\b\d+\.\d+\b/g)) set.add(match[0]);
-      }
-      if (set.size) allowedChapters = set;
-    }
-    const links = ((idx.links && idx.links[t.id]) || []).filter(x => !allowedChapters || allowedChapters.has(String(x[1])));
-    const chapters = ((idx.chapterLinks && idx.chapterLinks[t.id]) || []).filter(x => !allowedChapters || allowedChapters.has(String(x.c)));
-    if (!links.length && !chapters.length) return null;
-    const points = [...new Set(links.filter(x => x[0] === 'p').map(x => String(x[2] || '')).filter(Boolean))];
-    points.sort((a, b) => {
-      const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
-      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-        const d = (pa[i] || 0) - (pb[i] || 0);
-        if (d) return d;
-      }
-      return a.localeCompare(b);
-    });
-    return {
-      paragraphs: points.length,
-      tables: links.filter(x => x[0] === 't').length,
-      points,
-      linkCount: links.length,
-      chapterCount: chapters.length
-    };
-  }
   function tableSummary(t, profileId){
     let links = [];
     try {
@@ -347,7 +306,6 @@
     const requirements = (status && Array.isArray(status.requirements) ? status.requirements : [])
       .map(q => (q && (q.label || q)) || '').filter(Boolean);
     const tableData = tableSummary(t, profileId);
-    const pue = pueSummary(t, profileId);
     let normFreeInfo = null;
     if (cls === 'norm-free' && typeof N.normFree === 'function') {
       try { normFreeInfo = N.normFree(t); } catch (_) { normFreeInfo = null; }
@@ -363,8 +321,7 @@
       gap: !!(status && status.gap),
       requirements, standards,
       tables: tableData.tables,
-      tableCount: tableData.tables.length,
-      pue
+      tableCount: tableData.tables.length
     };
   }
   /* Компактная нормативная сводка для журнала и протокола: только статус,
@@ -383,19 +340,12 @@
       manualTable: !!data.manualTable,
       manualCriteria: !!data.manualCriteria,
       notConfirmed: !data.available || data.gap || (data.standards || []).some(q => q.missing),
-      puePoints: data.pue && Array.isArray(data.pue.points) ? data.pue.points.slice() : [],
       standards: pue ? [] : (data.standards || []).map(q => ({standard: q.standard || '', missing: !!q.missing})).filter(q => q.standard)
     };
   }
   function normativeBlock(t, v){
     const data = normativeFor(t, v);
     if (!data) return null;
-    let linkedDocs = [];
-    try {
-      if (root.EAStandardsReferenceView && typeof root.EAStandardsReferenceView.docsFor === 'function') linkedDocs = root.EAStandardsReferenceView.docsFor(t.id) || [];
-      else if (root.EAStandardsIndex && root.EAStandardsIndex.links) linkedDocs = root.EAStandardsIndex.links[t.id] || [];
-    } catch (_) { linkedDocs = []; }
-    const hasTopicDocs = data.cls === 'norm-free' && linkedDocs.length > 0;
     const badges = [];
     if (data.manualTable || data.manualCriteria) badges.push('<span class="rb-norm-badge rb-norm-badge-warn">ручные данные</span>');
     if (!data.available) badges.push('<span class="rb-norm-badge rb-norm-badge-bad">норматив не реализован</span>');
@@ -408,7 +358,7 @@
       'control-simulation': 'моделирование и настройка',
       'datasheet-formula': 'данные паспорта/изготовителя'
     }[free.reason] || data.classLabel) : data.classLabel;
-    const statusText = data.cls === 'norm-free' ? (hasTopicDocs ? `документы по теме привязаны справочно (${linkedDocs.length} док.) · ${freeShort}` : `норматив не применяется · ${freeShort}`) : `${data.profile || 'профиль не выбран'} · ${data.classLabel}`;
+    const statusText = data.cls === 'norm-free' ? `норматив не применяется · ${freeShort}` : `${data.profile || 'профиль не выбран'} · ${data.classLabel}`;
     const statusLine = `<div class="rb-norm-statusline"><b>Нормативная основа:</b> ${esc(statusText)}${badges.length ? ' ' + badges.join(' ') : ''}</div>`;
     let body = '';
     if (free && free.label) body += `<p class="rb-note">${esc(free.label)}</p>`;
@@ -428,10 +378,6 @@
         `<li><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.url ? ' <a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">Официальный источник/издатель</a>' : ''}</li>`
       ).join('') + '</ul>';
     }
-    if (data.pue) {
-      const counts = data.pue.paragraphs + ' п.' + (data.pue.tables ? ', ' + data.pue.tables + ' табл.' : '');
-      body += `<p class="rb-norm-pue-line"><button type="button" class="pue-link rb-norm-pue-open" data-pue-tool="${esc(t.id)}" data-pue-title="${esc(t.n || '')}">Требования ПУЭ: ${counts} — открыть</button></p>`;
-    }
     if (data.profileId === 'iec' && root.EAIecReferenceView && typeof root.EAIecReferenceView.panelHtml === 'function') {
       try {
         const iecHtml = root.EAIecReferenceView.panelHtml(t, 'iec');
@@ -448,7 +394,7 @@
         body += `<details class="rb-norm-tables"><summary><b>Числовые таблицы, используемые в расчёте</b> (${tableData.tables.length})</summary><div class="rb-norm-tables-body">${tablesHtml}</div></details>`;
       }
     }
-    const footerNote = data.cls === 'norm-free' ? (hasTopicDocs ? `Предельное значение в этом расчёте не задано: формула использует данные паспорта или проекта. Нормативные документы по теме (${linkedDocs.length} док.) привязаны справочно — проверяйте применяемые пункты, паспорт и проект.` : 'Нормативный предел для этого расчёта не применяется; справочные значения проверяйте по документации изготовителя.') : 'Нормативная справка приведена для выбранного профиля; перед применением сверяйте действующую редакцию документа, пункт/таблицу и условия конкретной установки.';
+    const footerNote = data.cls === 'norm-free' ? 'Нормативный предел для этого расчёта не применяется; справочные значения проверяйте по документации изготовителя.' : 'Нормативная справка приведена для выбранного профиля; перед применением сверяйте действующую редакцию документа, пункт/таблицу и условия конкретной установки.';
     body += `<p class="rb-note">${footerNote}</p>`;
     return {
       cls: data.cls, classLabel: data.classLabel, data,
@@ -3387,14 +3333,6 @@
     try {
       const norm = normativeBlock(t, v);
       if (norm) wrap.insertAdjacentHTML('beforeend', norm.html);
-    } catch (error) { console.error(error); }
-    try {
-      const pteepHtml = root.EAPteepReferenceView && typeof root.EAPteepReferenceView.panelHtml === 'function' ? root.EAPteepReferenceView.panelHtml(t) : '';
-      if (pteepHtml) wrap.insertAdjacentHTML('beforeend', pteepHtml);
-    } catch (error) { console.error(error); }
-    try {
-      const stdHtml = root.EAStandardsReferenceView && typeof root.EAStandardsReferenceView.panelHtml === 'function' ? root.EAStandardsReferenceView.panelHtml(t) : '';
-      if (stdHtml) wrap.insertAdjacentHTML('beforeend', stdHtml);
     } catch (error) { console.error(error); }
     try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendParamBlock(wrap, t, v); } catch (error) { console.error(error); }

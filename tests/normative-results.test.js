@@ -30,14 +30,14 @@ assert.equal(data.profileId, 'pue');
 assert.match(data.profile, /ПУЭ/);
 assert.ok(Array.isArray(data.standards) && data.standards.length > 0, 'документы нормативной основы');
 assert.ok(data.revision, 'редакция встроенных данных');
-assert.equal(data.pue, null, 'в публичной версии нет читалки ПУЭ и ссылок на её пункты');
+assert.ok(!Object.prototype.hasOwnProperty.call(data, 'pue'), 'в публичной версии нет данных читалки ПУЭ');
 assert.ok(data.tables.length > 0, 'учтены числовые таблицы расчёта');
 assert.ok(data.tables.some(x => /ПУЭ/.test(x.standard) && /^\d+\.\d+\.\d+$/.test(x.table)), 'таблицы ПУЭ перечислены с номерами');
 
 const drop = T.find(t => t.id === 'cablebydrop');
 const compact = blocks.normativeForJournal(drop, drop.v || {});
 assert.ok(compact && compact.version === 2, 'компактная сводка для журнала');
-assert.deepEqual(compact.puePoints, [], 'в публичной версии пункты ПУЭ из читалки не подставляются');
+assert.ok(!Object.prototype.hasOwnProperty.call(compact, 'puePoints'), 'в публичной версии пункты ПУЭ из читалки не подставляются');
 assert.equal(compact.standards.length, 0, 'для профиля ПУЭ пространные документы не дублируются');
 assert.ok(!('tables' in compact), 'перечень числовых таблиц не попадает в журнал');
 
@@ -133,7 +133,7 @@ N.save({profile: 'pue', mode: 'database', revision: '', ampacityCsv: '', criteri
   assert.ok(parallelData.standards.some(q => /ПУЭ, гл\. 1\.8/.test(q.standard)), 'для параллельной работы указана ПУЭ гл. 1.8');
   assert.ok(!parallelData.standards.some(q => /IEC 60076|гл\. 1\.3/.test(q.standard)), 'кабельная глава и IEC 60076 не подставляются');
   assert.equal(parallelData.tables.length, 0, 'IEC-таблицы не подставляются в профиль ПУЭ');
-  assert.ok(parallelData.pue === null || parallelData.pue.paragraphs < 10, 'нерелевантные пункты ПУЭ не выводятся');
+  assert.ok(!parallelData.pue, 'нерелевантные пункты ПУЭ не выводятся');
   const parallelHtml = blocks.normativeBlock(parallel, parallel.v || {}).html;
   assert.ok(!/IEC 60076|IEC 60909|гл\. 1\.3|Для подбора кабеля|Норматив не реализован/.test(parallelHtml), 'в блоке нет чужого стандарта и кабельной справки');
 }

@@ -89,7 +89,7 @@ for (const id of gapIds) {
   assert.ok(ac3.some(r => /Отключаемый ток/.test(String(r[0])) && r[1] === 504), 'Contactor: AC-3 Ic = 8·Ie');
   const ac51 = t.fn(vals(t, {normProfile: 'pue', cat: 'AC-51', Ie: 63, Ue: 400}));
   assert.match(sourceText(ac51), /IEC 60947-4-3:2014/);
-  assert.match(sourceText(ac51), /ГОСТ-аналог в корпусе отсутствует/);
+  assert.match(sourceText(ac51), /ГОСТ-аналог не указан в справочных данных/);
 }
 
 /* Overload relay: ГОСТ IEC 60947-4-1-2021 tables 2 and 3. */
