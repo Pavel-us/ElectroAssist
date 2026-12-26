@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "fire-zones",
+  "kind": "fire-zones",
+  "description": "Требования ПУЭ 7.4.1–7.4.3 к степени защиты оборудования в пожароопасных зонах.",
+  "rules": {
+    "zones": [
+      "P-I",
+      "P-II",
+      "P-IIa",
+      "P-III"
+    ],
+    "entries": {
+      "machine-spark": {
+        "source": "ПУЭ, таблица 7.4.1",
+        "values": [
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "machine-nospark": {
+        "source": "ПУЭ, таблица 7.4.1",
+        "values": [
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "machine-mobile": {
+        "source": "ПУЭ, таблица 7.4.1",
+        "values": [
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "apparatus-spark": {
+        "source": "ПУЭ, таблица 7.4.2",
+        "values": [
+          "IP54",
+          "IP54",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "apparatus-nospark": {
+        "source": "ПУЭ, таблица 7.4.2",
+        "values": [
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "cabinet-spark": {
+        "source": "ПУЭ, таблица 7.4.2",
+        "values": [
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "cabinet-nospark": {
+        "source": "ПУЭ, таблица 7.4.2",
+        "values": [
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "terminal-box": {
+        "source": "ПУЭ, таблица 7.4.2",
+        "values": [
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        "lamp": false
+      },
+      "lamp-incandescent": {
+        "source": "ПУЭ, таблица 7.4.3",
+        "values": [
+          "IP53",
+          "IP53",
+          "IP23",
+          "IP23"
+        ],
+        "lamp": true
+      },
+      "lamp-drl": {
+        "source": "ПУЭ, таблица 7.4.3",
+        "values": [
+          "IP53",
+          "IP53",
+          "IP23",
+          "IP23"
+        ],
+        "lamp": true
+      },
+      "lamp-fluorescent": {
+        "source": "ПУЭ, таблица 7.4.3",
+        "values": [
+          "IP53",
+          "IP53",
+          "IP23",
+          "IP23"
+        ],
+        "lamp": true
+      }
+    }
+  }
+}

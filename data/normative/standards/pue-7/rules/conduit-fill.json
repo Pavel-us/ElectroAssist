@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "conduit-fill",
+  "kind": "conduit-fill",
+  "description": "Пределы заполнения коробов по ПУЭ п. 2.1.61.",
+  "rules": {
+    "clause": "п. 2.1.61",
+    "boxLimits": {
+      "box-blind": 35,
+      "box-open": 40
+    }
+  }
+}

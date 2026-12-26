@@ -146,7 +146,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
 /* Semantic queries to standards: rules, PE coefficients, minimum sections, earth electrodes. */
 assert.equal(N.standardFor('pue').id, 'pue-7');
 assert.equal(N.standardFor('iec').id, 'iec-60364-5-52', 'основной стандарт IEC по-прежнему 60364-5-52');
-assert.equal(N.standardsForProfile('iec').length, 4, 'IEC-профиль видит все подключённые стандарты');
+assert.equal(N.standardsForProfile('iec').length, 5, 'IEC-профиль видит все подключённые стандарты');
 assert.equal(N.standardRule('pue', 'protective-conductor').rules.tableIds.out, 'PUE-1.7.6');
 assert.equal(N.standardRule('iec', 'protective-conductor').standardId, 'iec-60364-5-54');
 assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'PVC' }).value, 143);
@@ -170,5 +170,9 @@ assert.equal(N.standardRule('pue', 'motor-branch').rules.startRatios.light, 2.5)
 assert.equal(N.standardRule('pue', 'overhead-lines').rules.vliMain['15'][0], 50);
 assert.equal(N.iecHarmonicFactors({ thirdHarmonicPct: 20, coreCount: 4, loadedConductors: 4 }).factor, 0.86);
 assert.equal(N.iecCorrectionFactors({ installMethod: 'C', insulation: 'PVC', ambientC: 30 }).temperature, 1);
+assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3);
+assert.equal(N.standardRule('pue', 'fire-zones').rules.entries['lamp-drl'].source, 'ПУЭ, таблица 7.4.3');
+assert.equal(N.standardRule('pue', 'conduit-fill').rules.boxLimits['box-blind'], 35);
+assert.equal(N.standardRule('pue', 'cable-overload-1.3').rules.polymer.maxHours, 6);
 
 console.log('Единый нормативный слой: metadata, узкий резолвер, семантические запросы и пилот cable_sizing_full/cablebybreaker — PASS');

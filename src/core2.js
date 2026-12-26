@@ -1823,17 +1823,14 @@ f:[['zone','Класс пожароопасной зоны','P-I','',[['P-I','П
 fn(v){
  const norm=String(v.normProfile||'pue');
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных требований к оборудованию пожароопасных зон. Данные другого стандарта не подставляются. Доступны ПУЭ и IEC.','','bad']];
- const col={'P-I':0,'P-II':1,'P-IIa':2,'P-III':3}[v.zone];
- const M={'machine-spark':['IP44','IP54*','IP44','IP44'],'machine-nospark':['IP44','IP44','IP44','IP44'],'machine-mobile':['IP44','IP54*','IP44','IP44'],
-  'apparatus-spark':['IP44','IP54','IP44','IP44'],'apparatus-nospark':['IP44','IP44','IP44','IP44'],'cabinet-spark':['IP44','IP54*','IP44','IP44'],'cabinet-nospark':['IP44','IP44','IP44','IP44'],'terminal-box':['IP44','IP44','IP44','IP44']};
- const L={'lamp-incandescent':['IP53','IP53','IP23','IP23'],'lamp-drl':['IP53','IP53','IP23','IP23'],'lamp-fluorescent':['IP53','IP53','IP23','IP23']};
- let ip,src='ПУЭ, таблица 7.4.1',note='';
- if(M[v.what]){ip=M[v.what][col];src=/^(machine)/.test(v.what)?'ПУЭ, таблица 7.4.1':'ПУЭ, таблица 7.4.2';if(/\*$/.test(ip)){ip=ip.replace('*','');note='До освоения промышленностью оболочек IP54 допускается IP44 (сноска к таблице).'}}
- else if(L[v.what]){src='ПУЭ, таблица 7.4.3';ip=L[v.what][col];if(v.zone==='P-II'&&v.vent==='yes')ip=L[v.what][2]}
- else return[['Проверка исходных данных','Выберите, что устанавливается','','bad']];
+ const rules=standardRules('pue','fire-zones')||{},zones=rules.zones||[],col=zones.indexOf(String(v.zone)),entry=(rules.entries||{})[v.what];
+ if(!entry||col<0)return[['Проверка исходных данных','Выберите, что устанавливается','','bad']];
+ let ip=entry.values[col],src=entry.source||'ПУЭ',note='';
+ if(/\*$/.test(ip)){ip=ip.replace('*','');note='До освоения промышленностью оболочек IP54 допускается IP44 (сноска к таблице).'}
+ if(entry.lamp&&v.zone==='P-II'&&v.vent==='yes')ip=entry.values[2];
  const rows=[['Наименьшая степень защиты оболочки',ip,'','ok']];
  if(note)rows.push(['Примечание',note,'','']);
- if(L[v.what])rows.push(['Примечание','Допускается изменять вторую цифру степени защиты (от проникновения воды) в зависимости от условий среды.','','']);
+ if(entry.lamp)rows.push(['Примечание','Допускается изменять вторую цифру степени защиты (от проникновения воды) в зависимости от условий среды.','','']);
  rows.push(['Основание',src+'.','']);
  return rows},
 th:'По ПУЭ выбирается наименьшая степень защиты IP по классу пожароопасной зоны и виду установки (7.4.1–7.4.3).',
@@ -1848,15 +1845,16 @@ T.push({id:'mccb_calibration_csa_5_16',s:'prot',w:1,n:'Автомат в лит�
   if(profile!=='iec'&&profile!=='pue')return[['Норматив не реализован','Для профиля '+profile+' в этом расчёте нет таблиц. Доступны IEC 60947-2 и ГОСТ IEC 60947-2-2021.','','bad']];
   const pue=profile==='pue';
   const In=+v.In;if(!(In>0))return[['Проверка исходных данных','Номинальный ток должен быть больше нуля','','bad']];
-  const tConv=In<=63?1:2;
-  const ic=1.05*In;const icn=1.3*In;
+  const rules=standardRules('iec','mccb-calibration')||{},ct=rules.conventionalTime||{},inst=rules.instantaneousRelease||{};
+  const tConv=In<=Number(ct.maxCurrentA)?Number(ct.upToHours):Number(ct.aboveHours);
+  const ic=Number(rules.nonTrippingFactor)*In,icn=Number(rules.trippingFactor)*In;
   const rows=[['Номинальный ток In',In,'А'],['Условный ток неотключения Ic = 1,05 × In',ic,'А','ok'],['Автомат не должен отключаться при Ic в течение конвенциального времени',tConv+' ч','','ok'],
    ['Условный ток отключения Icn = 1,3 × In',icn,'А'],['Автомат должен отключиться при Icn в течение конвенциального времени',tConv+' ч','','ok']];
   if(!pue){
    const tripLabels={'b':'Тип B: мгновенное срабатывание 3–5 × In','c':'Тип C: мгновенное срабатывание 5–10 × In','d':'Тип D: мгновенное срабатывание 10–20 × In'};
    const tt=String(v.tripType||'b');rows.push(['Тип срабатывания (IEC 60898-1)',tripLabels[tt]||tripLabels.b,'']);
   }
-  if(+v.Ii>0)rows.push(['Диапазон срабатывания регулируемого мгновенного расцепителя: от',0.8*+v.Ii,'А'],['… до',1.3*+v.Ii,'А']);
+  if(+v.Ii>0)rows.push(['Диапазон срабатывания регулируемого мгновенного расцепителя: от',Number(inst.minFactor)*+v.Ii,'А'],['… до',Number(inst.maxFactor)*+v.Ii,'А']);
   rows.push(['Основание',pue
    ?'ГОСТ IEC 60947-2-2021, таблица 6: условный ток нерасцепления 1,05·In, условный ток расцепления 1,3·In, условное время ' + tConv + ' ч (In ≤ 63 А — 1 ч, In > 63 А — 2 ч). Это условия калибровки при испытаниях, а не защитная характеристика конкретного аппарата. Типы B/C/D относятся к IEC 60898-1 и в ПУЭ/ГОСТ-ветви не выбираются.'
    :'IEC 60947-2: конвенциальные токи калибровки Ic = 1,05 × In и Icn = 1,3 × In, конвенциальное время ' + tConv + ' ч (In ≤ 63 А — 1 ч, In > 63 А — 2 ч). Это условия калибровки при испытаниях, а не защитная характеристика конкретного аппарата. Диапазоны мгновенного срабатывания по типам B/C/D относятся к IEC 60898-1 (автоматические выключатели для бытовых и аналогичных установок) и указаны ориентировочно; точные значения уточняются по паспорту изготовителя.','']);
@@ -2671,9 +2669,10 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   if(insulation!=='paper'&&kind==='short'){
     return[['Кратковременная перегрузка по табл. 1.3.1 не применяется','Таблица 1.3.1 относится только к кабелям с бумажной пропитанной изоляцией. Для полиэтиленовой и поливинилхлоридной изоляции ПУЭ 1.3.6 допускает только послеаварийную перегрузку.','','bad'],...methodRows,...CM.conclusion('notApplicable','тип изоляции вне области табл. 1.3.1')];
   }
+  const rules=standardRules('pue','cable-overload-1.3')||{},polymer=rules.polymer||{},paperTables=rules.paperTableIds||{};
   let ratio=null,basisNote='',limit=null,limitNote='';
   if(insulation==='paper'){
-    const N0=normativeApi(),tableId=kind==='short'?'PUE-1.3.1':'PUE-1.3.2';
+    const N0=normativeApi(),tableId=kind==='short'?String(paperTables.short||''):String(paperTables.emergency||'');
     const t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById(tableId):null;
     if(!t)return[['Данные недоступны','Таблица не загружена','','bad'],...CM.conclusion('missing','таблица '+tableId+' не встроена')];
     const ci=t.columns.indexOf(place+'-'+dur+'h');
@@ -2684,9 +2683,10 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
     if(ratio==null)return[['Нет значения','Для выбранных условий в таблице нет значения','','bad'],...CM.conclusion('missing','в таблице нет значения для выбранных условий')];
     basisNote='ПУЭ, гл. 1.3, таблица '+(kind==='short'?'1.3.1':'1.3.2')+'. '+(kind==='short'?'Допустимая кратковременная перегрузка для кабелей напряжением до 10 кВ с бумажной пропитанной изоляцией':'Допустимая перегрузка на период ликвидации послеаварийного режима для кабелей напряжением до 10 кВ с бумажной изоляцией')+'.';
   }else{
-    ratio=insulation==='pe'?1.10:1.15;
-    basisNote='ПУЭ, гл. 1.3, п. 1.3.6: перегрузка до '+(insulation==='pe'?'10':'15')+' % номинального тока не более 6 ч в сутки в течение 5 суток, если в остальные периоды суток нагрузка не превышает номинальной.';
-    limitNote=kind==='emergency'&&Number(dur)>6?'Пункт 1.3.6 допускает перегрузку не более 6 ч в сутки; при большей длительности режим неприменим.':null;
+    ratio=Number(insulation==='pe'?polymer.peRatio:polymer.pvcRatio);
+    const pct=Math.round((ratio-1)*100),maxHours=Number(polymer.maxHours);
+    basisNote='ПУЭ, гл. 1.3, п. 1.3.6: перегрузка до '+pct+' % номинального тока не более '+maxHours+' ч в сутки в течение 5 суток, если в остальные периоды суток нагрузка не превышает номинальной.';
+    limitNote=kind==='emergency'&&Number(dur)>maxHours?'Пункт 1.3.6 допускает перегрузку не более '+maxHours+' ч в сутки; при большей длительности режим неприменим.':null;
   }
   const rows=[['Допустимая перегрузка (отношение к номинальному)',ratio,'','ok']];
   /* Коэффициент предварительной нагрузки выбирает строку таблицы только для

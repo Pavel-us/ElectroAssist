@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mccb-calibration",
+  "kind": "mccb-calibration",
+  "description": "Условные токи и время калибровки MCCB по IEC 60947-2 и ГОСТ IEC 60947-2-2021.",
+  "rules": {
+    "nonTrippingFactor": 1.05,
+    "trippingFactor": 1.3,
+    "conventionalTime": {
+      "maxCurrentA": 63,
+      "upToHours": 1,
+      "aboveHours": 2
+    },
+    "instantaneousRelease": {
+      "minFactor": 0.8,
+      "maxFactor": 1.3
+    },
+    "standards": {
+      "iec": "IEC 60947-2",
+      "gost": "ГОСТ IEC 60947-2-2021"
+    }
+  }
+}

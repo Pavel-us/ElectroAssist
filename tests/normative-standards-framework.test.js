@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['iec', 'pue'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'pue-7'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60947-2', 'pue-7'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -134,5 +134,10 @@ assert.equal(pue.rulesData['motor-branch'].rules.zoneFactors.hazardous, 125, 'п
 assert.equal(pue.rulesData['motor-branch'].rules.protectionRatios.fuse, 300);
 assert.equal(pue.rulesData['overhead-lines'].rules.asConstructions['120'][1].value, '120/27', 'конструкции АС и таблицы ВЛ хранятся в pue-7');
 assert.equal(pue.rulesData['overhead-lines'].rules.earthingResistance.bands[3].value, 30);
+assert.equal(mod.standards['iec-60947-2'].rulesData['mccb-calibration'].rules.nonTrippingFactor, 1.05, 'калибровка MCCB IEC хранится в rules');
+assert.equal(mod.standards['iec-60947-2'].rulesData['mccb-calibration'].rules.conventionalTime.maxCurrentA, 63);
+assert.equal(pue.rulesData['fire-zones'].rules.entries['machine-spark'].values[1], 'IP54*');
+assert.equal(pue.rulesData['conduit-fill'].rules.boxLimits['box-open'], 40);
+assert.equal(pue.rulesData['cable-overload-1.3'].rules.polymer.peRatio, 1.1);
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы и ВЛ — PASS');
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны и перегрузка — PASS');

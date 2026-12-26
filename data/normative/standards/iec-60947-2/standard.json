@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60947-2",
+  "profile": "iec",
+  "label": "IEC 60947-2:2020",
+  "revision": "2020",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 60,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/mccb-calibration.json"
+  ],
+  "notes": "Правила калибровки автоматических выключателей в литом корпусе перенесены из расчётного кода.",
+  "metadata": {
+    "objectScope": [
+      "breaker"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
