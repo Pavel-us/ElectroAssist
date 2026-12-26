@@ -78,15 +78,17 @@ function extraRows(id,v,res){
   const k=pue?kProtectiveInCable(v.mat,ins):kPhaseIEC(v.mat,ins,sr?sr[1]:0),user=Number(v.k);
   if(k){const diff=Number.isFinite(user)&&user>0&&Math.abs(user-k.value)/k.value>0.05;
    rows.push([pue?'Справочный k по ПУЭ (жила в многожильном кабеле)':'Справочный k по IEC 60364-4-43',k.value,'А·√с/мм²',diff?'warn':'ok']);
-   rows.push(['Источник справочного k',k.source+(pue?noteFor('PUE-1.7.7'):IEC_NOTE)+(diff?`. Введённое k=${user} отличается более чем на 5 %`:''),'',diff?'warn':''])}
+   rows.push(['Источник справочного k',k.source+(pue?noteFor('PUE-1.7.7')+'. Табл. 1.7.7 относится к защитному проводнику, входящему в многожильный кабель; перенос на фазную жилу — по IEC 60364-4-43 / ГОСТ Р 50571.4.43 (начальная и конечная температуры совпадают)':IEC_NOTE)+(diff?`. Введённое вручную k=${user} отличается более чем на 5 %`:''),'',diff?'warn':''])}
   const t=pue?tnDisconnectTime(U0):tnDisconnectTimeIEC(U0);
   if(t)rows.push([pue?'Справочное макс. время отключения TN по ПУЭ':'Справочное макс. время отключения TN по IEC 60364-4-41',t.value,'с','']),rows.push(['Источник времени отключения',t.source+(pue?noteFor('PUE-1.7.1'):IEC_NOTE),'','']);
+  if(pue&&t)rows.push(['Область применения времени отключения TN','Значение по табл. 1.7.1 при U0 ≈ 230 В (0,4 с) относится к конечным цепям (п. 1.7.79); для распределительных цепей допускается до 5 с. Уточните назначение линии перед применением.','']);
   if(pue&&v.pueMinUse&&v.pueMinUse!=='none'&&PUE_MIN_USES[v.pueMinUse]){const row=TABLES['PUE-2.1.1'].rows[PUE_MIN_USES[v.pueMinUse][0]],mn=row[v.mat==='al'?2:1];
    if(typeof mn!=='number')rows.push(['Наименьшее сечение по ПУЭ 2.1.1/7.1.1','Для выбранного назначения алюминиевые жилы не допускаются (в таблице нет значения)','','bad']);
    else{rows.push(['Наименьшее сечение по ПУЭ 2.1.1/7.1.1 для «'+row[0]+'»',mn,'мм²']);
     if(sr){const ok=sr[1]>=mn;rows.push(['Сечение с учётом наименьшего по ПУЭ',Math.max(sr[1],mn),'мм²',ok?'ok':'warn']);if(!ok)rows.push(['Проверка наименьшего сечения','Расчётное сечение меньше наименьшего допустимого по ПУЭ: принять не менее '+mn+' мм²','','warn'])}}}
   const pe=sr?(pue?peMinSection(sr[1]):peMinSectionIEC(sr[1])):null;
   if(pe)rows.push([pue?'Справочное наименьшее сечение PE по ПУЭ':'Справочное наименьшее сечение PE по IEC 60364-5-54',Number(pe.value.toFixed(2)),'мм²','']),rows.push(['Источник сечения PE',pe.source+(pue?noteFor('PUE-1.7.5'):IEC_NOTE)+` (для фазного сечения ${sr[1]} мм²)`,'','']);
+  if(pe&&Number(v.cores)===3)rows.push(['Примечание по PE трёхжильного кабеля',`В трёхжильном кабеле защитный проводник PE выполняется отдельно (отдельной жилой/проводником или бронёй/оболочкой). Справочное сечение PE ${Number(pe.value.toFixed(2))} мм² относится к PE, а не к фазной жиле; проверьте конструкцию кабеля и систему заземления.`,'']);
  }
  if(id==='cable_protect'&&(pue||iecLike)){const k=pue?kProtectiveInCable(v.mat,'PVC'):kPhaseIEC(v.mat,'PVC',0),k2=pue?kProtectiveInCable(v.mat,'XLPE'):kPhaseIEC(v.mat,'XLPE',0);if(k&&k2)rows.push([pue?'Справочные k по ПУЭ (в кабеле): ПВХ / XLPE-EPR':'Справочные k по IEC 60364-4-43: ПВХ / XLPE-EPR',`${k.value} / ${k2.value}`,'А·√с/мм²','']),rows.push(['Источник справочных k',k.source+(pue?noteFor('PUE-1.7.7'):IEC_NOTE),'',''])}
  if(id==='cablesc'){if(iecLike){const c=voltageFactorC(v.U,'6');if(c)rows.push(['Справочный коэффициент c по IEC 60909-0: c max / c min',`${c.cmax} / ${c.cmin}`,'',''],['Источник c',c.source+`. Применить c max к U для максимального, c min — для минимального тока КЗ`,'',''])}

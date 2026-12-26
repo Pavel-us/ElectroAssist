@@ -22,7 +22,7 @@ console.log(`IEC installation catalogue: ${cat.items.length} numbered entries, U
  const cable=T.find(x=>x.id==='cable_sizing_full');
  const base={I:32,U:400,L:40,du:3,cos:.9,mat:'cu',ph:'3',install:'',method:'B2',variant:'',cores:4,loaded:3,insulation:'XLPE',ambientC:30,group:1,parallel:1,kt:1,kg:1,kother:1,Ik:6,t:.2,k:115};
  const out=cable.fn(base);
- if(!out.some(x=>x[0]==='Статус нормативной проверки' && String(x[1]).includes('не выбран'))) throw new Error('empty installation must use dry calculation status');
+ if(!out.some(x=>x[0]==='Проверка длительно допустимого тока' && String(x[1]).includes('не выбран'))) throw new Error('empty installation must use dry calculation status');
  if(!out.some(x=>x[0]==='Расчётное падение напряжения')) throw new Error('dry calculation must retain voltage-drop result');
  if(out.some(x=>x[0]==='Источник таблицы допустимого тока')) throw new Error('dry calculation must not claim normative ampacity table selection');
 }

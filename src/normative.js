@@ -9,7 +9,7 @@ if(!REG)throw new Error('Нормативный реестр не загруже
 const KEY='ea.normative.v2';
 const PROFILES={
  iec:{label:'IEC — международные стандарты',short:'IEC',publisher:'International Electrotechnical Commission',docs:'IEC 60364-5-52:2009, таблицы B.52.2–B.52.21 Приложения B и таблица E.52.1 Приложения E (поддержанные подмножества); AMD1:2024 не включена; остальные серии IEC встроены не полностью'},
- pue:{label:'ПУЭ / ГОСТ — российские нормы',short:'ПУЭ',publisher:'Правила устройства электроустановок и применимые ГОСТ',docs:'ПУЭ 6/7: таблицы 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле для кабелей с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям); температурные поправки таблицы 1.3.3 и группировка по таблице 1.3.12 для поддержанных условий. Остальные таблицы гл. 1.3 в профиль не входят; применимые ГОСТ включены в российский профиль; индекс 208 таблиц ПУЭ и карта глав остаются в реестре.'},
+ pue:{label:'ПУЭ / ГОСТ — российские нормы',short:'ПУЭ',publisher:'Правила устройства электроустановок и применимые ГОСТ',docs:'ПУЭ 6/7: таблицы 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле для кабелей с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Температурные поправки — табл. 1.3.3; в ней нет колонки 90 °C, поэтому для ПВХ/XLPE консервативно принята колонка 65 °C (для воздуха 30 °C совпадает с 70 °C). Группировка: табл. 1.3.12 для коробов (п. 1.3.10/1.3.11), табл. 1.3.26 для кабелей рядом в земле и табл. 1.3.23 для удельного сопротивления земли. Остальные таблицы гл. 1.3 в профиль не входят; применимые ГОСТ включены в российский профиль; индекс 208 таблиц ПУЭ и карта глав остаются в реестре.'},
  vde:{label:'DIN VDE — Германия',short:'VDE',publisher:'DIN Deutsche Industrienorm / VDE',docs:'DIN VDE 0100-430, DIN VDE 0298 part 4, 2013-06, таблица 12-1: допустимые токи кабелей (база +30 °C), таблица 12-2: поправочные коэффициенты для температуры окружающей среды. Значения извлечены из первоисточника Lapp Group T12 Technical Tables.'},
  nf:{label:'NF C 15-100 — Франция',short:'NF',publisher:'Association Française de Normalisation',docs:'NF C 15-100:2002, TITRE 5 Partie 52: таблица 52G (режимы прокладки → метод опорного монтажа и коэффициент k1), таблица 52H (допустимые токи в воздухе для методов B, C, E, F), таблица 52J (допустимые токи заглублённых кабелей, метод D), таблица 52K (поправка на температуру воздуха), таблица 52N (группировка в воздухе), таблица 52R (группировка заглублённых кабелей). Значения извлечены из первоисточника (NF C 15-100, декабрь 2002) и подтверждены независимыми публикациями.'},
  bs7671:{label:'BS 7671 — Великобритания',short:'BS 7671',publisher:'BSI / IET',docs:'Профиль зарегистрирован без встроенных таблиц: BS 7671 и связанные документы в приложение не перенесены. До подтверждения источников любой расчёт по этому профилю останавливается с явным сообщением.'},
@@ -84,23 +84,34 @@ const PUE_TABLE_13_12={
 };
 function pueGroupingFactor(context={}){
  const count=Math.floor(Number(context.groupCount??context.circuits??1));
- if(count===1)return {valid:true,factor:1,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Одна цепь; коэффициент группировки 1.'};
  const method=String(context.installMethod||''),rawLayout=String(context.pueGroupLayout||context.groupLayout||'').toLowerCase(),layout=(rawLayout==='bunched'||rawLayout==='bundle'||rawLayout==='пучками'||rawLayout==='многослойно'||rawLayout==='multilayer')?'multilayer':(rawLayout==='single-layer'||rawLayout==='однослойно'||rawLayout==='single layer')?'single-layer':rawLayout;
+ const ground=method.includes('ground')||context.install==='ground';
  const inBox=method==='pue-tray-air'||method==='pue-box'||context.install==='tray'||context.install==='box';
- if(!inBox)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.9, табл. 1.3.12',reason:'Таблица 1.3.12 применима к указанной прокладке в коробах/лотках; для другой трассы нужен соответствующий нормативный случай.'};
+ if(count===1)return {valid:true,factor:1,source:ground?'ПУЭ гл. 1.3, табл. 1.3.26':inBox?'ПУЭ гл. 1.3, п. 1.3.10/1.3.11, табл. 1.3.12':'ПУЭ гл. 1.3',reason:'Одна цепь; коэффициент группировки 1.'};
+ if(!inBox)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Таблица 1.3.12 применима к проводам и кабелям, прокладываемым в коробах (п. 1.3.11); пучки в трубах/лотках — п. 1.3.10; кабели рядом в земле — табл. 1.3.26. Для другой трассы нужен соответствующий нормативный случай.'};
  const cores=Number(context.coreCount??context.cores??3),singleCore=context.cableType==='single-core'||cores===1;
  if(layout==='single-layer'||layout==='один слой'||layout==='singlelayer'){
    const use=Number(context.utilizationFactor??context.loadUseCoefficient);
-   if(!(use>0.7))return {valid:false,factor:null,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:(use>0?'':'Для однослойной прокладки коэффициент использования не подтверждён или не превышает 0,7: столбец «до 0,7» табл. 1.3.12 приложением не реализован, поэтому снижающий коэффициент без подтверждённого значения более 0,7 не вводится.')};
-   if(count>=2&&count<=4)return {valid:true,factor:.67,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Однослойная прокладка, коэффициент использования > 0,7.'};
-   if(count===5)return {valid:true,factor:.60,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Однослойная прокладка, 5 кабелей/проводов, коэффициент использования > 0,7.'};
-   return {valid:false,factor:null,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Для этого числа цепей в однослойной прокладке нет подтверждённого коэффициента.'};
+   if(!(use>0.7))return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:(use>0?'':'Для однослойной прокладки коэффициент использования не подтверждён или не превышает 0,7: столбец «до 0,7» табл. 1.3.12 приложением не реализован, поэтому снижающий коэффициент без подтверждённого значения более 0,7 не вводится.')};
+   if(count>=2&&count<=4)return {valid:true,factor:.67,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, коэффициент использования > 0,7.'};
+   if(count===5)return {valid:true,factor:.60,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, 5 кабелей/проводов, коэффициент использования > 0,7.'};
+   return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Для этого числа цепей в однослойной прокладке нет подтверждённого коэффициента.'};
  }
- if(layout!=='multilayer')return {valid:false,factor:null,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Укажите способ группировки: multilayer или single-layer.'};
+ if(layout!=='multilayer')return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Укажите способ группировки: multilayer или single-layer.'};
  const row=(singleCore?PUE_TABLE_13_12.multilayer.singleCore:PUE_TABLE_13_12.multilayer.multicore).find(r=>count>=r[0]&&count<=r[1]);
- if(!row)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Число кабелей/проводов вне диапазона таблицы 1.3.12.'};
- if(Number(context.loadUseCoefficient??context.utilizationFactor??0.7)>0.7)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, табл. 1.3.12',reason:'Для групп с коэффициентом использования > 0,7 эта строка таблицы не подтверждена.'};
- return {valid:true,factor:row[2],source:'ПУЭ гл. 1.3, п. 1.3.9, табл. 1.3.12',reason:'Многослойная прокладка; коэффициент зависит от числа одножильных/многожильных кабелей.'};
+ if(!row)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Число кабелей/проводов вне диапазона таблицы 1.3.12.'};
+ if(Number(context.loadUseCoefficient??context.utilizationFactor??0.7)>0.7)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Для групп с коэффициентом использования > 0,7 эта строка таблицы не подтверждена.'};
+ return {valid:true,factor:row[2],source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Многослойная прокладка в коробах/пучками (п. 1.3.10/1.3.11); коэффициент зависит от числа одножильных/многожильных кабелей.'};
+}
+function pueXlpeTemperatureNote(context,meta,temperature){
+ const ins=String(context.insulation||'').toUpperCase();
+ if(!['XLPE','EPR','XLPE/EPR'].includes(ins))return '';
+ const base=Number(meta.baseAmbientC??(meta.kind==='ground'?15:25)),ambient=Number(meta.usedAmbientC??meta.requestedAmbientC??(meta.kind==='ground'?15:25));
+ if(!Number.isFinite(base)||!Number.isFinite(ambient)||!(base<90)||!(ambient<90))return '';
+ const formula=Math.sqrt((90-ambient)/(90-base));
+ const formulaText=formula.toFixed(2).replace('.',',');
+ const sameAt30=meta.kind==='air'&&ambient===30?' (для воздуха 30 °C совпадает с колонкой 70 °C)':'';
+ return `Таблица 1.3.3 ПУЭ не содержит колонки 90 °C; для XLPE/EPR принята колонка ${meta.conductorTempC} °C${sameAt30} — консервативно (${temperature}). Для сравнения формула √((90−${ambient})/(90−${base})) для 90 °C даёт ${formulaText}.`;
 }
 function pueTemperatureFactor(ambientC,base,conductorTempC){const i=PUE_TEMP_C.indexOf(Number(ambientC)),row=PUE_TABLE_13_3.find(r=>r.base===base&&r.conductor===conductorTempC);return i<0||!row||row.factors[i]==null?null:row.factors[i]}
 function pueExtraCorrections(m,context={}){
@@ -130,7 +141,7 @@ function pueExtraCorrections(m,context={}){
  }else if(count>1){
   return {valid:false,temperature:tf,grouping:null,soil:1,total:null,source:'ПУЭ гл. 1.3',reason:'Для нескольких цепей в выбранном способе прокладки коэффициент группировки в извлечённых таблицах ПУЭ не приведён. Для проводов в трубе/коробе/лотке учтите п. 1.3.10 и табл. 1.3.12 вручную (поле «Другой коэффициент»).',groupingSupported:false,...meta};
  }
- return {valid:true,temperature:tf,grouping:gf,soil,total:tf*gf*soil,source,reason,groupingSupported:true,...meta};
+ return {valid:true,temperature:tf,grouping:gf,soil,total:tf*gf*soil,source,reason,groupingSupported:true,...meta,temperatureAssumption:pueXlpeTemperatureNote(context,meta,tf)};
 }
 function vdeTable(material,context={}){
   const D=(typeof window!=='undefined'&&window.EAExtraTablesData)||(typeof global!=='undefined'&&global.EAExtraTablesData)||null;
@@ -217,7 +228,7 @@ function ampacityTableWithMethod(material,context={}){const ctx={...context};if(
  {const ex=EX(),m=ex&&ex.find('pue',context.installMethod);if(m)return pueExtraCorrections(m,context)}
  const method=String(context.installMethod||''),ground=method==='pue-ground-two-core'||method==='pue-ground-three-core'||context.install==='ground',kind=ground?'ground':'air';
  const requested=Number(context.ambientC??(ground?15:25)),material=String(context.material||'cu'),cores=Number(context.coreCount??context.cores??3),loaded=Number(context.loadedConductors??3);
- const conductorTemp=Number(context.conductorTempC??65),baseAmbient=ground?15:25;
+ const conductorTemp=Number(context.conductorTempC??65),baseAmbient=ground?15:25,count=Math.max(1,Math.floor(Number(context.groupCount??context.circuits??1)));
  const meta={requestedAmbientC:requested,usedAmbientC:requested,temperatureNearest:false,temperatureReason:'',baseAmbientC:baseAmbient,conductorTempC:conductorTemp,kind};
  if(![1,2,3,4,5].includes(cores)||loaded>cores)return {valid:false,temperature:null,grouping:null,source:'ПУЭ гл. 1.3, табл. 1.3.3',reason:'Проверьте число жил и нагруженных проводников.',...meta,usedAmbientC:null};
  const row=PUE_TABLE_13_3.find(r=>r.base===baseAmbient&&r.conductor===conductorTemp);
@@ -231,16 +242,30 @@ function ampacityTableWithMethod(material,context={}){const ctx={...context};if(
  }
  if(i<0||row.factors[i]==null)return {valid:false,temperature:null,grouping:null,source:'ПУЭ гл. 1.3, табл. 1.3.3',reason:`Таблица 1.3.3 не содержит коэффициента для температуры ${requested} °C (шаг 5 °C, диапазон −5…+50 °C).`,...meta,usedAmbientC:null};
  const temperature=row.factors[i];
- const grouping=pueGroupingFactor(context);
+ let grouping,soil=1,source=`ПУЭ гл. 1.3, табл. 1.3.3`;
+ if(kind==='ground'){
+  const ex=EX();
+  if(!ex||typeof ex.pueSoilFactor!=='function'||typeof ex.pueGroundGrouping!=='function')return {valid:false,temperature,grouping:null,soil:null,total:null,source,reason:'Данные табл. 1.3.23/1.3.26 ПУЭ не загружены.',groupingSupported:false,kind,...meta};
+  const rho=Number(context.pueSoilRhoCm??120),sf=ex.pueSoilFactor(rho/100);
+  if(!sf.valid)return {valid:false,temperature,grouping:null,soil:null,total:null,source:sf.source||source,reason:sf.reason||'Удельное сопротивление земли вне табл. 1.3.23.',groupingSupported:false,kind,...meta};
+  soil=sf.factor;
+  const g=ex.pueGroundGrouping(count,Number(context.groundSpacingMm??100));
+  if(!g.valid)return {valid:false,temperature,grouping:null,soil,total:null,source:g.source||source,reason:g.reason||'Группировка в земле вне табл. 1.3.26.',groupingSupported:false,kind,...meta};
+  grouping={valid:true,factor:g.factor,source:g.source,reason:g.reason||'Одна цепь; коэффициент группировки 1.'};
+  source+=`; грунт ${Math.round(rho)} см·К/Вт — табл. 1.3.23 (${soil})${count>1?'; рядом '+count+' каб. — табл. 1.3.26 ('+g.factor+')':''}`;
+ }else{
+  grouping=pueGroupingFactor(context);
+  if(grouping.valid&&count>1)source+=' и табл. 1.3.12';
+ }
  const reason=[meta.temperatureReason,grouping.reason||''].filter(Boolean).join(' ');
- return {valid:grouping.valid,temperature,grouping:grouping.factor,total:grouping.valid?temperature*grouping.factor:null,source:`ПУЭ гл. 1.3, табл. 1.3.3${Number(context.groupCount??context.circuits??1)>1?' и табл. 1.3.12':''}`,reason,groupingSupported:grouping.valid,kind,groupingDetail:grouping,...meta};
+ return {valid:grouping.valid,temperature,grouping:grouping.factor,soil,total:grouping.valid?temperature*grouping.factor*soil:null,source,reason,groupingSupported:grouping.valid,kind,groupingDetail:grouping,...meta,temperatureAssumption:pueXlpeTemperatureNote(context,meta,temperature)};
 }
 function pueTable(material,context={}){
  {const x=extraTable('pue',material,context);if(x!==undefined)return x}
  const mat=material==='al'?'al':'cu',install=context.install||'air',ph=Number(context.ph??3),method=String(context.installMethod||''),cores=Number(context.coreCount??context.cores??3),loaded=Number(context.loadedConductors??3);
  const explicit=({'pue-air-single-core':0,'pue-air-two-core':1,'pue-ground-two-core':2,'pue-air-three-core':3,'pue-ground-three-core':4})[method];
  if(method==='pue-tray-air'){
-  // ПУЭ п. 1.3.9: кабели в коробах/лотках пучками выбираются по табл. 1.3.6–1.3.8 как проложенные в воздухе.
+  // ПУЭ п. 1.3.10/1.3.11: кабели в коробах/лотках пучками выбираются по табл. 1.3.6–1.3.8 как проложенные в воздухе.
   if(cores===1)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-single-core'});
   if(cores===2)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-two-core'});
   if(cores===3||cores===4)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-three-core'});
@@ -471,7 +496,7 @@ function ampacitySourceLabel(context={}){
   const column=(method==='D')?(context.loadedConductors===2?'графа 2 (PVC 2 проводника)':context.loadedConductors===3?'графа 1 (PVC 3 проводника)':'графа по числу нагруженных проводников'):({B:'графа 1 (метод B, 3 нагруженных проводника)',C:'графа 2 (метод C, 3 нагруженных проводника)',E:'графа 3 (метод E, 3 нагруженных проводника)',F:'графа 9 (метод F, одножильные кабели)'}[method]||'графа по методу опорного монтажа');
   return `${table}, ${column} — ${material}; режим прокладки ${mode} по таблице 52G`;
  }
- if(origin==='pue-table'){const method=context.installMethod||'',labels=({'pue-air-single-core':'графа 1 — одножильный кабель в воздухе','pue-air-two-core':'графа 2 — двухжильный кабель в воздухе','pue-ground-two-core':'графа 3 — двухжильный кабель в земле','pue-air-three-core':'графа 4 — трёхжильный кабель в воздухе','pue-ground-three-core':'графа 5 — трёхжильный кабель в земле'}),cond=labels[method]||((context.install||'air')==='ground'?'кабель в земле':'кабель в воздухе');return `ПУЭ, гл. 1.3, табл. ${mat==='al'?'1.3.7':'1.3.6'}, ${cond} — ${mat==='al'?'алюминий':'медь'}; применять только к конструкции и условиям, указанным в таблице`;}
+ if(origin==='pue-table'){const method=context.installMethod||'',labels=({'pue-air-single-core':'графа 1 — одножильный кабель в воздухе','pue-air-two-core':'графа 2 — двухжильный кабель в воздухе','pue-ground-two-core':'графа 3 — двухжильный кабель в земле','pue-air-three-core':'графа 4 — трёхжильный кабель в воздухе','pue-ground-three-core':'графа 5 — трёхжильный кабель в земле'}),cond=labels[method]||((context.install||'air')==='ground'?'кабель в земле':'кабель в воздухе'),ins=String(context.insulation||'').toUpperCase(),insNote=(ins==='PVC'?'ПВХ принят по таблице для резиновой/пластиковой изоляции, температура жилы 65 °C — консервативно':['XLPE','EPR','XLPE/EPR'].includes(ins)?'XLPE/EPR принят по таблице с температурой жилы 65 °C вместо 90 °C — консервативно':'температура жилы принята 65 °C — консервативно');return `ПУЭ, гл. 1.3, табл. ${mat==='al'?'1.3.7':'1.3.6'}, ${cond} — ${mat==='al'?'алюминий':'медь'}; ${insNote}; проверьте конструкцию и условия прокладки по таблице`;}
  if(origin==='iec-table'){
   const install=context.install||'air',method=context.installMethod||({air:'C',pipe:'B2',ground:'D1'})[install],loaded=Number(context.loadedConductors??context.coreCount??(Number(context.ph??3)===1?2:3)),ins=String(context.insulation||'PVC').toUpperCase(),isMineral=['MINERAL','MINERAL-INSULATED','MI'].includes(ins),matName=mat==='cu'?'медь':'алюминий';
   const arrangement=String(context.cableArrangement||'touching').toLowerCase();
@@ -639,8 +664,8 @@ const INSTALLATION_PROFILES={
  {id:'pue-ground-two-core',label:'Табл. 1.3.6/1.3.7, графа 3 — двухжильный кабель в земле',supported:true},
  {id:'pue-air-three-core',label:'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе',supported:true},
  {id:'pue-ground-three-core',label:'Табл. 1.3.6/1.3.7, графа 5 — трёхжильный кабель в земле',supported:true},
- {id:'pue-tray-air',label:'Кабель в лотке/коробе: по п. 1.3.9 ПУЭ — таблица кабеля в воздухе; для группировки требуется отдельная проверка',supported:true},
- {id:'tray',label:'Лоток без уточнения типа кабеля/условий — выберите «Кабель в лотке/коробе по п. 1.3.9»',supported:false},
+ {id:'pue-tray-air',label:'Кабель в лотке/коробе: по п. 1.3.10/1.3.11 ПУЭ — таблица кабеля в воздухе; для группировки требуется проверка по табл. 1.3.12',supported:true},
+ {id:'tray',label:'Лоток без уточнения типа кабеля/условий — выберите «Кабель в лотке/коробе по п. 1.3.10/1.3.11»',supported:false},
  {id:'pipe',label:'Труба/канал (общий вариант) — выберите конкретный вариант: провода в трубе, табл. 1.3.4/1.3.5',supported:false},
  {id:'parallel',label:'Параллельные кабели — коэффициенты ПУЭ для выбранной конфигурации не подключены',supported:false}
  ]}
@@ -665,7 +690,7 @@ function validateCableContext(context={},profileId=state.profile){
  if(p.blocked){errors.push(p.reason||NOT_EMBEDDED);return {valid:false,errors,warnings,sourceStatus:'blocked'}}
  const loaded=Number(context.loadedConductors??context.conductors??3),cores=Number(context.coreCount??context.cores??3);
  const selected=String(context.installMethod||context.method||''),singleCoreCircuit=profileId==='iec'&&['F','G'].includes(selected);
- if(profileId==='pue'){const required=({'pue-air-single-core':1,'pue-air-two-core':2,'pue-ground-two-core':2,'pue-air-three-core':3,'pue-ground-three-core':3})[selected];const fourCoreAl=String(context.material||'cu')==='al'&&cores===4&&loaded===3&&selected==='pue-air-three-core';if(required&&cores!==required&&!fourCoreAl)errors.push(`Выбранная графа ПУЭ рассчитана на ${required} ${required===1?'жилу':required===2?'жилы':'жилы'}; для четырёхжильного алюминиевого кабеля в воздухе доступно примечание к табл. 1.3.7 (коэффициент 0,92).`);if(selected==='pue-tray-air'&&![1,2,3,4].includes(cores))errors.push('Пункт 1.3.9 ПУЭ для лотка/короба требует выбора табличной группы кабеля: 1, 2, 3 или 4 жилы (для 4 жил действует примечание табл. 1.3.7 только для алюминия).');}
+ if(profileId==='pue'){const required=({'pue-air-single-core':1,'pue-air-two-core':2,'pue-ground-two-core':2,'pue-air-three-core':3,'pue-ground-three-core':3})[selected];const fourCoreAl=String(context.material||'cu')==='al'&&cores===4&&loaded===3&&selected==='pue-air-three-core';if(required&&cores!==required&&!fourCoreAl)errors.push(`Выбранная графа ПУЭ рассчитана на ${required} ${required===1?'жилу':required===2?'жилы':'жилы'}; для четырёхжильного алюминиевого кабеля в воздухе доступно примечание к табл. 1.3.7 (коэффициент 0,92).`);if(selected==='pue-tray-air'&&![1,2,3,4].includes(cores))errors.push('Пункты 1.3.10/1.3.11 ПУЭ для лотка/короба требуют выбора табличной группы кабеля: 1, 2, 3 или 4 жилы (для 4 жил действует примечание табл. 1.3.7 только для алюминия).');}
  const extraM=isExtraMethod(profileId,selected);
  if(extraM){const exm=EX()&&EX().find(profileId,selected);if(exm){const e=EX().reqError(exm,context);if(e)errors.push(e)}}
  if(!extraM&&![2,3].includes(loaded)&&!(profileId==='pue'&&selected==='pue-air-single-core'&&loaded===1))errors.push('Для встроенных таблиц число одновременно нагруженных проводников должно соответствовать выбранной таблице (обычно 2 или 3; одножильная графа ПУЭ допускает отдельный проводник).');
@@ -687,7 +712,7 @@ function status(t){
  if(!relevant(t)){const gap=NORMATIVE_GAPS[t&&t.id];if(!gap)return null;const topic=TOPICS[gap.topic]||{label:gap.topic};return {relevant:false,gap:true,requirements:[{key:gap.topic,label:topic.label}],standards:[],profile:profile(),profileId:state.profile,mode:state.mode,revision:'',region:state.region||'не указан',manualTable:false,pueTable:false,manualCriteria:false,criteria:{},usedCriteria:[],message:`Нормативная зависимость известна: ${gap.standard}. ${gap.reason}`}}
  const c=criteria(),hasManualTable=Object.keys(table().cu).length+Object.keys(table().al).length>0,usedCriteria=Object.keys(c).filter(k=>CRITERIA[k].modules.includes(t.id)),reqs=requirementsFor(t),tempCorr=reqs.some(x=>x.key==='temperature_correction'),cableTables=reqs.some(x=>x.key==='ampacity'||x.key==='voltage_drop'||x.key==='installation'),hasPueTable=state.profile==='pue'&&state.mode!=='manual'&&cableTables;
  const revision=tempCorr?'':(state.revision||(state.profile==='pue'?(hasPueTable?'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7':'ПУЭ (действующие главы 6/7 изд.) и применимые ГОСТ; редакции документов — в нормативных карточках'):state.profile==='iec'?(cableTables?'IEC 60364-5-52:2009, таблицы B.52.2–B.52.21 Приложения B (только поддержанные методы и условия; AMD1:2024 не включена)':'IEC — применимые стандарты профиля; редакции документов — в нормативных карточках'):'не указана'));
- const message=tempCorr?(state.profile==='pue'?'Нормативные ориентиры для температурной поправки: ПУЭ гл. 1.8 (п. 1.8.4–1.8.5), ПТЭЭП, ГОСТ 183-74, ГОСТ 6651-2009, ГОСТ 8.050-73, ГОСТ Р 55596-2013, СП 50.13330.2024. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.':'Нормативные ориентиры: IEC 60034-1, IEC 60751 / ГОСТ 6651-2009, JCGM 100 (GUM), IEC 60051-1, ISO 1. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.'):state.profile==='pue'&&hasPueTable?'Для подбора кабеля встроены таблицы ПУЭ 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле; кабели с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Остальные таблицы и случаи главы 1.3 в профиль не входят и требуют отдельной проверки.':state.mode==='database'?`Профиль «${profile().label}»: используются только реализованные таблицы и методы; если условия или документ не охвачены, результат не подменяется данными другого стандарта.`:state.mode==='manual'?'Используются введённые вручную значения. Проверьте их перед практическим применением.':'Используются доступные данные и ваши значения. Если данных не хватает, результат предварительный.';
+ const message=tempCorr?(state.profile==='pue'?'Нормативные ориентиры для температурной поправки: ПУЭ гл. 1.8 (п. 1.8.4–1.8.5), ПТЭЭП, ГОСТ 183-74, ГОСТ 6651-2009, ГОСТ 8.050-73, ГОСТ Р 55596-2013, СП 50.13330.2024. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.':'Нормативные ориентиры: IEC 60034-1, IEC 60751 / ГОСТ 6651-2009, JCGM 100 (GUM), IEC 60051-1, ISO 1. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.'):state.profile==='pue'&&hasPueTable?'Для подбора кабеля встроены таблицы ПУЭ 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле; кабели с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Для ПВХ/XLPE консервативно принята температура жилы 65 °C: в табл. 1.3.3 нет колонки 90 °C. Остальные таблицы и случаи главы 1.3 в профиль не входят и требуют отдельной проверки.':state.mode==='database'?`Профиль «${profile().label}»: используются только реализованные таблицы и методы; если условия или документ не охвачены, результат не подменяется данными другого стандарта.`:state.mode==='manual'?'Используются введённые вручную значения. Проверьте их перед практическим применением.':'Используются доступные данные и ваши значения. Если данных не хватает, результат предварительный.';
  return {relevant:true,requirements:reqs,standards:applicableStandardsFor(t,state.profile),profile:profile(),profileId:state.profile,mode:state.mode,revision,region:state.region||'не указан',manualTable:hasManualTable,pueTable:hasPueTable,manualCriteria:!!(maxVoltageDrop()||tripMultiplier()||Object.keys(c).length),criteria:c,usedCriteria,message}}
 window.EANormative={installationProfiles:INSTALLATION_PROFILES,installationChoices,recommendCableAlternatives,validateCableContext,coverageAudit,normativeReferences:SELECTABLE_NORMATIVE_REFERENCES,toolReferences:SELECTABLE_TOOL_REFERENCES,normFree,normFreeReasons:NORM_FREE_REASONS,normativeGaps:NORMATIVE_GAPS,normativeClass,applicableStandardsFor,isExtraMethod,extraInstallFamily,extraReviewStatus,pueTemperatureFactor,pueOverload131,pueOverload132,extraMethods:()=>(EX()?EX().methods():[]),pueExtraCorrections,iecInstallationCatalog:(typeof window!=='undefined'&&window.EAIecInstallationCatalog)||null,profiles:SELECTABLE_PROFILES,selectableProfiles:SELECTABLE_PROFILES,criteriaDefinitions:CRITERIA,topics:TOPICS,requirementsFor,ampacitySourceLabel,ampacityOrigin,iecCorrectionFactors,pueCorrectionFactors,pueGroupingFactor,nfCorrectionFactors,nfModeInfo,nfTable,vdeTable,vdeCorrectionFactors,iec61597Table,pueNormativeData:(typeof window!=='undefined'&&window.EAPueNormativeData)||null,pueChaptersForCalculation,iecHarmonicFactors,iecHarmonicMatrix:IEC_HARMONIC_TABLE,iecSpecialGroupingFactors,iecSpecialGroupingMatrices:IEC_SPECIAL_GROUPING,iecCorrectionMatrices:IEC_CORRECTIONS,get state(){return {...state,profileData:{...state.profileData}}},get profile(){return profile()},save,settingsFor,saveForProfile,exportData,importData,validate,table,ampacityTable,maxVoltageDrop,tripMultiplier,criteria,criterion,relevant,status,openSettings:null};
 })();

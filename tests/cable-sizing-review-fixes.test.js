@@ -1,0 +1,175 @@
+'use strict';
+/* Замечания по протоколам cable_sizing_full: консервативная температура
+ * табл. 1.3.3, авто-выбор k, привязки группировки и грунта, читаемые подписи
+ * и единый фильтр применимых полей для протокола/печати/копирования. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const store = new Map();
+global.localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+global.window = global;
+for (const file of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normative-data', 'motor-data', 'normative-extra-data', 'normative-extra', 'normative-links']) require(path.join(ROOT, 'src', file + '.js'));
+require(path.join(ROOT, 'src', 'normative.js'));
+const N = global.EANormative;
+const core2 = require(path.join(ROOT, 'src', 'core2.js'));
+const { T, vals } = core2;
+const tool = T.find(t => t.id === 'cable_sizing_full');
+assert.ok(tool, 'cable_sizing_full exists');
+
+const row = (rows, re) => rows.find(r => re.test(String(r[0])));
+const rowValue = (rows, re) => { const r = row(rows, re); return r ? r[1] : undefined; };
+const otherRow = (rows, key) => rows.find(r => String(r[0]).indexOf(key) >= 0);
+const setPue = () => N.save({ profile: 'pue', mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
+const setIec = () => N.save({ profile: 'iec', mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
+
+const base = {
+  I: 32, U: 400, ph: '3', L: 40, du: 3, cos: 0.9, currentType: 'ac', xkm: 0.08,
+  mat: 'cu', install: '', normMethod: '', method: 'B2', variant: '', cores: 3, loaded: 3,
+  insulation: 'XLPE', ambientC: 30, soilRho: 2.5, group: 1, parallel: 1, kt: 1, kg: 1,
+  kother: 1, Ik: 6, t: 0.2, k: 'auto', pueSoilRho: 120, groundSpacing: 100,
+  pueGroupLayout: 'multilayer', pueMinUse: 'none'
+};
+const sizing = (over = {}) => tool.fn(vals(tool, Object.assign({}, base, over)));
+
+/* Case 1: ПУЭ, XLPE, воздух, 3 жилы, 40 м, k по умолчанию — авто (143). */
+setPue();
+{
+  const rows = sizing({ normMethod: 'pue-air-three-core' });
+  assert.equal(rowValue(rows, /^Минимальное сечение по расчёту$/), 25, 'case 1 selects 25 mm²');
+  assert.equal(rowValue(rows, /^Минимальное сечение по термической стойкости КЗ$/), 25, 'thermal minimum is 25 mm²');
+  assert.equal(rowValue(rows, /^Коэффициент k для термической проверки$/), 143, 'auto k for copper XLPE is 143');
+  assert.match(String(rowValue(rows, /^Источник k$/)), /Авто по материалу\/изоляции.*XLPE.*143/, 'auto k source is disclosed');
+  assert.notEqual(row(rows, /^Источник k$/)[3], 'warn', 'auto k does not trigger a manual mismatch warning');
+  assert.equal(rowValue(rows, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.94, 'PUE XLPE uses conservative 0.94 at 30 °C air');
+
+  const note = String(rowValue(rows, /^Пояснение к температурной поправке ПУЭ$/));
+  assert.match(note, /не содержит колонки 90 °C/, 'explanation names the missing 90 °C column');
+  assert.match(note, /65 °C/, 'explanation names the adopted 65 °C column');
+  assert.match(note, /консервативно/, 'explanation marks the choice as conservative');
+  assert.match(note, /0,96/, 'explanation shows the 90 °C formula reference 0,96');
+
+  const tableSource = String(rowValue(rows, /^Источник таблицы допустимого тока$/));
+  assert.match(tableSource, /XLPE\/EPR.*65 °C.*консервативно/, 'table 1.3.6/1.3.7 wording states the conservative XLPE assumption');
+  assert.doesNotMatch(tableSource, /применять только к конструкции/, 'generic table-scope phrase is replaced by an explicit decision');
+
+  const groupingLabel = String(row(rows, /^Поправка группировки по ПУЭ/) ? row(rows, /^Поправка группировки по ПУЭ/)[0] : '');
+  assert.match(groupingLabel, /1\.3\.11/, 'grouping row names clause 1.3.11');
+  assert.match(groupingLabel, /табл\. 1\.3\.12/, 'grouping row names table 1.3.12 for boxes');
+  assert.match(groupingLabel, /1\.3\.26/, 'grouping row mentions ground table 1.3.26');
+  assert.doesNotMatch(groupingLabel, /1\.3\.9/, 'grouping row no longer cites clause 1.3.9');
+
+  const model = String(rowValue(rows, /^Модель падения напряжения$/));
+  assert.match(model, /R·cosφ \+ X·sinφ/);
+  assert.match(model, /90 °C/, 'ΔU model row states the R temperature basis');
+  assert.match(model, /консервативно/, 'ΔU model row marks the temperature assumption conservative');
+
+  const methodRow = row(rows, /^Выбранный способ прокладки по нормативу$/);
+  assert.ok(methodRow, 'selected normative method row exists');
+  assert.equal(methodRow[1], 'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе', 'normative method is human-readable');
+  assert.ok(!JSON.stringify(rows).includes('pue-air-three-core'), 'raw slug is not shown in results');
+
+  assert.match(String(rowValue(rows, /^Примечание по термической проверке$/)), /0,1–5 с.*токоограничивающих.*I²t/s, 'adiabatic range and current-limiting I²t note is present');
+  assert.match(String(rowValue(rows, /^Примечание по трёхжильному кабелю \/ PE$/)), /PE.*отдельно/s, '3-core PE/armor note is present');
+  const tnNote = String(rowValue(rows, /^Область применения времени отключения TN$/));
+  assert.match(tnNote, /1\.7\.79.*5 с/s, 'TN 0.4 s final-circuit scope and 5 s distribution note is present');
+
+  const kSource = String(rowValue(rows, /^Источник справочного k$/));
+  assert.match(kSource, /защитному проводнику.*многожильный кабель/i, 'table 1.7.7 scope is stated as PE in multicore cable');
+  assert.match(kSource, /IEC 60364-4-43 \/ ГОСТ Р 50571\.4\.43/, 'transfer to phase conductor is attributed to IEC/ГОСТ');
+
+  /* Manual override: 115 and 143 both select 25 mm², but only the mismatch warns. */
+  const k115 = sizing({ normMethod: 'pue-air-three-core', k: 115 });
+  const k143 = sizing({ normMethod: 'pue-air-three-core', k: 143 });
+  assert.equal(rowValue(k115, /^Минимальное сечение по расчёту$/), 25, 'manual k=115 still selects 25 mm²');
+  assert.equal(rowValue(k143, /^Минимальное сечение по расчёту$/), 25, 'manual k=143 selects 25 mm²');
+  const src115 = row(k115, /^Источник справочного k$/);
+  assert.equal(src115[3], 'warn', 'manual k mismatch keeps the warning');
+  assert.match(String(src115[1]), /Введённое вручную k=115 отличается более чем на 5 %/);
+  assert.notEqual(row(k143, /^Источник справочного k$/)[3], 'warn', 'manual k equal to reference does not warn');
+}
+
+/* Case 2: ПУЭ, ПВХ, земля, 400 м, 30 °C; marginal 2.5 mm² rejection and soil source. */
+setPue();
+{
+  const ground = sizing({ normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'PVC', L: 400, ambientC: 30 });
+  assert.equal(rowValue(ground, /^Минимальное сечение по расчёту$/), 50, 'case 2 selects 50 mm²');
+  assert.equal(rowValue(ground, /^Минимальное сечение по длительно допустимому току$/), 4, '2.5 mm² is rejected before rounding: 38 × 0.84 = 31.92 A < 32 A, so minimum is 4 mm²');
+  assert.equal(rowValue(ground, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.84, 'ground row uses 0.84 at 30 °C for PVC');
+  assert.match(String(rowValue(ground, /^Источник таблицы допустимого тока$/)), /ПВХ принят.*65 °C.*консервативно/, 'PVC conservative table assumption is explicit');
+  assert.match(String(rowValue(ground, /^Модель падения напряжения$/)), /65 °C.*ПУЭ для ПВХ.*консервативно/, 'ΔU model row states 65 °C PVC/PUE basis');
+  assert.match(String(rowValue(ground, /^Источник матрицы коэффициентов$/)), /табл\. 1\.3\.23/, 'PUE soil source cites table 1.3.23');
+  const soilRow = row(ground, /^Поправка теплового сопротивления грунта/);
+  assert.ok(soilRow && /ПУЭ.*1\.3\.23/.test(String(soilRow[0])), 'soil correction row cites PUE table 1.3.23');
+  assert.ok(!JSON.stringify(ground).includes('B.52.16'), 'PUE ground result does not leak IEC B.52.16');
+  const grouping = row(ground, /^Поправка группировки по ПУЭ/);
+  assert.match(String(grouping[0]), /1\.3\.26.*1\.3\.23/, 'ground grouping row cites tables 1.3.26 and 1.3.23');
+  assert.doesNotMatch(String(grouping[0]), /1\.3\.9/);
+
+  /* Air → ground switches the table 1.3.3 base row. */
+  const air = sizing({ normMethod: 'pue-air-three-core', insulation: 'PVC' });
+  assert.equal(rowValue(air, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.94, 'air base row is 0.94');
+  assert.equal(rowValue(ground, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.84, 'ground base row switches to 0.84');
+
+  /* Grouping in ground with more than one cable uses table 1.3.26. */
+  const grouped = sizing({ normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
+  assert.equal(rowValue(grouped, /^Поправка группировки по ПУЭ/), 0.92, 'two cables 200 mm apart in ground use 0.92 from table 1.3.26');
+  assert.match(String(rowValue(grouped, /^Источник матрицы коэффициентов$/)), /табл\. 1\.3\.26/, 'ground grouping source cites table 1.3.26');
+}
+
+/* Dry calculation status wording and stale placeholder removal. */
+setPue();
+{
+  const dry = sizing({ normMethod: '', install: '', variant: '' });
+  const status = row(dry, /^Проверка длительно допустимого тока$/);
+  assert.ok(status, 'dry result uses the narrower ampacity-check label');
+  assert.match(String(status[1]), /Не выполнялась.*способ прокладки не выбран/);
+  assert.ok(!row(dry, /^Статус нормативной проверки$/), 'old broad status label is gone');
+  assert.equal(core2.fieldDisplayValue(tool, { normMethod: '' }, 'normMethod'), 'Способ прокладки не выбран', 'empty normative method has a neutral label');
+  assert.ok(!fs.readFileSync(path.join(ROOT, 'src', 'core2.js'), 'utf8').includes('Сначала выберите нормативный профиль'), 'stale normative-profile placeholder is removed');
+}
+
+/* Common field applicability filters protocol/print/copy inputs for cable_sizing_full. */
+setPue();
+{
+  const state = Object.assign({}, base, { normMethod: 'pue-air-three-core' });
+  const keys = core2.applicableFields(tool, state).map(f => f[0]);
+  const mustInclude = ['I', 'U', 'ph', 'L', 'du', 'cos', 'xkm', 'mat', 'normMethod', 'cores', 'loaded', 'insulation', 'ambientC', 'group', 'pueMinUse', 'parallel', 'kother', 'Ik', 't', 'k'];
+  for (const key of mustInclude) assert.ok(keys.includes(key), 'applicable field includes ' + key);
+  const mustHide = ['install', 'method', 'variant', 'currentType', 'cableRatedVoltage', 'mineralSheathTempC', 'mineralBareExposedTouch', 'groupLayout', 'groupSpacing', 'trayCount', 'cablesPerTray', 'trayType', 'cableArrangement', 'thirdHarmonicPct', 'soilRho', 'kt', 'kg', 'pueSoilRho', 'groundSpacing', 'pueGroupLayout', 'utilization', 'parallelCurrentSharingConfirmed'];
+  for (const key of mustHide) assert.ok(!keys.includes(key), 'irrelevant field is filtered out: ' + key);
+  assert.equal(core2.fieldDisplayValue(tool, state, 'normMethod'), 'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе', 'protocol display value is human-readable');
+  assert.match(String(core2.fieldDisplayValue(tool, state, 'k')), /авто \(143/, 'auto k is displayed with its resolved value');
+  assert.equal(core2.fieldApplicable(tool, state, 'install'), false, 'generic installation field is hidden beside the normative selector');
+
+  const groundState = Object.assign({}, state, { normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
+  const groundKeys = core2.applicableFields(tool, groundState).map(f => f[0]);
+  assert.ok(groundKeys.includes('pueSoilRho'), 'PUE soil resistivity is applicable for ground installation');
+  assert.ok(groundKeys.includes('groundSpacing'), 'ground spacing is applicable when several cables lie side by side');
+  assert.ok(!groundKeys.includes('soilRho'), 'IEC soil resistivity is hidden under PUE');
+
+  const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
+  const journal = fs.readFileSync(path.join(ROOT, 'src', 'journal.js'), 'utf8');
+  const pilot = fs.readFileSync(path.join(ROOT, 'src', 'pilot.js'), 'utf8');
+  assert.match(ui, /EAFieldApplicability\.isStaticActive/, 'UI visibility uses the shared field applicability');
+  assert.match(ui, /EAFieldApplicability\.isActive\(cur,cur\.v\|\|\{\},field\.dataset\.k\)/, 'print sheet uses the shared field filter');
+  assert.match(journal, /EAFieldApplicability/, 'journal/protocol saves inputs through the shared field filter');
+  assert.match(journal, /API\.activeFields\(t,v\)/, 'journal uses the active field set');
+  assert.match(pilot, /EAFieldApplicability/, 'result copy uses the shared field filter');
+  assert.match(pilot, /API\.isActive\(cur,cur\.v\|\|\{\},k\)/, 'result copy filters inactive fields');
+}
+
+/* IEC profile keeps its own soil source and table wording. */
+setIec();
+{
+  const iec = sizing({ normMethod: 'C', insulation: 'PVC', k: 'auto' });
+  assert.equal(rowValue(iec, /^Коэффициент k для термической проверки$/), 115, 'auto k for PVC is 115');
+  const soil = sizing({ normMethod: 'D2', insulation: 'PVC', xkm: 0, k: 'auto' });
+  const soilRow = row(soil, /^Поправка теплового сопротивления грунта/);
+  assert.ok(soilRow && /IEC B\.52\.16/.test(String(soilRow[0])), 'IEC ground row keeps the IEC B.52.16 source label');
+  assert.ok(!JSON.stringify(soil).includes('ПУЭ табл. 1.3.23'), 'IEC ground row does not cite PUE table 1.3.23');
+}
+setPue();
+
+console.log('cable_sizing_full: замечания по протоколам — табл. 1.3.3, авто k, привязки, подписи и фильтр полей — PASS');

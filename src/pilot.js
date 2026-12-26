@@ -55,14 +55,17 @@ function nodeText(n){
  return out;
 }
 function inputLines(cur){
+ const API=window.EAFieldApplicability;
  const visible=k=>typeof fieldVisible==='function'?fieldVisible(cur,k):true;
- return (cur.f||[]).filter(([k])=>visible(k)).map(([k,l,,u,op])=>{
-  let value=cur.v[k];
-  if(Array.isArray(op)){
+ const active=k=>API&&typeof API.isActive==='function'?API.isActive(cur,cur.v||{},k):visible(k);
+ return (cur.f||[]).filter(([k])=>active(k)).map(([k,l,,u,op])=>{
+  const label=API&&typeof API.labelFor==='function'?API.labelFor(cur,k):l;
+  let value=API&&typeof API.displayValue==='function'?API.displayValue(cur,cur.v||{},k):cur.v[k];
+  if(!(API&&typeof API.displayValue==='function')&&Array.isArray(op)){
    const hit=op.find(o=>String(o[0])===String(value));
    if(hit)value=hit[1];
   }
-  return '- '+l+(u?' ('+u+')':'')+': '+value;
+  return '- '+label+(u?' ('+u+')':'')+': '+value;
  }).join('\n');
 }
 function resultLines(root){
