@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const root=typeof window!=='undefined'?window:globalThis;
-if(typeof module==='object'&&typeof require==='function'){if(!root.EANormativeRegistry){try{require('./normative-registry.js')}catch(_){}}if(!root.EANormativeTables){try{require('./normative-tables.js')}catch(_){}}}
+if(typeof module==='object'&&typeof require==='function'){if(!root.EANormativeRegistry){try{require('./normative-registry.js')}catch(_){}}if(!root.EANormativeTables){try{require('./normative-tables.js')}catch(_){}}if(!root.EANormativeStandards){try{require('./normative-standards.js')}catch(_){}}}
 const REG=root.EANormativeRegistry;
 if(!REG)throw new Error('Нормативный реестр не загружен: выполните npm run normative:build');
 const KEY='ea.normative.v2';
@@ -78,10 +78,11 @@ const PUE_TABLE_13_3=[
  {base:15,conductor:50,factors:[1.25,1.20,1.14,1.07,1,.93,.84,.76,.66,.54,.37,null]},
  {base:25,conductor:50,factors:[1.48,1.41,1.34,1.26,1.18,1.09,1,.89,.78,.63,.45,null]}
 ];
-const PUE_TABLE_13_12={
- multilayer:{singleCore:[[2,2,.85],[3,9,.75],[10,11,.70],[12,14,.65],[15,18,.60]],multicore:[[1,4,1],[5,6,.85],[7,9,.75],[10,11,.70],[12,14,.65],[15,18,.60]]},
- singleLayer:{min:2,max:4,factor:.67,maxWithFactor5:5,factor5:.60}
-};
+function resolverRules(standardId,ruleId){
+ const S=root.EANormativeStandards,std=S&&S.standards&&S.standards[standardId],doc=std&&std.rulesData&&std.rulesData[ruleId];
+ return doc&&doc.rules?doc.rules:null;
+}
+
 function resolverTables(){return (root.EANormativeTables&&root.EANormativeTables.tables)||{}}
 function normSectionSeries(){return (root.EANormativeTables&&root.EANormativeTables.sectionSeries)||{}}
 function normTemperatureBases(){return (root.EANormativeTables&&root.EANormativeTables.temperatureBases)||{}}
@@ -137,16 +138,17 @@ function pueGroupingFactor(context={}){
  if(!inBox)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Таблица 1.3.12 применима к проводам и кабелям, прокладываемым в коробах (п. 1.3.11); пучки проводов в трубах/лотках — п. 1.3.10 (коэффициенты 0,68/0,63/0,6 только для проводов; кабели — как в воздухе без этих коэффициентов); кабели рядом в земле — табл. 1.3.26. Для другой трассы нужен соответствующий нормативный случай.'};
  const cores=Number(context.coreCount??context.cores??3),singleCore=context.cableType==='single-core'||cores===1;
  if(layout==='single-layer'||layout==='один слой'||layout==='singlelayer'){
-   const use=Number(context.utilizationFactor??context.loadUseCoefficient);
-   if(!(use>0.7))return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:(use>0?'':'Для однослойной прокладки коэффициент использования не подтверждён или не превышает 0,7: столбец «до 0,7» табл. 1.3.12 приложением не реализован, поэтому снижающий коэффициент без подтверждённого значения более 0,7 не вводится.')};
-   if(count>=2&&count<=4)return {valid:true,factor:.67,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, коэффициент использования > 0,7.'};
-   if(count===5)return {valid:true,factor:.60,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, 5 кабелей/проводов, коэффициент использования > 0,7.'};
+   const rule=resolverRules('pue-7','grouping')||{},lim=rule.limits||{},sl=rule.singleLayer||{},minUse=Number(lim.singleLayerMinUse??0.7),use=Number(context.utilizationFactor??context.loadUseCoefficient);
+   if(!(use>minUse))return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:(use>minUse?'':'Для однослойной прокладки коэффициент использования не подтверждён или не превышает '+String(minUse).replace('.',',')+': столбец «до 0,7» табл. 1.3.12 приложением не реализован, поэтому снижающий коэффициент без подтверждённого значения более 0,7 не вводится.')};
+   if(count>=Number(sl.min??2)&&count<=Number(sl.max??4))return {valid:true,factor:Number(sl.factor??.67),source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, коэффициент использования > 0,7.'};
+   if(count===Number(sl.maxWithFactor5??5))return {valid:true,factor:Number(sl.factor5??.60),source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Однослойная прокладка в коробах, 5 кабелей/проводов, коэффициент использования > 0,7.'};
    return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Для этого числа цепей в однослойной прокладке нет подтверждённого коэффициента.'};
  }
  if(layout!=='multilayer')return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Укажите способ группировки: multilayer или single-layer.'};
- const row=(singleCore?PUE_TABLE_13_12.multilayer.singleCore:PUE_TABLE_13_12.multilayer.multicore).find(r=>count>=r[0]&&count<=r[1]);
+ const groupingRule=resolverRules('pue-7','grouping');if(!groupingRule||!groupingRule.multilayer)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Нормативные правила группировки не загружены.'};
+ const row=(singleCore?groupingRule.multilayer.singleCore:groupingRule.multilayer.multicore).find(r=>count>=r[0]&&count<=r[1]);
  if(!row)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Число кабелей/проводов вне диапазона таблицы 1.3.12.'};
- if(Number(context.loadUseCoefficient??context.utilizationFactor??0.7)>0.7)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Для групп с коэффициентом использования > 0,7 эта строка таблицы не подтверждена.'};
+ if(Number(context.loadUseCoefficient??context.utilizationFactor??0.7)>Number((groupingRule.limits||{}).multilayerMaxUse??0.7))return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Для групп с коэффициентом использования > 0,7 эта строка таблицы не подтверждена.'};
  return {valid:true,factor:row[2],source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Многослойная прокладка в коробах/пучками (п. 1.3.10/1.3.11); коэффициент зависит от числа одножильных/многожильных кабелей.'};
 }
 function pueXlpeTemperatureNote(context,meta,temperature){

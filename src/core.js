@@ -42,16 +42,30 @@ const earho=(mat,T=20)=>{const m=mat==='al'?'al':'cu';return RHO20[m]*(1+ALPHA[m
 const cableProfile=()=>typeof window!=='undefined'&&window.EANormative&&window.EANormative.state?window.EANormative.state.profile:'';
 const cableConductorTemp=(insul,profile,customT)=>insul==='pvc'?(profile==='pue'?65:70):insul==='xlpe'?90:Number(customT);
 const cableTempLabel=(insul,T)=>insul==='pvc'?`${fm(Number(T),0)} °C (ПВХ)`:insul==='xlpe'?`${fm(Number(T),0)} °C (XLPE)`:`${Number(T)} °C (вручную)`;
+if(typeof module!=='undefined'&&typeof require==='function'){try{require('./normative-standards.js')}catch(e){}}
+const OVERLOAD_RULE_FALLBACK={
+ pue:{standard:'ПУЭ гл. 3.1, п. 3.1.11',clause:'п. 3.1.11',conductorFactor:1.25},
+ modularBreaker:{standard:'ГОСТ IEC 60898-1',tripFactor:1.45,conductorLimitFactor:1.45,altStandard:'IEC 60947-2'}
+};
+function overloadRules(){
+ const S=typeof globalThis!=='undefined'?globalThis.EANormativeStandards:null;
+ const doc=S&&S.standards&&S.standards['pue-7']&&S.standards['pue-7'].rulesData&&S.standards['pue-7'].rulesData.overload;
+ const r=doc&&doc.rules||{};
+ return {
+  pue:Object.assign({},OVERLOAD_RULE_FALLBACK.pue,r.pue||{}),
+  modularBreaker:Object.assign({},OVERLOAD_RULE_FALLBACK.modularBreaker,r.modularBreaker||{})
+ };
+}
 const cableOverloadCheck=(profile,In,Iz)=>{
- const p=String(profile||''),isPue=p==='pue',okIn=Number.isFinite(In)&&Number.isFinite(Iz)&&Iz>0&&In<=Iz+1e-9;
+ const p=String(profile||''),isPue=p==='pue',okIn=Number.isFinite(In)&&Number.isFinite(Iz)&&Iz>0&&In<=Iz+1e-9,rule=overloadRules();
  if(isPue){
-  const k125=1.25*In,kOk=Number.isFinite(Iz)&&k125<=Iz+1e-9,margin=In>0&&Iz>0?Iz/In-1:0;
-  const base=`По ПУЭ гл. 3.1, п. 3.1.11: Iдоп = ${fm(Iz,2)} А ${okIn?'≥':'<'} In = ${fm(In,2)} А — условие ${okIn?'выполняется':'НЕ выполняется'} (${marginText(Iz,In,'min')}).`;
-  const mult=`Для аппарата с обратнозависимой от тока характеристикой (тепловым расцепителем) проверка по кратности: 1,25·In = ${fm(k125,2)} А ${kOk?'≤':'>'} Iдоп = ${fm(Iz,2)} А — ${kOk?'выполняется':'НЕ выполняется; в пожаро-/взрывоопасных зонах и при требованиях п. 3.1.11 увеличьте сечение или уменьшите номинал/учтите условия защиты'}.`;
+  const kPue=Number(rule.pue.conductorFactor)>0?Number(rule.pue.conductorFactor):1.25,k125=kPue*In,kOk=Number.isFinite(Iz)&&k125<=Iz+1e-9,margin=In>0&&Iz>0?Iz/In-1:0;
+  const base=`По ${rule.pue.standard}: Iдоп = ${fm(Iz,2)} А ${okIn?'≥':'<'} In = ${fm(In,2)} А — условие ${okIn?'выполняется':'НЕ выполняется'} (${marginText(Iz,In,'min')}).`;
+  const mult=`Для аппарата с обратнозависимой от тока характеристикой (тепловым расцепителем) проверка по кратности: ${fm(kPue,2)}·In = ${fm(k125,2)} А ${kOk?'≤':'>'} Iдоп = ${fm(Iz,2)} А — ${kOk?'выполняется':'НЕ выполняется; в пожаро-/взрывоопасных зонах и при требованиях '+rule.pue.clause+' увеличьте сечение или уменьшите номинал/учтите условия защиты'}.`;
   return {ok:okIn&&kOk,inOk:okIn,factorOk:kOk,status:!okIn?'bad':!kOk?'warn':'ok',note:`${base} ${mult}`,i2:null,limit:Iz,margin};
  }
- const i2=1.45*In,limit=1.45*Iz,ok=i2<=limit+1e-9,margin=i2>0?limit/i2-1:0;
- const note=`Для модульного автомата по ГОСТ IEC 60898-1 I2 = 1,45·In = ${fm(i2,1)} А; условие I2 ≤ 1,45·Iдоп ${ok?'выполняется':'НЕ выполняется'} (${fm(i2,1)} А ${ok?'≤':'>'} ${fm(limit,1)} А), ${marginText(Iz,In,'min')}. Для аппаратов по IEC 60947-2 I2 принимается по документации изготовителя.`;
+ const trip=Number(rule.modularBreaker.tripFactor)>0?Number(rule.modularBreaker.tripFactor):1.45,limFactor=Number(rule.modularBreaker.conductorLimitFactor)>0?Number(rule.modularBreaker.conductorLimitFactor):1.45,i2=trip*In,limit=limFactor*Iz,ok=i2<=limit+1e-9,margin=i2>0?limit/i2-1:0;
+ const note=`Для модульного автомата по ${rule.modularBreaker.standard} I2 = ${fm(trip,2)}·In = ${fm(i2,1)} А; условие I2 ≤ ${fm(limFactor,2)}·Iдоп ${ok?'выполняется':'НЕ выполняется'} (${fm(i2,1)} А ${ok?'≤':'>'} ${fm(limit,1)} А), ${marginText(Iz,In,'min')}. Для аппаратов по ${rule.modularBreaker.altStandard} I2 принимается по документации изготовителя.`;
  return {ok,inOk:ok,factorOk:ok,status:ok&&margin>=.15?'ok':ok?'warn':'bad',note,i2,limit,margin};
 };
 /* Методика инструмента «Насос: мощность на валу» (п. 6.2 и 9 ТЗ). */

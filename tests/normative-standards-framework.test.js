@@ -77,4 +77,14 @@ const legacyExtra = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-extra-tab
 assert.ok(Object.keys(legacyExtra.tables).every(id => !id.startsWith('PUE-')), 'legacy-extra-tables.json не содержит таблиц ПУЭ');
 assert.ok(Object.keys(legacyExtra.tables).length === 32, 'в legacy-extra-tables.json остались 32 таблицы других стандартов');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ и extra-таблицы перенесены, совместимый фасад — PASS');
+/* Этап 3b: правила перегрузки, минимальных сечений и группировки перенесены в pue-7. */
+assert.equal(pue.rulesData.overload.rules.pue.conductorFactor, 1.25, 'коэффициент перегрузки ПУЭ читается из rules');
+assert.equal(pue.rulesData.overload.rules.modularBreaker.tripFactor, 1.45, 'коэффициент модульного автомата читается из rules');
+assert.equal(pue.rulesData.overload.rules.modularBreaker.standard, 'ГОСТ IEC 60898-1');
+assert.equal(pue.rulesData['minimum-sections'].rules.uses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'ссылка минимального сечения хранится в rules');
+assert.equal(pue.rulesData['minimum-sections'].rules.uses['res-group'][2], 'табл. 7.1.1');
+assert.deepEqual(pue.rulesData.grouping.rules.multilayer.singleCore[0], [2, 2, 0.85], 'таблица 1.3.12 хранится в rules');
+assert.ok(!legacySource.profileMap.pueMinUses, 'pueMinUses удалён из legacy-tables.json');
+assert.equal(global.EANormativeTables.profileMap.pueMinUses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'совместимый фасад собирает pueMinUses из rules');
+
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы и rules/шаблоны — PASS');

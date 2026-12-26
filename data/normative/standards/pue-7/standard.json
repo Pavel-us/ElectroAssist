@@ -18,7 +18,11 @@
   "templates": [
     "templates/ampacity-source.json"
   ],
-  "rules": [],
+  "rules": [
+    "rules/overload.json",
+    "rules/minimum-sections.json",
+    "rules/grouping.json"
+  ],
   "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
   "extraTables": [
     "tables/extra-ampacity.json"

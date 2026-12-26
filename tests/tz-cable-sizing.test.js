@@ -102,11 +102,11 @@ const rowValue = (list, label) => {
 /* The values of table 1.3.12 are confirmed against an independent
  * reproduction of ПУЭ 7 (docs/METHOD_SOURCES.md) — see docs/METHOD_SOURCES.md. */
 {
-  const normative = fs.readFileSync(path.join(__dirname, '..', 'src', 'normative.js'), 'utf8');
-  assert.ok(/\[\[2,2,\.85\],\[3,9,\.75\],\[10,11,\.70\],\[12,14,\.65\],\[15,18,\.60\]\]/.test(normative),
-    'the multi-layer coefficients of table 1.3.12 are embedded unchanged');
-  assert.ok(/singleLayer:\{min:2,max:4,factor:\.67,maxWithFactor5:5,factor5:\.60\}/.test(normative),
-    'the single-layer coefficients of table 1.3.12 are embedded unchanged');
+  const groupingRules = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'normative', 'standards', 'pue-7', 'rules', 'grouping.json'), 'utf8')).rules;
+  assert.deepEqual(groupingRules.multilayer.singleCore, [[2, 2, 0.85], [3, 9, 0.75], [10, 11, 0.70], [12, 14, 0.65], [15, 18, 0.60]],
+    'the multi-layer single-core coefficients of table 1.3.12 are stored unchanged in pue-7 rules');
+  assert.deepEqual(groupingRules.singleLayer, { min: 2, max: 4, factor: 0.67, maxWithFactor5: 5, factor5: 0.60 },
+    'the single-layer coefficients of table 1.3.12 are stored unchanged in pue-7 rules');
 }
 
 console.log('ТЗ этап 2: cable_sizing_full — коэффициент использования, схема группировки ПУЭ и проверка наименьшего сечения — PASS');

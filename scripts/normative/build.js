@@ -263,7 +263,7 @@ function loadModularStandards() {
 function mergeCompatibilityTables(legacy, standards) {
   const merged = {
     schemaVersion: 1,
-    profileMap: legacy.profileMap,
+    profileMap: Object.assign({}, legacy.profileMap),
     tables: {},
     sectionSeries: legacy.sectionSeries,
     temperatureBases: legacy.temperatureBases
@@ -289,6 +289,17 @@ function mergeCompatibilityTables(legacy, standards) {
     }
   }
   if (Object.keys(sourceTemplates).length) merged.sourceLabelTemplates = sourceTemplates;
+  const minUses = {};
+  for (const [stdId, standard] of Object.entries(standards.standards || {})) {
+    for (const doc of Object.values(standard.rulesData || {})) {
+      if (doc.kind !== 'minimum-sections') continue;
+      for (const [key, value] of Object.entries((doc.rules && doc.rules.uses) || {})) {
+        if (Object.prototype.hasOwnProperty.call(minUses, key)) fail('rules.minimum-sections.' + key + ': дублирующееся назначение в стандарте ' + stdId);
+        minUses[key] = value;
+      }
+    }
+  }
+  if (Object.keys(minUses).length) merged.profileMap.pueMinUses = minUses;
   return merged;
 }
 
