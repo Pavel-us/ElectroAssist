@@ -1,0 +1,50 @@
+{
+  "title": "ElectroAssist — дополнительная таблица допустимых токов стандарта",
+  "description": "Контракт таблиц из data/normative/standards/*/tables/*.json с дополнительной структурой строк.",
+  "type": "object",
+  "required": [
+    "standard",
+    "table",
+    "title"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "table": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "transcribed",
+        "reference_only",
+        "incomplete",
+        "planned"
+      ]
+    },
+    "sourceKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verificationDate": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

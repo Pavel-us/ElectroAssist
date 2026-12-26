@@ -19,5 +19,8 @@
     "templates/ampacity-source.json"
   ],
   "rules": [],
-  "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости."
+  "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
+  "extraTables": [
+    "tables/extra-ampacity.json"
+  ]
 }

@@ -64,4 +64,17 @@ assert.ok(Object.keys(legacySource.tables).every(id => id.startsWith('IEC')), 'l
 assert.ok(!Object.keys(legacySource.tables).some(id => id.startsWith('PUE-') || /^2\.5\./.test(id)), 'в legacy-файле не осталось таблиц ПУЭ');
 assert.ok(!legacySource.sourceLabelTemplates, 'шаблоны ПУЭ удалены из legacy-файла');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ перенесён и совместимый фасад — PASS');
+/* Этап 3: дополнительные таблицы ПУЭ вынесены в pue-7, совместимый EAExtraTablesData сохранён. */
+assert.equal(Object.keys(pue.extraTablesData).length, 27, 'pue-7 содержит 27 дополнительных таблиц допустимых токов');
+assert.equal(mod.extraTableIndex['PUE-1.3.4'], 'pue-7', 'дополнительная таблица PUE-1.3.4 принадлежит pue-7');
+assert.equal(pue.extraTablesData['PUE-1.3.4'].sourceKey, 'pue-7');
+require(path.join(SRC, 'normative-extra-data.js'));
+const extraTables = global.EAExtraTablesData;
+assert.equal(Object.keys(extraTables.tables).length, 59, 'совместимый EAExtraTablesData содержит все 59 таблиц');
+assert.equal(extraTables.tables['PUE-1.3.4'].rows['2.5'][0], 30, 'значения PUE-1.3.4 сохранены');
+assert.equal(extraTables.anomalies.length, 0, 'контроль аномалий сохранён');
+const legacyExtra = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-extra-tables.json'), 'utf8'));
+assert.ok(Object.keys(legacyExtra.tables).every(id => !id.startsWith('PUE-')), 'legacy-extra-tables.json не содержит таблиц ПУЭ');
+assert.ok(Object.keys(legacyExtra.tables).length === 32, 'в legacy-extra-tables.json остались 32 таблицы других стандартов');
+
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ и extra-таблицы перенесены, совместимый фасад — PASS');

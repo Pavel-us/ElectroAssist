@@ -74,6 +74,13 @@
     },
     "notes": {
       "type": "string"
+    },
+    "extraTables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }
