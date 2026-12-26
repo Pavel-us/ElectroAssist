@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60062",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60062-2014 / ГОСТ 28883-90",
+  "revision": "2014 / 90",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/marking.json"
+  ],
+  "notes": "Данные цветовой и буквенно-цифровой маркировки компонентов перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "component-marking"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

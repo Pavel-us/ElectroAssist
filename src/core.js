@@ -49,6 +49,16 @@ function coreNormativeApi(){
 const cableConductorTemp=(insul,profile,customT)=>insul==='pvc'?(profile==='pue'?65:70):insul==='xlpe'?90:Number(customT);
 const cableTempLabel=(insul,T)=>insul==='pvc'?`${fm(Number(T),0)} °C (ПВХ)`:insul==='xlpe'?`${fm(Number(T),0)} °C (XLPE)`:`${Number(T)} °C (вручную)`;
 if(typeof module!=='undefined'&&typeof require==='function'){try{require('./normative-standards.js')}catch(e){}}
+function coreStandardRules(ref){
+ const S=typeof globalThis!=='undefined'?globalThis.EANormativeStandards:null;
+ if(S&&S.standards)for(const std of Object.values(S.standards)){
+  if(!std||std.profile!=='pue')continue;
+  const doc=std.rulesData&&std.rulesData[ref];
+  if(doc&&doc.rules)return doc.rules;
+ }
+ return {};
+}
+const MARKING_RULES=coreStandardRules('marking');
 const OVERLOAD_RULE_FALLBACK={
  pue:{standard:'ПУЭ гл. 3.1, п. 3.1.11',clause:'п. 3.1.11',conductorFactor:1.25},
  modularBreaker:{standard:'ГОСТ IEC 60898-1',tripFactor:1.45,conductorLimitFactor:1.45,altStandard:'IEC 60947-2'}
@@ -88,7 +98,7 @@ PUMP_METHOD.id='pump';MM_METHOD.id='mm';
 const DG=[[0,'чёрный'],[1,'коричневый'],[2,'красный'],[3,'оранжевый'],[4,'жёлтый'],[5,'зелёный'],[6,'синий'],[7,'фиолетовый'],[8,'серый'],[9,'белый']];
 const MU=[[1,'чёрный (×1)'],[10,'коричневый (×10)'],[100,'красный (×100)'],[1000,'оранжевый (×1 000)'],[10000,'жёлтый (×10 000)'],[100000,'зелёный (×100 000)'],[1000000,'синий (×1 000 000)'],[.1,'золотой (×0,1)'],[.01,'серебряный (×0,01)']];
 const eng=R=>R>=1e6?fm(R/1e6,3)+' МОм':R>=1e3?fm(R/1e3,3)+' кОм':fm(R,3)+' Ом';
-const E96=[100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
+const E96=MARKING_RULES.e96||[];
 // NAMUR NE43 profile for 4–20 mA current loops. The nominal working range is
 // 4–20 mA; the technically usable range is 3.6–21 mA. Thresholds are a
 // configurable template, not a universal diagnosis: the cause of a fault cannot
@@ -171,24 +181,11 @@ const CAP1_MODE={
 /* Цветовой код резисторов — ГОСТ IEC 60062-2014, разд. 3 (табл. 1);
  * исторические коды — ГОСТ 28883-90. Цветовой код конденсаторов в этих
  * стандартах отсутствует, поэтому для конденсаторов он только справочный. */
-const RC_COLORS=[
- {key:'black',label:'чёрный',hex:'#111111',digit:0,mult:1,tol:null,tcr:250},
- {key:'brown',label:'коричневый',hex:'#7b3f20',digit:1,mult:10,tol:1,tcr:100},
- {key:'red',label:'красный',hex:'#d62828',digit:2,mult:100,tol:2,tcr:50},
- {key:'orange',label:'оранжевый',hex:'#ef7d00',digit:3,mult:1000,tol:0.05,tcr:15},
- {key:'yellow',label:'жёлтый',hex:'#f2c94c',digit:4,mult:10000,tol:null,tcr:25},
- {key:'green',label:'зелёный',hex:'#238636',digit:5,mult:100000,tol:0.5,tcr:20},
- {key:'blue',label:'синий',hex:'#1769aa',digit:6,mult:1000000,tol:0.25,tcr:10},
- {key:'violet',label:'фиолетовый',hex:'#7545a5',digit:7,mult:10000000,tol:0.1,tcr:5},
- {key:'grey',label:'серый',hex:'#8a8a8a',digit:8,mult:100000000,tol:null,tcr:1},
- {key:'white',label:'белый',hex:'#f4f4f4',digit:9,mult:1000000000,tol:null,tcr:null},
- {key:'gold',label:'золотой',hex:'#d4af37',digit:null,mult:0.1,tol:5,tcr:null},
- {key:'silver',label:'серебряный',hex:'#c0c0c0',digit:null,mult:0.01,tol:10,tcr:null}
-];
-const RC_MULTS=[0.01,0.1,1,10,100,1000,10000,100000,1000000,10000000,100000000,1000000000];
-const RC_TOLS=[0.05,0.1,0.25,0.5,1,2,5,10,20];
-const RC_TCRS=[250,100,50,15,25,20,10,5,1];
-const RC_DIGIT_OPTIONS=[0,1,2,3,4,5,6,7,8,9].map(d=>{const c=RC_COLORS.find(x=>x.digit===d);return[d,c.label]});
+const RC_COLORS=MARKING_RULES.rcColors||[];
+const RC_MULTS=MARKING_RULES.rcMults||[];
+const RC_TOLS=MARKING_RULES.rcTols||[];
+const RC_TCRS=MARKING_RULES.rcTcrs||[];
+const RC_DIGIT_OPTIONS=RC_COLORS.length?[0,1,2,3,4,5,6,7,8,9].map(d=>{const c=RC_COLORS.find(x=>x.digit===d);return[d,c.label]}):[];
 const RC_MULT_OPTIONS=[
  [1,'чёрный (×1)'],[10,'коричневый (×10)'],[100,'красный (×100)'],[1000,'оранжевый (×1 000)'],
  [10000,'жёлтый (×10 000)'],[100000,'зелёный (×100 000)'],[1000000,'синий (×1 000 000)'],
@@ -204,13 +201,7 @@ const RC_TCR_OPTIONS=[
  [250,'чёрный (±250 ppm/°C)'],[100,'коричневый (±100 ppm/°C)'],[50,'красный (±50 ppm/°C)'],[15,'оранжевый (±15 ppm/°C)'],
  [25,'жёлтый (±25 ppm/°C)'],[20,'зелёный (±20 ppm/°C)'],[10,'синий (±10 ppm/°C)'],[5,'фиолетовый (±5 ppm/°C)'],[1,'серый (±1 ppm/°C)']
 ];
-const RC_E_SERIES={
- E6:[1,1.5,2.2,3.3,4.7,6.8],
- E12:[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],
- E24:[1,1.1,1.2,1.3,1.5,1.6,1.8,2,2.2,2.4,2.7,3,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1],
- E48:[1,1.05,1.1,1.15,1.21,1.27,1.33,1.4,1.47,1.54,1.62,1.69,1.78,1.87,1.96,2.05,2.15,2.26,2.37,2.49,2.61,2.74,2.87,3.01,3.16,3.32,3.48,3.65,3.83,4.02,4.22,4.42,4.64,4.87,5.11,5.36,5.62,5.9,6.19,6.49,6.81,7.15,7.5,7.87,8.25,8.66,9.09,9.53],
- E96:E96.map(x=>x/100)
-};
+const RC_E_SERIES=MARKING_RULES.rcSeries||{};
 const rcNum=x=>{if(typeof x==='number')return x;if(typeof x==='string'&&x.trim()!=='')return Number(x.trim().replace(',','.'));return NaN};
 const rcColorByDigit=n=>RC_COLORS.find(c=>c.digit===n)||null;
 const rcColorByMult=m=>RC_COLORS.find(c=>Math.abs(c.mult-m)<=1e-12*Math.max(1,Math.abs(m)))||null;
@@ -332,14 +323,9 @@ function rcPreview(v){
  * буквенные коды напряжения — ГОСТ 28883-90 (табл. 8). Цифровые 3/4-значные коды
  * — распространённая практическая маркировка, в ГОСТ как отдельная система не
  * описана, поэтому показывается вместе с буквенным кодом ГОСТ. */
-const CAP_TOLERANCES={
- B:{label:'±0,1 %',minus:0.1,plus:0.1},C:{label:'±0,25 %',minus:0.25,plus:0.25},D:{label:'±0,5 %',minus:0.5,plus:0.5},
- F:{label:'±1 %',minus:1,plus:1},G:{label:'±2 %',minus:2,plus:2},H:{label:'±3 %',minus:3,plus:3},
- J:{label:'±5 %',minus:5,plus:5},K:{label:'±10 %',minus:10,plus:10},M:{label:'±20 %',minus:20,plus:20},N:{label:'±30 %',minus:30,plus:30},
- Q:{label:'+30/−10 %',minus:10,plus:30},T:{label:'+50/−10 %',minus:10,plus:50},S:{label:'+50/−20 %',minus:20,plus:50},Z:{label:'+80/−20 %',minus:20,plus:80}
-};
+const CAP_TOLERANCES=MARKING_RULES.capTolerances||{};
 const CAP_TOL_OPTIONS=[['','— не указана —'],['B','B ±0,1 %'],['C','C ±0,25 %'],['D','D ±0,5 %'],['F','F ±1 %'],['G','G ±2 %'],['H','H ±3 %'],['J','J ±5 %'],['K','K ±10 %'],['M','M ±20 %'],['N','N ±30 %'],['Q','Q +30/−10 %'],['T','T +50/−10 %'],['S','S +50/−20 %'],['Z','Z +80/−20 %']];
-const CAP_VOLT_LETTERS={I:1,R:1.6,M:2.5,A:3.2,C:4,B:6.3,D:10,E:16,F:20,G:25,H:32,S:40,J:50,K:63,L:80,N:100,P:125,Q:160,Z:200,W:250,X:315,T:350,Y:400,U:450,V:500};
+const CAP_VOLT_LETTERS=MARKING_RULES.capVoltLetters||{};
 const CAP_VOLT_OPTIONS=[['','— не указан —'],...Object.entries(CAP_VOLT_LETTERS).map(([k,v])=>[k,`${k} — ${fm(v,2)} В`])];
 const CAP_UNIT_OPTIONS=[['pF','пФ'],['nF','нФ'],['uF','мкФ'],['mF','мФ'],['F','Ф']];
 const cpNum=x=>{if(typeof x==='number')return x;if(typeof x==='string'&&x.trim()!=='')return Number(x.trim().replace(',','.'));return NaN};
@@ -440,21 +426,8 @@ function cpVoltageRows(workingV,ratedV,ratedSource){
  }else if(ratedV===null)rows.push(['Напряжение по маркировке','Не указано в маркировке и не выбран буквенным кодом — проверьте паспорт.','']);
  return rows;
 }
-const CAP_NORM_BASIS='ГОСТ IEC 60062-2014 (буквенно-цифровой код ёмкости, буквы допусков); ГОСТ 28883-90 (буквенные коды напряжения, табл. 8). 3/4-значные цифровые коды — практическая маркировка, в ГОСТ IEC 60062-2014 как отдельная система не описаны.';
-const CAP_COLOR_TABLE=[
- {key:'black',label:'чёрный',hex:'#111111',digit:0,mult:1,tolPct:20,tolPf:0.5,tc:'0 ppm/°C'},
- {key:'brown',label:'коричневый',hex:'#7b3f20',digit:1,mult:10,tolPct:1,tolPf:0.1,tc:'±100 ppm/°C'},
- {key:'red',label:'красный',hex:'#d62828',digit:2,mult:100,tolPct:2,tolPf:0.25,tc:'±50 ppm/°C'},
- {key:'orange',label:'оранжевый',hex:'#ef7d00',digit:3,mult:1000,tolPct:3,tolPf:null,tc:'±15 ppm/°C'},
- {key:'yellow',label:'жёлтый',hex:'#f2c94c',digit:4,mult:10000,tolPct:4,tolPf:null,tc:'±10 ppm/°C'},
- {key:'green',label:'зелёный',hex:'#238636',digit:5,mult:100000,tolPct:5,tolPf:0.5,tc:'±5 ppm/°C'},
- {key:'blue',label:'синий',hex:'#1769aa',digit:6,mult:1000000,tolPct:0.25,tolPf:null,tc:'±2 ppm/°C'},
- {key:'violet',label:'фиолетовый',hex:'#7545a5',digit:7,mult:10000000,tolPct:0.1,tolPf:null,tc:'±1 ppm/°C'},
- {key:'gray',label:'серый',hex:'#8a8a8a',digit:8,mult:0.01,tolPct:0.05,tolPf:null,tc:null},
- {key:'white',label:'белый',hex:'#f4f4f4',digit:9,mult:0.1,tolPct:10,tolPf:1.0,tc:null},
- {key:'gold',label:'золотой',hex:'#d4af37',digit:null,mult:0.1,tolPct:5,tolPf:null,tc:null},
- {key:'silver',label:'серебряный',hex:'#c0c0c0',digit:null,mult:0.01,tolPct:10,tolPf:null,tc:null}
-];
+const CAP_NORM_BASIS=String(MARKING_RULES.capNormBasis||'');
+const CAP_COLOR_TABLE=MARKING_RULES.capColorTable||[];
 const CAP_COLOR_BY_KEY=Object.fromEntries(CAP_COLOR_TABLE.map(c=>[c.key,c]));
 const CAP_COLOR_BY_DIGIT=Object.fromEntries(CAP_COLOR_TABLE.filter(c=>c.digit!==null).map(c=>[c.digit,c]));
 const cpFmtMult=m=>m>=1000?fm(m,0):String(m).replace('.',',');
@@ -539,10 +512,10 @@ const CAP_COLOR_ADVICE=(()=>{
  return `<details class="cap-color-reference" style="margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px"><summary><b>Справочная таблица: цветовая маркировка конденсаторов</b></summary><p class="th">Единой унифицированной цветовой маркировки конденсаторов нет: в ГОСТ IEC 60062-2014 и ГОСТ 28883-90 цветовой код предусмотрен только для постоянных резисторов, а справочные таблицы разных источников расходятся. Ниже приведена одна из распространённых справочных систем (5 полос: A — первая цифра, B — вторая цифра, D — множитель, T — допуск, TC — температурный коэффициент). Для ответственных цепей сверяйте цветные полосы с паспортом конкретной серии и измеряйте ёмкость прибором; расшифровка в режиме «Цветовая маркировка (справочно)» является ориентировочной.</p><table class="wiki-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th align="left">Цвет</th><th align="left">Цифра</th><th align="left">Множитель</th><th align="left">Допуск</th><th align="left">ТКС</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 })();
 const rcFmtMult=m=>m>=1000?fm(m,0):String(m).replace('.',',');
-const rcSwatchHtml=c=>`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c.hex};border:1px solid rgba(0,0,0,.3);vertical-align:middle;margin-right:6px"></span>${c.label}`;
+const rcSwatchHtml=c=>c?`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c.hex};border:1px solid rgba(0,0,0,.3);vertical-align:middle;margin-right:6px"></span>${c.label}`:'';
 const RES_COLOR_ADVICE=(()=>{
  const order=['silver','gold','black','brown','red','orange','yellow','green','blue','violet','grey','white'];
- const rows=order.map(key=>{const c=RC_COLORS.find(x=>x.key===key);return `<tr><td>${rcSwatchHtml(c)}</td><td>${c.digit===null?'—':c.digit}</td><td>×${rcFmtMult(c.mult)}</td><td>${c.tol!==null?`±${String(c.tol).replace('.',',')} %`:'—'}</td><td>${c.tcr!==null?`±${c.tcr}`:'—'}</td></tr>`}).join('')+'<tr><td>без полосы</td><td>—</td><td>—</td><td>±20 %</td><td>—</td></tr>';
+ const rows=order.map(key=>{const c=RC_COLORS.find(x=>x.key===key);return c?`<tr><td>${rcSwatchHtml(c)}</td><td>${c.digit===null?'—':c.digit}</td><td>×${rcFmtMult(c.mult)}</td><td>${c.tol!==null?`±${String(c.tol).replace('.',',')} %`:'—'}</td><td>${c.tcr!==null?`±${c.tcr}`:'—'}</td></tr>`:''}).join('')+'<tr><td>без полосы</td><td>—</td><td>—</td><td>±20 %</td><td>—</td></tr>';
  return `<details class="cap-color-reference" style="margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px"><summary><b>Справочная таблица: цветовая маркировка резисторов (ГОСТ IEC 60062-2014)</b></summary><p class="th">Цветовой код постоянных резисторов по ГОСТ IEC 60062-2014 (разд. 3, табл. 1) и ГОСТ 28883-90. Серый ±0,05 % из отдельных справочников в ГОСТ IEC 60062-2014 не нормирован и без документации изготовителя не применяется. 3 полосы: две цифры и множитель (допуск ±20 % без полосы); 4 полосы: две цифры, множитель, допуск; 5 полос: три цифры, множитель, допуск; 6 полос: три цифры, множитель, допуск и ТКС (ppm/°C).</p><table class="wiki-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th align="left">Цвет</th><th align="left">Цифра</th><th align="left">Множитель</th><th align="left">Допуск</th><th align="left">ТКС, ppm/°C</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 })();
 const IND_MULT_VALUES=[0.01,0.1,1,10,100,1000,10000];
@@ -649,7 +622,7 @@ function indPreview(v){
 const IND_COLOR_ADVICE=(()=>{
  const order=['black','brown','red','orange','yellow','green','blue','violet','grey','white','gold','silver'];
  const rows=order.map(key=>{
-  const c=RC_COLORS.find(x=>x.key===key);
+  const c=RC_COLORS.find(x=>x.key===key);if(!c)return '';
   const hasMult=c.mult!==null&&IND_MULT_VALUES.some(v=>Math.abs(v-c.mult)<1e-12);
   const tol=key==='gold'?'±5 %':key==='silver'?'±10 %':key==='black'?'±20 %':'—';
   return `<tr><td>${rcSwatchHtml(c)}</td><td>${c.digit===null?'—':c.digit}</td><td>${hasMult?'×'+rcFmtMult(c.mult):'—'}</td><td>${tol}</td></tr>`;

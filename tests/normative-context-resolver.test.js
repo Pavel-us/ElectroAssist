@@ -174,7 +174,9 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 15, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 16, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardRule('pue', 'marking').standardId, 'gost-iec-60062');
+assert.equal(N.standardRule('pue', 'marking').rules.capTolerances.K.label, '±10 %');
 assert.equal(N.standardRule('pue', 'vfd-filter').standardId, 'gost-iec-61800-3');
 assert.equal(N.standardRule('pue', 'winding-temperature').standardId, 'gost-183-74');
 assert.equal(N.standardRule('pue', 'rtd').standardId, 'gost-6651');
