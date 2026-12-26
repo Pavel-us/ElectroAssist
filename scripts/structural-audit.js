@@ -100,9 +100,7 @@ function audit() {
       if (issues.length) {
         stats.toolsWithIssues += 1;
         byTool[id] = issues;
-        if (MIGRATED.has(id)) {
-          for (const issue of issues) report.migratedIssues.push(`${profile}/${id}: ${issue}`);
-        }
+        for (const issue of issues) report.migratedIssues.push(`${profile}/${id}: ${issue}`);
       }
     }
     report.profiles[profile] = { stats, byTool };

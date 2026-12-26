@@ -3219,12 +3219,59 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
 
 /* Раскрытие нормативных ссылок из rules/citations.json стандартов:
  * статические подписи/подсказки и строки результатов. */
+const LEGACY_KIND_PRIORITY={result:10,source:20,note:40,assumption:60,limitation:80,error:100};
+const LEGACY_NOTE_LABEL=/^(?:Причина|Примечани|Пояснени|Ограничени|Оговорка|Важное ограничение|Важно$|Внимание$|Предупреждение$|Граница|Область применения|Условия применения|Условие$|Методика|Метод$|Основани|Справочная основа|Источник|Статус|Заключение|Итог$|Модель$|Расчёт$|Что сделать|Тепловой режим|Подавление выбросов|Резервирование|Защита и заземление|Проверка отключения при КЗ|Проверка плавления при пуске|Проверка пускового провала|Проверка коммутации|Проверка нагрева|Проверка$|Уставка теплового расцепителя|Перегрузка двигателя|Ток утечки|Нормативн|Обязательные проверки|Доступность|Выбранный критерий|Поправочные коэффициенты|Рекомендация|Рекомендуем|Предварительн|Ориентировочн|Номинал каждого контактора|Минимальный номинал|Минимальное сечение|Базовый допустимый ток|Допустимый ток после оценочных|Допустимый ток после поправок|Дополнительно|Оценка выбранного|Статистическая оценка|Материал образца|Условия и методика|Предиктор|Безопасность и нормативы)/i;
+const LEGACY_NOTE_HINT=/(оценочн|упрощённ|упрощенн|предварительн|ориентировочн|справочн|проверьте|проверяйте|проверить|сверить|сверьте|подтверд|требуется отдельно|не заменяет|не является|для точного расчёта|нужн|не требуется|рекомендуется|рассмотреть|предусмотреть|приблизительн|должны попадать|подберите|выбирают|используйте|при необходимости)/i;
+const LEGACY_SOFT_NOTE=/(не задано\s*[—–-]\s*проверьте|не задано[^.]*проверьте)/i;
+const LEGACY_HARD_WARN=/(не выполняется|недостаточ|недостаточен|превышает|выше заданного|выше\s+1\/3|может отключиться|ложные срабатывания|не найден|не подтвержд|не задан|отсутств|дефицит|перегруз|риск|опасн|критичн|не проходит|не соответствует|не обеспечивает|не защищает|нельзя|запрещ|ошибк|авар|поврежд|неверн)/i;
+function legacyNoteLike(label,value){
+ if(LEGACY_NOTE_LABEL.test(label))return true;
+ if(LEGACY_SOFT_NOTE.test(value))return true;
+ if(LEGACY_HARD_WARN.test(value))return false;
+ return LEGACY_NOTE_HINT.test(value)||LEGACY_NOTE_HINT.test(label);
+}
+function legacyRowKind(label,status,value){
+ if(status==='bad')return 'error';
+ if(status==='warn')return legacyNoteLike(label,value)?'note':'limitation';
+ return 'result';
+}
+function legacyLabelHash(text){
+ let h=2166136261;const s=String(text||'');
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+ return (h>>>0).toString(36);
+}
+function normalizeToolRows(toolId,rows){
+ if(!Array.isArray(rows))return rows;
+ const counts=new Map();
+ return rows.map(row=>{
+  if(!Array.isArray(row))return row;
+  const existing=row[4]&&typeof row[4]==='object'&&!Array.isArray(row[4])?row[4]:null;
+  const meta=existing?Object.assign({},existing):{};
+  const label=String(row[0]==null?'':row[0]),status=row[3]||'';
+  if(!meta.kind)meta.kind=legacyRowKind(label,status,String(row[1]==null?'':row[1]));
+  if(!meta.code){
+   const base='legacy.'+toolId+'.'+legacyLabelHash(label||String(row[1]??''));
+   const n=(counts.get(base)||0)+1;counts.set(base,n);
+   meta.code=base+(n>1?'.'+n:'');
+  }
+  if(!Number.isFinite(Number(meta.priority))||Number(meta.priority)<=0)meta.priority=LEGACY_KIND_PRIORITY[meta.kind]||10;
+  return [row[0],row[1],row[2],row[3],meta];
+ });
+}
 if(Citations){
  for(const tool of T)Citations.resolve(tool);
  for(const tool of T){
   if(typeof tool.fn==='function'&&!tool.__citationWrapped){
    const base=tool.fn;
-   tool.fn=function(v){return Citations.resolve(base.call(this,v));};
+   tool.fn=function(v){return normalizeToolRows(String(tool.id||''),Citations.resolve(base.call(this,v)));};
+   Object.defineProperty(tool,'__citationWrapped',{value:true,configurable:true});
+  }
+ }
+}else{
+ for(const tool of T){
+  if(typeof tool.fn==='function'&&!tool.__citationWrapped){
+   const base=tool.fn;
+   tool.fn=function(v){return normalizeToolRows(String(tool.id||''),base.call(this,v));};
    Object.defineProperty(tool,'__citationWrapped',{value:true,configurable:true});
   }
  }
