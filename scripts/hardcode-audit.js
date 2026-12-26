@@ -23,7 +23,6 @@ const EXCLUDED = [
   /-db\.js$/
 ];
 const REF_RE = /\b(?:1\.3\.\d+|1\.7\.\d+|B\.52\.\d+)\b/g;
-const hash = (file, line) => crypto.createHash('sha256').update(file + '\0' + line.trim()).digest('hex').slice(0, 16);
 
 function scan() {
   const entries = [];
@@ -33,14 +32,17 @@ function scan() {
     const lines = fs.readFileSync(path.join(SRC, file), 'utf8').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      REF_RE.lastIndex = 0;
-      if (!REF_RE.test(line)) continue;
-      const key = file + ':' + hash(file, line);
-      entries.push(key);
-      details.set(key, `${file}:${i + 1}: ${line.trim().slice(0, 160)}`);
+      const matches = line.match(REF_RE);
+      if (!matches) continue;
+      for (const literal of matches) {
+        const key = file + ':' + literal;
+        entries.push(key);
+        if (!details.has(key)) details.set(key, `${file}:${i + 1}: ${line.trim().slice(0, 160)}`);
+      }
     }
   }
-  return { entries: entries.sort(), details };
+  entries.sort();
+  return { entries, details };
 }
 
 const current = scan();
