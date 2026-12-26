@@ -2355,7 +2355,7 @@ function inputDisplayValue(tool, v, key) {
     const N = (typeof window !== 'undefined' && window.EANormative) || (typeof globalThis !== 'undefined' && globalThis.EANormative);
     const cat = N && N.state && typeof N.installationChoices === 'function' ? N.installationChoices(N.state.profile) : null;
     const hit = cat && (cat.choices || []).find(q => String(q.id) === raw);
-    if (hit) return hit.short || hit.label;
+    if (hit) return hit.label;
     const fallback = {'pue-air-single-core':'Табл. 1.3.6/1.3.7, графа 1 — одножильный кабель в воздухе','pue-air-two-core':'Табл. 1.3.6/1.3.7, графа 2 — двухжильный кабель в воздухе','pue-ground-two-core':'Табл. 1.3.6/1.3.7, графа 3 — двухжильный кабель в земле','pue-air-three-core':'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе','pue-ground-three-core':'Табл. 1.3.6/1.3.7, графа 5 — трёхжильный кабель в земле','pue-tray-air':'Кабель в лотке/коробе, однорядно'};
     return fallback[raw] || raw;
   }
