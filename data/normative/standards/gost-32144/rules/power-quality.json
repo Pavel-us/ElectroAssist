@@ -153,6 +153,12 @@
     "flicker": {
       "pst": 1.38,
       "plt": 1.0
+    },
+    "voltageUnbalanceGost": {
+      "limit": 2,
+      "limit95": 2,
+      "limit100": 4,
+      "label": "ГОСТ 32144-2013: K₂U и K₀U ≤ 2 %"
     }
   }
 }

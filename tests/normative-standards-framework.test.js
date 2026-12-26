@@ -155,6 +155,7 @@ assert.equal(pue.rulesData.citations.rules.tables.cableCu.tableId, 'PUE-1.3.6', 
 assert.equal(mod.standards['iec-60364-5-52'].rulesData.citations.rules.tables.b52_14.number, 'B.52.14', 'ссылки IEC централизованы в rules/citations.json');
 assert.equal(mod.standards['gost-32144'].rulesData['power-quality'].rules.voltageClasses['0.38'].thd95, 8, 'ГОСТ 32144 выделен в отдельный стандарт профиля pue');
 assert.equal(mod.standards['gost-32144'].rulesData['power-quality'].rules.frequencyHz.sync.limit95, 0.2);
+assert.equal(mod.standards['gost-32144'].rulesData['power-quality'].rules.voltageUnbalanceGost.limit, 2);
 assert.equal(mod.standards['gost-iec-60947-2'].rulesData['mccb-calibration'].rules.trippingFactor, 1.3, 'ГОСТ IEC 60947-2 выделен в отдельный стандарт');
 assert.equal(mod.standards['gost-iec-60034-1'].rulesData['motor-temp-rise'].rules.items['1b'][1]['155'][1], 105, 'ГОСТ IEC 60034-1 выделен в отдельный стандарт');
 assert.equal(mod.standards['gost-iec-60947-4-1'].rulesData['contactor-test'].rules.classes['10'].normal[1], 10);
