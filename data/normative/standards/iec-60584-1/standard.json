@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60584-1",
+  "profile": "iec",
+  "label": "IEC 60584-1:2013",
+  "revision": "2013",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 65,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/thermocouples.json"
+  ],
+  "notes": "НСХ термопар для профиля IEC.",
+  "metadata": {
+    "objectScope": [
+      "thermocouple"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

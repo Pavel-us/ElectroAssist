@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-8-585-2001",
+  "profile": "pue",
+  "label": "ГОСТ Р 8.585-2001",
+  "revision": "2001",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/thermocouples.json"
+  ],
+  "notes": "НСХ термопар перенесены из расчётного кода в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "thermocouple"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

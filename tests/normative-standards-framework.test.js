@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-21616-91', 'gost-28836-90', 'gost-29322-2014', 'gost-29329-92', 'gost-32144', 'gost-34819-2021', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60034-25', 'gost-iec-60062', 'gost-iec-60898-1', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-53245-2008', 'gost-r-59789', 'gost-r-iec-60949', 'gost-r-iec-62305-4', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-21616-91', 'gost-28836-90', 'gost-29322-2014', 'gost-29329-92', 'gost-32144', 'gost-34819-2021', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60034-25', 'gost-iec-60062', 'gost-iec-60898-1', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-53245-2008', 'gost-r-59789', 'gost-r-8-585-2001', 'gost-r-iec-60949', 'gost-r-iec-62305-4', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60584-1', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -183,5 +183,15 @@ assert.equal(mod.standards['gost-r-53245-2008'].rulesData['optical-losses'].rule
 assert.equal(mod.standards['gost-r-iec-60949'].rulesData.nonadiabatic.rules.defaultEpsilon, 1);
 assert.equal(mod.standards['gost-34819-2021'].rulesData['luminaire-requirements'].rules.note.includes('ГОСТ 34819-2021'), true);
 assert.equal(mod.standards['gost-29322-2014'].rulesData['nominal-voltage'].rules.lowVoltage, '230/400');
+assert.equal(mod.standards['gost-r-8-585-2001'].rulesData.thermocouples.rules.tcd.K.r[1], 1372);
+assert.equal(mod.standards['iec-60584-1'].rulesData.thermocouples.rules.tcr.B[0], 600);
+/* Этап 6: каждый ГОСТ-стандарт профиля pue имеет проверяемые метаданные и содержимое. */
+const gostStandards = Object.values(mod.standards).filter(s => s.id.startsWith('gost-'));
+assert.ok(gostStandards.length >= 27, 'пакет GOST-стандартов сформирован');
+for (const s of gostStandards) {
+  assert.equal(s.profile, 'pue', s.id + ': профиль pue');
+  assert.ok(s.verificationDate, s.id + ': дата сверки');
+  assert.ok(Object.keys(s.tablesData).length + Object.keys(s.extraTablesData).length + Object.keys(s.rulesData).length + Object.keys(s.datasetsData).length > 0, s.id + ': есть данные, правила или таблицы');
+}
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка, citations и ГОСТ — PASS');
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка, citations, ГОСТ и этап 6 — PASS');
