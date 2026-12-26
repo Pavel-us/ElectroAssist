@@ -1,0 +1,36 @@
+{
+  "title": "ElectroAssist — профиль нормативов",
+  "description": "Описание выбираемого пользователем профиля (ПУЭ/ГОСТ, IEC и т. п.).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "label",
+    "short",
+    "order"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "short": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order": {
+      "type": "number"
+    },
+    "description": {
+      "type": "string"
+    }
+  }
+}

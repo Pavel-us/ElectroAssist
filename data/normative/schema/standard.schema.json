@@ -1,0 +1,79 @@
+{
+  "title": "ElectroAssist — стандарт/нормативный документ",
+  "description": "Манифест самостоятельной папки data/normative/standards/<id>/standard.json.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "profile",
+    "label",
+    "status",
+    "tables"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "verified",
+        "transcribed",
+        "reference_only",
+        "incomplete"
+      ]
+    },
+    "verificationDate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "priority": {
+      "type": "number"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "adapter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

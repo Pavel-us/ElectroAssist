@@ -22,6 +22,7 @@ const REGISTRY_PATH = path.join(ROOT, 'data', 'normative', 'registry.json');
 const TABLES_PATH = path.join(ROOT, 'data', 'normative', 'tables.json');
 const REGISTRY_TARGET = path.join(ROOT, 'src', 'normative-registry.js');
 const TABLES_TARGET = path.join(ROOT, 'src', 'normative-tables.js');
+const STANDARDS_TARGET = path.join(ROOT, 'src', 'normative-standards.js');
 const CHECK = process.argv.includes('--check');
 const SELECTABLE = ['iec', 'pue'];
 const REF_FIELDS = ['standard', 'clauses', 'scope', 'embedded'];
@@ -149,11 +150,98 @@ function generatedModule(rootName, sourceFile, payload) {
     + '; })(typeof globalThis !== \'undefined\' ? globalThis : (typeof window !== \'undefined\' ? window : this));\n';
 }
 
+function safeRelative(value, where) {
+  if (typeof value !== 'string' || !value.trim()) { fail(where + ': путь должен быть непустой строкой'); return false; }
+  if (path.isAbsolute(value) || value.split(/[\\/]/).includes('..')) { fail(where + ': недопустимый путь ' + value); return false; }
+  return true;
+}
+
+function loadModularStandards() {
+  const aggregate = { schemaVersion: 1, profiles: {}, standards: {}, tableIndex: {} };
+  const profileSchema = readJson('data/normative/schema/profile.schema.json');
+  const standardSchema = readJson('data/normative/schema/standard.schema.json');
+  const tableSchema = readJson('data/normative/schema/table.schema.json');
+  const templateSchema = readJson('data/normative/schema/template.schema.json');
+  const ruleSchema = readJson('data/normative/schema/rule.schema.json');
+
+  const profilesDir = path.join(ROOT, 'data', 'normative', 'profiles');
+  if (fs.existsSync(profilesDir)) {
+    for (const file of fs.readdirSync(profilesDir).filter(name => name.endsWith('.json')).sort()) {
+      const profile = readJson('data/normative/profiles/' + file);
+      const where = 'profile.' + file.replace(/\.json$/, '');
+      validateSchema(profile, profileSchema, profileSchema, where);
+      checkNoUrls(profile, where);
+      if (process.exitCode) continue;
+      if (aggregate.profiles[profile.id]) fail(where + ': дублирующийся id профиля ' + profile.id);
+      aggregate.profiles[profile.id] = profile;
+    }
+  }
+
+  const standardsDir = path.join(ROOT, 'data', 'normative', 'standards');
+  if (fs.existsSync(standardsDir)) {
+    const folders = fs.readdirSync(standardsDir).filter(name => fs.statSync(path.join(standardsDir, name)).isDirectory()).sort();
+    for (const folder of folders) {
+      const dir = path.join(standardsDir, folder);
+      const manifestPath = path.join(dir, 'standard.json');
+      if (!fs.existsSync(manifestPath)) { fail('standards.' + folder + ': отсутствует standard.json'); continue; }
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const where = 'standard.' + folder;
+      validateSchema(manifest, standardSchema, standardSchema, where);
+      checkNoUrls(manifest, where);
+      if (process.exitCode) continue;
+      if (manifest.id !== folder) fail(where + ': id должен совпадать с именем папки ' + folder);
+      if (aggregate.standards[manifest.id]) fail(where + ': дублирующийся standard.id ' + manifest.id);
+      if (!aggregate.profiles[manifest.profile]) fail(where + ': неизвестный профиль ' + manifest.profile);
+      if (['verified', 'transcribed'].includes(manifest.status) && !String(manifest.verificationDate || '').trim()) {
+        fail(where + ': для статуса ' + manifest.status + ' требуется verificationDate');
+      }
+      const parsed = Object.assign({}, manifest, { tablesData: {}, templatesData: {}, rulesData: {} });
+      for (const rel of manifest.tables || []) {
+        const pathWhere = where + '.tables';
+        if (!safeRelative(rel, pathWhere)) continue;
+        const abs = path.join(dir, rel);
+        if (!fs.existsSync(abs)) { fail(pathWhere + ': файл не найден ' + rel); continue; }
+        const wrapper = JSON.parse(fs.readFileSync(abs, 'utf8'));
+        if (wrapper.schemaVersion !== 1 || !wrapper.tables || typeof wrapper.tables !== 'object' || Array.isArray(wrapper.tables)) {
+          fail(pathWhere + '.' + rel + ': ожидается {schemaVersion:1, tables:{...}}');
+          continue;
+        }
+        checkNoUrls(wrapper, pathWhere + '.' + rel);
+        for (const [tableId, table] of Object.entries(wrapper.tables)) {
+          validateSchema(table, tableSchema, tableSchema, where + '.table.' + tableId);
+          if (Object.prototype.hasOwnProperty.call(aggregate.tableIndex, tableId)) {
+            fail(where + '.table.' + tableId + ': дублирующийся id таблицы (уже в ' + aggregate.tableIndex[tableId] + ')');
+          } else {
+            aggregate.tableIndex[tableId] = manifest.id;
+            parsed.tablesData[tableId] = table;
+          }
+        }
+      }
+      for (const [kind, schema, key] of [['templates', templateSchema, 'templatesData'], ['rules', ruleSchema, 'rulesData']]) {
+        for (const rel of manifest[kind] || []) {
+          const pathWhere = where + '.' + kind;
+          if (!safeRelative(rel, pathWhere)) continue;
+          const abs = path.join(dir, rel);
+          if (!fs.existsSync(abs)) { fail(pathWhere + ': файл не найден ' + rel); continue; }
+          const doc = JSON.parse(fs.readFileSync(abs, 'utf8'));
+          validateSchema(doc, schema, schema, pathWhere + '.' + rel);
+          checkNoUrls(doc, pathWhere + '.' + rel);
+          if (process.exitCode) continue;
+          parsed[key][doc.id] = doc;
+        }
+      }
+      aggregate.standards[manifest.id] = parsed;
+    }
+  }
+  return aggregate;
+}
+
 function main() {
   const registry = readJson('data/normative/registry.json');
   const tables = readJson('data/normative/tables.json');
   const registrySchema = readJson('data/normative/schema.json');
   const tablesSchema = readJson('data/normative/tables.schema.json');
+  const standards = loadModularStandards();
 
   validateSchema(registry, registrySchema, registrySchema, 'registry');
   validateSchema(tables, tablesSchema, tablesSchema, 'tables');
@@ -337,9 +425,11 @@ function main() {
 
   const registryTarget = generatedModule('EANormativeRegistry', 'registry.json', registry);
   const tablesTarget = generatedModule('EANormativeTables', 'tables.json', tables);
+  const standardsTarget = generatedModule('EANormativeStandards', 'standards', standards);
   if (CHECK) {
     const currentRegistry = fs.existsSync(REGISTRY_TARGET) ? fs.readFileSync(REGISTRY_TARGET, 'utf8') : '';
     const currentTables = fs.existsSync(TABLES_TARGET) ? fs.readFileSync(TABLES_TARGET, 'utf8') : '';
+    const currentStandards = fs.existsSync(STANDARDS_TARGET) ? fs.readFileSync(STANDARDS_TARGET, 'utf8') : '';
     if (currentRegistry !== registryTarget) {
       fail('src/normative-registry.js устарел: выполните npm run normative:build');
       return;
@@ -348,14 +438,21 @@ function main() {
       fail('src/normative-tables.js устарел: выполните npm run normative:build');
       return;
     }
+    if (currentStandards !== standardsTarget) {
+      fail('src/normative-standards.js устарел: выполните npm run normative:build');
+      return;
+    }
     console.log('Нормативный реестр: ' + Object.keys(registry.tools || {}).length + ' инструментов, '
-      + tableIds.size + ' таблиц, привязки согласованы — PASS');
+      + tableIds.size + ' таблиц, ' + Object.keys(standards.profiles).length + ' профилей, '
+      + Object.keys(standards.standards).length + ' стандартов, привязки согласованы — PASS');
     return;
   }
   fs.writeFileSync(REGISTRY_TARGET, registryTarget, 'utf8');
   fs.writeFileSync(TABLES_TARGET, tablesTarget, 'utf8');
+  fs.writeFileSync(STANDARDS_TARGET, standardsTarget, 'utf8');
   console.log('written src/normative-registry.js', (registryTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-tables.js', (tablesTarget.length / 1024).toFixed(1) + ' KB');
+  console.log('written src/normative-standards.js', (standardsTarget.length / 1024).toFixed(1) + ' KB');
 }
 
 main();

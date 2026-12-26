@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "iec",
+  "label": "IEC 60364",
+  "short": "IEC",
+  "order": 2,
+  "description": "Профиль международных электроустановочных стандартов IEC."
+}

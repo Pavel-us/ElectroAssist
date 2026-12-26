@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60364-5-52",
+  "profile": "iec",
+  "label": "IEC 60364-5-52:2009",
+  "revision": "2009",
+  "status": "planned",
+  "priority": 100,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "notes": "Каркас стандарта; таблицы B.52.x будут перенесены из src/iec-ampacity-db.js на этапе 4."
+}

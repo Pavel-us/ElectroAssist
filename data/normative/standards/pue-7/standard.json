@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "pue-7",
+  "profile": "pue",
+  "label": "ПУЭ, 7-е издание",
+  "revision": "7",
+  "status": "planned",
+  "priority": 100,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "notes": "Каркас стандарта; таблицы будут перенесены из data/normative/tables.json на этапе 2."
+}
