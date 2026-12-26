@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "motor-branch",
+  "kind": "motor-branch",
+  "description": "Правила ПУЭ 3.1.9, 3.1.12, 5.3.56 и 5.3.57 для проводников и защиты двигателей.",
+  "rules": {
+    "zoneFactors": {
+      "normal": 100,
+      "hazardous": 125
+    },
+    "protectionRatios": {
+      "fuse": 300,
+      "inst": 450,
+      "nonadj": 100,
+      "adj": 125
+    },
+    "protectionLabels": {
+      "fuse": "предохранитель",
+      "inst": "автомат с мгновенным расцепителем (отсечкой)",
+      "nonadj": "автомат с нерегулируемой обратнозависимой характеристикой",
+      "adj": "автомат с регулируемой обратнозависимой характеристикой"
+    },
+    "startRatios": {
+      "light": 2.5,
+      "heavy": 2,
+      "responsible": 1.6
+    }
+  }
+}

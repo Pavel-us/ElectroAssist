@@ -10,7 +10,11 @@
     "tables/neutral.json"
   ],
   "templates": [],
-  "rules": [],
+  "rules": [
+    "rules/corrections.json",
+    "rules/special-grouping.json",
+    "rules/harmonic-factors.json"
+  ],
   "notes": "Таблицы B.52.2–B.52.21 и каталог A.52.3 перенесены из src/iec-ampacity-db.json и src/iec-installation-catalog.json; совместимые модули генерируются сборкой; таблица сечения нейтрали перенесена из legacy-таблиц.",
   "verificationDate": "2026-12-26",
   "datasets": [

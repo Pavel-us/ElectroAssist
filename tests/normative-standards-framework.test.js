@@ -126,5 +126,13 @@ assert.equal(pue.rulesData['protective-conductor'].rules.tableIds.out, 'PUE-1.7.
 assert.equal(pue.rulesData['protective-conductor'].rules.earthElectrode.materials.copper.items.rope[1], 'сечение 35 мм², диаметр проволоки 1,8 мм');
 assert.ok(mod.standards['iec-60364-5-54'].rulesData['protective-conductor'], 'правила PE/заземлителей IEC хранятся в iec-60364-5-54');
 assert.equal(mod.standards['iec-60364-5-54'].rulesData['protective-conductor'].rules.kByPlace.out.cu['каучук'], 159);
+/* Этап 5b: поправки/группировка/гармоники IEC и правила моторов/ВЛ вынесены в rules. */
+assert.equal(mod.standards['iec-60364-5-52'].rulesData.corrections.rules.air.PVC[0], 1.22, 'поправки IEC читаются из rules');
+assert.equal(mod.standards['iec-60364-5-52'].rulesData['special-grouping'].rules.B52_18.rows[0][4], 0.9);
+assert.equal(mod.standards['iec-60364-5-52'].rulesData['harmonic-factors'].rules.rows[3].max, null, 'верхняя граница гармоники в JSON задаётся null');
+assert.equal(pue.rulesData['motor-branch'].rules.zoneFactors.hazardous, 125, 'правила двигателей ПУЭ хранятся в pue-7');
+assert.equal(pue.rulesData['motor-branch'].rules.protectionRatios.fuse, 300);
+assert.equal(pue.rulesData['overhead-lines'].rules.asConstructions['120'][1].value, '120/27', 'конструкции АС и таблицы ВЛ хранятся в pue-7');
+assert.equal(pue.rulesData['overhead-lines'].rules.earthingResistance.bands[3].value, 30);
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x и защитные стандарты — PASS');
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы и ВЛ — PASS');

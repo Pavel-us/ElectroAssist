@@ -1362,20 +1362,23 @@ function motorPueRows(v){
  if(ph!=='3')return[['Нет правила','ПУЭ 3.1.12 задаёт длительно допустимый ток проводников ответвлений только к короткозамкнутым (трёхфазным асинхронным) двигателям. Для выбранного типа двигателя этого правила в ПУЭ нет; расчёт не выполняется.','','bad']];
  const In=+v.Ifl||0;
  if(!(In>0))return[['Нет данных','В ПУЭ нет таблицы токов полной нагрузки двигателей. Введите паспортный (номинальный) ток двигателя.','','bad']];
- const zone=String(v.pueZone||'normal'),k=zone==='hazardous'?125:100,Iz=In*k/100;
+ const rules=standardRules('pue','motor-branch')||{};
+ const zone=String(v.pueZone||'normal'),k=Number((rules.zoneFactors||{})[zone]);
+ if(!(k>0))return[['Нет правила','Выберите зону установки двигателя из списка.','','bad']];
+ const Iz=In*k/100;
  const rows=[['Номинальный ток двигателя (по паспорту)',In,'А','ok'],['Длительно допустимый ток проводника ответвления (ПУЭ 3.1.12): '+k+' % номинального тока',Iz,'А','ok']];
- const trip=String(v.pueTrip||'fuse'),ratio={fuse:300,inst:450,nonadj:100,adj:125}[trip],label={fuse:'предохранитель',inst:'автомат с мгновенным расцепителем (отсечкой)',nonadj:'автомат с нерегулируемой обратнозависимой характеристикой',adj:'автомат с регулируемой обратнозависимой характеристикой'}[trip];
+ const trip=String(v.pueTrip||'fuse'),ratio=Number((rules.protectionRatios||{})[trip]||0),label=String((rules.protectionLabels||{})[trip]||'');
  if(!ratio)return[['Нет правила','Выберите тип аппарата защиты из списка.','','bad']];
  const maxDev=Iz*ratio/100;
  rows.push(['Наибольший номинал аппарата защиты по отношению к проводнику (ПУЭ 3.1.9): '+ratio+' % для варианта «'+label+'»',maxDev,'А']);
  const LRC=+v.LRC||0;
  if(trip==='fuse'){
-  const start=String(v.pueStart||'light');
+  const start=String(v.pueStart||'light'),sr=rules.startRatios||{};
   if(LRC>0){
-   if(start==='light')rows.push(['Минимальный номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 2,5',LRC/2.5,'А']);
-   else if(start==='heavy')rows.push(['Номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 2,0 … Iпуск / 1,6',LRC/2.0,'… '+LRC/1.6,'А']);
-   else rows.push(['Номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 1,6',LRC/1.6,'А']);
-   const need=start==='light'?LRC/2.5:start==='heavy'?LRC/2.0:LRC/1.6;
+   if(start==='light')rows.push(['Минимальный номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 2,5',LRC/sr.light,'А']);
+   else if(start==='heavy')rows.push(['Номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 2,0 … Iпуск / 1,6',LRC/sr.heavy,'… '+LRC/sr.responsible,'А']);
+   else rows.push(['Номинал плавкой вставки по пусковому току (ПУЭ 5.3.56): Iпуск / 1,6',LRC/sr.responsible,'А']);
+   const need=LRC/(Number(sr[start])||Number(sr.responsible));
    rows.push(['Совместимость пускового предела с пределом по 3.1.9',need<=maxDev+1e-9?'Выполняется: можно выбрать вставку в допустимом диапазоне':'Не выполняется: пусковой предел превышает предел по 3.1.9, нужно большее сечение проводника','',need<=maxDev+1e-9?'ok':'bad']);
    rows.push(['Проверка','Номинал вставки должен быть не меньше пускового предела и не больше предела по 3.1.9. Если пределы несовместимы, увеличьте сечение проводника.','','warn']);
   }else rows.push(['Пусковой ток','Для выбора плавкой вставки по 5.3.56 нужен пусковой ток двигателя. Без него проверяется только предел по 3.1.9.','','warn']);
@@ -1412,56 +1415,33 @@ th:'Для IEC проводник принимается по расчётном
 t:[[{phase:'3',hp:'10',V:'460'},0,14,0.001],[{phase:'3',hp:'10',V:'460'},4,14,0.001],[{phase:'3',Ifl:20,normProfile:'pue'},1,20,0.001],[{phase:'3',Ifl:20,normProfile:'pue',pueZone:'hazardous'},1,25,0.001]]});
 
 // ПУЭ 1.3.29 — bare wires (АС / М / А) and ПУЭ 1.7.4 — minimum sizes of buried earth electrodes.
-const pueExtraData=()=>(typeof globalThis!=='undefined'&&globalThis.EAExtraTablesData)||(typeof window!=='undefined'&&window.EAExtraTablesData)||null;
 function normativeApi(){
  const w=typeof window!=='undefined'?window:null,g=typeof globalThis!=='undefined'?globalThis:null;
  const present=(w&&w.EANormative)||(g&&g.EANormative);if(present)return present;
  if(typeof require==='function'){try{return require('./normative.js')}catch(_){return null}}
  return null;
 }
+function standardRules(profileOrId,ref){
+ const w=typeof window!=='undefined'?window:null,g=typeof globalThis!=='undefined'?globalThis:null;
+ const N=(w&&w.EANormative)||(g&&g.EANormative);
+ if(N&&typeof N.standardRule==='function'){const found=N.standardRule(profileOrId,ref);if(found)return found.rules||{};}
+ let S=(g&&g.EANormativeStandards)||(w&&w.EANormativeStandards);
+ if(!S&&typeof require==='function'){try{require('./normative-standards.js')}catch(_){}S=(g&&g.EANormativeStandards)||(w&&w.EANormativeStandards);}
+ if(S&&S.standards){
+  for(const std of Object.values(S.standards)){
+   if(!std||(std.id!==profileOrId&&std.profile!==profileOrId))continue;
+   for(const doc of Object.values(std.rulesData||{}))if(doc&&(doc.id===ref||doc.kind===ref))return doc.rules||{};
+  }
+ }
+ return null;
+}
 if(typeof module!=='undefined'&&typeof require==='function'){try{require('./normative-extra-data.js')}catch(e){}}
-/* ПУЭ, таблица 2.4.3 «Допустимое механическое напряжение в проводах ВЛ
- * до 1 кВ»: допустимое напряжение (% предела прочности при растяжении) при
- * наибольшей нагрузке и при среднегодовой температуре tг = tсрг (ПУЭ,
- * гл. 2.4, п. 2.4.14). */
-const PUE_2_4_3 = {
-  SIP: { size: '25–120', maxLoad: 40, temp: 30 },
-  Al:  { ranges: { '25-95': 35, '120': 40 }, temp: 30 },
-  AlAlloy: { ranges: { '25-95': 40, '120': 45 }, temp: 30 },
-  ACSR: { ranges: { '25': 35, '35-95': 40 }, temp: 30 }
-};
-/* ПУЭ, таблица 2.4.2 «Минимально допустимые сечения неизолированных и
- * изолированных проводов»: при нормативной толщине стенки гололеда 10 мм —
- * А, АН: 25 мм²; АС, АЖ: 25 мм²; М: 16 мм²; при 15 мм и более — А, АН:
- * 35 мм²; АС, АЖ: 25 мм²; М: 16 мм². */
-const PUE_2_4_2 = { '10': { A: 25, AC: 25, AJ: 25, M: 16 }, '15': { A: 35, AC: 25, AJ: 25, M: 16 } };
-/* Additional ACSR construction rows from PUE 1.3.29, p. 36. The first
- * construction for each nominal section uses the existing embedded table row. */
-const PUE_AS_CONSTRUCTIONS = {
- '10':[{value:'10/1,8'}],
- '16':[{value:'16/2,7'}],
- '25':[{value:'25/4,2'}],
- '35':[{value:'35/6,2'}],
- '50':[{value:'50/8'}],
- '70':[{value:'70/11'}],
- '95':[{value:'95/16'}],
- '120':[{value:'120/19'},{value:'120/27',currents:{out:375,in:null}}],
- '150':[{value:'150/19'},{value:'150/24',currents:{out:450,in:365}},{value:'150/34',currents:{out:450,in:null}}],
- '185':[{value:'185/24'},{value:'185/29',currents:{out:510,in:425}},{value:'185/43',currents:{out:515,in:null}}],
- '240':[{value:'240/32'},{value:'240/39',currents:{out:610,in:505}},{value:'240/56',currents:{out:610,in:null}}],
- '300':[{value:'300/39'},{value:'300/48',currents:{out:690,in:585}},{value:'300/66',currents:{out:680,in:null}}],
- '330':[{value:'330/27'}],
- '400':[{value:'400/22'},{value:'400/51',currents:{out:825,in:705}},{value:'400/64',currents:{out:860,in:null}}],
- '500':[{value:'500/27'},{value:'500/64',currents:{out:945,in:815}}],
- '600':[{value:'600/72'}],
- '700':[{value:'700/86'}]
-};
 function pueAsConstructionOptions(v,key){
  if(key!=='construction'||String(v.kind)!=='AS')return null;
  const N=(typeof window!=='undefined'&&window.EANormative)||(typeof globalThis!=='undefined'&&globalThis.EANormative);
  const profile=String(v.normProfile||(N&&N.state&&N.state.profile)||'pue');
  if(profile!=='pue')return null;
- const constructions=PUE_AS_CONSTRUCTIONS[String(+v.S)];
+ const constructions=((standardRules('pue','overhead-lines')||{}).asConstructions||{})[String(+v.S)];
  return constructions?constructions.map(item=>[item.value,`АС ${item.value} мм² (алюминий/сталь)`]):[];
 }
 T.push({id:'bare_wire_ampacity_pue',s:'cab',w:1,n:'Неизолированные провода: допустимый длительный ток',
@@ -1523,7 +1503,7 @@ fn(v){
  if(!(ci>=0))return[['Нет значения','Для выбранной марки и условий прокладки в таблице ПУЭ 1.3.29 тока нет','','bad']];
  let base=row[ci],constructionLabel='';
  if(String(v.kind)==='AS'){
-  const constructions=PUE_AS_CONSTRUCTIONS[String(+v.S)]||[];
+  const constructions=((standardRules('pue','overhead-lines')||{}).asConstructions||{})[String(+v.S)]||[];
   const requested=String(v.construction||'');
   const construction=requested?constructions.find(item=>item.value===requested):constructions[0];
   if(!construction)return[['Нет значения','Выбранная конструкция АС '+(requested||'')+' не предусмотрена для номинального сечения '+String(v.S)+' мм² в таблице ПУЭ 1.3.29','','bad']];
@@ -1708,11 +1688,12 @@ fn(v){
   return rows;
  }
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных таблиц воздушных линий (наименьшее сечение). Данные другого стандарта не подставляются. Доступны ПУЭ и IEC.','','bad']];
+ const O=standardRules('pue','overhead-lines')||{};
  let need=null,label='',src='',minLabel='Расчётное минимальное значение (по алюминию/жиле)';
- if(v.kind==='vli-main'){const a=v.ice==='15'?[50,25]:v.ice==='10'?[35,25]:null;if(!a)return[['Проверка исходных данных','Для ВЛИ выберите bэ = 10 мм или 15 мм и более','','bad']];need=a[0];label=a[0]+' мм² (для самонесущих изолированных проводов, скрученных в жгут без несущего провода — '+a[1]+' мм²)';src='ПУЭ, таблица 2.4.1'}
- else if(v.kind==='vli-branch'){need=16;label='16 мм²';src='ПУЭ, таблица 2.4.1'}
+ if(v.kind==='vli-main'){const a=(O.vliMain||{})[String(v.ice)];if(!a)return[['Проверка исходных данных','Для ВЛИ выберите bэ = 10 мм или 15 мм и более','','bad']];need=a[0];label=a[0]+' мм² (для самонесущих изолированных проводов, скрученных в жгут без несущего провода — '+a[1]+' мм²)';src='ПУЭ, таблица 2.4.1'}
+ else if(v.kind==='vli-branch'){need=Number(O.vliBranch);label=need+' мм²';src='ПУЭ, таблица 2.4.1'}
  else if(v.kind==='vli-1kv'){
-  const row=PUE_2_4_2[String(v.ice)];
+  const row=(O.minSections2_4_2||{})[String(v.ice)];
   if(!row)return[['Проверка исходных данных','Выберите нормативную толщину стенки гололеда: 10 мм или 15 мм и более','','bad']];
   const value=row[String(v.wire)];
   if(value==null)return[['Нет значения','Для выбранного материала провода в таблице 2.4.2 значение не задано','','bad']];
@@ -1720,7 +1701,7 @@ fn(v){
   minLabel='Расчётное минимальное значение сечения провода';
  }
  else if(v.kind==='vli-1kv-stress'){
-  const entry=PUE_2_4_3[String(v.wire)];
+  const entry=(O.stress2_4_3||{})[String(v.wire)];
   if(!entry)return[['Проверка исходных данных','Выберите марку провода по таблице 2.4.3','','bad']];
   let maxLoad=null,sizeLabel='';
   if(entry.size){maxLoad=entry.maxLoad;sizeLabel=entry.size;}
@@ -1780,10 +1761,9 @@ fn(v){
   return rows;
  }
  else{
-  const R={'none':{II:{A:70,AJ:50,AC:'35/6,2',steel:35},III:{A:95,AJ:50,AC:'50/8',steel:35},V:{A:null,AJ:null,AC:'70/11',steel:35}},
-           'cross':{II:{A:70,AJ:50,AC:'50/8',steel:50},III:{A:95,AJ:70,AC:'50/8',steel:50},V:{A:null,AJ:null,AC:'70/11',steel:50}}};
+  const R=O.mechanicalMin2_5_5||{};
   src='ПУЭ, таблица 2.5.5';
-  if(v.cross==='multi20'||v.cross==='multi35'){if(v.wire!=='AC')return[['Нет значения','Для многоцепных опор таблица 2.5.5 задаёт только сталеалюминиевые провода','','bad']];label=v.cross==='multi20'?'70/11':'120/19';need=v.cross==='multi20'?70:120}
+  if(v.cross==='multi20'||v.cross==='multi35'){if(v.wire!=='AC')return[['Нет значения','Для многоцепных опор таблица 2.5.5 задаёт только сталеалюминиевые провода','','bad']];const multi=(O.multiCore||{})[v.cross];label=multi.label;need=multi.need}
   else{const row=R[v.cross]&&R[v.cross][v.ice];if(!row)return[['Проверка исходных данных','Для ВЛ выше 1 кВ выберите район по гололёду: до II, III–IV, V и более','','bad']];const x=row[v.wire];if(x==null)return[['Нет значения','Для выбранного района по гололёду провода этого материала таблицей 2.5.5 не допускаются','','bad']];label=typeof x==='string'?x:String(x);need=typeof x==='string'?+x.split('/')[0].replace(',','.'):x}
   label+=' мм²'+(label.includes('/')?' (алюминий/сталь)':'');
  }
@@ -1805,7 +1785,8 @@ fn(v){
 
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных таблиц заземления опор ВЛ. Данные другого стандарта не подставляются. Доступен только ПУЭ.','','bad']];
  const rho=+v.rho;if(!(rho>0))return[['Проверка исходных данных','Удельное сопротивление грунта должно быть больше нуля','','bad']];
- const lim=rho<=100?10:rho<=500?15:rho<=1000?20:rho<=5000?30:6e-3*rho;
+ const er=((standardRules('pue','overhead-lines')||{}).earthingResistance)||{},band=(er.bands||[]).find(b=>rho<=Number(b.max));
+ const lim=band?Number(band.value):Number(er.slopeAbove)*rho;
  const rows=[['Наибольшее сопротивление заземляющего устройства опоры',lim,'Ом','ok']];
  if(+v.R>0)rows.push(['Проверка',+v.R<=lim?'Выполняется':'Не выполняется: сопротивление больше допустимого','',+v.R<=lim?'ok':'bad']);
  rows.push(['Основание','ПУЭ, таблица 2.5.19: ρ до 100 Ом·м — 10 Ом; свыше 100 до 500 — 15; свыше 500 до 1000 — 20; свыше 1000 до 5000 — 30; свыше 5000 — 6·10⁻³·ρ.','']);
@@ -1821,7 +1802,7 @@ fn(v){
  const norm=String(v.normProfile||'pue');
 
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных таблиц диаметра по короне. Данные другого стандарта не подставляются. Доступен только ПУЭ.','','bad']];
- const T6={'110':{1:[11.4,'АС 70/11']},'150':{1:[15.2,'АС 120/19']},'220':{1:[21.6,'АС 240/32']},'330':{1:[33.2,'АС 600/72'],2:[21.6,'2 × АС 240/32'],3:[15.2,'3 × АС 120/19']},'500':{2:[36.2,'2 × АС 700/86'],3:[24.0,'3 × АС 300/39'],4:[18.8,'4 × АС 185/29']},'750':{4:[29.1,'4 × АС 400/93'],5:[21.6,'5 × АС 240/32']}};
+ const T6=((standardRules('pue','overhead-lines')||{}).corona)||{};
  const e=(T6[String(v.U)]||{})[+v.n];
  if(!e)return[['Нет значения','Для выбранного напряжения и числа проводов в фазе таблица 2.5.6 значения не содержит','','bad']];
  const rows=[['Наименьший диаметр провода',e[0],'мм','ok'],['Пример провода',e[1],'']];

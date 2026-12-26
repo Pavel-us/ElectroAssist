@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "harmonic-factors",
+  "kind": "harmonic-factors",
+  "description": "Коэффициенты третьей гармоники IEC 60364-5-52, Annex E, Table E.52.1.",
+  "rules": {
+    "source": "IEC 60364-5-52:2009, Annex E, Table E.52.1",
+    "rows": [
+      {
+        "max": 15,
+        "factor": 1,
+        "basis": "line"
+      },
+      {
+        "max": 33,
+        "factor": 0.86,
+        "basis": "line"
+      },
+      {
+        "max": 45,
+        "factor": 0.86,
+        "basis": "neutral"
+      },
+      {
+        "max": null,
+        "factor": 1,
+        "basis": "neutral"
+      }
+    ]
+  }
+}

@@ -164,5 +164,11 @@ assert.equal(N.earthElectrodeMinimum({ profile: 'iec', material: 'steel-galv', p
 assert.equal(N.earthElectrodeMinimum({ profile: 'iec', material: 'steel-black', profileType: 'round-v' }).status, 'uncovered');
 assert.equal(N.tableById('IEC-K-PE-OUT').standard, 'IEC 60364-5-54');
 assert.equal(N.extraTableById('PUE-1.3.29').table, '1.3.29');
+assert.equal(N.standardRule('iec', 'corrections').rules.soilResistivity.duct['1.5'], 1.10);
+assert.equal(N.standardRule('iec', 'special-grouping').rules.B52_19_multicore.rows[0][0], 0.85);
+assert.equal(N.standardRule('pue', 'motor-branch').rules.startRatios.light, 2.5);
+assert.equal(N.standardRule('pue', 'overhead-lines').rules.vliMain['15'][0], 50);
+assert.equal(N.iecHarmonicFactors({ thirdHarmonicPct: 20, coreCount: 4, loadedConductors: 4 }).factor, 0.86);
+assert.equal(N.iecCorrectionFactors({ installMethod: 'C', insulation: 'PVC', ambientC: 30 }).temperature, 1);
 
 console.log('Единый нормативный слой: metadata, узкий резолвер, семантические запросы и пилот cable_sizing_full/cablebybreaker — PASS');

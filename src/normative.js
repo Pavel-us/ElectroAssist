@@ -64,20 +64,16 @@ function loadPueAmpacity(){
  return {cu,al};
 }
 const PUE_AMPACITY=loadPueAmpacity();
-const PUE_TEMP_C=[-5,0,5,10,15,20,25,30,35,40,45,50];
-const PUE_TABLE_13_3=[
- {base:15,conductor:80,factors:[1.14,1.11,1.08,1.04,1,.96,.92,.88,.83,.78,.73,.68]},
- {base:25,conductor:80,factors:[1.24,1.20,1.17,1.13,1.09,1.04,1,.95,.90,.85,.80,.74]},
- {base:25,conductor:70,factors:[1.29,1.24,1.20,1.15,1.11,1.05,1,.94,.88,.81,.74,.67]},
- {base:15,conductor:65,factors:[1.18,1.14,1.10,1.05,1,.95,.89,.84,.77,.71,.63,.55]},
- {base:25,conductor:65,factors:[1.32,1.27,1.22,1.17,1.12,1.06,1,.94,.87,.79,.71,.61]},
- {base:15,conductor:60,factors:[1.20,1.15,1.12,1.06,1,.94,.88,.82,.75,.67,.57,.47]},
- {base:25,conductor:60,factors:[1.36,1.31,1.25,1.20,1.13,1.07,1,.93,.85,.76,.66,.54]},
- {base:15,conductor:55,factors:[1.22,1.17,1.12,1.07,1,.93,.86,.79,.71,.61,.50,.36]},
- {base:25,conductor:55,factors:[1.41,1.35,1.29,1.23,1.15,1.08,1,.91,.82,.71,.58,.41]},
- {base:15,conductor:50,factors:[1.25,1.20,1.14,1.07,1,.93,.84,.76,.66,.54,.37,null]},
- {base:25,conductor:50,factors:[1.48,1.41,1.34,1.26,1.18,1.09,1,.89,.78,.63,.45,null]}
-];
+const PUE_1_3_3_TABLE=(()=>{
+ const t=tableById('PUE-1.3.3');
+ if(!t||!Array.isArray(t.columns)||!Array.isArray(t.rows))throw new Error('Таблица ПУЭ 1.3.3 не загружена: выполните npm run normative:build');
+ return t;
+})();
+const PUE_TEMP_C=PUE_1_3_3_TABLE.columns.slice(2).flatMap(header=>{
+ const nums=String(header).match(/-?\d+/g)||[];
+ return nums.map(Number);
+});
+const PUE_TABLE_13_3=PUE_1_3_3_TABLE.rows.map(row=>({base:Number(row[0]),conductor:Number(row[1]),factors:row.slice(2).map(v=>v==null?null:Number(v))}));
 function resolverRules(standardId,ruleId){
  const S=root.EANormativeStandards,std=S&&S.standards&&S.standards[standardId],doc=std&&std.rulesData&&std.rulesData[ruleId];
  return doc&&doc.rules?doc.rules:null;
@@ -491,33 +487,20 @@ function iecTable(material,context={}){
 // Source-traceable IEC 60364-5-52:2009 correction matrices (Annex B).
 // Keys/values are transcribed only for rows actually present in the source tables;
 // out-of-range values are rejected, never extrapolated.
-const IEC_CORRECTIONS={
- airTemperatureC:[10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95],
- air:{PVC:[1.22,1.17,1.12,1.06,1,.94,.87,.79,.71,.61,.50,null,null,null,null,null,null,null],XLPE:[1.15,1.12,1.08,1.04,1,.96,.91,.87,.82,.76,.71,.65,.58,.50,.41,null,null,null],MINERAL70:[1.26,1.20,1.14,1.07,1,.93,.85,.78,.67,.57,.45,null,null,null,null,null,null,null],MINERAL105:[1.14,1.11,1.07,1.04,1,.96,.92,.88,.84,.80,.75,.70,.65,.60,.54,.47,.40,.32]},
- groundTemperatureC:[10,15,20,25,30,35,40,45,50,55,60,65,70,75,80],
- ground:{PVC:[1.10,1.05,1,.95,.89,.84,.77,.71,.63,.55,.45,null,null,null,null],XLPE:[1.07,1.04,1,.96,.93,.89,.85,.80,.76,.71,.65,.60,.53,.46,.38]},
- soilResistivity:{duct:{'0.5':1.28,'0.7':1.20,'1':1.18,'1.5':1.10,'2':1.05,'2.5':1,'3':.96},direct:{'0.5':1.88,'0.7':1.62,'1':1.50,'1.5':1.28,'2':1.12,'2.5':1,'3':.90}},
- grouping:{
-  bunched:[1,.80,.70,.65,.60,.57,.54,.52,.50,.45,.41,.38],
-  wall:[1,.85,.79,.75,.73,.72,.72,.71,.70],
-  ceiling:[.95,.81,.72,.68,.66,.64,.63,.62,.61],
-  perforated:[1,.88,.82,.77,.75,.73,.73,.72,.72],
-  ladder:[1,.87,.82,.80,.80,.79,.79,.78,.78]
- },
- source:'IEC 60364-5-52:2009 Annex B, Tables B.52.14–B.52.17; soil thermal resistivity Table B.52.16'
-};
+function standardRulesOrThrow(profileOrId,ref){
+ const found=standardRule(profileOrId,ref);
+ if(!found)throw new Error('Нормативные правила '+ref+' для '+profileOrId+' не загружены: выполните npm run normative:build');
+ return found.rules;
+}
+const IEC_CORRECTIONS=standardRulesOrThrow('iec','corrections');
 function tableFactorRange(uppers,values,target){const n=Number(target);if(!Number.isFinite(n))return null;const i=uppers.findIndex(u=>n<=u);return i<0?null:(Number.isFinite(values[i])?values[i]:null)}
 function tableFactorAt(xs,values,target){const n=Number(target);if(!Number.isFinite(n))return null;const i=xs.indexOf(n);return i<0?null:(Number.isFinite(values[i])?values[i]:null)}
 function nearestTableIndex(xs,values,target){const n=Number(target);if(!Number.isFinite(n))return -1;let best=-1,bestDiff=Infinity;for(let i=0;i<xs.length;i++){if(values&&!Number.isFinite(values[i]))continue;const diff=Math.abs(xs[i]-n);if(diff<bestDiff-1e-9||(Math.abs(diff-bestDiff)<=1e-9&&(best<0||xs[i]>xs[best]))){best=i;bestDiff=diff;}}return best}
-const IEC_SPECIAL_GROUPING={
- source:'IEC 60364-5-52:2009/COR1:2011, Tables B.52.18–B.52.21',
- B52_18:{circuits:[2,3,4,5,6,7,8,9,12,16,20],spacing:['touching','1D','0.125','0.25','0.5'],rows:[[.75,.80,.85,.90,.90],[.65,.70,.75,.80,.85],[.60,.60,.70,.75,.80],[.55,.55,.65,.70,.80],[.50,.55,.60,.70,.80],[.45,.51,.59,.67,.76],[.43,.48,.57,.65,.75],[.41,.46,.55,.63,.74],[.36,.42,.51,.59,.71],[.32,.38,.47,.56,.68],[.29,.35,.44,.53,.66]]},
- B52_19_multicore:{circuits:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],spacing:['touching','0.25','0.5','1.0'],rows:[[.85,.90,.95,.95],[.75,.85,.90,.95],[.70,.80,.85,.90],[.65,.80,.85,.90],[.60,.80,.80,.90],[.57,.76,.80,.88],[.54,.74,.78,.88],[.52,.73,.77,.87],[.49,.72,.76,.86],[.47,.70,.75,.86],[.45,.69,.74,.85],[.44,.68,.73,.85],[.42,.68,.72,.84],[.41,.67,.72,.84],[.39,.66,.71,.83],[.38,.65,.70,.83],[.37,.65,.70,.83],[.35,.64,.69,.82],[.34,.63,.68,.82]]},
- B52_19_singlecore:{circuits:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],spacing:['touching','0.25','0.5','1.0'],rows:[[.80,.90,.90,.95],[.70,.80,.85,.90],[.65,.75,.80,.90],[.60,.70,.80,.90],[.60,.70,.80,.90],[.53,.66,.76,.87],[.50,.63,.74,.87],[.47,.61,.73,.86],[.45,.59,.72,.85],[.43,.57,.70,.85],[.41,.56,.69,.84],[.39,.54,.68,.84],[.37,.53,.68,.83],[.35,.52,.67,.83],[.34,.51,.66,.83],[.33,.50,.65,.82],[.31,.49,.65,.82],[.30,.48,.64,.82],[.29,.47,.63,.81]]},
- B52_20:{cablesPerTray:[1,2,3,4,6,9],trayCount:[1,2,3,6],touching:{perforated:[[1,.88,.82,.79,.76,.73],[1,.87,.80,.77,.73,.68],[1,.86,.79,.76,.71,.66],[1,.84,.77,.73,.68,.64]],verticalPerforated:[[1,.88,.82,.78,.73,.72],[1,.88,.81,.76,.71,.70]],unperforated:[[.97,.84,.78,.75,.71,.68],[.97,.83,.76,.72,.68,.63],[.97,.82,.75,.71,.66,.61],[.97,.81,.73,.69,.63,.58]],ladder:[[1,.87,.82,.80,.79,.78],[1,.86,.80,.78,.76,.73],[1,.85,.79,.76,.73,.70],[1,.84,.77,.73,.68,.64]]},spaced:{perforated:[[1,1,.98,.95,.91,null],[1,.99,.96,.92,.87,null],[1,.98,.95,.91,.85,null]],verticalPerforated:[[1,.91,.89,.88,.87,null],[1,.91,.88,.87,.85,null]],ladder:[[1,1,1,1,1,null],[1,.99,.98,.97,.96,null],[1,.98,.97,.96,.93,null]]}},
- B52_21:{circuitsPerTray:[1,2,3],trayCount:[1,2,3],perforatedTouching:[[.98,.91,.87],[.96,.87,.81],[.95,.85,.78]],verticalPerforatedTouching:[[.96,.86,null],[.95,.84,null]],ladderTouching:[[1,.97,.96],[.98,.93,.89],[.97,.90,.86]],perforatedSpacedFlat:[[1,.98,.96],[.97,.93,.89],[.96,.92,.86]],verticalPerforatedSpacedTrefoil:[[1,.91,.89],[1,.90,.86]],ladderSpacedTrefoil:[[1,1,1],[.97,.95,.93],[.96,.94,.90]]}
-};
-const IEC_HARMONIC_TABLE={source:'IEC 60364-5-52:2009, Annex E, Table E.52.1',rows:[{max:15,factor:1,basis:'line'},{max:33,factor:.86,basis:'line'},{max:45,factor:.86,basis:'neutral'},{max:Infinity,factor:1,basis:'neutral'}]};
+const IEC_SPECIAL_GROUPING=standardRulesOrThrow('iec','special-grouping');
+const IEC_HARMONIC_TABLE=(()=>{
+ const rules=standardRulesOrThrow('iec','harmonic-factors');
+ return Object.assign({},rules,{rows:(rules.rows||[]).map(row=>Object.assign({},row,{max:row.max==null?Infinity:Number(row.max)}))});
+})();
 function iecHarmonicFactors(context={}){
  const pct=Number(context.thirdHarmonicPct??0),cores=Number(context.coreCount??0),loaded=Number(context.loadedConductors??0),source=IEC_HARMONIC_TABLE.source;
  if(!Number.isFinite(pct)||pct<0||pct>100)return {valid:false,factor:null,basis:null,neutralCurrentRatio:null,source,reason:'3-я гармоника должна быть от 0 до 100 %'};
