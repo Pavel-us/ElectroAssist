@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-59789",
+  "profile": "pue",
+  "label": "ГОСТ Р 59789-2021",
+  "revision": "2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/lightning.json"
+  ],
+  "notes": "Данные молниезащиты и разделительных расстояний перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "lightning"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
