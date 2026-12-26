@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60947-4-1",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60947-4-1-2021",
+  "revision": "2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/contactor-test.json"
+  ],
+  "notes": "Данные контакторов и реле перегрузки IEC 60947-4-1 для профиля ПУЭ/ГОСТ выделены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "contactor",
+      "overload-relay"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

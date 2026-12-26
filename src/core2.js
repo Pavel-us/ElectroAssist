@@ -1989,9 +1989,10 @@ f:[['cls','Класс нагревостойкости','155','',[['130','130 (B
  ['tc','Максимальная температура охлаждающего воздуха/газа на входе',40,'°C'],
  ['alt','Высота над уровнем моря','1000','',[['1000','до 1000 м'],['2000','до 2000 м'],['3000','до 3000 м'],['4000','до 4000 м']]]],
 fn(v){
- const D=motorDataOf();if(!D||!D.iec60034_1)return[['Данные недоступны','Таблицы не загружены','','bad']];
- const R=D.iec60034_1,cls=String(v.cls),it=R.items[v.item],tc=+v.tc,alt=String(v.alt);
  const pue=String(v.normProfile||'iec')==='pue';
+ const R=(pue&&standardRules('pue','motor-temp-rise'))||(motorDataOf()&&motorDataOf().iec60034_1);
+ if(!R)return[['Данные недоступны','Таблицы не загружены','','bad']];
+ const cls=String(v.cls),it=R.items[v.item],tc=+v.tc,alt=String(v.alt);
  if(!it||!R.classes.includes(cls)||!Number.isFinite(tc))return[['Проверка исходных данных','Проверьте класс, часть машины и температуру','','bad']];
  const mi={Th:0,R:1,ETD:2}[v.method],ref=it[1][cls][mi];
  if(ref==null)return[['Нет значения','Для этой части машины и метода «'+v.method+'» в '+(pue?'таблице 8 ГОСТ IEC 60034-1-2024':'Table 8')+' предела нет','','bad']];
@@ -2020,8 +2021,9 @@ fn(v){
  const profile=String(v.normProfile||'iec');
  if(profile!=='iec'&&profile!=='pue')return[['Норматив не реализован','Для профиля '+profile+' в этом расчёте нет таблиц. Доступны IEC 60947-4-1/4-3 и ГОСТ IEC 60947-4-1-2021.','','bad']];
  const pue=profile==='pue';
- const D=motorDataOf();if(!D||!D.iec60947_4_1||!D.iec60947_4_1.makeBreak)return[['Данные недоступны','Таблицы не загружены','','bad']];
- const R=D.iec60947_4_1,c=R.makeBreak[v.cat],Ie=+v.Ie,Ue=+v.Ue;
+ const R=(pue&&standardRules('pue','contactor-test'))||(motorDataOf()&&motorDataOf().iec60947_4_1);
+ if(!R||!R.makeBreak)return[['Данные недоступны','Таблицы не загружены','','bad']];
+ const c=R.makeBreak[v.cat],Ie=+v.Ie,Ue=+v.Ue;
  if(!c||!(Ie>0)||!(Ue>0))return[['Проверка исходных данных','Выберите категорию; Ie и Ue должны быть больше нуля','','bad']];
  const Ic=c.break*Ie,Im=c.make*Ie,cos=Ie<=100?c.cos[0]:c.cos[1],off=(R.offTime.find(x=>Ic<=x[0])||[,240])[1];
  const rows=[['Отключаемый ток Ic = '+c.break+'·Ie',Ic,'А'],['Включаемый ток I = '+c.make+'·Ie',Im,'А'],['Напряжение восстановления Ur = 1,05·Ue',R.makeBreak[v.cat].ur*Ue,'В'],['cosφ испытательной цепи',cos,''],['Число циклов',50,''],['Пауза между циклами при Ic (Table 8 / Table 10)',off,'с']];
@@ -2042,8 +2044,9 @@ fn(v){
  const profile=String(v.normProfile||'iec');
  if(profile!=='iec'&&profile!=='pue')return[['Норматив не реализован','Для профиля '+profile+' в этом расчёте нет таблиц. Доступны IEC 60947-4-1 и ГОСТ IEC 60947-4-1-2021.','','bad']];
  const pue=profile==='pue';
- const D=motorDataOf();if(!D)return[['Данные недоступны','Таблицы не загружены','','bad']];
- const R=D.iec60947_4_1,Ir=+v.Ir,m=+v.m,ts=+v.ts,cls=String(v.cls),E=v.bandE===true||v.bandE==='true';
+ const R=(pue&&standardRules('pue','contactor-test'))||(motorDataOf()&&motorDataOf().iec60947_4_1);
+ if(!R)return[['Данные недоступны','Таблицы не загружены','','bad']];
+ const Ir=+v.Ir,m=+v.m,ts=+v.ts,cls=String(v.cls),E=v.bandE===true||v.bandE==='true';
  if(!(Ir>0)||!(m>0)||!(ts>=0))return[['Проверка исходных данных','Уставка и кратность должны быть положительными, время пуска неотрицательным','','bad']];
  const c=R.classes[cls];if(!c)return[['Класс не определён','Выберите класс отключения из списка','','bad']];
  const band=E?c.bandE:c.normal;

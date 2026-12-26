@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60034-1",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60034-1-2024",
+  "revision": "2024",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/motor-temp-rise.json"
+  ],
+  "notes": "Данные двигателей IEC 60034-1 для профиля ПУЭ/ГОСТ выделены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "motor"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
