@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-6651",
+  "profile": "pue",
+  "label": "ГОСТ 6651-2009",
+  "revision": "2009",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/rtd.json"
+  ],
+  "notes": "Градуировки термометров сопротивления перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "rtd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

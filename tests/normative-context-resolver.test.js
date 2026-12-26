@@ -174,7 +174,9 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 12, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 13, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardRule('pue', 'rtd').standardId, 'gost-6651');
+assert.equal(N.standardRule('pue', 'rtd').rules.sensors.pt1000.R0, 1000);
 assert.equal(N.standardRule('pue', 'lightning').standardId, 'gost-r-59789');
 assert.equal(N.standardRule('pue', 'machine-losses').standardId, 'gost-iec-60034-2-2');
 assert.equal(N.standardRule('pue', 'overvoltage').standardId, 'gost-r-50571-4-44');
