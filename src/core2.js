@@ -548,13 +548,7 @@ function rtdT(k,R){const d=RTD[k],R0=d[1];let t=(R/R0-1)/(d[2]==='c'?d[3]:d[3].A
  * in 5.2.3.3; its valid range is declared by the manufacturer and is not fixed
  * by Table 2. Table 1 (W 0,1 … F 0,6) applies to the bare platinum measuring
  * resistor, not to the assembled thermometer. */
-const IEC60751_ACC={
- AA:{label:'AA',a:.1,b:.0017,wire:[-50,250],film:[0,150]},
- A:{label:'A',a:.15,b:.002,wire:[-100,450],film:[-30,300]},
- B:{label:'B',a:.3,b:.005,wire:[-196,600],film:[-50,500]},
- C:{label:'C',a:.6,b:.01,wire:[-196,600],film:[-50,600]},
- '2/3B':{label:'2/3B (специальный)',a:.2,b:.0033,wire:null,film:null,special:true}
-};
+const IEC60751_ACC=standardRules('iec','iec60751-accuracy')||{};
 
 /* ---------- KTY84: кремниевый PTC-датчик температуры ---------- */
 // Типовая характеристика при токе датчика 2 мА, диапазон −40…+300 °C.
@@ -2072,7 +2066,7 @@ fn(v){
  const Pk=Pfw+PFe,PT=Pk+Ps+Pr+PLL,eta=P2/(P2+PT)*100;
  const rows=[['Постоянные потери Pk = Pfw + PFe',Pk,'кВт'],['Суммарные потери PT = Pk + Ps + Pr + PLL (асинхронная машина, п. 6.2)',PT,'кВт'],['КПД η = P2/(P2 + PT) (п. 6.1)',eta,'%',eta>0&&eta<100?'ok':'warn'],['Потребляемая мощность P1',P2+PT,'кВт']];
  const Pirs1=+v.cp*(+v.Q)*(+v.rho)*(+v.dth);
- if(Pirs1>0){const ht=(standardRules('pue','machine-losses')||{}).heatTransfer||{},h=v.hmode==='ext'?Number(ht.forcedExternalBase)+Number(ht.forcedSlope)*(+v.vair):v.hmode==='int'?Number(ht.forcedInternalBase)+Number(ht.forcedSlope)*(+v.vair):Number(ht.natural),Pirs2=h*(+v.A)*(+v.dths)/1000,Pirs=Pirs1+Pirs2;
+ if(Pirs1>0){const ht=(standardRules(v.normProfile==='pue'?'pue':'iec','machine-losses')||{}).heatTransfer||{},h=v.hmode==='ext'?Number(ht.forcedExternalBase)+Number(ht.forcedSlope)*(+v.vair):v.hmode==='int'?Number(ht.forcedInternalBase)+Number(ht.forcedSlope)*(+v.vair):Number(ht.natural),Pirs2=h*(+v.A)*(+v.dths)/1000,Pirs=Pirs1+Pirs2;
   rows.push(['Калориметрия: потери в охладителе Pirs,1 = cp·Q·ρ·Δθ (п. 7.3.4.2)',Pirs1,'кВт'],['Коэффициент теплоотдачи h (п. 7.3.4.3)',h,'Вт/(м²·К)'],['Потери через поверхность отсчёта Pirs,2 = h·A·Δθ',Pirs2,'кВт'],['Потери внутри поверхности отсчёта Pirs = Pirs,1 + Pirs,2',Pirs,'кВт']);
   const share=Pirs2/Pirs*100;rows.push(['Доля Pirs,2 в Pirs',share,'%',share<=2.5?'ok':'warn']);
   if(share>2.5)rows.push(['Проверка п. 7.3.4.3','Стандарт допускает учитывать только потери поверхности машины, если Pirs,2 < 2,5 % от Pirs при полной нагрузке (5 % при раздельных потерях): уменьшите утечки через изоляцию поверхности или измеряйте Pirs,2 иначе','','warn'])}
@@ -3206,7 +3200,7 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
       const q=m/e,factor=r76Factor(cls,q),mult=kind==='operation'?Number(r76Rules().operationMultiplier):1,mpe=factor*e*mult,E=I-L,absE=Math.abs(E),errOk=absE<=mpe+1e-12,spread=hasMin?Imax-Imin:null,repOk=hasMin?spread<=mpe+1e-12:null;
       const rows=[['Класс точности весов',cls,''],['Максимальная нагрузка Max',Max,'кг'],['Поверочный интервал e',e,'кг'],['Число поверочных интервалов n = Max/e',nScale,'',nOk?'ok':'bad'],['Проверка n/e по таблице 3',nOk?'выполняется':'НЕ выполняется','',nOk?'ok':'bad'],['Проверка соотношения d и e',ratioOk?'выполняется':'НЕ выполняется','',ratioOk?'ok':'warn'],['Испытательная нагрузка m',m,'кг'],['Эталонная нагрузка L',L,'кг'],['Показание весов I',I,'кг'],['Погрешность показания E = I − L',E,'кг'],['Относительная погрешность E/L',E/L*100,'%'],['Вид проверки',kind==='operation'?'эксплуатация / периодическая (2·MPE)':'первичная поверка / приёмка (MPE)',''],['Нагрузка в единицах e (m/e)',q,''],['Предел допускаемой погрешности ±MPE',mpe,'кг'],['Проверка |E| ≤ MPE',`|${fm(E,6)}| кг ${errOk?'≤':' > '} ${fm(mpe,6)} кг — ${errOk?'выполняется':'НЕ выполняется'}`,'',errOk?'ok':'bad']];
       if(hasMin)rows.push(['Размах повторных показаний Imax − Imin',spread,'кг',repOk?'ok':'bad'],['Проверка повторяемости Rповт ≤ MPE',`${fm(spread,6)} кг ${repOk?'≤':' > '} ${fm(mpe,6)} кг — ${repOk?'выполняется':'НЕ выполняется'}`,'',repOk?'ok':'bad']);
-      rows.push(['Ограничение','Проверяется одна контрольная нагрузка по введённым показаниям. Полный цикл поверки по ГОСТ 8.453-82 включает выбор нагрузок, непостоянство показаний ненагруженных весов, чувствительность, эксцентриситет и другие операции; численные пределы в ГОСТ 8.453-82 даны через ГОСТ 29329-92, здесь используется таблица 6 ГОСТ OIML R 76-1-2011 — сверяйте применимую редакцию.','','warn'],...CM.methodRows(WEIGHING_METHODS.scale_verification_check),...CM.conclusion(nOk&&ratioOk&&errOk&&(repOk!==false)?'ok':'fail',nOk&&ratioOk&&errOk&&(repOk!==false)?'погрешность и повторяемость в пределах MPE; проверьте остальные операции поверки по ГОСТ 8.453-82':'погрешность, повторяемость или параметры весов не соответствуют выбранному критерию'));
+      rows.push(['Ограничение',String((standardRules('pue','scale-verification')||{}).limitText||''),'','warn'],...CM.methodRows(WEIGHING_METHODS.scale_verification_check),...CM.conclusion(nOk&&ratioOk&&errOk&&(repOk!==false)?'ok':'fail',nOk&&ratioOk&&errOk&&(repOk!==false)?'погрешность и повторяемость в пределах MPE; проверьте остальные операции поверки по ГОСТ 8.453-82':'погрешность, повторяемость или параметры весов не соответствуют выбранному критерию'));
       return rows;},
      th:'Погрешность показания E = I − L (I — показание весов, L — действительная масса эталонной нагрузки). MPE при первичной поверке по таблице 6 ГОСТ OIML R 76-1-2011: ±k·e, где k=0,5/1,0/1,5 для диапазонов m/e (класс I: 50 000/200 000; II: 5 000/20 000; III: 500/2 000; IV: 50/200); в эксплуатации MPE удваивается. Проверяется |E| ≤ MPE и размах повторных показаний Imax − Imin ≤ MPE. ГОСТ 8.453-82 задаёт операции и методы поверки; его численные допуски ссылаются на ГОСТ 29329-92, поэтому для MPE используйте действующую редакцию применимого стандарта.',t:[[{cls:'III',Max:3000,e:1,d:1,m:1000,L:1000,I:1000,kind:'initial',Imin:'',Imax:''},13,1,1e-9],[{cls:'III',Max:3000,e:1,d:1,m:400,L:400,I:400,kind:'initial',Imin:'',Imax:''},13,0.5,1e-9],[{cls:'III',Max:3000,e:1,d:1,m:1000,L:1000,I:1000,kind:'operation',Imin:'',Imax:''},13,2,1e-9],[{cls:'III',Max:3000,e:1,d:1,m:1000,L:1000,I:1002,kind:'initial',Imin:999,Imax:1001},13,1,1e-9]]},
     {id:'hook_load_indicator',s:'kip',w:45,n:'Талевая система и индикатор веса: вес на крюке, ходовая и неподвижная струны',y:'талевая система вес на крюке hook load индикатор веса deadline anchor неподвижная струна ходовая струна число струн кпд роликов блок талевый подъём',m:WEIGHING_METHODS.hook_load_indicator,

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60751",
+  "profile": "iec",
+  "label": "IEC 60751:2022",
+  "revision": "2022",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 65,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/accuracy-classes.json"
+  ],
+  "notes": "Классы точности термометров сопротивления для профиля IEC вынесены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "rtd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-32144', 'gost-6651', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60062', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-59789', 'hd-60364-5-52', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-32144', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60062', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-59789', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -176,5 +176,8 @@ assert.equal(mod.standards['gost-183-74'].rulesData['winding-temperature'].rules
 assert.equal(mod.standards['gost-iec-61800-3'].rulesData['vfd-filter'].rules.currentMarginMin, 1.1);
 assert.equal(mod.standards['gost-iec-60062'].rulesData.marking.rules.rcColors.length, 12);
 assert.equal(mod.standards['gost-iec-60062'].rulesData.marking.rules.capVoltLetters.K, 63);
+assert.equal(mod.standards['gost-8-453-82'].rulesData['scale-verification'].rules.mpeSource, 'ГОСТ OIML R 76-1-2011, таблица 6');
+assert.equal(mod.standards['iec-60751'].rulesData['iec60751-accuracy'].rules.AA.a, 0.1);
+assert.equal(mod.standards['iec-60034-1'].rulesData['motor-temp-rise'].rules.items['1b'][1]['155'][1], 105);
 
 console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка, citations и ГОСТ — PASS');

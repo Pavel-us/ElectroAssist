@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-8-453-82",
+  "profile": "pue",
+  "label": "ГОСТ 8.453-82",
+  "revision": "82",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/scale-verification.json"
+  ],
+  "notes": "Операции и ограничения поверки весов перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "scales"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

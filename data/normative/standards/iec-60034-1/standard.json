@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60034-1",
+  "profile": "iec",
+  "label": "IEC 60034-1:2022",
+  "revision": "2022",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 65,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/motor-temp-rise.json"
+  ],
+  "notes": "Таблицы 8, 10, 11 IEC 60034-1 для профиля IEC выделены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "motor"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
