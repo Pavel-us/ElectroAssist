@@ -13,7 +13,7 @@
 | `catalog_build/import_source.mjs` | идемпотентный импорт `sources/<source>.json` в `db/cable_db.json` (upsert по ID, `replace_variants`, провенанс) | да |
 | `catalog_build/build_v2.py` | ETL: `db/cable_db.json` → `cable_catalog_v2/` (бандл, модули, аудит, манифест) | да |
 | `catalog_build/finalize_db.mjs` | завершающий шаг: дедупликация, чистка устаревших полей, броня КГ1К, таблицы токов, сечение нейтрали, чистка провенанса, счётчики `validation` | да |
-| `catalog_build/enrich_v3.py` … `enrich_v8.mjs` | история наполнения; **не входит** в конвейер — повторный прогон меняет данные (см. ниже) | да |
+| `catalog_build/enrich_v3.py`, `enrich_v6.py` … `enrich_v8.mjs` | история наполнения; **не входит** в конвейер — повторный прогон меняет данные (см. ниже); результаты удалённых `enrich_v4.py`/`enrich_v5.py` уже внесены в базу | да |
 | `catalog_build/emit_app_modules.py` | `cable_catalog_v2/` → модули данных для `src/`: `data-core`, `data-variants`, `reference`, `cable-catalog-index.js` | да |
 | `catalog_build/build_sqlite.py` | `cable_catalog_v2/` → `cable_catalog.sqlite` (нормализованный read-model для Tauri, FTS5, без провенанса и URL) | да |
 | `catalog_build/*.json` | `model_params.json`, `typical_parameters.json` — параметры расчётной модели | да |
@@ -71,7 +71,9 @@ npm run app:prepare      # dist/desktop без 37 МБ JSON-модулей (дл
 ### Слои enrich_v3…v8
 
 Это история наполнения, а не воспроизводимый конвейер. База в `db/` уже содержит
-результат всех слоёв, и повторный прогон на ней меняет данные:
+результат всех слоёв, и повторный прогон на ней меняет данные. Одноразовые
+`enrich_v4.py` и `enrich_v5.py` после применения удалены; необязательный генератор
+отчёта `enrichment_report.py` также удалён:
 
 - `enrich_v3.py` дозаполняет 164 значения (`conductor_class`, `low_toxicity`,
   пожарные флаги у 81 карточки) и добавляет 150 записей провенанса;
