@@ -73,7 +73,8 @@
     }
     if (normStatus && normStatus.relevant !== false) {
       const profile = normStatus.profile || {};
-      const short = profile.short || profile.label || String(normStatus.profileId || '').toUpperCase() || 'норматив';
+      const rawShort = profile.short || profile.label || String(normStatus.profileId || '').toUpperCase() || 'норматив';
+      const short = normStatus.profileId === 'pue' || rawShort === 'ПУЭ' ? 'ПУЭ/ГОСТ' : rawShort;
       const manual = normStatus.manualTable || normStatus.manualCriteria ? ' · ручные данные' : '';
       if (normStatus.available === false) {
         return {text: 'Норматив не поддержан', tone: 'bad', title: normStatus.message || 'Для выбранного норматива таблица в этом расчёте не реализована.'};

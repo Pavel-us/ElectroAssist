@@ -27,7 +27,7 @@ const base = CMP.makeSnapshot({
   n: 'Кабель по автомату',
   status: 'ok',
   statusLabel: '✓ Проходит',
-  source: 'Норматив: ПУЭ',
+  source: 'Норматив: ПУЭ/ГОСТ',
   summary: 'Итог расчёта: 4 мм²',
   inputs: [
     {key: 'In', label: 'Номинал автомата', value: 16, display: '16', unit: 'А'},
@@ -50,7 +50,7 @@ const variant = CMP.makeSnapshot({
   n: 'Кабель по автомату',
   status: 'bad',
   statusLabel: '✕ Не проходит',
-  source: 'Норматив: ПУЭ',
+  source: 'Норматив: ПУЭ/ГОСТ',
   summary: 'Итог расчёта: 6 мм²',
   inputs: [
     {key: 'In', label: 'Номинал автомата', value: 25, display: '25', unit: 'А'},

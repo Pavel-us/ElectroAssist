@@ -74,14 +74,14 @@ const journal = fs.readFileSync(path.join(__dirname, '../src/journal.js'), 'utf8
     relevant: true, available: true, profile: {short: 'ПУЭ', label: 'ПУЭ / ГОСТ — российские нормы'},
     profileId: 'pue', revision: 'ПУЭ, гл. 1.3'
   });
-  assert.equal(pue.text, 'Норматив: ПУЭ');
+  assert.equal(pue.text, 'Норматив: ПУЭ/ГОСТ');
   assert.equal(pue.tone, 'norm');
   assert.match(pue.title, /ПУЭ/);
 
   const manual = blocks.resultSource({id: 'cablebybreaker'}, {
     relevant: true, available: true, profile: {short: 'ПУЭ'}, profileId: 'pue', manualTable: true
   });
-  assert.equal(manual.text, 'Норматив: ПУЭ · ручные данные');
+  assert.equal(manual.text, 'Норматив: ПУЭ/ГОСТ · ручные данные');
 
   const unsupported = blocks.resultSource({id: 'cablebybreaker'}, {
     relevant: true, available: false, profile: {short: 'VDE'}, profileId: 'vde', message: 'Таблица не реализована'
@@ -235,7 +235,7 @@ assert.match(html, /@media print\{\.result-actions\{display:none\}\.result-detai
   const selectors = {
     '#res .result-status-badge': {textContent: '! Есть замечания'},
     '#res .result-counts': {textContent: 'Ошибок: 0 · Замечаний: 1'},
-    '#res .result-source-badge': {textContent: 'Норматив: ПУЭ'},
+    '#res .result-source-badge': {textContent: 'Норматив: ПУЭ/ГОСТ'},
     '#res .result-summary': {textContent: 'Итог расчёта: принято 4 мм²'}
   };
   const listeners = {};
@@ -267,7 +267,7 @@ assert.match(html, /@media print\{\.result-actions\{display:none\}\.result-detai
   assert.match(text, /^### Результат расчёта/);
   assert.match(text, /\*\*Инструмент:\*\* Кабель по автомату \(cablebybreaker\)/);
   assert.match(text, /\*\*Статус:\*\* ! Есть замечания \(Ошибок: 0 · Замечаний: 1\)/);
-  assert.match(text, /\*\*Источник:\*\* Норматив: ПУЭ/);
+  assert.match(text, /\*\*Источник:\*\* Норматив: ПУЭ\/ГОСТ/);
   assert.match(text, /\*\*Ввод:\*\*\n- Номинал автомата \(А\): 16\n- Изоляция жилы: ПВХ, 70 °C/);
   assert.ok(!text.includes('Температура жилы'), 'hidden field is not copied');
   assert.match(text, /- Падение напряжения 2\.04 %/);
