@@ -90,8 +90,8 @@ const rowValue = (list, label) => {
 {
   const without = airRows({ pueMinUse: 'none' });
   const with_ = airRows({ pueMinUse: 'cord' });
-  assert.ok(!without.some(r => /Наименьшее сечение по ПУЭ 2\.1\.1/.test(String(r[0]))), 'the check is skipped when the purpose is not selected');
-  const minimum = with_.find(r => /Наименьшее сечение по ПУЭ 2\.1\.1/.test(String(r[0])));
+  assert.ok(!without.some(r => /Наименьшее сечение по ПУЭ: табл\. 2\.1\.1 \(п\. 2\.1\.14\), табл\. 7\.1\.1/.test(String(r[0]))), 'the check is skipped when the purpose is not selected');
+  const minimum = with_.find(r => /Наименьшее сечение по ПУЭ: табл\. 2\.1\.1 \(п\. 2\.1\.14\), табл\. 7\.1\.1/.test(String(r[0])));
   assert.ok(minimum, 'the minimum section by purpose is reported');
   assert.equal(Number(minimum[1]), 0.35, 'the ПУЭ 2.1.1 minimum section for a cord is 0,35 mm²');
   const section = with_.find(r => /Сечение с учётом наименьшего по ПУЭ/.test(String(r[0])));

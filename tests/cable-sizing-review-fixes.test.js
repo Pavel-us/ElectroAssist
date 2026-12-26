@@ -14,6 +14,7 @@ for (const file of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normativ
 require(path.join(ROOT, 'src', 'normative.js'));
 const N = global.EANormative;
 const core = require(path.join(ROOT, 'src', 'core.js'));
+const blocks = require(path.join(ROOT, 'src', 'result-blocks.js'));
 const core2 = require(path.join(ROOT, 'src', 'core2.js'));
 const { T, vals } = core2;
 const tool = T.find(t => t.id === 'cable_sizing_full');
@@ -66,7 +67,7 @@ setPue();
   assert.match(groupingLabel, /1\.3\.11/, 'grouping row names clause 1.3.11');
   assert.match(groupingLabel, /табл\. 1\.3\.12/, 'grouping row names table 1.3.12 for boxes');
   assert.match(groupingLabel, /1\.3\.26/, 'grouping row mentions ground table 1.3.26');
-  assert.match(groupingLabel, /1\.3\.10.*0,68\/0,63\/0,6/, 'grouping row includes bundles in pipes/trays p. 1.3.10 and coefficients 0.68/0.63/0.6');
+  assert.match(groupingLabel, /1\.3\.10.*пучки проводов.*0,68\/0,63\/0,6.*только для проводов.*кабели — как в воздухе без этих коэффициентов/s, 'grouping row marks p. 1.3.10 coefficients as wire-only and excludes cable bundles');
   assert.doesNotMatch(groupingLabel, /1\.3\.9/, 'grouping row no longer cites clause 1.3.9');
 
   const model = String(rowValue(rows, /^Модель падения напряжения$/));
@@ -76,6 +77,10 @@ setPue();
   const bases = String(rowValue(rows, /^Температурные базы проверок$/));
   assert.match(bases, /Для ΔU — максимальная температура изоляции \(90 °C\)/, 'temperature-basis row states max insulation temperature for ΔU');
   assert.match(bases, /база ПУЭ 65 °C/, 'temperature-basis row states the PUE 65 °C base for ampacity/temperature correction');
+  assert.match(bases, /разных проверок одного расчёта/, 'temperature-basis row distinguishes the two checks of one calculation');
+  assert.doesNotMatch(bases, /одной проверки/, 'old misleading wording is gone');
+  assert.ok(!rows.some(r => /^Причина ограничения$/.test(String(r[0])) && /Одна цепь/.test(String(r[1]))), 'single-circuit grouping does not produce a fake limitation reason');
+  assert.ok(!/Одна цепь; коэффициент группировки 1/.test(JSON.stringify(rows)), 'the false single-circuit limitation line is absent from the banner data');
 
   const methodRow = row(rows, /^Выбранный способ прокладки по нормативу$/);
   assert.ok(methodRow, 'selected normative method row exists');
@@ -138,6 +143,20 @@ setPue();
   assert.match(String(rowValue(hot40, /^Пояснение к температурной поправке ПУЭ$/)), /40 °C: 0,79 против 0,81/, '40 °C explanation shows both columns');
 
   /* Grouping in ground with more than one cable uses table 1.3.26. */
+  const minLabelResult = sizing({ normMethod: 'pue-air-three-core', pueMinUse: 'cord' });
+  const minLabelRow = row(minLabelResult, /^Наименьшее сечение по ПУЭ:/);
+  assert.ok(minLabelRow, 'minimum-section row exists');
+  assert.match(String(minLabelRow[0]), /табл\. 2\.1\.1 \(п\. 2\.1\.14\), табл\. 7\.1\.1/, 'minimum-section reference names tables 2.1.1/7.1.1 and clause 2.1.14');
+  assert.ok(!/по ПУЭ 2\.1\.1\/7\.1\.1/.test(String(minLabelRow[0])), 'tables are not mislabelled as clauses without the table prefix');
+
+  /* Cable bundles in boxes/trays use table 1.3.12, never the wire-only 0.68/0.63/0.6 from p. 1.3.10. */
+  const cableGroup = N.pueCorrectionFactors({ installMethod: 'pue-tray-air', install: 'tray', ambientC: 25, conductorTempC: 65, coreCount: 3, loadedConductors: 3, groupCount: 5, groupLayout: 'bunched', utilizationFactor: 0.7, insulation: 'PVC' });
+  assert.equal(cableGroup.valid, true, 'cable grouping is calculated');
+  assert.equal(cableGroup.grouping, 0.85, 'five multicore cables in a box/tray use table 1.3.12 factor 0.85');
+  assert.ok(![0.68, 0.63, 0.6].includes(cableGroup.grouping), 'wire-only p. 1.3.10 coefficients are not applied to cable bundles');
+  const cableGroupedRows = sizing({ normMethod: 'pue-tray-air', cores: 3, loaded: 3, group: 5, pueGroupLayout: 'multilayer' });
+  assert.equal(rowValue(cableGroupedRows, /^Поправка группировки по ПУЭ/), 0.85, 'cable_sizing_full applies table 1.3.12 to grouped cables, not wire coefficients');
+
   const grouped = sizing({ normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
   assert.equal(rowValue(grouped, /^Поправка группировки по ПУЭ/), 0.92, 'two cables 200 mm apart in ground use 0.92 from table 1.3.26');
   assert.match(String(rowValue(grouped, /^Источник матрицы коэффициентов$/)), /табл\. 1\.3\.26/, 'ground grouping source cites table 1.3.26');

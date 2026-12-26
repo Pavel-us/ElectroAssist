@@ -87,8 +87,8 @@ function pueGroupingFactor(context={}){
  const method=String(context.installMethod||''),rawLayout=String(context.pueGroupLayout||context.groupLayout||'').toLowerCase(),layout=(rawLayout==='bunched'||rawLayout==='bundle'||rawLayout==='пучками'||rawLayout==='многослойно'||rawLayout==='multilayer')?'multilayer':(rawLayout==='single-layer'||rawLayout==='однослойно'||rawLayout==='single layer')?'single-layer':rawLayout;
  const ground=method.includes('ground')||context.install==='ground';
  const inBox=method==='pue-tray-air'||method==='pue-box'||context.install==='tray'||context.install==='box';
- if(count===1)return {valid:true,factor:1,source:ground?'ПУЭ гл. 1.3, табл. 1.3.26':inBox?'ПУЭ гл. 1.3, п. 1.3.10/1.3.11, табл. 1.3.12':'ПУЭ гл. 1.3',reason:'Одна цепь; коэффициент группировки 1.'};
- if(!inBox)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Таблица 1.3.12 применима к проводам и кабелям, прокладываемым в коробах (п. 1.3.11); пучки в трубах/лотках — п. 1.3.10 (коэффициенты 0,68/0,63/0,6); кабели рядом в земле — табл. 1.3.26. Для другой трассы нужен соответствующий нормативный случай.'};
+ if(count===1)return {valid:true,factor:1,source:ground?'ПУЭ гл. 1.3, табл. 1.3.26':inBox?'ПУЭ гл. 1.3, п. 1.3.10/1.3.11, табл. 1.3.12':'ПУЭ гл. 1.3',reason:''};
+ if(!inBox)return {valid:false,factor:null,source:'ПУЭ гл. 1.3, п. 1.3.11, табл. 1.3.12',reason:'Таблица 1.3.12 применима к проводам и кабелям, прокладываемым в коробах (п. 1.3.11); пучки проводов в трубах/лотках — п. 1.3.10 (коэффициенты 0,68/0,63/0,6 только для проводов; кабели — как в воздухе без этих коэффициентов); кабели рядом в земле — табл. 1.3.26. Для другой трассы нужен соответствующий нормативный случай.'};
  const cores=Number(context.coreCount??context.cores??3),singleCore=context.cableType==='single-core'||cores===1;
  if(layout==='single-layer'||layout==='один слой'||layout==='singlelayer'){
    const use=Number(context.utilizationFactor??context.loadUseCoefficient);
@@ -139,7 +139,7 @@ function pueExtraCorrections(m,context={}){
   if(!g.valid)return {valid:false,temperature:tf,grouping:null,soil,total:null,source:g.source,reason:g.reason,groupingSupported:false,...meta};
   gf=g.factor;source+=`; грунт ${Math.round(rho)} см·К/Вт — табл. 1.3.23 (${soil})${count>1?'; рядом '+count+' каб. — табл. 1.3.26 ('+gf+')':''}`;
  }else if(count>1){
-  return {valid:false,temperature:tf,grouping:null,soil:1,total:null,source:'ПУЭ гл. 1.3',reason:'Для нескольких цепей в выбранном способе прокладки коэффициент группировки в извлечённых таблицах ПУЭ не приведён. Для проводов в трубе/коробе/лотке учтите п. 1.3.10 и табл. 1.3.12 вручную (поле «Другой коэффициент»).',groupingSupported:false,...meta};
+  return {valid:false,temperature:tf,grouping:null,soil:1,total:null,source:'ПУЭ гл. 1.3',reason:'Для нескольких цепей в выбранном способе прокладки коэффициент группировки в извлечённых таблицах ПУЭ не приведён. Для проводов в трубе/коробе/лотке учтите п. 1.3.10 (коэффициенты 0,68/0,63/0,6 — только для проводов; кабели пучками — как в воздухе без этих коэффициентов) и табл. 1.3.12 вручную (поле «Другой коэффициент»).',groupingSupported:false,...meta};
  }
  return {valid:true,temperature:tf,grouping:gf,soil,total:tf*gf*soil,source,reason,groupingSupported:true,...meta,temperatureAssumption:pueXlpeTemperatureNote(context,meta,tf)};
 }
@@ -251,7 +251,7 @@ function ampacityTableWithMethod(material,context={}){const ctx={...context};if(
   soil=sf.factor;
   const g=ex.pueGroundGrouping(count,Number(context.groundSpacingMm??100));
   if(!g.valid)return {valid:false,temperature,grouping:null,soil,total:null,source:g.source||source,reason:g.reason||'Группировка в земле вне табл. 1.3.26.',groupingSupported:false,kind,...meta};
-  grouping={valid:true,factor:g.factor,source:g.source,reason:g.reason||'Одна цепь; коэффициент группировки 1.'};
+  grouping={valid:true,factor:g.factor,source:g.source,reason:g.reason||''};
   source+=`; грунт ${Math.round(rho)} см·К/Вт — табл. 1.3.23 (${soil})${count>1?'; рядом '+count+' каб. — табл. 1.3.26 ('+g.factor+')':''}`;
  }else{
   grouping=pueGroupingFactor(context);
