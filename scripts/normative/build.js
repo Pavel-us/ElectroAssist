@@ -241,6 +241,32 @@ function main() {
     }
   }
 
+  const seriesMap = tables.sectionSeries || {};
+  for (const [id, table] of Object.entries(tables.tables || {})) {
+    const app = table.applicability;
+    if (!app) continue;
+    if (!app.sectionSeries || !Array.isArray(seriesMap[app.sectionSeries])) {
+      fail('tables.' + id + '.applicability.sectionSeries: неизвестный ряд сечений');
+    }
+    if (!app.verificationDate || !String(app.verificationDate).trim()) {
+      fail('tables.' + id + '.applicability.verificationDate: требуется дата сверки');
+    }
+    const scopes = Array.isArray(app.objectScope) ? app.objectScope : [];
+    if (scopes.includes('wire') && !scopes.includes('cable') && !String(app.transferNote || '').trim()) {
+      fail('tables.' + id + '.applicability.transferNote: для проводовой таблицы обязателен документированный перенос на кабель');
+    }
+  }
+  const tempBases = tables.temperatureBases || {};
+  if (tempBases.ampacity || tempBases.deltaU) {
+    const a = tempBases.ampacity && tempBases.ampacity.PUE;
+    if (!a || !tempBases.deltaU || tempBases.deltaU.XLPE == null) {
+      fail('tables.temperatureBases: нужны раздельные базы токовой таблицы и R для ΔU');
+    } else {
+      const xlpe = typeof tempBases.deltaU.XLPE === 'object' ? tempBases.deltaU.XLPE.pue : tempBases.deltaU.XLPE;
+      if (xlpe === a.conductorTempC) fail('tables.temperatureBases: база XLPE для ΔU не должна совпадать с базой токовой таблицы');
+    }
+  }
+
   for (const [key, group] of Object.entries(registry.numericTableGroups || {})) {
     for (const id of group.ids || []) {
       if (id === 'EXTRA-AMPACITY') continue;
