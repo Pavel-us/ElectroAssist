@@ -84,7 +84,7 @@ setPue();
   const chosenMeta = blocks.resultStatus(rows);
   assert.equal(chosenMeta.status, 'ok', 'selected-method reference case has no warnings');
   assert.equal(chosenMeta.warnings, 0, 'ordinary coefficient 0.94 is not a warning');
-  assert.ok(chosenMeta.notes >= 5, 'informational notes remain counted in the header');
+  assert.equal(chosenMeta.notes, 4, 'informational notes are counted in the header after removing the duplicate PE note');
   assert.notEqual(row(rows, /^Итоговый коэффициент$/)[3], 'warn', 'ordinary coefficient is not marked as a warning');
   assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), [], 'no limitations means no limitation banner');
 
@@ -94,7 +94,12 @@ setPue();
   assert.ok(!JSON.stringify(rows).includes('pue-air-three-core'), 'raw slug is not shown in results');
 
   assert.match(String(rowValue(rows, /^Примечание по термической проверке$/)), /0,1–5 с.*токоограничивающих.*I²t/s, 'adiabatic range and current-limiting I²t note is present');
-  assert.match(String(rowValue(rows, /^Примечание по трёхжильному кабелю \/ PE$/)), /PE.*отдельно/s, '3-core PE/armor note is present');
+  const peNotes = rows.filter(r => /^Примечание по .*PE/.test(String(r[0])));
+  assert.equal(peNotes.length, 1, 'only one PE note is shown for a 3-core cable');
+  assert.match(String(peNotes[0][0]), /^Примечание по PE трёхжильного кабеля$/, 'the concrete PE note is kept');
+  assert.match(String(peNotes[0][1]), /16 мм².*систему заземления/s, 'the PE note includes the concrete section and earthing-system reminder');
+  assert.ok(!rows.some(r => /^Принятое реактивное сопротивление X$/.test(String(r[0]))), 'input X is not echoed as a separate result row');
+  assert.ok(!/подтвердите схему группировки/.test(String(rowValue(rows, /^Нормативная проверка$/))), 'single-circuit calculation does not ask to confirm the grouping scheme');
   const tnNote = String(rowValue(rows, /^Область применения времени отключения TN$/));
   assert.match(tnNote, /1\.7\.79.*5 с/s, 'TN 0.4 s final-circuit scope and 5 s distribution note is present');
 
@@ -162,6 +167,11 @@ setPue();
   assert.ok(![0.68, 0.63, 0.6].includes(cableGroup.grouping), 'wire-only p. 1.3.10 coefficients are not applied to cable bundles');
   const cableGroupedRows = sizing({ normMethod: 'pue-tray-air', cores: 3, loaded: 3, group: 5, pueGroupLayout: 'multilayer' });
   assert.equal(rowValue(cableGroupedRows, /^Поправка группировки по ПУЭ/), 0.85, 'cable_sizing_full applies table 1.3.12 to grouped cables, not wire coefficients');
+  assert.match(String(rowValue(cableGroupedRows, /^Нормативная проверка$/)), /подтвердите схему группировки/, 'grouped calculation asks to confirm the grouping scheme');
+  const trayChoice = N.installationChoices('pue').choices.find(c => c.id === 'pue-tray-air');
+  assert.match(trayChoice.label, /однорядно — как в воздухе \(п\. 1\.3\.11\)/, 'tray label distinguishes single-row air installation');
+  assert.match(trayChoice.label, /пучки проводов — п\. 1\.3\.10/, 'tray label identifies wire bundles under p. 1.3.10');
+  assert.match(trayChoice.label, /табл\. 1\.3\.12 — для коробов/, 'tray label restricts table 1.3.12 to boxes');
 
   const grouped = sizing({ normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
   assert.equal(rowValue(grouped, /^Поправка группировки по ПУЭ/), 0.92, 'two cables 200 mm apart in ground use 0.92 from table 1.3.26');
@@ -178,7 +188,7 @@ setPue();
   assert.ok(!row(dry, /^Статус нормативной проверки$/), 'old broad status label is gone');
   const dryMeta = blocks.resultStatus(dry);
   assert.equal(dryMeta.warnings, 1, 'dry case has exactly one limitation warning');
-  assert.ok(dryMeta.notes >= 4, 'dry case still reports its notes');
+  assert.equal(dryMeta.notes, 3, 'dry case reports its notes after removing the duplicate PE note');
   assert.deepEqual(blocks.limitationRows(dry).map(blocks.limitationText), ['не проверен длительно допустимый ток (не выбран способ прокладки)'], 'banner reason matches the unperformed ampacity check');
   assert.equal(core2.fieldDisplayValue(tool, { normMethod: '' }, 'normMethod'), 'Способ прокладки не выбран', 'empty normative method has a neutral label');
   assert.ok(!fs.readFileSync(path.join(ROOT, 'src', 'core2.js'), 'utf8').includes('Сначала выберите нормативный профиль'), 'stale normative-profile placeholder is removed');
