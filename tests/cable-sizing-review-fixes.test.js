@@ -67,7 +67,7 @@ setPue();
   assert.match(groupingLabel, /1\.3\.11/, 'grouping row names clause 1.3.11');
   assert.match(groupingLabel, /табл\. 1\.3\.12/, 'grouping row names table 1.3.12 for boxes');
   assert.match(groupingLabel, /1\.3\.26/, 'grouping row mentions ground table 1.3.26');
-  assert.match(groupingLabel, /1\.3\.10.*пучки проводов.*0,68\/0,63\/0,6.*только для проводов.*кабели — как в воздухе без этих коэффициентов/s, 'grouping row marks p. 1.3.10 coefficients as wire-only and excludes cable bundles');
+  assert.match(groupingLabel, /1\.3\.10.*пучки проводов.*0,68\/0,63\/0,6.*только для проводов.*кабели пучками — как в воздухе без этих коэффициентов/s, 'grouping row marks p. 1.3.10 coefficients as wire-only and excludes cable bundles');
   assert.doesNotMatch(groupingLabel, /1\.3\.9/, 'grouping row no longer cites clause 1.3.9');
 
   const model = String(rowValue(rows, /^Модель падения напряжения$/));
@@ -93,12 +93,19 @@ setPue();
   assert.equal(methodRow[1], 'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе', 'normative method is human-readable');
   assert.ok(!JSON.stringify(rows).includes('pue-air-three-core'), 'raw slug is not shown in results');
 
+  /* Non-default X is echoed and used in the ΔU calculation. */
+  const customX = sizing({ normMethod: 'pue-air-three-core', L: 100, xkm: 0.075 });
+  assert.equal(rowValue(customX, /^Принятое реактивное сопротивление X \(ввод\)$/), 0.075, 'echo equals the non-default input X');
+  const sinPhi = Math.sqrt(1 - 0.9 * 0.9);
+  const expectedCustomDrop = Math.sqrt(3) * 32 * 100 * (core.earho('cu', 90) / 25 * 0.9 + 0.075 / 1000 * sinPhi) / 400 * 100;
+  assert.ok(Math.abs(Number(rowValue(customX, /^Расчётное падение напряжения$/)) - expectedCustomDrop) < 1e-9, 'ΔU is recalculated with the entered X=0.075');
+
   assert.match(String(rowValue(rows, /^Примечание по термической проверке$/)), /0,1–5 с.*токоограничивающих.*I²t/s, 'adiabatic range and current-limiting I²t note is present');
   const peNotes = rows.filter(r => /^Примечание по .*PE/.test(String(r[0])));
   assert.equal(peNotes.length, 1, 'only one PE note is shown for a 3-core cable');
   assert.match(String(peNotes[0][0]), /^Примечание по PE трёхжильного кабеля$/, 'the concrete PE note is kept');
   assert.match(String(peNotes[0][1]), /16 мм².*систему заземления/s, 'the PE note includes the concrete section and earthing-system reminder');
-  assert.ok(!rows.some(r => /^Принятое реактивное сопротивление X$/.test(String(r[0]))), 'input X is not echoed as a separate result row');
+  assert.equal(rowValue(rows, /^Принятое реактивное сопротивление X \(ввод\)$/), 0.08, 'result echoes the actual input X value');
   assert.ok(!/подтвердите схему группировки/.test(String(rowValue(rows, /^Нормативная проверка$/))), 'single-circuit calculation does not ask to confirm the grouping scheme');
   const tnNote = String(rowValue(rows, /^Область применения времени отключения TN$/));
   assert.match(tnNote, /1\.7\.79.*5 с/s, 'TN 0.4 s final-circuit scope and 5 s distribution note is present');
@@ -172,6 +179,13 @@ setPue();
   assert.match(trayChoice.label, /однорядно — как в воздухе \(п\. 1\.3\.11\)/, 'tray label distinguishes single-row air installation');
   assert.match(trayChoice.label, /пучки проводов — п\. 1\.3\.10/, 'tray label identifies wire bundles under p. 1.3.10');
   assert.match(trayChoice.label, /табл\. 1\.3\.12 — для коробов/, 'tray label restricts table 1.3.12 to boxes');
+  assert.equal(trayChoice.short, 'Кабель в лотке/коробе, однорядно', 'tray choice exposes a short name for input/result echo');
+  const trayState = Object.assign({}, base, { normMethod: 'pue-tray-air' });
+  assert.equal(core2.fieldDisplayValue(tool, trayState, 'normMethod'), 'Кабель в лотке/коробе, однорядно', 'input uses the short method name');
+  const trayRows = sizing({ normMethod: 'pue-tray-air', cores: 3, loaded: 3, group: 1 });
+  assert.equal(rowValue(trayRows, /^Выбранный способ прокладки по нормативу$/), 'Кабель в лотке/коробе, однорядно', 'result echo uses the short method name');
+  assert.match(String(row(trayRows, /^Поправка группировки по ПУЭ/)[0]), /однорядно — как в воздухе.*табл\. 1\.3\.12.*пучки проводов.*0,68\/0,63\/0,6/s, 'full method breakdown is kept once in the grouping note');
+  assert.equal((JSON.stringify(trayRows).match(/0,68\/0,63\/0,6/g) || []).length, 1, 'method breakdown is not repeated across result rows');
 
   const grouped = sizing({ normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
   assert.equal(rowValue(grouped, /^Поправка группировки по ПУЭ/), 0.92, 'two cables 200 mm apart in ground use 0.92 from table 1.3.26');
