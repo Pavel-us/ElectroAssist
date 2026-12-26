@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "weighing-scales",
+  "kind": "weighing-scales",
+  "description": "ГОСТ OIML R 76-1-2011: классы точности весов, диапазоны e и n, mpe по таблицам 3 и 6, классы датчиков по таблице 13.",
+  "rules": {
+    "classes": {
+      "I": [
+        {
+          "minEGram": 0.001,
+          "maxEGram": null,
+          "minN": 50000,
+          "maxN": null,
+          "minFactor": 100
+        }
+      ],
+      "II": [
+        {
+          "minEGram": 0.001,
+          "maxEGram": 0.05,
+          "minN": 100,
+          "maxN": 100000,
+          "minFactor": 20
+        },
+        {
+          "minEGram": 0.1,
+          "maxEGram": null,
+          "minN": 5000,
+          "maxN": 100000,
+          "minFactor": 50
+        }
+      ],
+      "III": [
+        {
+          "minEGram": 0.1,
+          "maxEGram": 2,
+          "minN": 100,
+          "maxN": 10000,
+          "minFactor": 20
+        },
+        {
+          "minEGram": 5,
+          "maxEGram": null,
+          "minN": 500,
+          "maxN": 10000,
+          "minFactor": 20
+        }
+      ],
+      "IV": [
+        {
+          "minEGram": 5,
+          "maxEGram": null,
+          "minN": 100,
+          "maxN": 1000,
+          "minFactor": 10
+        }
+      ]
+    },
+    "mpeFactors": {
+      "I": [
+        {
+          "maxQ": 50000,
+          "factor": 0.5
+        },
+        {
+          "maxQ": 200000,
+          "factor": 1
+        },
+        {
+          "maxQ": null,
+          "factor": 1.5
+        }
+      ],
+      "II": [
+        {
+          "maxQ": 5000,
+          "factor": 0.5
+        },
+        {
+          "maxQ": 20000,
+          "factor": 1
+        },
+        {
+          "maxQ": null,
+          "factor": 1.5
+        }
+      ],
+      "III": [
+        {
+          "maxQ": 500,
+          "factor": 0.5
+        },
+        {
+          "maxQ": 2000,
+          "factor": 1
+        },
+        {
+          "maxQ": null,
+          "factor": 1.5
+        }
+      ],
+      "IV": [
+        {
+          "maxQ": 50,
+          "factor": 0.5
+        },
+        {
+          "maxQ": 200,
+          "factor": 1
+        },
+        {
+          "maxQ": null,
+          "factor": 1.5
+        }
+      ]
+    },
+    "loadCellClassMap": {
+      "I": [
+        "A"
+      ],
+      "II": [
+        "A",
+        "B"
+      ],
+      "III": [
+        "B",
+        "C"
+      ],
+      "IV": [
+        "C",
+        "D"
+      ]
+    },
+    "operationMultiplier": 2,
+    "pLC": {
+      "default": 0.7,
+      "min": 0.3,
+      "max": 0.8
+    }
+  }
+}

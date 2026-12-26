@@ -174,7 +174,10 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 6, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 8, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardRule('pue', 'load-cell').standardId, 'gost-8-631');
+assert.equal(N.standardRule('pue', 'weighing-scales').standardId, 'gost-oiml-r76-1');
+assert.equal(N.standardRule('pue', 'weighing-scales').rules.operationMultiplier, 2);
 assert.equal(N.standardRule('iec', 'motor-annex-g').standardId, 'iec-60947-4-1');
 assert.equal(N.standardRule('pue', 'motor-annex-g').standardId, 'gost-iec-60947-4-1');
 assert.equal(N.standardRule('pue', 'pe-gost').standardId, 'gost-r-50571-5-54');

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-oiml-r76-1",
+  "profile": "pue",
+  "label": "ГОСТ OIML R 76-1-2011",
+  "revision": "2011",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/weighing-scales.json"
+  ],
+  "notes": "Правила весов неавтоматического действия перенесены из расчётного кода в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "scales",
+      "load-cell"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

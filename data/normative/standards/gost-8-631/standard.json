@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-8-631",
+  "profile": "pue",
+  "label": "ГОСТ 8.631-2013",
+  "revision": "2013",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/load-cell.json"
+  ],
+  "notes": "Правила весоизмерительных датчиков перенесены из расчётного кода в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "load-cell"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
