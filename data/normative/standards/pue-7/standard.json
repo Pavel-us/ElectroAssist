@@ -22,7 +22,8 @@
     "rules/overload.json",
     "rules/minimum-sections.json",
     "rules/grouping.json",
-    "rules/ampacity-selection.json"
+    "rules/ampacity-selection.json",
+    "rules/protective-conductor.json"
   ],
   "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
   "extraTables": [

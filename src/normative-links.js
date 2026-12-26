@@ -23,13 +23,25 @@ const CROSS={
 // ---- lookups (return {value, source, review})
 const src=(k,extra)=>`${TABLES[k].standard}, ${/^\d/.test(TABLES[k].table)||/^Table/.test(TABLES[k].table)?'табл. ':''}${TABLES[k].table}${extra?', '+extra:''}`;
 function insIndex(ins){const s=String(ins||'PVC').toUpperCase();return s==='PVC'||s==='THERMOPLASTIC'?0:['XLPE','EPR','XLPE/EPR'].includes(s)?1:null}
-function kProtectiveInCable(mat,ins){const i=insIndex(ins);if(i==null)return null;const row=TABLES['PUE-1.7.7'].rows[mat==='al'?1:0];return {value:row[i+1],source:src('PUE-1.7.7',`${mat==='al'?'алюминий':'медь'}, ${String(ins||'PVC')}`)}}
-function peMinSection(S){S=Number(S);if(!(S>0))return null;if(S<=16)return {value:S,source:src('PUE-1.7.5','S ≤ 16 мм²: PE = S')};if(S<=35)return {value:16,source:src('PUE-1.7.5','16 < S ≤ 35 мм²: PE = 16 мм²')};return {value:S/2,source:src('PUE-1.7.5','S > 35 мм²: PE = S/2')}}
-function tnDisconnectTime(U0){U0=Number(U0);if(!(U0>0))return null;const r=TABLES['PUE-1.7.1'].rows,nom=[127,220,380];
+function normApi(){return root.EANormative||null}
+function kProtectiveInCable(mat,ins){const n=normApi();if(n&&typeof n.protectiveConductorK==='function'){const r=n.protectiveConductorK({profile:'pue',material:mat,place:'in',insulation:ins});if(r)return {value:r.value,source:src(r.tableId||'PUE-1.7.7',`${mat==='al'?'алюминий':'медь'}, ${String(ins||'PVC')}`)};if(insIndex(ins)==null)return null;}const i=insIndex(ins);if(i==null)return null;const row=TABLES['PUE-1.7.7'].rows[mat==='al'?1:0];return {value:row[i+1],source:src('PUE-1.7.7',`${mat==='al'?'алюминий':'медь'}, ${String(ins||'PVC')}`)}}
+function peMinSection(S){S=Number(S);if(!(S>0))return null;const n=normApi();if(n&&typeof n.protectiveConductorMinSection==='function'){const r=n.protectiveConductorMinSection({profile:'pue',phaseSection:S});if(r)return {value:r.value,source:r.source};}if(S<=16)return {value:S,source:src('PUE-1.7.5','S ≤ 16 мм²: PE = S')};if(S<=35)return {value:16,source:src('PUE-1.7.5','16 < S ≤ 35 мм²: PE = 16 мм²')};return {value:S/2,source:src('PUE-1.7.5','S > 35 мм²: PE = S/2')}}
+function tnDisconnectTime(U0){
+ U0=Number(U0);if(!(U0>0))return null;
+ const n=normApi(),t=n&&n.tableById?n.tableById('PUE-1.7.1'):TABLES['PUE-1.7.1'],r=t.rows,nom=[127,220,380];
  // Rows are nominal phase voltages; real network voltages (e.g. 230 V, 231 V of a 400 V system) are matched to the nominal row with a ±10 % tolerance.
- let i=nom.findIndex(n=>U0<=n*1.1+1e-9);if(i<0)i=3;
- return {value:r[i][1],source:src('PUE-1.7.1',`U0 = ${Math.round(U0)} В → строка «${r[i][0]}» (допуск ±10 % на номинал)`)}}
-function economicDensity(mat,insClass,hours){const h=Number(hours);if(!Number.isFinite(h)||h<=1000)return null;const ci=h<=3000?1:h<=5000?2:3;const base=insClass==='bare'?0:insClass==='paper'?2:4;const row=TABLES['PUE-1.3.36'].rows[base+(mat==='al'?1:0)];return {value:row[ci],source:src('PUE-1.3.36',row[0])}}
+ let i=nom.findIndex(x=>U0<=x*1.1+1e-9);if(i<0)i=3;
+ const extra=`U0 = ${Math.round(U0)} В → строка «${r[i][0]}» (допуск ±10 % на номинал)`;
+ const source=n&&n.tableSource?n.tableSource('PUE-1.7.1',extra):src('PUE-1.7.1',extra);
+ return {value:r[i][1],source};
+}
+function economicDensity(mat,insClass,hours){
+ const h=Number(hours);if(!Number.isFinite(h)||h<=1000)return null;
+ const ci=h<=3000?1:h<=5000?2:3,base=insClass==='bare'?0:insClass==='paper'?2:4;
+ const n=normApi(),t=n&&n.tableById?n.tableById('PUE-1.3.36'):TABLES['PUE-1.3.36'],row=t.rows[base+(mat==='al'?1:0)];
+ const source=n&&n.tableSource?n.tableSource('PUE-1.3.36',row[0]):src('PUE-1.3.36',row[0]);
+ return {value:row[ci],source};
+}
 function voltageFactorC(U,tol){U=Number(U);if(!(U>0))return null;if(U<=1000)return tol==='10'?{cmax:1.10,cmin:0.90,source:src('IEC60909-T1','НН, допуск ±10 %')}:{cmax:1.05,cmin:0.95,source:src('IEC60909-T1','НН, допуск ±6 %')};return {cmax:1.10,cmin:1.00,source:src('IEC60909-T1','ВН')}}
 
 function extraTables(){const x=root.EAExtraTablesData;return x&&x.tables?x.tables:{}}
@@ -66,9 +78,21 @@ function linksFor(tool){
 // ---- computed reference rows appended to selected tools
 function noteFor(tid){const c=CROSS[tid];return c?` — ${c.text}`:''}
 const IEC_NOTE='';
-function kPhaseIEC(mat,ins,S){const s=String(ins||'PVC').toUpperCase(),i=s==='PVC'?(Number(S)>300?1:0):['XLPE','EPR','XLPE/EPR'].includes(s)?2:null;if(i==null)return null;const row=TABLES['IEC-K-PHASE'].rows[mat==='al'?1:0];return {value:row[1+i],source:src('IEC-K-PHASE',`${mat==='al'?'алюминий':'медь'}, ${s}`)}}
-function tnDisconnectTimeIEC(U0){U0=Number(U0);if(!(U0>0))return null;const r=TABLES['IEC-TN-TIME'].rows,nom=[120,230,400];let i=nom.findIndex(n=>U0<=n*1.1+1e-9);if(i<0)i=3;return {value:r[i][1],source:src('IEC-TN-TIME',`U0 = ${Math.round(U0)} В → строка «${r[i][0]}» (допуск ±10 % на номинал)`)}}
-function peMinSectionIEC(S){S=Number(S);if(!(S>0))return null;const v=S<=16?S:S<=35?16:S/2,d=S<=16?'S ≤ 16 мм²: PE = S':S<=35?'16 < S ≤ 35 мм²: PE = 16 мм²':'S > 35 мм²: PE = S/2';return {value:v,source:src('IEC-PE-SECTION',d)}}
+function kPhaseIEC(mat,ins,S){
+ const s=String(ins||'PVC').toUpperCase(),i=s==='PVC'?(Number(S)>300?1:0):['XLPE','EPR','XLPE/EPR'].includes(s)?2:null;
+ if(i==null)return null;
+ const n=normApi(),t=n&&n.tableById?n.tableById('IEC-K-PHASE'):TABLES['IEC-K-PHASE'],row=t.rows[mat==='al'?1:0];
+ const extra=`${mat==='al'?'алюминий':'медь'}, ${s}`;
+ return {value:row[1+i],source:n&&n.tableSource?n.tableSource('IEC-K-PHASE',extra):src('IEC-K-PHASE',extra)};
+}
+function tnDisconnectTimeIEC(U0){
+ U0=Number(U0);if(!(U0>0))return null;
+ const n=normApi(),t=n&&n.tableById?n.tableById('IEC-TN-TIME'):TABLES['IEC-TN-TIME'],r=t.rows,nom=[120,230,400];
+ let i=nom.findIndex(x=>U0<=x*1.1+1e-9);if(i<0)i=3;
+ const extra=`U0 = ${Math.round(U0)} В → строка «${r[i][0]}» (допуск ±10 % на номинал)`;
+ return {value:r[i][1],source:n&&n.tableSource?n.tableSource('IEC-TN-TIME',extra):src('IEC-TN-TIME',extra)};
+}
+function peMinSectionIEC(S){S=Number(S);if(!(S>0))return null;const n=normApi();if(n&&typeof n.protectiveConductorMinSection==='function'){const r=n.protectiveConductorMinSection({profile:'iec',phaseSection:S});if(r)return {value:r.value,source:r.source};}const v=S<=16?S:S<=35?16:S/2,d=S<=16?'S ≤ 16 мм²: PE = S':S<=35?'16 < S ≤ 35 мм²: PE = 16 мм²':'S > 35 мм²: PE = S/2';return {value:v,source:src('IEC-PE-SECTION',d)}}
 function typedRow(kind,label,value,unit,status,code,extra){
  const API=root.EARow;
  if(API&&typeof API.typed==='function')return API.typed(kind,label,value,unit,status,code,extra||{});

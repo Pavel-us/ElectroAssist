@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "IEC-TN-TIME": {
+      "standard": "IEC 60364-4-41",
+      "table": "время отключения TN",
+      "title": "Наибольшее время отключения для систем TN",
+      "columns": [
+        "Время, с"
+      ],
+      "rows": [
+        [
+          "U0 = 120 В",
+          0.8
+        ],
+        [
+          "U0 = 230 В",
+          0.4
+        ],
+        [
+          "U0 = 400 В",
+          0.2
+        ],
+        [
+          "U0 > 400 В",
+          0.1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "iec-60364-4-41",
+      "revision": "2005 + AMD1:2017",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    }
+  }
+}

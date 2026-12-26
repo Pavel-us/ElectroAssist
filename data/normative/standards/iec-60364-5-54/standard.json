@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60364-5-54",
+  "profile": "iec",
+  "label": "IEC 60364-5-54:2011",
+  "revision": "2011 + AMD1:2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 90,
+  "tables": [
+    "tables/protective-conductor.json"
+  ],
+  "templates": [],
+  "rules": [
+    "rules/protective-conductor.json"
+  ],
+  "notes": "Таблицы коэффициентов k и минимального сечения PE, а также правила/минимальные размеры заземлителей перенесены из расчётного кода и legacy-таблиц.",
+  "metadata": {
+    "objectScope": [
+      "protective"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

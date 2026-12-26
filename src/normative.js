@@ -89,6 +89,104 @@ function resolverStandardFor(profile){
  return list[0]||null;
 }
 
+function standardsForProfile(profileOrId){
+ const S=root.EANormativeStandards;if(!S||!S.standards)return [];
+ const list=Object.values(S.standards).filter(item=>item&&(item.id===profileOrId||item.profile===profileOrId)&&['verified','transcribed'].includes(item.status));
+ list.sort((a,b)=>(Number(b.priority)||0)-(Number(a.priority)||0)||String(a.id).localeCompare(String(b.id)));
+ return list;
+}
+function standardRule(profileOrId,ref){
+ for(const std of standardsForProfile(profileOrId)){
+  for(const doc of Object.values(std.rulesData||{})){
+   if(doc&&(doc.id===ref||doc.kind===ref))return {standardId:std.id,id:doc.id,kind:doc.kind,rules:doc.rules||{}};
+  }
+ }
+ return null;
+}
+function tableById(id){
+ const S=root.EANormativeStandards,stdId=S&&S.tableIndex&&S.tableIndex[id],std=stdId&&S.standards&&S.standards[stdId];
+ if(std&&std.tablesData&&std.tablesData[id])return std.tablesData[id];
+ const tables=root.EANormativeTables&&root.EANormativeTables.tables;
+ return tables&&tables[id]?tables[id]:null;
+}
+function extraTableById(id){
+ const S=root.EANormativeStandards,stdId=S&&S.extraTableIndex&&S.extraTableIndex[id],std=stdId&&S.standards&&S.standards[stdId];
+ if(std&&std.extraTablesData&&std.extraTablesData[id])return std.extraTablesData[id];
+ const D=root.EAExtraTablesData;
+ return D&&D.tables&&D.tables[id]?D.tables[id]:null;
+}
+function standardDataset(id){
+ const S=root.EANormativeStandards,stdId=S&&S.datasetIndex&&S.datasetIndex[id],std=stdId&&S.standards&&S.standards[stdId];
+ const doc=std&&std.datasetsData&&std.datasetsData[id];
+ return doc&&doc.data?doc.data:null;
+}
+function tableSource(id,extra){
+ const t=tableById(id);if(!t)return '';
+ return `${t.standard}, ${/^\d/.test(t.table)||/^Table/.test(t.table)?'табл. ':''}${t.table}${extra?', '+extra:''}`;
+}
+function normalizeInsulationKey(ins){
+ const s=String(ins||'PVC').trim();
+ if(/^(PVC|THERMOPLASTIC)$/i.test(s))return 'PVC';
+ if(/^(XLPE|EPR|XLPE\/EPR)$/i.test(s))return 'XLPE/EPR';
+ if(/каучук|бутил/i.test(s))return 'каучук';
+ if(/минерал/i.test(s))return 'минеральная ПВХ';
+ return s;
+}
+function protectiveConductorK(context={}){
+ const profile=context.profile||context.profileId||state.profile;
+ const doc=standardRule(profile,'protective-conductor');if(!doc)return null;
+ const place=String(context.place||'out')==='in'?'in':'out';
+ const mat=String(context.material||'cu')==='al'?'al':'cu';
+ const key=normalizeInsulationKey(context.insulation);
+ const k=(doc.rules.kByPlace||{})[place]?.[mat]?.[key];
+ if(!Number.isFinite(Number(k)))return null;
+ const tableId=(doc.rules.tableIds||{})[place]||'';
+ const table=tableId?tableById(tableId):null;
+ const source=profile==='pue'
+  ?`ПУЭ 1.7.6/1.7.7, табл. ${table&&table.table?table.table:tableId} (${mat==='al'?'алюминий':'медь'}, ${key==='каучук'?'бутиловая резина':key})`
+  :String(doc.rules.source||doc.standardId);
+ return {value:Number(k),k:Number(k),tableId,standardId:doc.standardId,source};
+}
+function protectiveConductorMinSection(context={}){
+ const profile=context.profile||context.profileId||state.profile;
+ const doc=standardRule(profile,'protective-conductor');if(!doc)return null;
+ const S=Number(context.phaseSection??context.S??context.Sph);if(!(S>0))return null;
+ const rule=doc.rules.minSection||{},sameMax=Number(rule.sameMax??16),fixedMax=Number(rule.fixedMax??35),fixedValue=Number(rule.fixedValue??16),divisor=Number(rule.halfDivisor??2)||2;
+ const value=S<=sameMax?S:S<=fixedMax?fixedValue:S/divisor;
+ const tableId=(doc.rules.tableIds||{}).minSection||'';
+ const desc=S<=sameMax?`S ≤ ${sameMax} мм²: PE = S`:S<=fixedMax?`${sameMax} < S ≤ ${fixedMax} мм²: PE = ${fixedValue} мм²`:`S > ${fixedMax} мм²: PE = S/${divisor}`;
+ return {value,source:tableSource(tableId,desc),tableId,standardId:doc.standardId};
+}
+function protectiveConductorMechanicalMinimum(context={}){
+ const profile=context.profile||context.profileId||state.profile;
+ const doc=standardRule(profile,'protective-conductor');
+ const rule=doc&&doc.rules&&doc.rules.mechanicalMinimums;
+ if(!rule||String(context.place||'out')!=='out')return null;
+ const mat=String(context.material||'cu')==='al'?'al':'cu';
+ let item=mat==='al'?rule.aluminium:(context.mechanicalProtection===false||context.mechanicalProtection==='no'?rule.copper&&rule.copper.withoutMechanical:rule.copper&&rule.copper.withMechanical);
+ if(!item||!Number.isFinite(Number(item.value)))return null;
+ return {value:Number(item.value),reason:item.reason||'',source:rule.source||'',standardId:doc.standardId};
+}
+function earthElectrodeMinimum(context={}){
+ const profile=context.profile||context.profileId||state.profile;
+ const doc=standardRule(profile,'protective-conductor');
+ const data=doc&&doc.rules&&doc.rules.earthElectrode;if(!data)return null;
+ const material=String(context.material||''),profileType=String(context.profileType||context.prof||'');
+ if(profile==='pue'){
+  const m=data.materials&&data.materials[material];
+  if(!m)return {status:'unknown-material',standard:data.standard,standardId:doc.standardId};
+  const it=m.items&&m.items[profileType];
+  if(!it)return {status:'unknown-profile',standard:data.standard,standardId:doc.standardId,materialLabel:m.label};
+  const needDia=(it[1].match(/диаметр\s+([\d,]+)/)||[])[1],needArea=(it[1].match(/сечение\s+([\d,]+)/)||[])[1];
+  return {status:'covered',covered:true,standard:data.standard,standardId:doc.standardId,materialLabel:m.label,profileLabel:it[0],text:it[1],dia:needDia?parseFloat(needDia.replace(',','.')):null,area:needArea?parseFloat(needArea.replace(',','.')):null};
+ }
+ const labels=data.labels||{},mats=data.materials||{},plabels=data.profileLabels||{};
+ if(!labels[material]&&!mats[material])return {status:'unknown-material',standard:data.standard,standardId:doc.standardId};
+ const m=mats[material],it=m&&m.items&&m.items[profileType];
+ if(!it)return {status:'uncovered',covered:false,standard:data.standard,standardId:doc.standardId,materialLabel:labels[material]||material,profileLabel:(plabels[material]&&plabels[material][profileType])||'—',reason:(data.uncovered&&(data.uncovered[material]||data.uncovered.default))||'',conductorMinimum:data.conductorMinimum||'',basis:data.basis||''};
+ return {status:'covered',covered:true,standard:data.standard,standardId:doc.standardId,materialLabel:m.label,profileLabel:it.label,text:it.text,dia:it.dia,area:it.area,strand:it.strand,coat:it.coat,lps:it.lps,conductorMinimum:data.conductorMinimum||'',basis:data.basis||''};
+}
+
 function resolverTables(){return (root.EANormativeTables&&root.EANormativeTables.tables)||{}}
 function normSectionSeries(){return (root.EANormativeTables&&root.EANormativeTables.sectionSeries)||{}}
 function normTemperatureBases(){return (root.EANormativeTables&&root.EANormativeTables.temperatureBases)||{}}
@@ -784,13 +882,15 @@ function validateCableContext(context={},profileId=state.profile){
 function coverageAudit(){return Object.fromEntries(Object.entries(INSTALLATION_PROFILES).map(([id,p])=>[id,{label:p.label,blocked:!!p.blocked,implementedChoices:mergedChoices(id).filter(x=>x.supported).map(x=>x.id),unimplementedChoices:mergedChoices(id).filter(x=>!x.supported).map(x=>x.id),complete:false}]))}
 // ПУЭ 1.3.1 — допустимая кратковременная перегрузка кабелей напряжением до 10 кВ с бумажной пропитанной изоляцией
 // ПУЭ 1.3.2 — допустимая перегрузка в послеаварийном режиме для тех же кабелей
-function pueOverload131(){const D=typeof window!=='undefined'?window.EAExtraTablesData:(typeof global!=='undefined'?global.EAExtraTablesData:null);return D&&D.tables&&D.tables['PUE-1.3.1']?D.tables['PUE-1.3.1']:null}
-function pueOverload132(){const D=typeof window!=='undefined'?window.EAExtraTablesData:(typeof global!=='undefined'?global.EAExtraTablesData:null);return D&&D.tables&&D.tables['PUE-1.3.2']?D.tables['PUE-1.3.2']:null}
+function pueOverload131(){return extraTableById('PUE-1.3.1')}
+function pueOverload132(){return extraTableById('PUE-1.3.2')}
 function status(t){
  if(!relevant(t)){const gap=NORMATIVE_GAPS[t&&t.id];if(!gap)return null;const topic=TOPICS[gap.topic]||{label:gap.topic};return {relevant:false,gap:true,requirements:[{key:gap.topic,label:topic.label}],standards:[],profile:profile(),profileId:state.profile,mode:state.mode,revision:'',region:state.region||'не указан',manualTable:false,pueTable:false,manualCriteria:false,criteria:{},usedCriteria:[],message:`Нормативная зависимость известна: ${gap.standard}. ${gap.reason}`}}
  const c=criteria(),hasManualTable=Object.keys(table().cu).length+Object.keys(table().al).length>0,usedCriteria=Object.keys(c).filter(k=>CRITERIA[k].modules.includes(t.id)),reqs=requirementsFor(t),tempCorr=reqs.some(x=>x.key==='temperature_correction'),cableTables=reqs.some(x=>x.key==='ampacity'||x.key==='voltage_drop'||x.key==='installation'),hasPueTable=state.profile==='pue'&&state.mode!=='manual'&&cableTables;
  const revision=tempCorr?'':(state.revision||(state.profile==='pue'?(hasPueTable?'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7':'ПУЭ (действующие главы 6/7 изд.) и применимые ГОСТ; редакции документов — в нормативных карточках'):state.profile==='iec'?(cableTables?'IEC 60364-5-52:2009, таблицы B.52.2–B.52.21 Приложения B (только поддержанные методы и условия; AMD1:2024 не включена)':'IEC — применимые стандарты профиля; редакции документов — в нормативных карточках'):'не указана'));
  const message=tempCorr?(state.profile==='pue'?'Нормативные ориентиры для температурной поправки: ПУЭ гл. 1.8 (п. 1.8.4–1.8.5), ПТЭЭП, ГОСТ 183-74, ГОСТ 6651-2009, ГОСТ 8.050-73, ГОСТ Р 55596-2013, СП 50.13330.2024. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.':'Нормативные ориентиры: IEC 60034-1, IEC 60751 / ГОСТ 6651-2009, JCGM 100 (GUM), IEC 60051-1, ISO 1. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.'):state.profile==='pue'&&hasPueTable?'Для подбора кабеля встроены таблицы ПУЭ 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле; кабели с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Для ПВХ/XLPE консервативно принята температура жилы 65 °C: в табл. 1.3.3 нет колонки 90 °C. Остальные таблицы и случаи главы 1.3 в профиль не входят и требуют отдельной проверки.':state.mode==='database'?`Профиль «${profile().label}»: используются только реализованные таблицы и методы; если условия или документ не охвачены, результат не подменяется данными другого стандарта.`:state.mode==='manual'?'Используются введённые вручную значения. Проверьте их перед практическим применением.':'Используются доступные данные и ваши значения. Если данных не хватает, результат предварительный.';
  return {relevant:true,requirements:reqs,standards:applicableStandardsFor(t,state.profile),profile:profile(),profileId:state.profile,mode:state.mode,revision,region:state.region||'не указан',manualTable:hasManualTable,pueTable:hasPueTable,manualCriteria:!!(maxVoltageDrop()||tripMultiplier()||Object.keys(c).length),criteria:c,usedCriteria,message}}
-window.EANormative={installationProfiles:INSTALLATION_PROFILES,installationChoices,recommendCableAlternatives,validateCableContext,coverageAudit,normativeReferences:SELECTABLE_NORMATIVE_REFERENCES,toolReferences:SELECTABLE_TOOL_REFERENCES,normFree,normFreeReasons:NORM_FREE_REASONS,normativeGaps:NORMATIVE_GAPS,normativeClass,applicableStandardsFor,isExtraMethod,extraInstallFamily,extraReviewStatus,pueTemperatureFactor,pueOverload131,pueOverload132,extraMethods:()=>(EX()?EX().methods():[]),pueExtraCorrections,iecInstallationCatalog:(typeof window!=='undefined'&&window.EAIecInstallationCatalog)||null,profiles:SELECTABLE_PROFILES,selectableProfiles:SELECTABLE_PROFILES,criteriaDefinitions:CRITERIA,topics:TOPICS,requirementsFor,ampacitySourceLabel,ampacityOrigin,resolveAmpacityContext,pueTableRefFor,pueTableIdFor,iecCorrectionFactors,pueCorrectionFactors,pueGroupingFactor,nfCorrectionFactors,nfModeInfo,nfTable,vdeTable,vdeCorrectionFactors,iec61597Table,pueNormativeData:(typeof window!=='undefined'&&window.EAPueNormativeData)||null,pueChaptersForCalculation,iecHarmonicFactors,iecHarmonicMatrix:IEC_HARMONIC_TABLE,iecSpecialGroupingFactors,iecSpecialGroupingMatrices:IEC_SPECIAL_GROUPING,iecCorrectionMatrices:IEC_CORRECTIONS,get state(){return {...state,profileData:{...state.profileData}}},get profile(){return profile()},save,settingsFor,saveForProfile,exportData,importData,validate,table,ampacityTable,maxVoltageDrop,tripMultiplier,criteria,criterion,relevant,status,openSettings:null};
+const EXPORT_API={installationProfiles:INSTALLATION_PROFILES,installationChoices,recommendCableAlternatives,validateCableContext,coverageAudit,normativeReferences:SELECTABLE_NORMATIVE_REFERENCES,toolReferences:SELECTABLE_TOOL_REFERENCES,normFree,normFreeReasons:NORM_FREE_REASONS,normativeGaps:NORMATIVE_GAPS,normativeClass,applicableStandardsFor,isExtraMethod,extraInstallFamily,extraReviewStatus,standardFor:resolverStandardFor,standardsForProfile,standardRule,tableById,extraTableById,standardDataset,tableSource,protectiveConductorK,protectiveConductorMinSection,protectiveConductorMechanicalMinimum,earthElectrodeMinimum,pueTemperatureFactor,pueOverload131,pueOverload132,extraMethods:()=>(EX()?EX().methods():[]),pueExtraCorrections,iecInstallationCatalog:(typeof window!=='undefined'&&window.EAIecInstallationCatalog)||null,profiles:SELECTABLE_PROFILES,selectableProfiles:SELECTABLE_PROFILES,criteriaDefinitions:CRITERIA,topics:TOPICS,requirementsFor,ampacitySourceLabel,ampacityOrigin,resolveAmpacityContext,pueTableRefFor,pueTableIdFor,iecCorrectionFactors,pueCorrectionFactors,pueGroupingFactor,nfCorrectionFactors,nfModeInfo,nfTable,vdeTable,vdeCorrectionFactors,iec61597Table,pueNormativeData:(typeof window!=='undefined'&&window.EAPueNormativeData)||null,pueChaptersForCalculation,iecHarmonicFactors,iecHarmonicMatrix:IEC_HARMONIC_TABLE,iecSpecialGroupingFactors,iecSpecialGroupingMatrices:IEC_SPECIAL_GROUPING,iecCorrectionMatrices:IEC_CORRECTIONS,get state(){return {...state,profileData:{...state.profileData}}},get profile(){return profile()},save,settingsFor,saveForProfile,exportData,importData,validate,table,ampacityTable,maxVoltageDrop,tripMultiplier,criteria,criterion,relevant,status,openSettings:null};
+root.EANormative=EXPORT_API;
+if(typeof module!=='undefined'&&module.exports)module.exports=EXPORT_API;
 })();

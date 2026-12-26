@@ -143,4 +143,26 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
   assert.equal(rows.find(r => r[0] === 'Предварительное сечение')[1], 4);
 }
 
-console.log('Единый нормативный слой: metadata, узкий резолвер и пилот cable_sizing_full/cablebybreaker — PASS');
+/* Semantic queries to standards: rules, PE coefficients, minimum sections, earth electrodes. */
+assert.equal(N.standardFor('pue').id, 'pue-7');
+assert.equal(N.standardFor('iec').id, 'iec-60364-5-52', 'основной стандарт IEC по-прежнему 60364-5-52');
+assert.equal(N.standardsForProfile('iec').length, 4, 'IEC-профиль видит все подключённые стандарты');
+assert.equal(N.standardRule('pue', 'protective-conductor').rules.tableIds.out, 'PUE-1.7.6');
+assert.equal(N.standardRule('iec', 'protective-conductor').standardId, 'iec-60364-5-54');
+assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'PVC' }).value, 143);
+assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'каучук' }).value, 166);
+assert.equal(N.protectiveConductorK({ profile: 'iec', material: 'cu', place: 'out', insulation: 'каучук' }).value, 159);
+assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'in', insulation: 'минеральная ПВХ' }), null);
+assert.match(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'PVC' }).source, /ПУЭ 1\.7\.6\/1\.7\.7, табл\. 1\.7\.6/);
+assert.equal(N.protectiveConductorMinSection({ profile: 'pue', phaseSection: 50 }).value, 25);
+assert.match(N.protectiveConductorMinSection({ profile: 'pue', phaseSection: 10 }).source, /ПУЭ, гл\. 1\.7, табл\. 1\.7\.5/);
+assert.equal(N.protectiveConductorMinSection({ profile: 'iec', phaseSection: 10 }).value, 10);
+assert.equal(N.protectiveConductorMechanicalMinimum({ profile: 'pue', material: 'cu', place: 'out', mechanicalProtection: 'no' }).value, 4);
+assert.equal(N.protectiveConductorMechanicalMinimum({ profile: 'pue', material: 'cu', place: 'out', mechanicalProtection: 'yes' }).value, 2.5);
+assert.equal(N.earthElectrodeMinimum({ profile: 'pue', material: 'steel-galv', profileType: 'round-v' }).text, 'диаметр 12 мм');
+assert.equal(N.earthElectrodeMinimum({ profile: 'iec', material: 'steel-galv', profileType: 'round-v' }).text, 'диаметр 16 мм');
+assert.equal(N.earthElectrodeMinimum({ profile: 'iec', material: 'steel-black', profileType: 'round-v' }).status, 'uncovered');
+assert.equal(N.tableById('IEC-K-PE-OUT').standard, 'IEC 60364-5-54');
+assert.equal(N.extraTableById('PUE-1.3.29').table, '1.3.29');
+
+console.log('Единый нормативный слой: metadata, узкий резолвер, семантические запросы и пилот cable_sizing_full/cablebybreaker — PASS');

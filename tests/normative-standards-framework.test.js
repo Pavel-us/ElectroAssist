@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['iec', 'pue'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-5-52', 'pue-7'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'pue-7'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -61,6 +61,7 @@ assert.equal(pue.templatesData['ampacity-source'].kind, 'sourceLabelTemplates', 
 assert.equal(global.EANormativeTables.sourceLabelTemplates.ampacity.byInsulation.PVC, 'ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C', 'совместимый фасад получает шаблоны из стандарта');
 const legacySource = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-tables.json'), 'utf8'));
 assert.ok(Object.keys(legacySource.tables).every(id => id.startsWith('IEC')), 'legacy-tables.json хранит только IEC-таблицы');
+assert.deepEqual(Object.keys(legacySource.tables), ['IEC60909-T1'], 'после этапа 5 в legacy осталась только таблица IEC 60909');
 assert.ok(!Object.keys(legacySource.tables).some(id => id.startsWith('PUE-') || /^2\.5\./.test(id)), 'в legacy-файле не осталось таблиц ПУЭ');
 assert.ok(!legacySource.sourceLabelTemplates, 'шаблоны ПУЭ удалены из legacy-файла');
 
@@ -109,4 +110,21 @@ assert.equal(Object.keys(iecDbJson.iec2009Complete.tables).length, 12, 'B.52.2�
 assert.equal(Object.keys(iecDbJson.iec2009Complete.correctionTables).length, 8, 'B.52.14–B.52.21 сохранены');
 assert.equal(iecCatalogJson.items.length, 57, 'каталог A.52.3 содержит 57 позиций');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules и IEC B.52.x — PASS');
+/* Этап 5: защитные/PE-таблицы и правила вынесены в самостоятельные стандарты. */
+for (const id of ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-54']) {
+  assert.equal(mod.standards[id].status, 'transcribed', id + ': статус transcribed');
+  assert.equal(mod.standards[id].verificationDate, '2026-12-26', id + ': дата сверки');
+}
+assert.equal(mod.tableIndex['IEC-TN-TIME'], 'iec-60364-4-41');
+assert.equal(mod.tableIndex['IEC-K-PHASE'], 'iec-60364-4-43');
+assert.equal(mod.tableIndex['IEC-K-PE-OUT'], 'iec-60364-5-54');
+assert.equal(mod.tableIndex['IEC-K-PE-IN'], 'iec-60364-5-54');
+assert.equal(mod.tableIndex['IEC-PE-SECTION'], 'iec-60364-5-54');
+assert.equal(mod.tableIndex['IEC-NEUTRAL'], 'iec-60364-5-52');
+assert.ok(pue.rulesData['protective-conductor'], 'правила PE/заземлителей ПУЭ хранятся в pue-7');
+assert.equal(pue.rulesData['protective-conductor'].rules.tableIds.out, 'PUE-1.7.6');
+assert.equal(pue.rulesData['protective-conductor'].rules.earthElectrode.materials.copper.items.rope[1], 'сечение 35 мм², диаметр проволоки 1,8 мм');
+assert.ok(mod.standards['iec-60364-5-54'].rulesData['protective-conductor'], 'правила PE/заземлителей IEC хранятся в iec-60364-5-54');
+assert.equal(mod.standards['iec-60364-5-54'].rulesData['protective-conductor'].rules.kByPlace.out.cu['каучук'], 159);
+
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x и защитные стандарты — PASS');

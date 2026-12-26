@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "IEC-NEUTRAL": {
+      "standard": "IEC 60364-5-52",
+      "table": "сечение нейтрали",
+      "title": "Наименьшее сечение нейтрального проводника",
+      "columns": [
+        "Нейтраль SN, мм²"
+      ],
+      "rows": [
+        [
+          "Одно-/двухфазные цепи, Cu/Al, любое S",
+          "S"
+        ],
+        [
+          "Трёхфазные Cu: S ≤ 16",
+          "S"
+        ],
+        [
+          "Трёхфазные Cu: S > 16",
+          16
+        ],
+        [
+          "Трёхфазные Al: S ≤ 25",
+          "S"
+        ],
+        [
+          "Трёхфазные Al: S > 25",
+          25
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "iec-60364-5-52",
+      "revision": "2009 + COR1:2011",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    }
+  }
+}

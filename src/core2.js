@@ -1413,6 +1413,12 @@ t:[[{phase:'3',hp:'10',V:'460'},0,14,0.001],[{phase:'3',hp:'10',V:'460'},4,14,0.
 
 // ПУЭ 1.3.29 — bare wires (АС / М / А) and ПУЭ 1.7.4 — minimum sizes of buried earth electrodes.
 const pueExtraData=()=>(typeof globalThis!=='undefined'&&globalThis.EAExtraTablesData)||(typeof window!=='undefined'&&window.EAExtraTablesData)||null;
+function normativeApi(){
+ const w=typeof window!=='undefined'?window:null,g=typeof globalThis!=='undefined'?globalThis:null;
+ const present=(w&&w.EANormative)||(g&&g.EANormative);if(present)return present;
+ if(typeof require==='function'){try{return require('./normative.js')}catch(_){return null}}
+ return null;
+}
 if(typeof module!=='undefined'&&typeof require==='function'){try{require('./normative-extra-data.js')}catch(e){}}
 /* ПУЭ, таблица 2.4.3 «Допустимое механическое напряжение в проводах ВЛ
  * до 1 кВ»: допустимое напряжение (% предела прочности при растяжении) при
@@ -1476,11 +1482,10 @@ fn(v){
   const mode=String(v.place)||'air';
   const colMap={'air':'A','pipe':'B','ground':'C','buried':'D'};
   const col=colMap[mode]||'A';
-  const t=(typeof window!=='undefined'&&window.EAExtraTablesData)||(typeof globalThis!=='undefined'&&globalThis.EAExtraTablesData);
-  const rows=t&&t.tables&&t.tables['VDE-0100-12-1'];if(!rows)return[['Данные недоступны','Таблица VDE 0100 12-1 не загружена','','bad']];
+  const N=normativeApi(),rows=N&&typeof N.extraTableById==='function'?N.extraTableById('VDE-0100-12-1'):null;if(!rows)return[['Данные недоступны','Таблица VDE 0100 12-1 не загружена','','bad']];
   const row=rows.rows[String(+v.S)];if(!row)return[['Нет значения','Для сечения '+String(v.S)+' мм² в таблице VDE 0100 12-1 нет строки','','bad']];
   const base=row[col];if(base==null)return[['Нет значения','Для выбранного материала и условий прокладки в таблице VDE 0100 12-1 тока нет','','bad']];
-  const ta=+v.ta;const N=(typeof window!=='undefined'&&window.EANormative)||(typeof globalThis!=='undefined'&&globalThis.EANormative);
+  const ta=+v.ta;
   const k=ta===30?1:(N&&N.vdeCorrectionFactors?N.vdeCorrectionFactors({ambientC:ta,insulation:'PVC'}):null);
   if(k==null)return[['Температура воздуха','Нет коэффициента в таблице VDE 0100 12-2 для этой температуры','','bad']];
   const I=base*k;
@@ -1512,7 +1517,7 @@ fn(v){
   return rows;
  }
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте нет проверенной таблицы допустимого тока неизолированных проводов. Данные другого стандарта не подставляются. Доступны ПУЭ, DIN VDE 0100 и IEC 61597.','','bad']];
- const D=pueExtraData(),t=D&&D.tables&&D.tables['PUE-1.3.29'];if(!t)return[['Данные недоступны','Таблица не загружена','','bad']];
+ const N0=normativeApi(),t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById('PUE-1.3.29'):null;if(!t)return[['Данные недоступны','Таблица не загружена','','bad']];
  const row=t.rows[String(+v.S)];if(!row)return[['Нет значения','Для этого номинального сечения в таблице нет строки','','bad']];
  const ci=t.columns.indexOf(String(v.kind)+'-'+String(v.place));
  if(!(ci>=0))return[['Нет значения','Для выбранной марки и условий прокладки в таблице ПУЭ 1.3.29 тока нет','','bad']];
@@ -1581,14 +1586,13 @@ fn(v){
   return rows;
  }
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте нет проверенной таблицы допустимого тока шин и специальных проводов. Данные другого стандарта не подставляются. Доступны ПУЭ и IEC 61597.','','bad']];
- const D=pueExtraData();if(!D||!D.tables)return[['Данные недоступны','Таблицы не загружены','','bad']];
+ const N0=normativeApi(),tableById=id=>N0&&typeof N0.extraTableById==='function'?N0.extraTableById(id):null;
  const grp=String(v.grp),item=String(v.item);let base=null,src='';
- if(grp.startsWith('round-')){const t=D.tables['PUE-1.3.30-round'],row=t&&t.rows[item];const ci=t?t.columns.indexOf((grp.includes('-cu-')?'Cu':'Al')+'-'+(grp.endsWith('ac')?'ac':'dc')):-1;if(row&&ci>=0)base=row[ci];src='таблица 1.3.30, круглые шины'}
- else if(grp==='bronze'){const t=D.tables['PUE-1.3.32'];base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица 1.3.32 (бронза с ρ20 = 0,03 Ом·мм²/м)'}
- else if(grp==='steel'){const t=D.tables['PUE-1.3.33'];base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица 1.3.33'}
+ if(grp.startsWith('round-')){const t=tableById('PUE-1.3.30-round'),row=t&&t.rows[item];const ci=t?t.columns.indexOf((grp.includes('-cu-')?'Cu':'Al')+'-'+(grp.endsWith('ac')?'ac':'dc')):-1;if(row&&ci>=0)base=row[ci];src='таблица 1.3.30, круглые шины'}
+ else if(grp==='bronze'){const t=tableById('PUE-1.3.32');base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица 1.3.32 (бронза с ρ20 = 0,03 Ом·мм²/м)'}
+ else if(grp==='steel'){const t=tableById('PUE-1.3.33');base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица 1.3.33'}
  if(grp==='bus-rect'){
-  const D=pueExtraData();if(!D||!D.tables)return[['Данные недоступны','Таблицы не загружены','','bad']];
-  const t=D.tables['PUE-1.3.31'];if(!t)return[['Данные недоступны','Таблица 1.3.31 не загружена','','bad']];
+  const t=tableById('PUE-1.3.31');if(!t)return[['Данные недоступны','Таблица 1.3.31 не загружена','','bad']];
   const size=String(v.size);const n=+v.strips;
   const row=t.rows[size];if(!row)return[['Нет значения','Для этого размера шины в таблице 1.3.31 нет данных','','bad']];
   const mat=String(v.mat)==='al'?'al':'cu';
@@ -1645,8 +1649,8 @@ f:[['type','Тип шин','hollow','',[['hollow','четырёхполосна�
  ['size','Размеры','100x10','',['80x8','80x10','100x8','100x10','120x10','75x35x4','75x35x5.5','100x45x4.5','100x45x6','125x55x6.5','150x65x7','175x80x8','200x90x10','200x90x12','225x105x12.5','250x115x12.5'].map(x=>[x,x==='80x8'||x==='80x10'||x==='100x8'||x==='100x10'||x==='120x10'?x+' мм (полоса h×b)':x+' мм (a×b×c)'])],
  ['mat','Материал','cu','',[['cu','медь'],['al','алюминий']]],['ta','Температура воздуха',25,'°C'],['I','Расчётный ток нагрузки (для проверки)',0,'А']],
 fn(v){
- const D=pueExtraData();if(!D||!D.tables)return[['Данные недоступны','Таблицы не загружены','','bad']];
- const t=D.tables[v.type==='box'?'PUE-1.3.35':'PUE-1.3.34'],key=String(v.size).replace('5.5','5,5').replace('4.5','4,5').replace('6.5','6,5').replace('12.5','12,5');
+ const N0=normativeApi(),t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById(v.type==='box'?'PUE-1.3.35':'PUE-1.3.34'):null;if(!t)return[['Данные недоступны','Таблицы не загружены','','bad']];
+ const key=String(v.size).replace('5.5','5,5').replace('4.5','4,5').replace('6.5','6,5').replace('12.5','12,5');
  const row=t&&(t.rows[key]||t.rows[String(v.size)]||Object.entries(t.rows).find(([k])=>k.replace(',', '.')===String(v.size))?.[1]);
  if(!row)return[['Нет значения','Для выбранного типа нет такого размера в таблице ПУЭ (полый пакет: 80×8 … 120×10; коробчатые: 75×35×4 … 250×115×12,5)','','bad']];
  const base=row[v.mat==='al'?'al':'cu'];if(base==null)return[['Нет значения','В таблице для этого размера нет значения для выбранного материала','','bad']];
@@ -1735,8 +1739,7 @@ fn(v){
   return rows;
  }
  else if(v.kind==='bus-rect'){
-  const D=pueExtraData();if(!D||!D.tables)return[['Данные недоступны','Таблицы не загружены','','bad']];
-  const t=D.tables['PUE-1.3.31'];if(!t)return[['Данные недоступны','Таблица 1.3.31 не загружена','','bad']];
+  const N0=normativeApi(),t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById('PUE-1.3.31'):null;if(!t)return[['Данные недоступны','Таблица 1.3.31 не загружена','','bad']];
   const size=String(v.size);const n=+v.strips;
   const row=t.rows[size];if(!row)return[['Нет значения','Для этого размера шины в таблице 1.3.31 нет данных','','bad']];
   const mat=String(v.mat)==='al'?'al':'cu';
@@ -1908,51 +1911,38 @@ fn(v){
 th:'S3: ПВ = ΔtP/TC; S4: ПВ = (ΔtD+ΔtP)/TC; S5: ПВ = (ΔtD+ΔtP+ΔtF)/TC; S6: ПВ = ΔtP/TC; S7 — без паузы.',
 t:[[{duty:'S3',tP:5,tR:15},2,25,0.001],[{duty:'S4',tD:60,tP:4,tR:15},2,25,0.001],[{duty:'S5',tD:60,tP:4,tF:60,tR:14},2,30,0.001],[{duty:'S6',tP:4,tV:6},2,40,0.001]]});
 
-const EARTH_ELECTRODE_MIN={
- 'steel-black':{label:'Сталь чёрная',items:{'round-v':['Круглый, вертикальные заземлители','диаметр 16 мм'],'round-h':['Круглый, горизонтальные заземлители','диаметр 10 мм'],'rect':['Прямоугольный','сечение 100 мм², толщина 4 мм'],'angle':['Угловой','толщина полки 4 мм'],'tube':['Трубный','диаметр 32 мм, толщина стенки 3,5 мм']}},
- 'steel-galv':{label:'Сталь оцинкованная',items:{'round-v':['Круглый, вертикальные заземлители','диаметр 12 мм'],'round-h':['Круглый, горизонтальные заземлители','диаметр 10 мм'],'rect':['Прямоугольный','сечение 75 мм², толщина 3 мм'],'tube':['Трубный','диаметр 25 мм, толщина стенки 2 мм']}},
- 'copper':{label:'Медь',items:{'round':['Круглый','диаметр 12 мм'],'rect':['Прямоугольный','сечение 50 мм²'],'tube':['Трубный','диаметр 20 мм, толщина стенки 2 мм'],'rope':['Канат многопроволочный','сечение 35 мм², диаметр проволоки 1,8 мм']}}};
-const EARTH_ELECTRODE_MIN_IEC={
- 'steel-galv':{label:'Сталь горячего цинкования',items:{
-  'round-v':{label:'Круглый стержень, вертикальный',text:'диаметр 16 мм',dia:16,coat:'Горячее цинкование: покрытие не менее 45 мкм (350 г/м²).'},
-  'round-h':{label:'Круглая проволока, горизонтальная',text:'диаметр 10 мм',dia:10,coat:'Горячее цинкование: покрытие не менее 45 мкм (350 г/м²).'},
-  'rect':{label:'Полоса / шина',text:'сечение 90 мм², толщина 3 мм',area:90,thickness:3,coat:'Горячее цинкование: покрытие не менее 63 мкм (500 г/м²).'},
-  'tube':{label:'Труба',text:'диаметр 25 мм, толщина стенки 2 мм',dia:25,thickness:2,coat:'Горячее цинкование: покрытие не менее 45 мкм (350 г/м²).'}
- }},
- 'copper':{label:'Медь',items:{
-  'round':{label:'Круглый стержень / проволока',text:'вертикальный стержень — диаметр 12 мм; горизонтальная проволока — сечение 25 мм²',dia:12,area:25,lps:'При наличии молниезащиты: диаметр 15 мм для вертикального стержня и сечение 50 мм² для горизонтальной проволоки.'},
-  'rect':{label:'Полоса',text:'сечение 50 мм², толщина 2 мм',area:50,thickness:2},
-  'tube':{label:'Труба',text:'диаметр 20 мм, толщина стенки 2 мм',dia:20,thickness:2},
-  'rope':{label:'Канат многопроволочный',text:'сечение 25 мм², диаметр проволоки 1,7 мм',area:25,strand:1.7,lps:'При наличии молниезащиты — сечение 50 мм².'}
- }}
-};
 function earthElectrodeMinPue(v){
- const m=EARTH_ELECTRODE_MIN[v.mat];if(!m)return[['Проверка исходных данных','Выберите материал','','bad']];
- const it=m.items[v.prof];if(!it)return[['Нет значения','Для выбранного материала такого профиля в таблице 1.7.4 нет','','bad']];
- const rows=[['Материал',m.label,''],['Профиль',it[0],''],['Наименьшие размеры (ПУЭ 1.7.4)',it[1],'','ok']];
- const need=(it[1].match(/диаметр\s+([\d,]+)/)||[])[1],needA=(it[1].match(/сечение\s+([\d,]+)/)||[])[1];
- if(+v.dia>0&&need)rows.push(['Проверка диаметра',+v.dia>=parseFloat(need.replace(',','.'))?'Выполняется':'Не выполняется: диаметр меньше наименьшего','',+v.dia>=parseFloat(need.replace(',','.'))?'ok':'bad']);
- if(+v.area>0&&needA)rows.push(['Проверка сечения',+v.area>=parseFloat(needA.replace(',','.'))?'Выполняется':'Не выполняется: сечение меньше наименьшего','',+v.area>=parseFloat(needA.replace(',','.'))?'ok':'bad']);
- rows.push(['Основание','ПУЭ, глава 1.7: таблица 1.7.4 — наименьшие размеры заземлителей и заземляющих проводников, проложенных в земле. Данные об антикоррозионных мерах и увеличении размеров в агрессивных грунтах — по тексту главы.','']);
+ const N=normativeApi(),r=N&&typeof N.earthElectrodeMinimum==='function'?N.earthElectrodeMinimum({profile:'pue',material:v.mat,profileType:v.prof}):null;
+ if(!r||r.status==='unknown-material')return[['Проверка исходных данных','Выберите материал','','bad']];
+ if(r.status!=='covered')return[['Нет значения','Для выбранного материала такого профиля в таблице 1.7.4 нет','','bad']];
+ const rows=[['Материал',r.materialLabel,''],['Профиль',r.profileLabel,''],['Наименьшие размеры (ПУЭ 1.7.4)',r.text,'','ok']];
+ if(+v.dia>0&&r.dia)rows.push(['Проверка диаметра',+v.dia>=r.dia?'Выполняется':'Не выполняется: диаметр меньше наименьшего','',+v.dia>=r.dia?'ok':'bad']);
+ if(+v.area>0&&r.area)rows.push(['Проверка сечения',+v.area>=r.area?'Выполняется':'Не выполняется: сечение меньше наименьшего','',+v.area>=r.area?'ok':'bad']);
+ rows.push(['Основание',r.standard,'']);
  return rows;
 }
 function earthElectrodeMinIec(v){
- if(!EARTH_ELECTRODE_MIN[v.mat])return[['Проверка исходных данных','Выберите материал','','bad']];
- const base=[['Норматив','IEC 60364-5-54:2011, таблица 54.1','']],m=EARTH_ELECTRODE_MIN_IEC[v.mat],it=m&&m.items[v.prof];
- if(!it){
-  const ref=v.mat==='steel-black'
-   ? 'Для чёрной стали таблица 54.1 задаёт размеры только при заделке в бетон: круглая проволока — диаметр 10 мм, полоса — сечение 75 мм² и толщина 3 мм. Для заземлителя в грунте IEC применяет горячеоцинкованную или нержавеющую сталь либо медь.'
-   : 'Для выбранного сочетания материала и профиля таблица 54.1 минимальные размеры не задаёт.';
-  return base.concat([['Материал',EARTH_ELECTRODE_MIN[v.mat].label,''],['Профиль',(EARTH_ELECTRODE_MIN[v.mat].items[v.prof]||['—'])[0],''],['Статус','Для этого материала и профиля в грунте IEC 60364-5-54:2011 не устанавливает минимальный размер.','','warn'],['Что учесть',ref,''],['Что сделать','Выберите горячеоцинкованную сталь или медь, либо переключите норматив на ПУЭ.','','warn'],['Основание','IEC 60364-5-54:2011, 542.2.1 и таблица 54.1. Программа не подставляет размеры ПУЭ под видом IEC.','']]);
+ const N=normativeApi(),r=N&&typeof N.earthElectrodeMinimum==='function'?N.earthElectrodeMinimum({profile:'iec',material:v.mat,profileType:v.prof}):null;
+ if(!r||r.status==='unknown-material')return[['Проверка исходных данных','Выберите материал','','bad']];
+ const base=[['Норматив','IEC 60364-5-54:2011, таблица 54.1','']];
+ if(r.status!=='covered'){
+  return base.concat([
+   ['Материал',r.materialLabel,''],
+   ['Профиль',r.profileLabel,''],
+   ['Статус','Для этого материала и профиля в грунте IEC 60364-5-54:2011 не устанавливает минимальный размер.','','warn'],
+   ['Что учесть',r.reason,''],
+   ['Что сделать','Выберите горячеоцинкованную сталь или медь, либо переключите норматив на ПУЭ.','','warn'],
+   ['Основание','IEC 60364-5-54:2011, 542.2.1 и таблица 54.1. Программа не подставляет размеры ПУЭ под видом IEC.','']
+  ]);
  }
- const rows=base.concat([['Материал',m.label,''],['Профиль',it.label,''],['Наименьшие размеры (IEC 60364-5-54, табл. 54.1)',it.text,'','ok']]);
- if(it.coat)rows.push(['Покрытие',it.coat,'']);
- if(+v.dia>0&&it.dia)rows.push(['Проверка диаметра',+v.dia>=it.dia?'Выполняется':'Не выполняется: диаметр меньше наименьшего','',+v.dia>=it.dia?'ok':'bad']);
- if(+v.area>0&&it.area)rows.push(['Проверка сечения',+v.area>=it.area?'Выполняется':'Не выполняется: сечение меньше наименьшего','',+v.area>=it.area?'ok':'bad']);
- if(it.strand)rows.push(['Диаметр проволоки каната',String(it.strand).replace('.',',')+' мм','']);
- if(it.lps)rows.push(['Молниезащита',it.lps,'','warn']);
- rows.push(['Заземляющий проводник','IEC 542.3.1: не менее 6 мм² для меди и 50 мм² для стали. При подключении молниезащиты — не менее 16 мм² меди или 50 мм² стали (IEC 62305).','']);
- rows.push(['Основание','IEC 60364-5-54:2011, таблица 54.1 — минимальные размеры обычно применяемых заземлителей в грунте или бетоне из условий коррозионной стойкости и механической прочности. Значения в скобках IEC относит только к защите от поражения электрическим током; без скобок — также к молниезащите.','']);
+ const rows=base.concat([['Материал',r.materialLabel,''],['Профиль',r.profileLabel,''],['Наименьшие размеры (IEC 60364-5-54, табл. 54.1)',r.text,'','ok']]);
+ if(r.coat)rows.push(['Покрытие',r.coat,'']);
+ if(+v.dia>0&&r.dia)rows.push(['Проверка диаметра',+v.dia>=r.dia?'Выполняется':'Не выполняется: диаметр меньше наименьшего','',+v.dia>=r.dia?'ok':'bad']);
+ if(+v.area>0&&r.area)rows.push(['Проверка сечения',+v.area>=r.area?'Выполняется':'Не выполняется: сечение меньше наименьшего','',+v.area>=r.area?'ok':'bad']);
+ if(r.strand)rows.push(['Диаметр проволоки каната',String(r.strand).replace('.',',')+' мм','']);
+ if(r.lps)rows.push(['Молниезащита',r.lps,'','warn']);
+ rows.push(['Заземляющий проводник',r.conductorMinimum,'']);
+ rows.push(['Основание',r.basis,'']);
  return rows;
 }
 T.push({id:'earth_electrode_min_pue',s:'prot',w:1,n:'Заземлители и заземляющие проводники в земле: наименьшие размеры',
@@ -1964,25 +1954,12 @@ fn(v){return v.normProfile==='iec'?earthElectrodeMinIec(v):earthElectrodeMinPue(
 th:'Для ПУЭ — таблица 1.7.4; для IEC 60364-5-54:2011 — таблица 54.1. Заданы наименьшие диаметр, сечение и толщина по материалу и профилю; непокрытые сочетания показываются явным отказом.',
 t:[[{mat:'steel-black',prof:'round-v',dia:16},2,'диаметр 16 мм',0],[{mat:'copper',prof:'rope'},2,'сечение 35 мм², диаметр проволоки 1,8 мм',0]]});
 
-// IEC 60364-5-54 — protective conductor sizing by the adiabatic equation S = Ik·√t / k.
-const PE_K_OUT={'cu':{'PVC':143,'XLPE/EPR':176,'каучук':159,'минеральная ПВХ':115},'al':{'PVC':95,'XLPE/EPR':116,'каучук':105,'минеральная ПВХ':76}};
-const PE_K_IN={'cu':{'PVC':115,'XLPE/EPR':143,'каучук':141,'минеральная ПВХ':100},'al':{'PVC':76,'XLPE/EPR':94,'каучук':93,'минеральная ПВХ':66}};
-// ПУЭ 1.7.6 (вне кабеля) и 1.7.7 (в многожильном кабеле): для позиции «каучук»
-// используется бутиловая резина — единственная резиновая изоляция в таблицах ПУЭ.
-const PE_K_PUE_OUT={'cu':{'PVC':143,'XLPE/EPR':176,'каучук':166},'al':{'PVC':95,'XLPE/EPR':116,'каучук':110}};
-const PE_K_PUE_IN={'cu':{'PVC':115,'XLPE/EPR':143,'каучук':134},'al':{'PVC':76,'XLPE/EPR':94,'каучук':89}};
-const PE_K={out:PE_K_OUT,in:PE_K_IN};
-const PE_K_PUE={out:PE_K_PUE_OUT,in:PE_K_PUE_IN};
+// IEC 60364-5-54 / ПУЭ 1.7.6–1.7.7 — protective conductor sizing by the adiabatic equation.
 function peAdiabaticSection(Ik,t,mat,place,ins,profile){
   Ik=Number(Ik);t=Number(t);if(!(Ik>0&&t>0))return null;
-  const pue=profile==='pue';
-  const kTab=pue?(place==='out'?PE_K_PUE_OUT:PE_K_PUE_IN):(place==='out'?PE_K_OUT:PE_K_IN);
-  const key=mat==='al'?'al':'cu';
-  const k=kTab[key]&&kTab[key][ins];if(!k)return null;
-  const S=Ik*Math.sqrt(t)/k;
-  const table=pue?(place==='out'?'1.7.6':'1.7.7'):null;
-  const source=pue?`ПУЭ 1.7.6/1.7.7, табл. ${table} (${key==='al'?'алюминий':'медь'}, ${ins==='каучук'?'бутиловая резина':ins})`: 'IEC 60364-5-54, уравнение адиабатического нагрева S = Ik·√t / k';
-  return {value:S,k,source};
+  const N=normativeApi(),r=N&&typeof N.protectiveConductorK==='function'?N.protectiveConductorK({profile:profile||'iec',material:mat,place,insulation:ins}):null;
+  if(!r)return null;
+  return {value:Ik*Math.sqrt(t)/r.value,k:r.value,source:r.source};
 }
 function metricStep(a){return [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630].find(x=>x>=a-1e-9)||'более 630';}
 T.push({id:'nec_egc_250_122',s:'prot',w:1,n:'Защитный проводник (PE): минимальное сечение',
@@ -1999,8 +1976,9 @@ T.push({id:'nec_egc_250_122',s:'prot',w:1,n:'Защитный проводник
   const rows=[];
   let tableMin=null;
   if(hasTable){
-   tableMin=Sph<=16?Sph:Sph<=35?16:Sph/2;
-   rows.push([pue?'Минимальное сечение PE по табл. 1.7.5 ПУЭ':'Минимальное сечение PE по таблице 54.2',tableMin,'мм²','ok']);
+   const N=normativeApi(),minSec=N&&typeof N.protectiveConductorMinSection==='function'?N.protectiveConductorMinSection({profile,phaseSection:Sph}):null;
+   tableMin=minSec&&Number.isFinite(Number(minSec.value))?minSec.value:null;
+   if(tableMin!=null)rows.push([pue?'Минимальное сечение PE по табл. 1.7.5 ПУЭ':'Минимальное сечение PE по таблице 54.2',tableMin,'мм²','ok']);
    if(pue)rows.push(['Основание таблицы 1.7.5','ПУЭ 1.7.126, табл. 1.7.5: S ≤ 16 — PE = S; 16 < S ≤ 35 — 16 мм²; S > 35 — PE = S/2. Значения совпадают с ГОСТ Р 50571.5.54-2024, табл. 54.2 для PE из того же материала.','','']);
   }
   let adiabatic=null;
@@ -2016,19 +1994,8 @@ T.push({id:'nec_egc_250_122',s:'prot',w:1,n:'Защитный проводник
   }
   let mechMin=null;
   if(pue&&v.place==='out'){
-   if(v.mat==='al'){
-    mechMin=16;
-    rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ 1.7.127',mechMin,'мм²','ok']);
-    rows.push(['Основание ПУЭ 1.7.127','Отдельно проложенный алюминиевый PE — не менее 16 мм².','','']);
-   } else if(v.mech==='no'){
-    mechMin=4;
-    rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ 1.7.127',mechMin,'мм²','ok']);
-    rows.push(['Основание ПУЭ 1.7.127','Медный PE вне кабеля без механической защиты — не менее 4 мм².','','']);
-   } else {
-    mechMin=2.5;
-    rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ 1.7.127',mechMin,'мм²','ok']);
-    rows.push(['Основание ПУЭ 1.7.127','Медный PE вне кабеля при наличии механической защиты — не менее 2,5 мм².','','']);
-   }
+   const N=normativeApi(),mm=N&&typeof N.protectiveConductorMechanicalMinimum==='function'?N.protectiveConductorMechanicalMinimum({profile:'pue',material:v.mat,place:v.place,mechanicalProtection:v.mech}):null;
+   if(mm){mechMin=mm.value;rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ 1.7.127',mechMin,'мм²','ok']);rows.push(['Основание ПУЭ 1.7.127',mm.reason,'','']);}
   }
   const needed=Math.max(tableMin||0,adiabatic?adiabatic.value:0,mechMin||0);
   rows.push(['Требуемое сечение PE (не менее)',needed,'мм²'],['Ближайшее стандартное сечение не меньше',metricStep(needed),'мм²','ok']);
@@ -2725,9 +2692,8 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   }
   let ratio=null,basisNote='',limit=null,limitNote='';
   if(insulation==='paper'){
-    const D=typeof window!=='undefined'?window.EAExtraTablesData:(typeof globalThis!=='undefined'?globalThis.EAExtraTablesData:null);
-    const tableId=kind==='short'?'PUE-1.3.1':'PUE-1.3.2';
-    const t=D&&D.tables&&D.tables[tableId];
+    const N0=normativeApi(),tableId=kind==='short'?'PUE-1.3.1':'PUE-1.3.2';
+    const t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById(tableId):null;
     if(!t)return[['Данные недоступны','Таблица не загружена','','bad'],...CM.conclusion('missing','таблица '+tableId+' не встроена')];
     const ci=t.columns.indexOf(place+'-'+dur+'h');
     if(ci<0)return[['Нет значения','Для выбранных условий в таблице нет столбца','','bad'],...CM.conclusion('missing','в таблице нет сочетания «'+place+'» и «'+dur+' ч»')];
