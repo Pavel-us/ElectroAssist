@@ -1,8 +1,11 @@
 const N=x=>parseFloat(String(x).replace(',','.'));
 const fm=(n,d=2)=>typeof n==='number'&&isFinite(n)?(typeof EAFormat!=='undefined'&&EAFormat?EAFormat.number(n,d):n.toLocaleString('ru',{maximumFractionDigits:d})):(typeof n==='number'&&!isFinite(n)?'—':String(n));
+const ROW_PRIORITY={result:10,source:20,note:40,assumption:60,limitation:80,error:100};
 function resultRowWith(kind,label,value,unit,status,code,extra){
- const meta={kind:kind||'result',code:String(code||'')};
- if(extra&&typeof extra==='object')Object.assign(meta,extra);
+ const k=kind||'result',meta=Object.assign({},extra&&typeof extra==='object'?extra:{});
+ meta.kind=k;
+ meta.code=String(code||meta.code||'');
+ meta.priority=Number.isFinite(Number(meta.priority))?Number(meta.priority):(ROW_PRIORITY[k]||0);
  return [label,value,unit||'',status||'',meta];
 }
 const ROW={

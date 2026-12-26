@@ -73,13 +73,21 @@
     const meta = rowMeta(row);
     return meta && meta.code ? String(meta.code) : '';
   }
+  function rowPriority(row){
+    const meta = rowMeta(row), value = meta && meta.priority != null ? Number(meta.priority) : 0;
+    return Number.isFinite(value) ? value : 0;
+  }
   function dedupeRows(rows){
-    const list = Array.isArray(rows) ? rows : [], seen = new Set(), out = [];
+    const list = Array.isArray(rows) ? rows : [], seen = new Map(), out = [];
     for (const row of list) {
       const code = resultCode(row);
       if (code) {
-        if (seen.has(code)) continue;
-        seen.add(code);
+        if (seen.has(code)) {
+          const index = seen.get(code);
+          if (rowPriority(row) > rowPriority(out[index])) out[index] = row;
+          continue;
+        }
+        seen.set(code, out.length);
       }
       out.push(row);
     }
@@ -95,7 +103,8 @@
       else if (kind === 'limitation') warnings += 1;
       else if (kind === 'note' || kind === 'assumption') notes += 1;
       else if (row[3] === 'warn') {
-        if (legacyNoteRow(row)) notes += 1;
+        const meta = rowMeta(row), typedKind = meta && meta.kind;
+        if ((!typedKind && legacyNoteRow(row)) || typedKind === 'source') notes += 1;
         else warnings += 1;
       }
     }
@@ -3462,7 +3471,7 @@
   }
 
   return {
-    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, dedupeRows, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, rowPriority, dedupeRows, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
