@@ -13,6 +13,7 @@ const ROW={
  source:(label,value,unit='',code='',extra={},status='')=>resultRowWith('source',label,value,unit,status,code,extra),
  error:(label,value,unit='',code='',extra={})=>resultRowWith('error',label,value,unit,'bad',code,extra)
 };
+if(typeof globalThis!=='undefined')globalThis.EARow=ROW;
 const marginText=(actual,limit,mode)=>{const a=Number(actual),l=Number(limit);if(!Number.isFinite(a)||!Number.isFinite(l)||l===0)return '';const pct=(mode==='max'?(1-a/l):(a/l-1))*100;return pct>=0?`запас ${fm(pct,1)} %`:`${mode==='max'?'превышение':'дефицит'} ${fm(Math.abs(pct),1)} %`};
 const SQ=[1.5,2.5,4,6,10,16,25,35,50,70,95],CU={1.5:19,2.5:27,4:38,6:46,10:70,16:85,25:115,35:135,50:175,70:215,95:260},AL={2.5:20,4:28,6:36,10:50,16:60,25:85,35:100,50:135,70:165,95:200},AU=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250];
 const SEC={sil:['Силовая электрика','#e8890c'],mot:['Двигатели и электроприводы','#d9691f'],trafo:['Трансформаторы','#bc6b36'],cab:['Кабели, провода и шины','#c58b24'],prot:['Электрическая защита и безопасность','#d94c4c'],kip:['КИПиА — датчики и измерения','#2f7de1'],asu:['АСУ ТП и автоматизация','#2eaa5c'],el:['Электроника и электрические цепи','#8e5bd6'],dg:['Поиск повреждений и изоляция','#b54b4b'],met:['Метрология','#0f9d9a'],cv:['Конвертеры и прикладные пересчёты','#64748b'],fot:['Волоконно-оптические технологии','#1a6fd4']};

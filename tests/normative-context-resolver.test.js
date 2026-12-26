@@ -1,0 +1,119 @@
+'use strict';
+/* Пилот нормативного слоя: структурированные метаданные tables.json,
+ * узкий resolveAmpacityContext и перевод cable_sizing_full/cablebybreaker. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const store = new Map();
+global.localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+global.window = global;
+require(path.join(ROOT, 'src', 'core.js'));
+for (const file of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normative-data', 'normative-extra-data', 'normative-extra', 'normative-links', 'normative']) require(path.join(ROOT, 'src', file + '.js'));
+const core = require(path.join(ROOT, 'src', 'core.js'));
+const blocks = require(path.join(ROOT, 'src', 'result-blocks.js'));
+const core2 = require(path.join(ROOT, 'src', 'core2.js'));
+const N = global.EANormative;
+const tables = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/normative/tables.json'), 'utf8'));
+const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/normative/tables.schema.json'), 'utf8'));
+const setPue = () => N.save({ profile: 'pue', mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
+const setIec = () => N.save({ profile: 'iec', mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
+
+/* Schema and metadata: single source of truth. */
+assert.ok(schema.properties.sectionSeries, 'schema declares sectionSeries');
+assert.ok(schema.properties.temperatureBases, 'schema declares separate temperatureBases');
+const appSchema = schema.properties.tables.additionalProperties.properties.applicability;
+assert.ok(appSchema && appSchema.properties.transferNote && appSchema.properties.verificationDate, 'schema declares applicability, transferNote and verificationDate');
+assert.deepEqual(tables.sectionSeries.cable, [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400]);
+assert.ok(tables.sectionSeries.wire.includes(8));
+assert.ok(!tables.sectionSeries.cable.includes(8));
+for (const id of ['PUE-1.3.4', 'PUE-1.3.5', 'PUE-1.3.6', 'PUE-1.3.7']) {
+  const app = tables.tables[id].applicability;
+  assert.ok(app, id + ' has applicability');
+  assert.equal(app.conductorTempC, 65);
+  assert.deepEqual(app.ambientBaseC, { air: 25, ground: 15 });
+  assert.ok(app.verificationDate, id + ' has verification date');
+  assert.ok(Array.isArray(tables.sectionSeries[app.sectionSeries]), id + ' section series is declared');
+}
+assert.match(tables.tables['PUE-1.3.4'].applicability.transferNote, /перенос области применения/i);
+assert.equal(tables.temperatureBases.ampacity.PUE.conductorTempC, 65);
+assert.equal(tables.temperatureBases.deltaU.PVC.pue, 65);
+assert.equal(tables.temperatureBases.deltaU.XLPE, 90);
+
+/* Resolver: cable object + wire table is a documented transfer; series comes from data. */
+setPue();
+{
+  const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-wire-pipe-1x3c', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'EPR', ambientC: 30, selectedSection: 25, baseCurrent: 85, airCurrent: 95 });
+  assert.equal(info.tableId, 'PUE-1.3.4');
+  assert.equal(info.tableRef, 'табл. 1.3.4');
+  assert.equal(info.airTableRef, 'табл. 1.3.6/1.3.7');
+  assert.equal(info.transferToCable, true);
+  assert.equal(info.isWireTable, true);
+  assert.deepEqual(info.objectScope, ['wire', 'cord']);
+  assert.ok(info.insulationScope.includes('rubber'));
+  assert.deepEqual(info.temperatureBasis, { conductorTempC: 65, ambientBaseC: { air: 25, ground: 15 } });
+  assert.equal(info.deltaUTempBasis.conductorC, 90, 'ΔU and ampacity temperature bases stay separate');
+  assert.ok(!info.sectionSeries.includes(8), 'cable series is returned for a cable object');
+  assert.match(info.sourceLabel, /табл\. 1\.3\.4/);
+  assert.equal(info.assumptionRows.length, 1, 'resolver returns a ready typed transfer row');
+  assert.equal(info.assumptionRows[0][4].kind, 'assumption');
+  assert.equal(info.assumptionRows[0][4].code, 'cable.transfer.wire_to_cable');
+}
+{
+  const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-wire-pipe-1x3c', coreCount: 3, loadedConductors: 3, objectType: 'wire', insulation: 'EPR', ambientC: 30 });
+  assert.equal(info.transferToCable, false);
+  assert.ok(info.sectionSeries.includes(8), 'wire series is returned for a wire object');
+  assert.equal(info.assumptionRows.length, 0);
+}
+{
+  const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-air-three-core', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'XLPE', ambientC: 40 });
+  assert.equal(info.tableId, 'PUE-1.3.6');
+  assert.equal(info.tableRef, 'табл. 1.3.6/1.3.7');
+  assert.equal(info.transferToCable, false);
+  assert.equal(info.deltaUTempBasis.conductorC, 90);
+  assert.match(info.sourceLabel, /XLPE принят по таблице для кабелей с резиновой изоляцией консервативно/);
+}
+{
+  setIec();
+  const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'C', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'PVC', ambientC: 30 });
+  assert.equal(info.tableId, null);
+  assert.equal(info.tableRef, 'активная токовая таблица');
+  assert.equal(info.deltaUTempBasis.conductorC, 70);
+  assert.ok(info.sectionSeries.includes(25));
+  assert.ok(!info.sectionSeries.includes(8));
+  setPue();
+}
+
+/* Pilot migration: cable_sizing_full consumes metadata and emits target typed rows. */
+{
+  const tool = core2.T.find(t => t.id === 'cable_sizing_full');
+  const base = {
+    I: 32, U: 400, ph: '3', L: 40, du: 3, cos: 0.9, currentType: 'ac', xkm: 0.08,
+    mat: 'cu', install: '', normMethod: 'pue-wire-pipe-1x3c', method: 'B2', variant: '', cores: 3, loaded: 3,
+    insulation: 'EPR', ambientC: 30, soilRho: 2.5, group: 1, parallel: 1, kt: 1, kg: 1, kother: 1, Ik: 6, t: 0.2,
+    k: 'auto', pueSoilRho: 120, groundSpacing: 100, pueGroupLayout: 'multilayer', pueMinUse: 'none', objectType: 'cable'
+  };
+  const rows = tool.fn(core2.vals(tool, base));
+  const row = re => rows.find(r => re.test(String(r[0])));
+  assert.match(String(row(/^Температурные базы проверок$/)[1]), /табл\. 1\.3\.4/);
+  assert.match(String(row(/^Пояснение к температурной поправке ПУЭ$/)[1]), /рассчитана табл\. 1\.3\.4/);
+  const transfer = row(/^Примечание о переносе таблицы/);
+  assert.match(String(transfer[1]), /табл\. 1\.3\.4.*< 95 А по табл\. 1\.3\.6\/1\.3\.7/s);
+  assert.equal(blocks.rowKind(transfer), 'assumption');
+  assert.equal(blocks.rowCode(transfer), 'cable.transfer.wire_to_cable');
+  assert.equal(row(/^Минимальное сечение по длительно допустимому току$/)[1], 10);
+  assert.equal(row(/^Источник таблицы допустимого тока$/)[4].kind, 'source');
+}
+
+/* Adjacent pilot: cablebybreaker uses resolver section series and source. */
+{
+  const tool = core2.T.find(t => t.id === 'cablebybreaker');
+  const rows = tool.fn(core2.vals(tool, { In: 16, curve: 'C', U: 230, ph: 1, mat: 'cu', L: 30, cos: 0.95, du: 3, temp: 30, insul: 'pvc', condT: 20, xkm: 0, group: 1, install: 'air' }));
+  const source = rows.find(r => r[0] === 'Источник допустимого тока');
+  assert.ok(source && /ПУЭ.*табл\. 1\.3\.6/.test(String(source[1])));
+  assert.equal(blocks.rowKind(source), 'source');
+  assert.equal(rows.find(r => r[0] === 'Предварительное сечение')[1], 4);
+}
+
+console.log('Единый нормативный слой: metadata, узкий резолвер и пилот cable_sizing_full/cablebybreaker — PASS');

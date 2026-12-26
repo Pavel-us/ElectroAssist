@@ -213,7 +213,7 @@ setPue();
   assert.match(transfer, /табл\. 1\.3\.4 — для проводов и шнуров/, 'transfer note names the wire table scope');
   assert.match(transfer, /кабель в трубе принят консервативно как трёхжильный провод/, 'transfer is disclosed as conservative');
   assert.match(transfer, /85 А на 25 мм² < 95 А по табл\. 1\.3\.6\/1\.3\.7 для воздуха/, 'transfer compares wire-table and air cable-table ampacity');
-  assert.match(transfer, /стандартным кабельным рядом.*Провод \/ шнур/s, 'transfer explains cable series and how to calculate a wire');
+  assert.match(transfer, /стандартного кабельного ряда.*Провод \/ шнур/s, 'transfer explains cable series and how to calculate a wire');
   assert.match(String(rowValue(cableWireTable, /^Температурные базы проверок$/)), /табл\. 1\.3\.4.*база ПУЭ 65 °C/s, 'temperature-basis row names the active table 1.3.4, not a hardcoded 1.3.6/1.3.7');
   assert.doesNotMatch(String(rowValue(cableWireTable, /^Температурные базы проверок$/)), /1\.3\.6\/1\.3\.7/);
   assert.match(String(rowValue(cableWireTable, /^Пояснение к температурной поправке ПУЭ$/)), /табл\. 1\.3\.4/, 'temperature note names the active table 1.3.4');
