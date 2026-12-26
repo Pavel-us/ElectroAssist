@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-53245-2008",
+  "profile": "pue",
+  "label": "ГОСТ Р 53245-2008",
+  "revision": "2008",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/optical-losses.json"
+  ],
+  "notes": "ГОСТ Р 53245-2008: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "fiber"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

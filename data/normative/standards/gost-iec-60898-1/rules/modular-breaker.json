@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "modular-breaker",
+  "kind": "modular-breaker",
+  "description": "ГОСТ IEC 60898-1: условие перегрузки модульного автомата.",
+  "rules": {
+    "standard": "ГОСТ IEC 60898-1",
+    "tripFactor": 1.45,
+    "conductorLimitFactor": 1.45,
+    "altStandard": "IEC 60947-2"
+  }
+}

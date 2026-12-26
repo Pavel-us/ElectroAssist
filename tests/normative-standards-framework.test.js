@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-32144', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60062', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-59789', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-21616-91', 'gost-28836-90', 'gost-29322-2014', 'gost-29329-92', 'gost-32144', 'gost-34819-2021', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60034-25', 'gost-iec-60062', 'gost-iec-60898-1', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-53245-2008', 'gost-r-59789', 'gost-r-iec-60949', 'gost-r-iec-62305-4', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -92,8 +92,8 @@ assert.equal(mod.standards['nf-c-15-100'].rulesData.corrections.rules.ground52L[
 
 /* Этап 3b: правила перегрузки, минимальных сечений и группировки перенесены в pue-7. */
 assert.equal(pue.rulesData.overload.rules.pue.conductorFactor, 1.25, 'коэффициент перегрузки ПУЭ читается из rules');
-assert.equal(pue.rulesData.overload.rules.modularBreaker.tripFactor, 1.45, 'коэффициент модульного автомата читается из rules');
-assert.equal(pue.rulesData.overload.rules.modularBreaker.standard, 'ГОСТ IEC 60898-1');
+assert.equal(mod.standards['gost-iec-60898-1'].rulesData['modular-breaker'].rules.tripFactor, 1.45, 'коэффициент модульного автомата читается из rules ГОСТ IEC 60898-1');
+assert.equal(mod.standards['gost-iec-60898-1'].rulesData['modular-breaker'].rules.standard, 'ГОСТ IEC 60898-1');
 assert.equal(pue.rulesData['minimum-sections'].rules.uses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'ссылка минимального сечения хранится в rules');
 assert.equal(pue.rulesData['minimum-sections'].rules.uses['res-group'][2], 'табл. 7.1.1');
 assert.equal(pue.rulesData['ampacity-selection'].rules.cableTables.cu, 'PUE-1.3.6', 'правило выбора таблицы ПУЭ хранится в rules');
@@ -179,5 +179,9 @@ assert.equal(mod.standards['gost-iec-60062'].rulesData.marking.rules.capVoltLett
 assert.equal(mod.standards['gost-8-453-82'].rulesData['scale-verification'].rules.mpeSource, 'ГОСТ OIML R 76-1-2011, таблица 6');
 assert.equal(mod.standards['iec-60751'].rulesData['iec60751-accuracy'].rules.AA.a, 0.1);
 assert.equal(mod.standards['iec-60034-1'].rulesData['motor-temp-rise'].rules.items['1b'][1]['155'][1], 105);
+assert.equal(mod.standards['gost-r-53245-2008'].rulesData['optical-losses'].rules.fibers['sm-outdoor'].coeff, 0.5);
+assert.equal(mod.standards['gost-r-iec-60949'].rulesData.nonadiabatic.rules.defaultEpsilon, 1);
+assert.equal(mod.standards['gost-34819-2021'].rulesData['luminaire-requirements'].rules.note.includes('ГОСТ 34819-2021'), true);
+assert.equal(mod.standards['gost-29322-2014'].rulesData['nominal-voltage'].rules.lowVoltage, '230/400');
 
 console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка, citations и ГОСТ — PASS');

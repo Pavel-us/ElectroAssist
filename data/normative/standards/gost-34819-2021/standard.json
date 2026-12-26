@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-34819-2021",
+  "profile": "pue",
+  "label": "ГОСТ 34819-2021",
+  "revision": "2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/luminaires.json"
+  ],
+  "notes": "ГОСТ 34819-2021: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "lighting"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-28836-90",
+  "profile": "pue",
+  "label": "ГОСТ 28836-90",
+  "revision": "90",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/force-sensors.json"
+  ],
+  "notes": "ГОСТ 28836-90: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "sensor"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

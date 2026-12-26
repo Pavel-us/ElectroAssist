@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60898-1",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60898-1",
+  "revision": "IEC 60898-1",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/modular-breaker.json"
+  ],
+  "notes": "ГОСТ IEC 60898-1: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "breaker"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

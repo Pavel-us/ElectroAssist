@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-29322-2014",
+  "profile": "pue",
+  "label": "ГОСТ 29322-2014",
+  "revision": "2014",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/nominal-voltages.json"
+  ],
+  "notes": "ГОСТ 29322-2014: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "power-quality"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

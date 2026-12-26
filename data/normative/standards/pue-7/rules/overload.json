@@ -2,18 +2,12 @@
   "schemaVersion": 1,
   "id": "overload",
   "kind": "overload-check",
-  "description": "Коэффициенты проверки перегрузки для ПУЭ и модульного автомата по ГОСТ IEC 60898-1.",
+  "description": "Коэффициенты проверки перегрузки для ПУЭ; модульный автомат — в gost-iec-60898-1.",
   "rules": {
     "pue": {
       "standard": "ПУЭ гл. 3.1, п. 3.1.11",
       "clause": "п. 3.1.11",
       "conductorFactor": 1.25
-    },
-    "modularBreaker": {
-      "standard": "ГОСТ IEC 60898-1",
-      "tripFactor": 1.45,
-      "conductorLimitFactor": 1.45,
-      "altStandard": "IEC 60947-2"
     }
   }
 }

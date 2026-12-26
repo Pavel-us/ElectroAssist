@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-29329-92",
+  "profile": "pue",
+  "label": "ГОСТ 29329-92",
+  "revision": "92",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/legacy-scales.json"
+  ],
+  "notes": "ГОСТ 29329-92: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "scales"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

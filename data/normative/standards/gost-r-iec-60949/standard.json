@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-iec-60949",
+  "profile": "pue",
+  "label": "ГОСТ Р МЭК 60949-2009",
+  "revision": "2009",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/nonadiabatic.json"
+  ],
+  "notes": "ГОСТ Р МЭК 60949-2009: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "thermal"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

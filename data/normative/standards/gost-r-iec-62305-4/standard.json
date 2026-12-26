@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-iec-62305-4",
+  "profile": "pue",
+  "label": "ГОСТ Р МЭК 62305-4-2016",
+  "revision": "2016",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/spd-coordination.json"
+  ],
+  "notes": "ГОСТ Р МЭК 62305-4-2016: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "spd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

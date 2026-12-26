@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "optical-losses",
+  "kind": "optical-losses",
+  "description": "ГОСТ Р 53245-2008: коэффициенты затухания ВОЛС и пределы вносимых потерь.",
+  "rules": {
+    "fibers": {
+      "sm-outdoor": {
+        "label": "Одномодовое 1310/1550 нм, наружное",
+        "coeff": 0.5
+      },
+      "sm-indoor": {
+        "label": "Одномодовое 1310/1550 нм, внутреннее",
+        "coeff": 1.0
+      },
+      "mm-850": {
+        "label": "Многомодовое 850 нм",
+        "coeff": 3.5
+      },
+      "mm-1300": {
+        "label": "Многомодовое 1300 нм",
+        "coeff": 1.5
+      }
+    },
+    "connectorLossDb": 0.75,
+    "spliceLossDb": 0.3,
+    "horizontalLimitDb": 2.0,
+    "horizontalCpLimitDb": 2.75,
+    "standard": "ГОСТ Р 53245-2008"
+  }
+}

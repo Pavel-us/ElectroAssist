@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-21616-91",
+  "profile": "pue",
+  "label": "ГОСТ 21616-91",
+  "revision": "91",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/strain-gauge.json"
+  ],
+  "notes": "ГОСТ 21616-91: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "sensor"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

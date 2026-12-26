@@ -176,8 +176,12 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 17, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 27, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
 assert.equal(N.standardRule('pue', 'scale-verification').standardId, 'gost-8-453-82');
+assert.equal(N.standardRule('pue', 'modular-breaker').standardId, 'gost-iec-60898-1');
+assert.equal(N.standardRule('pue', 'optical-losses').standardId, 'gost-r-53245-2008');
+assert.equal(N.standardRule('pue', 'nonadiabatic').standardId, 'gost-r-iec-60949');
+assert.equal(N.standardRule('pue', 'luminaire-requirements').standardId, 'gost-34819-2021');
 assert.equal(N.standardRule('pue', 'marking').standardId, 'gost-iec-60062');
 assert.equal(N.standardRule('pue', 'marking').rules.capTolerances.K.label, '±10 %');
 assert.equal(N.standardRule('pue', 'vfd-filter').standardId, 'gost-iec-61800-3');

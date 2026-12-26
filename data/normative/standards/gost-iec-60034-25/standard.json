@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60034-25",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60034-25-2016",
+  "revision": "2016",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/motor-insulation.json"
+  ],
+  "notes": "ГОСТ IEC 60034-25-2016: нормативные данные вынесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "vfd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
