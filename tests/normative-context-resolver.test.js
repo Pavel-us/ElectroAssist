@@ -84,6 +84,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
   assert.equal(info.verificationDate, '2026-12-26');
   assert.ok(info.standardMetadata.insulationScope.includes('pvc'), 'resolver exposes PUE standard metadata');
   assert.equal(info.standardMetadata.temperatureBases.ambient.ground, 15);
+  assert.ok(info.ampacityMap && Object.keys(info.ampacityMap).length > 0, 'resolver returns ampacity map for the selected table');
 }
 {
   const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-air-three-core', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'XLPE', ambientC: 40 });
@@ -107,6 +108,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
   assert.ok(info.standardMetadata.methods.includes('A1'), 'IEC standard metadata lists reference methods');
   assert.ok(info.objectScope.includes('cable'), 'IEC object scope falls back to standard metadata');
   assert.ok(info.insulationScope.includes('pvc'), 'IEC insulation scope falls back to standard metadata');
+  assert.ok(info.ampacityMap && Object.keys(info.ampacityMap).length > 0, 'resolver returns IEC ampacity map');
   setPue();
 }
 
