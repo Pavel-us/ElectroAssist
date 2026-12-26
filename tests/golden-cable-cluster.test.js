@@ -24,7 +24,11 @@ const sizingTool = core2.T.find(t => t.id === 'cable_sizing_full');
 const cbTool = core2.T.find(t => t.id === 'cablebybreaker');
 const wireTool = core2.T.find(t => t.id === 'cablebywire');
 const dropTool = core2.T.find(t => t.id === 'cablebydrop');
-assert.ok(sizingTool && cbTool && wireTool && dropTool, 'кабельные инструменты зарегистрированы');
+const quickTool = core2.T.find(t => t.id === 'quick');
+const multiTool = core2.T.find(t => t.id === 'cablemulti');
+const protectTool = core2.T.find(t => t.id === 'cable_protect');
+const mcbTool = core2.T.find(t => t.id === 'mcb');
+assert.ok(sizingTool && cbTool && wireTool && dropTool && quickTool && multiTool && protectTool && mcbTool, 'кабельные инструменты зарегистрированы');
 
 const setProfile = profile => N.save({ profile, mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
 const sizingBase = {
@@ -44,7 +48,11 @@ const caseDefs = {
   cablebybreaker_pue_air_16: { profile: 'pue', tool: cbTool, base: cbBase, input: {} },
   cablebywire_pue: { profile: 'pue', tool: wireTool, base: {}, input: { ph: 3, S: 10, temp: 30, insul: 'pvc', install: 'air' } },
   cablebydrop_pue: { profile: 'pue', tool: dropTool, base: {}, input: {} },
-  cablebydrop_iec: { profile: 'iec', tool: dropTool, base: {}, input: {} }
+  cablebydrop_iec: { profile: 'iec', tool: dropTool, base: {}, input: {} },
+  quick_pue: { profile: 'pue', tool: quickTool, base: {}, input: {} },
+  cablemulti_pue: { profile: 'pue', tool: multiTool, base: {}, input: {} },
+  cable_protect_pue: { profile: 'pue', tool: protectTool, base: {}, input: {} },
+  mcb_pue: { profile: 'pue', tool: mcbTool, base: {}, input: {} }
 };
 
 function runCase(name) {
@@ -147,17 +155,61 @@ const close = (actual, expected, message) => assert.ok(Math.abs(Number(actual) -
   close(value(iec, /^Максимальная длина по заданному падению$/), 27.508413970674127, 'максимальная длина IEC');
 }
 
+{
+  const rows = runCase('quick_pue');
+  close(value(rows, /^Ток$/), 11.395071102426826, 'ток quick');
+  assert.equal(value(rows, /^Сечение$/), 1.5);
+  assert.equal(value(rows, /^Автомат$/), 16);
+  close(value(rows, /^Падение напряжения при 65 °C \(ПВХ\)$/), 2.1075720914127425, 'ΔU quick');
+  close(value(rows, /^Падение напряжения при 20 °C$/), 1.7908587257617732, 'ΔU quick 20 °C');
+  assert.match(String(value(rows, /^Источник допустимого тока$/)), /ПУЭ.*табл\. 1\.3\.6/);
+}
+{
+  const rows = runCase('cablemulti_pue');
+  assert.equal(value(rows, /^Минимальное найденное сечение$/), 25);
+  assert.equal(value(rows, /^Минимальное сечение по длительно допустимому току$/), 4);
+  assert.equal(value(rows, /^Минимальное сечение по падению напряжения$/), 4);
+  assert.equal(value(rows, /^Минимальное сечение по термической стойкости КЗ$/), 25);
+  assert.equal(value(rows, /^Базовый допустимый ток Iz$/), 95);
+  assert.equal(value(rows, /^Iz после введённого коэффициента$/), 95);
+  close(value(rows, /^Падение напряжения при 65 °C \(ПВХ\)$/), 0.5060360914182626, 'ΔU cablemulti');
+  close(value(rows, /^Падение напряжения при 20 °C$/), 0.4299920052838192, 'ΔU cablemulti 20 °C');
+  assert.equal(value(rows, /^Температура жилы для расчёта$/), 65);
+  close(value(rows, /^Термический ток по K·S\/√t$/), 6428.695435311895, 'термический ток cablemulti');
+}
+{
+  const rows = runCase('cable_protect_pue');
+  assert.equal(value(rows, /^Условие нагрузки: Ib ≤ In ≤ Iz$/), 'Выполняется');
+  assert.match(String(value(rows, /^Проверка перегрузки по ПУЭ гл\. 3\.1, п\. 3\.1\.11$/)), /Iдоп = 55 А.*In = 32 А/s);
+  assert.equal(value(rows, /^Отключающая способность ≥ ток КЗ$/), 'Выполняется');
+  assert.equal(value(rows, /^Термическая стойкость I√t ≤ kS$/), 'НЕ выполняется');
+  assert.equal(value(rows, /^Справочные k по ПУЭ \(в кабеле\): ПВХ \/ XLPE-EPR$/), '115 / 143');
+}
+{
+  const rows = runCase('mcb_pue');
+  assert.equal(value(rows, /^Номинал автомата$/), 16);
+  assert.equal(value(rows, /^Кривая$/), 'B');
+  assert.equal(value(rows, /^Мгновенное расцепление$/), '48…80 А');
+  assert.equal(value(rows, /^Минимальный номинал по току нагрузки$/), 16);
+  assert.equal(value(rows, /^Максимальный номинал из ряда по допустимому току кабеля$/), 25);
+  assert.match(String(value(rows, /^Источник допустимого тока$/)), /ПУЭ.*табл\. 1\.3\.6/);
+}
+
 /* Tier 2: структура kind/code, счётчики и баннер ограничений. */
 const structural = {
-  pue_air_xlpe_25: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 30, source: 1, note: 4 }, codes: ['cable.source.ampacity_table', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
-  pue_ground_pvc_long: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 30, source: 1, note: 4 }, codes: ['cable.source.ampacity_table', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
-  pue_wire_table_cable: { status: 'ok', errors: 0, warnings: 0, notes: 5, kinds: { result: 31, source: 1, assumption: 1, note: 4 }, codes: ['cable.source.ampacity_table', 'cable.transfer.wire_to_cable', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
-  pue_dry_no_method: { status: 'warn', errors: 0, warnings: 1, notes: 3, kinds: { result: 25, limitation: 1, note: 3 }, codes: ['cable.limitation.ampacity_unchecked', 'thermal.adiabatic_note'], limitations: ['не проверен длительно допустимый ток (не выбран способ прокладки)'] },
-  iec_air_xlpe: { status: 'ok', errors: 0, warnings: 0, notes: 3, kinds: { result: 28, source: 1, note: 3 }, codes: ['cable.source.ampacity_table', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
-  cablebybreaker_pue_air_16: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 14, note: 4, source: 1 }, codes: ['cable.source.ampacity_table'], limitations: [] },
-  cablebywire_pue: { status: 'warn', errors: 0, warnings: 2, notes: 1, kinds: { result: 14, note: 1, limitation: 1, source: 1 }, codes: ['cable.wire.base_current', 'cable.wire.temp_factor', 'cable.wire.group_factor', 'cable.wire.install_factor', 'cable.wire.allowed_current', 'cable.wire.breaker', 'cable.wire.breaker_reason', 'cable.wire.power', 'cable.wire.active_power', 'cable.wire.section_estimate', 'cable.wire.voltage_drop', 'cable.wire.voltage_drop_20', 'cable.wire.max_length', 'cable.wire.conductor_temp', 'cable.wire.reactance', 'cable.limitation.short_circuit_unchecked', 'cable.source.ampacity_table'], limitations: ['не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] },
-  cablebydrop_pue: { status: 'bad', errors: 3, warnings: 2, notes: 0, kinds: { error: 3, result: 8, limitation: 2 }, codes: ['cable.drop.voltage_drop', 'cable.drop.voltage_drop_20', 'cable.drop.voltage_drop_v', 'cable.drop.conductor_temp', 'cable.drop.max_length', 'cable.drop.resistivity', 'cable.drop.reactance', 'cable.drop.apparent_power', 'cable.drop.active_power', 'cable.drop.section_evaluation', 'cable.drop.exceed_reason', 'cable.limitation.heating_unchecked', 'cable.limitation.short_circuit_unchecked'], limitations: ['не проверен нагрев (нужна нормативная таблица)', 'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] },
-  cablebydrop_iec: { status: 'bad', errors: 3, warnings: 2, notes: 0, kinds: { error: 3, result: 8, limitation: 2 }, codes: ['cable.drop.voltage_drop', 'cable.drop.voltage_drop_20', 'cable.drop.voltage_drop_v', 'cable.drop.conductor_temp', 'cable.drop.max_length', 'cable.drop.resistivity', 'cable.drop.reactance', 'cable.drop.apparent_power', 'cable.drop.active_power', 'cable.drop.section_evaluation', 'cable.drop.exceed_reason', 'cable.limitation.heating_unchecked', 'cable.limitation.short_circuit_unchecked'], limitations: ['не проверен нагрев (нужна нормативная таблица)', 'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] }
+  "pue_air_xlpe_25": {"status": "ok", "errors": 0, "warnings": 0, "notes": 4, "kinds": {"result": 25, "source": 6, "note": 4}, "codes": ["cable.sizing.method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.sizing.temperature_factor", "cable.sizing.temperature_explanation", "cable.sizing.grouping_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []},
+  "pue_ground_pvc_long": {"status": "ok", "errors": 0, "warnings": 0, "notes": 4, "kinds": {"result": 25, "source": 6, "note": 4}, "codes": ["cable.sizing.method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.sizing.temperature_factor", "cable.sizing.grouping_factor", "cable.sizing.soil_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []},
+  "pue_wire_table_cable": {"status": "ok", "errors": 0, "warnings": 0, "notes": 6, "kinds": {"result": 25, "source": 6, "note": 5, "assumption": 1}, "codes": ["cable.sizing.method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.note.extra_data_status", "cable.sizing.temperature_factor", "cable.sizing.temperature_explanation", "cable.sizing.grouping_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.transfer.wire_to_cable", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []},
+  "pue_dry_no_method": {"status": "warn", "errors": 0, "warnings": 1, "notes": 3, "kinds": {"result": 20, "source": 5, "limitation": 1, "note": 3}, "codes": ["cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.sizing.temperature_factor", "cable.sizing.temperature_explanation", "cable.sizing.grouping_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.limitation.ampacity_unchecked", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": ["не проверен длительно допустимый ток (не выбран способ прокладки)"]},
+  "iec_air_xlpe": {"status": "ok", "errors": 0, "warnings": 0, "notes": 3, "kinds": {"result": 23, "source": 6, "note": 3}, "codes": ["cable.sizing.iec_method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.sizing.temperature_factor", "cable.sizing.grouping_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []},
+  "cablebybreaker_pue_air_16": {"status": "ok", "errors": 0, "warnings": 0, "notes": 4, "kinds": {"result": 14, "note": 4, "source": 1}, "codes": ["cable.breaker.rated_current", "cable.breaker.trip_low", "cable.breaker.trip_high", "cable.breaker.power", "cable.breaker.active_power", "cable.breaker.preliminary_section", "cable.breaker.min_ampacity_section", "cable.breaker.base_current", "cable.breaker.allowed_current", "cable.breaker.temp_factor", "cable.breaker.group_install", "cable.breaker.conductor_temp", "cable.breaker.voltage_drop", "cable.breaker.voltage_drop_20", "cable.breaker.max_length", "cable.breaker.reason", "cable.breaker.overload_note", "cable.source.ampacity_table", "cable.breaker.short_circuit_note"], "limitations": []},
+  "cablebywire_pue": {"status": "warn", "errors": 0, "warnings": 2, "notes": 1, "kinds": {"result": 14, "note": 1, "limitation": 1, "source": 1}, "codes": ["cable.wire.base_current", "cable.wire.temp_factor", "cable.wire.group_factor", "cable.wire.install_factor", "cable.wire.allowed_current", "cable.wire.breaker", "cable.wire.breaker_reason", "cable.wire.power", "cable.wire.active_power", "cable.wire.section_estimate", "cable.wire.voltage_drop", "cable.wire.voltage_drop_20", "cable.wire.max_length", "cable.wire.conductor_temp", "cable.wire.reactance", "cable.limitation.short_circuit_unchecked", "cable.source.ampacity_table"], "limitations": ["не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)"]},
+  "cablebydrop_pue": {"status": "bad", "errors": 3, "warnings": 2, "notes": 0, "kinds": {"error": 3, "result": 8, "limitation": 2}, "codes": ["cable.drop.voltage_drop", "cable.drop.voltage_drop_20", "cable.drop.voltage_drop_v", "cable.drop.conductor_temp", "cable.drop.max_length", "cable.drop.resistivity", "cable.drop.reactance", "cable.drop.apparent_power", "cable.drop.active_power", "cable.drop.section_evaluation", "cable.drop.exceed_reason", "cable.limitation.heating_unchecked", "cable.limitation.short_circuit_unchecked"], "limitations": ["не проверен нагрев (нужна нормативная таблица)", "не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)"]},
+  "cablebydrop_iec": {"status": "bad", "errors": 3, "warnings": 2, "notes": 0, "kinds": {"error": 3, "result": 8, "limitation": 2}, "codes": ["cable.drop.voltage_drop", "cable.drop.voltage_drop_20", "cable.drop.voltage_drop_v", "cable.drop.conductor_temp", "cable.drop.max_length", "cable.drop.resistivity", "cable.drop.reactance", "cable.drop.apparent_power", "cable.drop.active_power", "cable.drop.section_evaluation", "cable.drop.exceed_reason", "cable.limitation.heating_unchecked", "cable.limitation.short_circuit_unchecked"], "limitations": ["не проверен нагрев (нужна нормативная таблица)", "не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)"]},
+  "quick_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 1, "kinds": {"result": 6, "note": 1, "source": 1}, "codes": ["cable.quick.current", "cable.quick.section", "cable.quick.breaker", "cable.quick.min_ampacity_section", "cable.quick.voltage_drop", "cable.quick.voltage_drop_20", "cable.quick.selection_reason", "cable.source.ampacity_table"], "limitations": []},
+  "cablemulti_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 2, "kinds": {"result": 14, "note": 2}, "codes": ["cable.multi.demand_current", "cable.multi.max_voltage_drop", "cable.multi.ampacity_source_note", "cable.multi.selected_section", "cable.multi.min_ampacity_section", "cable.multi.min_drop_section", "cable.multi.min_thermal_section", "cable.multi.base_current", "cable.multi.corrected_current", "cable.multi.voltage_drop_v", "cable.multi.voltage_drop", "cable.multi.voltage_drop_20", "cable.multi.conductor_temp", "cable.multi.thermal_current", "cable.multi.selection_reason", "cable.multi.summary"], "limitations": []},
+  "cable_protect_pue": {"status": "bad", "errors": 2, "warnings": 0, "notes": 0, "kinds": {"result": 4, "source": 2, "error": 1, "note": 1}, "codes": ["cable.protect.load_condition", "cable.source.ampacity_table", "cable.protect.overload_check", "cable.protect.breaking_capacity", "cable.protect.thermal_check", "cable.protect.summary", "cable.protect.reference_k", "cable.protect.source_k"], "limitations": []},
+  "mcb_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 2, "kinds": {"result": 7, "source": 1, "note": 2}, "codes": ["protection.mcb.rating", "cable.source.ampacity_table", "protection.mcb.curve", "protection.mcb.trip_range", "protection.mcb.cable_protection", "protection.mcb.min_rating", "protection.mcb.max_rating", "protection.mcb.rejected_ratings", "protection.mcb.selection_reason", "protection.mcb.overload_note"], "limitations": []}
 };
 for (const [name, expected] of Object.entries(structural)) {
   const rows = runCase(name);
@@ -176,16 +228,14 @@ for (const [name, expected] of Object.entries(structural)) {
   assert.deepEqual(kinds, expected.kinds, name + ': распределение kind');
   assert.deepEqual(codes, expected.codes, name + ': коды строк');
   assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), expected.limitations, name + ': баннер ограничений');
-  if (name.startsWith('cablebywire_') || name.startsWith('cablebydrop_')) {
-    assert.equal(rows.filter(r => !(blocks.rowMeta(r) && blocks.rowMeta(r).kind)).length, 0, name + ': нет строк без kind');
-    for (const r of rows) {
-      const meta = blocks.rowMeta(r);
-      assert.ok(meta.code && typeof meta.code === 'string', name + ': у строки есть стабильный code');
-      assert.ok(Number.isFinite(meta.priority) && meta.priority > 0, name + ': у строки есть priority');
-    }
-    const uniqueCodes = new Set(rows.map(blocks.rowCode));
-    assert.equal(uniqueCodes.size, rows.length, name + ': коды строк не дублируются');
+  assert.equal(rows.filter(r => !(blocks.rowMeta(r) && blocks.rowMeta(r).kind)).length, 0, name + ': нет строк без kind');
+  for (const r of rows) {
+    const meta = blocks.rowMeta(r);
+    assert.ok(meta.code && typeof meta.code === 'string', name + ': у строки есть стабильный code');
+    assert.ok(Number.isFinite(meta.priority) && meta.priority > 0, name + ': у строки есть priority');
   }
+  const uniqueCodes = new Set(rows.map(blocks.rowCode));
+  assert.equal(uniqueCodes.size, rows.length, name + ': коды строк не дублируются');
 }
 
 /* Tier 3: снимки презентации (подпись, значение, единица, статус). */
