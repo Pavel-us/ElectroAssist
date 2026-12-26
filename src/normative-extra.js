@@ -25,7 +25,7 @@ function build(){
  const T=D.tables,M=[];
  const push=m=>M.push(Object.assign({review:false,mats:['cu'],req:{},kind:'air',baseAmbient:25,conductorTempC:65,installFamily:'air'},m));
  // ---- ПУЭ: provoda i shnury (1.3.4 / 1.3.5)
- const wireCols=[['open','открыто (в воздухе)',{cores:[1],loaded:[1,2,3,4]}],['pipe-2x1','в одной трубе: два одножильных провода',{cores:[1],loaded:[2]}],['pipe-3x1','в одной трубе: три одножильных провода',{cores:[1],loaded:[3]}],['pipe-4x1','в одной трубе: четыре одножильных провода',{cores:[1],loaded:[4]}],['pipe-1x2c','в одной трубе: один двухжильный провод/кабель',{cores:[2],loaded:[2]}],['pipe-1x3c','в одной трубе: один трёхжильный провод/кабель',{cores:[3],loaded:[3]}]];
+ const wireCols=[['open','открыто (в воздухе)',{cores:[1],loaded:[1,2,3,4]}],['pipe-2x1','в одной трубе: два одножильных провода',{cores:[1],loaded:[2]}],['pipe-3x1','в одной трубе: три одножильных провода',{cores:[1],loaded:[3]}],['pipe-4x1','в одной трубе: четыре одножильных провода',{cores:[1],loaded:[4]}],['pipe-1x2c','в одной трубе: один двухжильный провод/шнур',{cores:[2],loaded:[2]}],['pipe-1x3c','в одной трубе: один трёхжильный провод/шнур',{cores:[3],loaded:[3]}]];
  wireCols.forEach(([c,txt,req],i)=>push({id:'pue-wire-'+c,profile:'pue',mats:['cu','al'],group:'ПУЭ: провода и шнуры',
   label:`Провода и шнуры с резиновой/ПВХ изоляцией — ${txt} (табл. 1.3.4 Cu / 1.3.5 Al)`,req,installFamily:c==='open'?'air':'pipe',
   values:mat=>column(T[mat==='al'?'PUE-1.3.5':'PUE-1.3.4'],i),

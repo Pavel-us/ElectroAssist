@@ -51,7 +51,7 @@ for(const [profile,over] of [['pue',{normMethod:'pue-wire-pipe-3x1',cores:1}],['
   const r=run(profile,over);const src=r.find(x=>x[0]==='Источник таблицы допустимого тока');
   assert.ok(src&&src[3]==='ok',`${profile}/${over.normMethod}: table source resolved`);
   assert.ok(r.some(x=>x[0]==='Статус данных'&&x[3]==='ok'&&!/требует проверки/.test(x[1])),`${profile}/${over.normMethod}: factual data status row`);
-  assert.ok(r.some(x=>x[0]==='Базовый допустимый ток одной жилы'&&x[1]>0),`${profile}/${over.normMethod}: ampacity used`);
+  assert.ok(r.some(x=>x[0]==='Базовый допустимый ток цепи/кабеля по таблице'&&x[1]>0),`${profile}/${over.normMethod}: ampacity used`);
   assert.ok(!r.some(x=>typeof x[1]==='number'&&!Number.isFinite(x[1])),'finite results');
 }
 // unsupported combination must not fall back silently

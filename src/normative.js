@@ -111,8 +111,9 @@ function pueXlpeTemperatureNote(context,meta,temperature){
  const formula=Math.sqrt((90-ambient)/(90-base));
  const formulaText=formula.toFixed(2).replace('.',',');
  const airCompare=meta.kind==='air'?'; совпадение с колонкой 70 °C при 30 °C случайно и не является основанием выбора (в воздухе 35 °C: 0,87 против 0,88; 40 °C: 0,79 против 0,81)':'';
+ const im=String(context.installMethod||''),mat=context.material==='al'?'al':'cu',tableRef=/^pue-wire-/.test(im)?`табл. 1.3.${mat==='al'?'5':'4'}`:(/^pue-(air|ground|tray)/.test(im)?'табл. 1.3.6/1.3.7':'активная токовая таблица ПУЭ (табл. 1.3.4–1.3.11)');
  const tableMatch=ins==='EPR'?'EPR — прямое соответствие таблице (резиновая изоляция). ':ins==='XLPE'?'XLPE принят по таблице резиновой изоляции. ':'';
- return `Таблица 1.3.3 ПУЭ не содержит колонки 90 °C. ${tableMatch}Для XLPE/EPR всегда принимается колонка ${meta.conductorTempC} °C, потому что именно на температуру жилы 65 °C рассчитаны базовые таблицы допустимого тока 1.3.6/1.3.7 — слои согласованы. Это консервативно (${temperature}); для сравнения формула √((90−${ambient})/(90−${base})) для 90 °C даёт ${formulaText}${airCompare}.`;
+ return `Таблица 1.3.3 ПУЭ не содержит колонки 90 °C. ${tableMatch}Для XLPE/EPR всегда принимается колонка ${meta.conductorTempC} °C, потому что именно на температуру жилы 65 °C рассчитана ${tableRef} (активные таблицы 1.3.4–1.3.11) — слои согласованы. Это консервативно (${temperature}); для сравнения формула √((90−${ambient})/(90−${base})) для 90 °C даёт ${formulaText}${airCompare}.`;
 }
 function pueTemperatureFactor(ambientC,base,conductorTempC){const i=PUE_TEMP_C.indexOf(Number(ambientC)),row=PUE_TABLE_13_3.find(r=>r.base===base&&r.conductor===conductorTempC);return i<0||!row||row.factors[i]==null?null:row.factors[i]}
 function pueExtraCorrections(m,context={}){

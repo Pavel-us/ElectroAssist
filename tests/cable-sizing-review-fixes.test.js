@@ -200,6 +200,28 @@ setPue();
   assert.match(String(rowValue(grouped, /^Источник матрицы коэффициентов$/)), /табл\. 1\.3\.26/, 'ground grouping source cites table 1.3.26');
 }
 
+/* Wire table in a cable object: documented conservative transfer and cable section series. */
+setPue();
+{
+  const cableWireTable = sizing({ normMethod: 'pue-wire-pipe-1x3c', cores: 3, loaded: 3, insulation: 'EPR', xkm: 0.075 });
+  assert.equal(rowValue(cableWireTable, /^Минимальное сечение по длительно допустимому току$/), 10, 'cable object excludes wire-only 8 mm² from the candidate series');
+  assert.ok(!/8 мм²/.test(JSON.stringify(cableWireTable)), 'wire-only 8 mm² does not appear in cable candidates or rejection text');
+  const transfer = String(rowValue(cableWireTable, /^Примечание о переносе таблицы \(провод → кабель\)$/));
+  assert.match(transfer, /табл\. 1\.3\.4 — для проводов и шнуров/, 'transfer note names the wire table scope');
+  assert.match(transfer, /кабель в трубе принят консервативно как трёхжильный провод/, 'transfer is disclosed as conservative');
+  assert.match(transfer, /85 А на 25 мм² < 95 А по табл\. 1\.3\.6\/1\.3\.7 для воздуха/, 'transfer compares wire-table and air cable-table ampacity');
+  assert.match(transfer, /стандартным кабельным рядом.*Провод \/ шнур/s, 'transfer explains cable series and how to calculate a wire');
+  assert.match(String(rowValue(cableWireTable, /^Температурные базы проверок$/)), /табл\. 1\.3\.4.*база ПУЭ 65 °C/s, 'temperature-basis row names the active table 1.3.4, not a hardcoded 1.3.6/1.3.7');
+  assert.doesNotMatch(String(rowValue(cableWireTable, /^Температурные базы проверок$/)), /1\.3\.6\/1\.3\.7/);
+  assert.match(String(rowValue(cableWireTable, /^Пояснение к температурной поправке ПУЭ$/)), /табл\. 1\.3\.4/, 'temperature note names the active table 1.3.4');
+  assert.doesNotMatch(String(rowValue(cableWireTable, /^Пояснение к температурной поправке ПУЭ$/)), /1\.3\.6\/1\.3\.7/);
+
+  const wireObject = sizing({ normMethod: 'pue-wire-pipe-1x3c', cores: 3, loaded: 3, insulation: 'EPR', xkm: 0.075, objectType: 'wire' });
+  assert.equal(rowValue(wireObject, /^Минимальное сечение по длительно допустимому току$/), 8, 'wire object keeps the wire-table minimum 8 mm²');
+  assert.ok(!row(wireObject, /^Примечание о переносе таблицы/), 'no wire-to-cable transfer note is shown for a wire object');
+  assert.equal(blocks.resultStatus(wireObject).status, 'ok', 'wire object calculation has no transfer warning');
+}
+
 /* Dry calculation status wording and stale placeholder removal. */
 setPue();
 {
@@ -221,7 +243,7 @@ setPue();
 {
   const state = Object.assign({}, base, { normMethod: 'pue-air-three-core' });
   const keys = core2.applicableFields(tool, state).map(f => f[0]);
-  const mustInclude = ['I', 'U', 'ph', 'L', 'du', 'cos', 'xkm', 'mat', 'normMethod', 'cores', 'loaded', 'insulation', 'ambientC', 'group', 'pueMinUse', 'parallel', 'kother', 'Ik', 't', 'k'];
+  const mustInclude = ['I', 'U', 'ph', 'L', 'du', 'cos', 'xkm', 'mat', 'normMethod', 'cores', 'loaded', 'insulation', 'ambientC', 'group', 'pueMinUse', 'parallel', 'kother', 'Ik', 't', 'k', 'objectType'];
   for (const key of mustInclude) assert.ok(keys.includes(key), 'applicable field includes ' + key);
   const mustHide = ['install', 'method', 'variant', 'currentType', 'cableRatedVoltage', 'mineralSheathTempC', 'mineralBareExposedTouch', 'groupLayout', 'groupSpacing', 'trayCount', 'cablesPerTray', 'trayType', 'cableArrangement', 'thirdHarmonicPct', 'soilRho', 'kt', 'kg', 'pueSoilRho', 'groundSpacing', 'pueGroupLayout', 'utilization', 'parallelCurrentSharingConfirmed'];
   for (const key of mustHide) assert.ok(!keys.includes(key), 'irrelevant field is filtered out: ' + key);
