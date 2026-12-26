@@ -40,8 +40,8 @@ const legacy = JSON.parse(fs.readFileSync(path.join(DATA, 'tables.json'), 'utf8'
 assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совместимый фасад EANormativeTables.tables совпадает с tables.json');
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
-assert.deepEqual(Object.keys(mod.profiles).sort(), ['iec', 'nf', 'pue'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60947-2', 'nf-c-15-100', 'pue-7'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'hd-60364-5-52', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60909-0', 'iec-60947-2', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -61,7 +61,7 @@ assert.equal(pue.templatesData['ampacity-source'].kind, 'sourceLabelTemplates', 
 assert.equal(global.EANormativeTables.sourceLabelTemplates.ampacity.byInsulation.PVC, 'ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C', 'совместимый фасад получает шаблоны из стандарта');
 const legacySource = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-tables.json'), 'utf8'));
 assert.ok(Object.keys(legacySource.tables).every(id => id.startsWith('IEC')), 'legacy-tables.json хранит только IEC-таблицы');
-assert.deepEqual(Object.keys(legacySource.tables), ['IEC60909-T1'], 'после этапа 5 в legacy осталась только таблица IEC 60909');
+assert.deepEqual(Object.keys(legacySource.tables), [], 'после этапа 5 все таблицы перенесены в стандарты');
 assert.ok(!Object.keys(legacySource.tables).some(id => id.startsWith('PUE-') || /^2\.5\./.test(id)), 'в legacy-файле не осталось таблиц ПУЭ');
 assert.ok(!legacySource.sourceLabelTemplates, 'шаблоны ПУЭ удалены из legacy-файла');
 
@@ -76,7 +76,15 @@ assert.equal(extraTables.tables['PUE-1.3.4'].rows['2.5'][0], 30, 'значени
 assert.equal(extraTables.anomalies.length, 0, 'контроль аномалий сохранён');
 const legacyExtra = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-extra-tables.json'), 'utf8'));
 assert.ok(Object.keys(legacyExtra.tables).every(id => !id.startsWith('PUE-')), 'legacy-extra-tables.json не содержит таблиц ПУЭ');
-assert.equal(Object.keys(legacyExtra.tables).length, 28, 'после переноса NF в legacy-extra-tables.json осталось 28 таблиц других стандартов');
+assert.equal(Object.keys(legacyExtra.tables).length, 0, 'все дополнительные таблицы перенесены в стандарты');
+assert.equal(mod.tableIndex['IEC60909-T1'], 'iec-60909-0', 'таблица IEC 60909 перенесена в стандарт');
+assert.equal(mod.extraTableIndex['BS-7671-4D1A'], 'bs-7671', 'таблицы BS 7671 принадлежат стандарту bs-7671');
+assert.equal(mod.extraTableIndex['VDE-0100-12-1'], 'vde-0100-430');
+assert.equal(mod.extraTableIndex['IEC-60204-1-Conductors'], 'iec-60204-1');
+assert.equal(mod.extraTableIndex['IEC-61439-1-Busbars-Cu'], 'iec-61439-1');
+assert.equal(mod.extraTableIndex['HD-60364-5-52-B52-2'], 'hd-60364-5-52');
+assert.equal(mod.extraTableIndex['IS-3961-CU'], 'is-3961');
+assert.equal(mod.extraTableIndex['ASNZS-3008-T13'], 'as-nzs-3008-1-1');
 assert.equal(mod.extraTableIndex['NF-52G'], 'nf-c-15-100', 'таблицы NF принадлежат стандарту nf-c-15-100');
 assert.equal(extraTables.tables['NF-52H'].rows.cu['4']['1'], 28, 'значения NF-52H сохранены в совместимом фасаде');
 assert.equal(mod.standards['nf-c-15-100'].rulesData.corrections.rules.grouping52R.touching['2'], 0.76);

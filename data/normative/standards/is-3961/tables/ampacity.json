@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "IS-3961-CU": {
+      "standard": "IS 3961:2024 (Bureau of Indian Standards), Table 11-14 (in-air), Table 21-24 (conduit)",
+      "table": "IS 3961",
+      "title": "Recommended current ratings for cables - PVC insulated (70°C conductor limit), reference 30°C ambient",
+      "note": "Источник: cablepriceindia.com (IS 3961:2024), сверено с Polycab Technical Brochure 2024-Q4 и KEI House Wires Catalogue 2024. Для XLPE (90°C) умножать на ~1.20. Class 2 проводник; Class 5 примерно на 3% ниже.",
+      "material": "cu",
+      "columns": [
+        "1c-air",
+        "1c-conduit",
+        "2c-air",
+        "2c-conduit",
+        "3/4c-air",
+        "3/4c-conduit"
+      ],
+      "rows": {
+        "4": [
+          42,
+          33,
+          38,
+          30,
+          36,
+          26
+        ],
+        "6": [
+          54,
+          43,
+          49,
+          38,
+          46,
+          33
+        ],
+        "10": [
+          75,
+          60,
+          68,
+          53,
+          63,
+          46
+        ],
+        "16": [
+          100,
+          80,
+          91,
+          71,
+          85,
+          62
+        ],
+        "25": [
+          133,
+          105,
+          121,
+          94,
+          112,
+          82
+        ],
+        "35": [
+          164,
+          130,
+          150,
+          117,
+          138,
+          101
+        ],
+        "50": [
+          198,
+          158,
+          181,
+          142,
+          168,
+          122
+        ],
+        "70": [
+          253,
+          202,
+          231,
+          181,
+          213,
+          156
+        ],
+        "95": [
+          306,
+          245,
+          280,
+          219,
+          258,
+          188
+        ],
+        "120": [
+          354,
+          284,
+          324,
+          253,
+          299,
+          218
+        ],
+        "150": [
+          407,
+          327,
+          372,
+          291,
+          344,
+          250
+        ],
+        "185": [
+          464,
+          374,
+          425,
+          332,
+          392,
+          286
+        ],
+        "240": [
+          546,
+          442,
+          500,
+          390,
+          461,
+          336
+        ],
+        "1.0": [
+          19,
+          14,
+          17,
+          13,
+          15,
+          11
+        ],
+        "1.5": [
+          24,
+          18,
+          22,
+          16,
+          19.5,
+          14
+        ],
+        "2.5": [
+          32,
+          25,
+          30,
+          22,
+          27,
+          19.5
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "is-3961",
+      "revision": "2024",
+      "verificationDate": "2026-12-26"
+    },
+    "IS-3961-AL": {
+      "standard": "IS 3961:2024 (Bureau of Indian Standards), Table 15-18 (in-air), Table 25-28 (conduit)",
+      "table": "IS 3961",
+      "title": "Recommended current ratings for cables - PVC insulated (70°C conductor limit), aluminium, reference 30°C ambient",
+      "note": "Источник: cablepriceindia.com (IS 3961:2024), сверено с Havells Power Cables Catalogue 2024 и Polycab Aluminium House Wire datasheet 2024. Для XLPE умножать на ~1.20.",
+      "material": "al",
+      "columns": [
+        "1c-air",
+        "1c-conduit",
+        "2c-air",
+        "2c-conduit",
+        "3/4c-air",
+        "3/4c-conduit"
+      ],
+      "rows": {
+        "4": [
+          33,
+          26,
+          30,
+          23,
+          28,
+          20
+        ],
+        "6": [
+          42,
+          33,
+          38,
+          30,
+          36,
+          26
+        ],
+        "10": [
+          58,
+          47,
+          53,
+          41,
+          49,
+          36
+        ],
+        "16": [
+          78,
+          62,
+          71,
+          55,
+          66,
+          48
+        ],
+        "25": [
+          103,
+          82,
+          94,
+          73,
+          87,
+          64
+        ],
+        "35": [
+          127,
+          101,
+          116,
+          91,
+          107,
+          78
+        ],
+        "50": [
+          154,
+          123,
+          141,
+          110,
+          130,
+          95
+        ],
+        "70": [
+          197,
+          157,
+          180,
+          141,
+          166,
+          121
+        ],
+        "95": [
+          238,
+          191,
+          218,
+          170,
+          201,
+          146
+        ],
+        "120": [
+          276,
+          221,
+          252,
+          197,
+          233,
+          170
+        ],
+        "150": [
+          318,
+          255,
+          290,
+          227,
+          268,
+          195
+        ],
+        "185": [
+          362,
+          291,
+          331,
+          259,
+          305,
+          223
+        ],
+        "240": [
+          425,
+          344,
+          390,
+          304,
+          359,
+          262
+        ],
+        "300": [
+          486,
+          394,
+          446,
+          348,
+          411,
+          300
+        ],
+        "400": [
+          564,
+          462,
+          null,
+          null,
+          478,
+          348
+        ],
+        "1.5": [
+          18,
+          14,
+          17,
+          12,
+          15,
+          11
+        ],
+        "2.5": [
+          25,
+          19,
+          23,
+          17,
+          21,
+          15
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "is-3961",
+      "revision": "2024",
+      "verificationDate": "2026-12-26"
+    },
+    "IS-3961-TEMP": {
+      "standard": "IS 3961:2024, Table 31",
+      "table": "IS 3961-temp",
+      "title": "Derating factors for ambient temperature (cables in air)",
+      "note": "Источник: IS 3961:2024 Table 31; IEC 60364-5-52 Table B.52.14.",
+      "rows": [
+        {
+          "ambient": 25,
+          "pvc": 1.06,
+          "xlpe": 1.04
+        },
+        {
+          "ambient": 30,
+          "pvc": 1,
+          "xlpe": 1
+        },
+        {
+          "ambient": 35,
+          "pvc": 0.94,
+          "xlpe": 0.96
+        },
+        {
+          "ambient": 40,
+          "pvc": 0.87,
+          "xlpe": 0.91
+        },
+        {
+          "ambient": 45,
+          "pvc": 0.79,
+          "xlpe": 0.87
+        },
+        {
+          "ambient": 50,
+          "pvc": 0.71,
+          "xlpe": 0.82
+        },
+        {
+          "ambient": 55,
+          "pvc": 0.61,
+          "xlpe": 0.76
+        },
+        {
+          "ambient": 60,
+          "pvc": 0.5,
+          "xlpe": 0.71
+        }
+      ],
+      "status": "transcribed",
+      "sourceKey": "is-3961",
+      "revision": "2024",
+      "verificationDate": "2026-12-26"
+    },
+    "IS-3961-GROUP": {
+      "standard": "IS 3961:2024, Table 32",
+      "table": "IS 3961-group",
+      "title": "Derating factors for grouping",
+      "note": "Источник: IS 3961:2024 Table 32; IEC 60364-5-52 Table B.52.17.",
+      "rows": [
+        {
+          "count": 1,
+          "factor": 1
+        },
+        {
+          "count": 2,
+          "factor": 0.8
+        },
+        {
+          "count": 3,
+          "factor": 0.7
+        },
+        {
+          "count": 4,
+          "factor": 0.65
+        },
+        {
+          "count": 6,
+          "factor": 0.57
+        },
+        {
+          "count": 9,
+          "factor": 0.5
+        },
+        {
+          "count": 12,
+          "factor": 0.45
+        },
+        {
+          "count": 16,
+          "factor": 0.41
+        }
+      ],
+      "status": "transcribed",
+      "sourceKey": "is-3961",
+      "revision": "2024",
+      "verificationDate": "2026-12-26"
+    }
+  }
+}

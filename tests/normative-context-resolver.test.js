@@ -146,7 +146,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
 /* Semantic queries to standards: rules, PE coefficients, minimum sections, earth electrodes. */
 assert.equal(N.standardFor('pue').id, 'pue-7');
 assert.equal(N.standardFor('iec').id, 'iec-60364-5-52', 'основной стандарт IEC по-прежнему 60364-5-52');
-assert.equal(N.standardsForProfile('iec').length, 5, 'IEC-профиль видит все подключённые стандарты');
+assert.equal(N.standardsForProfile('iec').length, 6, 'IEC-профиль видит все подключённые стандарты');
 assert.equal(N.standardRule('pue', 'protective-conductor').rules.tableIds.out, 'PUE-1.7.6');
 assert.equal(N.standardRule('iec', 'protective-conductor').standardId, 'iec-60364-5-54');
 assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'PVC' }).value, 143);
@@ -176,5 +176,10 @@ assert.equal(N.standardRule('pue', 'conduit-fill').rules.boxLimits['box-blind'],
 assert.equal(N.standardRule('pue', 'cable-overload-1.3').rules.polymer.maxHours, 6);
 assert.equal(N.standardRule('nf', 'corrections').rules.grouping52R.touching['3'], 0.64);
 assert.equal(N.extraTableById('NF-52J').table, '52J');
+assert.equal(N.extraTableById('BS-7671-4D1A').table, '4D1A');
+assert.equal(N.extraTableById('VDE-0100-12-1').table, '12-1');
+assert.equal(N.extraTableById('IS-3961-CU').table, 'IS 3961');
+assert.equal(N.extraTableById('ASNZS-3008-T13').table, '13');
+assert.equal(N.tableById('IEC60909-T1').standard, 'IEC 60909-0:2016');
 
 console.log('Единый нормативный слой: metadata, узкий резолвер, семантические запросы и пилот cable_sizing_full/cablebybreaker — PASS');

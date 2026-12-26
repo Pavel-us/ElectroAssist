@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bs-7671",
+  "profile": "bs7671",
+  "label": "BS 7671:2018+A4:2026",
+  "revision": "2018+A4:2026",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 50,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "extraTables": [
+    "tables/ampacity.json"
+  ],
+  "notes": "Таблицы перенесены из legacy-extra-tables.json в модуль стандарта; совместимый фасад EAExtraTablesData генерируется сборкой.",
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

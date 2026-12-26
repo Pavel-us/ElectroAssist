@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "aszns",
+  "label": "AS/NZS 3000 — Австралия и Новая Зеландия",
+  "short": "AS/NZS",
+  "order": 6,
+  "description": "Внутренний невыбираемый профиль AS/NZS 3008.1.1:2017."
+}

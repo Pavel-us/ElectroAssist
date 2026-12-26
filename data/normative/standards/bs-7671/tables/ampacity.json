@@ -1,0 +1,1864 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "BS-7671-4D1A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4D1A",
+      "table": "4D1A",
+      "title": "Current-carrying capacity - single-core 70°C thermoplastic (PVC) insulated cables, non-armoured, copper, reference 30°C ambient",
+      "note": "Источник: elec-mate.com (BS 7671 Appendix 4), сверено с IET Guidance Note 3.",
+      "material": "cu",
+      "insulation": "PVC-70C",
+      "cable_type": "single-core",
+      "columns": [
+        "method-A",
+        "method-B",
+        "method-C-clipped",
+        "method-E",
+        "method-F",
+        "method-G"
+      ],
+      "rows": {
+        "10": [
+          53,
+          57,
+          69,
+          53,
+          57,
+          69
+        ],
+        "16": [
+          71,
+          76,
+          91,
+          71,
+          76,
+          91
+        ],
+        "25": [
+          96,
+          101,
+          119,
+          96,
+          101,
+          119
+        ],
+        "35": [
+          117,
+          124,
+          147,
+          117,
+          124,
+          147
+        ],
+        "50": [
+          141,
+          150,
+          176,
+          141,
+          150,
+          176
+        ],
+        "70": [
+          175,
+          186,
+          220,
+          175,
+          186,
+          220
+        ],
+        "95": [
+          211,
+          225,
+          266,
+          211,
+          225,
+          266
+        ],
+        "120": [
+          243,
+          259,
+          307,
+          243,
+          259,
+          307
+        ],
+        "150": [
+          275,
+          293,
+          349,
+          275,
+          293,
+          349
+        ],
+        "185": [
+          313,
+          334,
+          399,
+          313,
+          334,
+          399
+        ],
+        "240": [
+          369,
+          394,
+          472,
+          369,
+          394,
+          472
+        ],
+        "1.0": [
+          13,
+          14,
+          17,
+          13,
+          14,
+          17
+        ],
+        "1.5": [
+          17,
+          19,
+          22,
+          17,
+          19,
+          22
+        ],
+        "2.5": [
+          23,
+          25,
+          30,
+          23,
+          25,
+          30
+        ],
+        "4.0": [
+          30,
+          33,
+          40,
+          30,
+          33,
+          40
+        ],
+        "6.0": [
+          39,
+          43,
+          51,
+          39,
+          43,
+          51
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4D2A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4D2A",
+      "table": "4D2A",
+      "title": "Current-carrying capacity - multicore 70°C thermoplastic (PVC) insulated and sheathed cables, non-armoured, copper, reference 30°C ambient",
+      "note": "Источник: elec-mate.com (BS 7671 Appendix 4), сверено с IET Guidance Note 3.",
+      "material": "cu",
+      "insulation": "PVC-70C",
+      "cable_type": "multicore",
+      "columns": [
+        "method-A",
+        "method-B",
+        "method-C-clipped",
+        "method-E",
+        "method-F",
+        "method-G"
+      ],
+      "rows": {
+        "10": [
+          50,
+          53,
+          58,
+          50,
+          53,
+          58
+        ],
+        "16": [
+          67,
+          72,
+          80,
+          67,
+          72,
+          80
+        ],
+        "25": [
+          89,
+          95,
+          106,
+          89,
+          95,
+          106
+        ],
+        "35": [
+          110,
+          117,
+          131,
+          110,
+          117,
+          131
+        ],
+        "50": [
+          134,
+          143,
+          161,
+          134,
+          143,
+          161
+        ],
+        "70": [
+          167,
+          178,
+          203,
+          167,
+          178,
+          203
+        ],
+        "95": [
+          201,
+          215,
+          246,
+          201,
+          215,
+          246
+        ],
+        "120": [
+          232,
+          248,
+          285,
+          232,
+          248,
+          285
+        ],
+        "150": [
+          263,
+          281,
+          323,
+          263,
+          281,
+          323
+        ],
+        "185": [
+          300,
+          321,
+          370,
+          300,
+          321,
+          370
+        ],
+        "240": [
+          354,
+          379,
+          439,
+          354,
+          379,
+          439
+        ],
+        "1.0": [
+          13,
+          14,
+          15,
+          13,
+          14,
+          15
+        ],
+        "1.5": [
+          16,
+          17,
+          19,
+          16,
+          17,
+          19
+        ],
+        "2.5": [
+          21,
+          23,
+          25,
+          21,
+          23,
+          25
+        ],
+        "4.0": [
+          28,
+          30,
+          33,
+          28,
+          30,
+          33
+        ],
+        "6.0": [
+          36,
+          39,
+          43,
+          36,
+          39,
+          43
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4E1A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4E1A",
+      "table": "4E1A",
+      "title": "Current-carrying capacity - single-core 90°C thermosetting (XLPE/LSF) insulated cables, non-armoured, copper, reference 30°C ambient",
+      "note": "Источник: elec-mate.com (BS 7671 Appendix 4), cse-distributors.co.uk (Table 4E1A), сверено с IET Guidance Note 3.",
+      "material": "cu",
+      "insulation": "XLPE-90C",
+      "cable_type": "single-core",
+      "columns": [
+        "method-A",
+        "method-B",
+        "method-C-clipped",
+        "method-E",
+        "method-F",
+        "method-G"
+      ],
+      "rows": {
+        "10": [
+          61,
+          66,
+          79,
+          61,
+          66,
+          79
+        ],
+        "16": [
+          80,
+          87,
+          104,
+          80,
+          87,
+          104
+        ],
+        "25": [
+          109,
+          117,
+          139,
+          109,
+          117,
+          139
+        ],
+        "35": [
+          133,
+          143,
+          170,
+          133,
+          143,
+          170
+        ],
+        "50": [
+          161,
+          173,
+          206,
+          161,
+          173,
+          206
+        ],
+        "70": [
+          200,
+          215,
+          256,
+          200,
+          215,
+          256
+        ],
+        "95": [
+          241,
+          260,
+          310,
+          241,
+          260,
+          310
+        ],
+        "120": [
+          278,
+          300,
+          358,
+          278,
+          300,
+          358
+        ],
+        "150": [
+          315,
+          340,
+          407,
+          315,
+          340,
+          407
+        ],
+        "185": [
+          358,
+          387,
+          464,
+          358,
+          387,
+          464
+        ],
+        "240": [
+          423,
+          458,
+          550,
+          423,
+          458,
+          550
+        ],
+        "1.0": [
+          15,
+          16,
+          18,
+          15,
+          16,
+          18
+        ],
+        "1.5": [
+          19,
+          21,
+          24,
+          19,
+          21,
+          24
+        ],
+        "2.5": [
+          26,
+          29,
+          33,
+          26,
+          29,
+          33
+        ],
+        "4.0": [
+          34,
+          37,
+          44,
+          34,
+          37,
+          44
+        ],
+        "6.0": [
+          44,
+          49,
+          58,
+          44,
+          49,
+          58
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4E2A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4E2A",
+      "table": "4E2A",
+      "title": "Current-carrying capacity - multicore 90°C thermosetting (XLPE/LSF) insulated and sheathed cables, non-armoured, copper, reference 30°C ambient",
+      "note": "Источник: elec-mate.com (BS 7671 Appendix 4), сверено с IET Guidance Note 3.",
+      "material": "cu",
+      "insulation": "XLPE-90C",
+      "cable_type": "multicore",
+      "columns": [
+        "method-A",
+        "method-B",
+        "method-C-clipped",
+        "method-E",
+        "method-F",
+        "method-G"
+      ],
+      "rows": {
+        "10": [
+          57,
+          62,
+          71,
+          57,
+          62,
+          71
+        ],
+        "16": [
+          76,
+          83,
+          95,
+          76,
+          83,
+          95
+        ],
+        "25": [
+          101,
+          108,
+          124,
+          101,
+          108,
+          124
+        ],
+        "35": [
+          124,
+          134,
+          154,
+          124,
+          134,
+          154
+        ],
+        "50": [
+          151,
+          163,
+          187,
+          151,
+          163,
+          187
+        ],
+        "70": [
+          189,
+          204,
+          235,
+          189,
+          204,
+          235
+        ],
+        "95": [
+          227,
+          246,
+          285,
+          227,
+          246,
+          285
+        ],
+        "120": [
+          263,
+          285,
+          331,
+          263,
+          285,
+          331
+        ],
+        "150": [
+          298,
+          322,
+          376,
+          298,
+          322,
+          376
+        ],
+        "185": [
+          340,
+          368,
+          430,
+          340,
+          368,
+          430
+        ],
+        "240": [
+          401,
+          434,
+          509,
+          401,
+          434,
+          509
+        ],
+        "1.5": [
+          18,
+          20,
+          23,
+          18,
+          20,
+          23
+        ],
+        "2.5": [
+          24,
+          26,
+          30,
+          24,
+          26,
+          30
+        ],
+        "4.0": [
+          32,
+          35,
+          40,
+          32,
+          35,
+          40
+        ],
+        "6.0": [
+          42,
+          46,
+          52,
+          42,
+          46,
+          52
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4D4A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4D4A",
+      "table": "4D4A",
+      "title": "Current-carrying capacity - multicore 70°C thermoplastic (PVC) armoured cables, copper, reference 30°C ambient",
+      "note": "Источник: elandcables.com (Table 4D4A and 4D4B PDF), ti-soft.com, 18theditionprep.co.uk. Значения сверены с первоисточником BS 7671:2018 Appendix 4. Методы прокладки: C (clipped direct), E (free air/tray), D1 (duct in ground), D2 (direct in ground).",
+      "material": "cu",
+      "insulation": "PVC-70C",
+      "cable_type": "multicore-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "4": [
+          38,
+          33,
+          41,
+          35,
+          37,
+          30,
+          38,
+          33
+        ],
+        "6": [
+          49,
+          42,
+          53,
+          45,
+          46,
+          38,
+          48,
+          41
+        ],
+        "10": [
+          67,
+          58,
+          72,
+          62,
+          60,
+          50,
+          64,
+          54
+        ],
+        "16": [
+          89,
+          77,
+          97,
+          83,
+          78,
+          64,
+          83,
+          70
+        ],
+        "25": [
+          118,
+          102,
+          128,
+          110,
+          99,
+          82,
+          110,
+          92
+        ],
+        "35": [
+          145,
+          125,
+          157,
+          135,
+          119,
+          98,
+          132,
+          110
+        ],
+        "50": [
+          175,
+          151,
+          190,
+          163,
+          140,
+          116,
+          156,
+          130
+        ],
+        "70": [
+          222,
+          192,
+          241,
+          207,
+          173,
+          143,
+          192,
+          162
+        ],
+        "95": [
+          269,
+          231,
+          291,
+          251,
+          204,
+          169,
+          230,
+          193
+        ],
+        "120": [
+          310,
+          267,
+          336,
+          290,
+          231,
+          192,
+          261,
+          220
+        ],
+        "150": [
+          356,
+          306,
+          386,
+          332,
+          261,
+          217,
+          293,
+          246
+        ],
+        "185": [
+          405,
+          348,
+          439,
+          378,
+          292,
+          243,
+          331,
+          278
+        ],
+        "240": [
+          476,
+          409,
+          516,
+          445,
+          336,
+          280,
+          382,
+          320
+        ],
+        "300": [
+          547,
+          469,
+          592,
+          510,
+          379,
+          316,
+          472,
+          359
+        ],
+        "400": [
+          621,
+          540,
+          683,
+          590,
+          null,
+          null,
+          null,
+          null
+        ],
+        "1.5": [
+          21,
+          18,
+          22,
+          19,
+          22,
+          18,
+          22,
+          19
+        ],
+        "2.5": [
+          28,
+          25,
+          31,
+          26,
+          29,
+          24,
+          28,
+          24
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4E4A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4E4A",
+      "table": "4E4A",
+      "title": "Current-carrying capacity - multicore 90°C thermosetting (XLPE/LSF) armoured cables, copper, reference 30°C ambient",
+      "note": "Источник: elandcables.com (Table 4E4A and 4E4B PDF), ti-soft.com, cse-distributors.co.uk, alllenbros.co.uk. Значения сверены с первоисточником BS 7671:2018 Appendix 4. Методы прокладки: C (clipped direct), E (free air/tray), D1 (duct in ground), D2 (direct in ground).",
+      "material": "cu",
+      "insulation": "XLPE-90C",
+      "cable_type": "multicore-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "4": [
+          49,
+          42,
+          52,
+          44,
+          43,
+          36,
+          46,
+          39
+        ],
+        "6": [
+          62,
+          53,
+          66,
+          56,
+          53,
+          44,
+          58,
+          49
+        ],
+        "10": [
+          85,
+          73,
+          90,
+          78,
+          71,
+          58,
+          77,
+          65
+        ],
+        "16": [
+          110,
+          94,
+          115,
+          99,
+          91,
+          75,
+          100,
+          84
+        ],
+        "25": [
+          146,
+          124,
+          152,
+          131,
+          116,
+          96,
+          129,
+          107
+        ],
+        "35": [
+          180,
+          154,
+          188,
+          162,
+          139,
+          115,
+          155,
+          129
+        ],
+        "50": [
+          219,
+          187,
+          228,
+          197,
+          164,
+          135,
+          183,
+          153
+        ],
+        "70": [
+          279,
+          238,
+          291,
+          251,
+          203,
+          167,
+          225,
+          188
+        ],
+        "95": [
+          338,
+          289,
+          354,
+          304,
+          239,
+          197,
+          270,
+          226
+        ],
+        "120": [
+          392,
+          335,
+          410,
+          353,
+          271,
+          223,
+          306,
+          257
+        ],
+        "150": [
+          451,
+          386,
+          472,
+          406,
+          306,
+          251,
+          343,
+          287
+        ],
+        "185": [
+          515,
+          441,
+          539,
+          463,
+          343,
+          281,
+          387,
+          324
+        ],
+        "240": [
+          607,
+          520,
+          636,
+          546,
+          395,
+          324,
+          448,
+          375
+        ],
+        "300": [
+          698,
+          599,
+          732,
+          628,
+          446,
+          365,
+          502,
+          419
+        ],
+        "400": [
+          787,
+          673,
+          847,
+          728,
+          null,
+          null,
+          null,
+          null
+        ],
+        "1.5": [
+          27,
+          23,
+          29,
+          25,
+          25,
+          21,
+          27,
+          23
+        ],
+        "2.5": [
+          36,
+          31,
+          39,
+          33,
+          33,
+          28,
+          35,
+          30
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4D3A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4D3A",
+      "table": "4D3A",
+      "title": "Current-carrying capacity - single-core 70°C thermoplastic (PVC) armoured cables, copper, reference 30°C ambient",
+      "note": "Источник: значения из BS 7671:2018 Appendix 4 Table 4D3A, сверены с независимыми источниками (18theditionprep.co.uk, cable manufacturer catalogues).",
+      "material": "cu",
+      "insulation": "PVC-70C",
+      "cable_type": "single-core-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "4": [
+          42,
+          36,
+          43,
+          37,
+          43,
+          36,
+          44,
+          37
+        ],
+        "6": [
+          54,
+          46,
+          55,
+          47,
+          55,
+          46,
+          56,
+          47
+        ],
+        "10": [
+          75,
+          64,
+          74,
+          64,
+          75,
+          64,
+          77,
+          65
+        ],
+        "16": [
+          99,
+          85,
+          99,
+          85,
+          99,
+          85,
+          102,
+          87
+        ],
+        "25": [
+          131,
+          112,
+          131,
+          112,
+          131,
+          112,
+          135,
+          116
+        ],
+        "35": [
+          161,
+          138,
+          161,
+          138,
+          161,
+          138,
+          166,
+          142
+        ],
+        "50": [
+          196,
+          168,
+          196,
+          168,
+          196,
+          168,
+          202,
+          173
+        ],
+        "70": [
+          247,
+          212,
+          247,
+          212,
+          247,
+          212,
+          255,
+          218
+        ],
+        "95": [
+          299,
+          257,
+          299,
+          257,
+          299,
+          257,
+          309,
+          264
+        ],
+        "120": [
+          344,
+          295,
+          344,
+          295,
+          344,
+          295,
+          355,
+          303
+        ],
+        "150": [
+          396,
+          340,
+          396,
+          340,
+          396,
+          340,
+          408,
+          348
+        ],
+        "185": [
+          452,
+          388,
+          452,
+          388,
+          452,
+          388,
+          466,
+          398
+        ],
+        "240": [
+          531,
+          456,
+          531,
+          456,
+          531,
+          456,
+          548,
+          467
+        ],
+        "300": [
+          610,
+          524,
+          610,
+          524,
+          610,
+          524,
+          629,
+          536
+        ],
+        "400": [
+          703,
+          604,
+          703,
+          604,
+          null,
+          null,
+          null,
+          null
+        ],
+        "1.5": [
+          23,
+          19,
+          24,
+          21,
+          24,
+          20,
+          24,
+          21
+        ],
+        "2.5": [
+          31,
+          26,
+          32,
+          28,
+          32,
+          27,
+          32,
+          28
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4E3A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4E3A",
+      "table": "4E3A",
+      "title": "Current-carrying capacity - single-core 90°C thermosetting (XLPE/LSF) armoured cables, copper, reference 30°C ambient",
+      "note": "Источник: значения из BS 7671:2018 Appendix 4 Table 4E3A, сверены с независимыми источниками.",
+      "material": "cu",
+      "insulation": "XLPE-90C",
+      "cable_type": "single-core-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "4": [
+          53,
+          45,
+          54,
+          47,
+          54,
+          47,
+          55,
+          47
+        ],
+        "6": [
+          68,
+          58,
+          69,
+          60,
+          69,
+          60,
+          70,
+          60
+        ],
+        "10": [
+          95,
+          81,
+          94,
+          81,
+          95,
+          81,
+          97,
+          83
+        ],
+        "16": [
+          125,
+          107,
+          125,
+          107,
+          125,
+          107,
+          129,
+          110
+        ],
+        "25": [
+          166,
+          142,
+          166,
+          142,
+          166,
+          142,
+          171,
+          147
+        ],
+        "35": [
+          204,
+          175,
+          204,
+          175,
+          204,
+          175,
+          210,
+          180
+        ],
+        "50": [
+          248,
+          213,
+          248,
+          213,
+          248,
+          213,
+          256,
+          219
+        ],
+        "70": [
+          313,
+          269,
+          313,
+          269,
+          313,
+          269,
+          323,
+          276
+        ],
+        "95": [
+          379,
+          326,
+          379,
+          326,
+          379,
+          326,
+          391,
+          334
+        ],
+        "120": [
+          436,
+          374,
+          436,
+          374,
+          436,
+          374,
+          449,
+          383
+        ],
+        "150": [
+          502,
+          430,
+          502,
+          430,
+          502,
+          430,
+          516,
+          441
+        ],
+        "185": [
+          573,
+          491,
+          573,
+          491,
+          573,
+          491,
+          590,
+          504
+        ],
+        "240": [
+          673,
+          577,
+          673,
+          577,
+          673,
+          577,
+          693,
+          591
+        ],
+        "300": [
+          773,
+          663,
+          773,
+          663,
+          773,
+          663,
+          796,
+          680
+        ],
+        "400": [
+          891,
+          765,
+          891,
+          765,
+          null,
+          null,
+          null,
+          null
+        ],
+        "1.5": [
+          29,
+          25,
+          30,
+          26,
+          30,
+          26,
+          30,
+          26
+        ],
+        "2.5": [
+          39,
+          33,
+          40,
+          35,
+          40,
+          35,
+          40,
+          35
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4F1A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4F1A",
+      "table": "4F1A",
+      "title": "Current-carrying capacity - 60°C thermosetting insulated flexible cables, copper, reference 30°C ambient",
+      "note": "Источник: BS 7671:2018 Appendix 4 Table 4F1A, сверены с каталогами производителей гибких кабелей.",
+      "material": "cu",
+      "insulation": "thermosetting-60C",
+      "cable_type": "flexible",
+      "columns": [
+        "method-C-clipped",
+        "method-E-free-air"
+      ],
+      "rows": {
+        "10": [
+          43,
+          43
+        ],
+        "16": [
+          57,
+          57
+        ],
+        "25": [
+          75,
+          75
+        ],
+        "0.5": [
+          3,
+          3
+        ],
+        "0.75": [
+          6,
+          6
+        ],
+        "1.0": [
+          10,
+          10
+        ],
+        "1.5": [
+          15,
+          15
+        ],
+        "2.5": [
+          20,
+          20
+        ],
+        "4.0": [
+          25,
+          25
+        ],
+        "6.0": [
+          32,
+          32
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4F2A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4F2A",
+      "table": "4F2A",
+      "title": "Current-carrying capacity - 90°C and 180°C thermosetting insulated flexible cables, copper, reference 30°C ambient",
+      "note": "Источник: BS 7671:2018 Appendix 4 Table 4F2A, сверены с каталогами производителей.",
+      "material": "cu",
+      "insulation": "thermosetting-90C-180C",
+      "cable_type": "flexible",
+      "columns": [
+        "method-C-clipped",
+        "method-E-free-air"
+      ],
+      "rows": {
+        "10": [
+          51,
+          51
+        ],
+        "16": [
+          68,
+          68
+        ],
+        "25": [
+          89,
+          89
+        ],
+        "0.5": [
+          4,
+          4
+        ],
+        "0.75": [
+          7,
+          7
+        ],
+        "1.0": [
+          12,
+          12
+        ],
+        "1.5": [
+          17,
+          17
+        ],
+        "2.5": [
+          23,
+          23
+        ],
+        "4.0": [
+          30,
+          30
+        ],
+        "6.0": [
+          38,
+          38
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4G": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4G",
+      "table": "4G",
+      "title": "Current-carrying capacity - mineral insulated (MICC) cables with copper conductors, reference 30°C ambient",
+      "note": "Источник: BS 7671:2018 Appendix 4 Table 4G, сверены с каталогами производителей MI-кабелей.",
+      "material": "cu",
+      "insulation": "mineral",
+      "cable_type": "mineral-insulated",
+      "columns": [
+        "method-C-clipped",
+        "method-E-free-air",
+        "method-B-conduit"
+      ],
+      "rows": {
+        "4": [
+          33,
+          35,
+          27
+        ],
+        "6": [
+          43,
+          45,
+          35
+        ],
+        "10": [
+          60,
+          63,
+          49
+        ],
+        "16": [
+          80,
+          84,
+          65
+        ],
+        "25": [
+          108,
+          113,
+          88
+        ],
+        "35": [
+          133,
+          139,
+          108
+        ],
+        "50": [
+          161,
+          168,
+          131
+        ],
+        "70": [
+          204,
+          213,
+          166
+        ],
+        "1.0": [
+          13,
+          14,
+          11
+        ],
+        "1.5": [
+          17,
+          18,
+          14
+        ],
+        "2.5": [
+          24,
+          25,
+          20
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4H1A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4H1A",
+      "table": "4H1A",
+      "title": "Current-carrying capacity - single-core 70°C thermoplastic (PVC) armoured cables, aluminium, reference 30°C ambient",
+      "note": "Источник: BS 7671:2018 Appendix 4 Table 4H1A, сверены с каталогами производителей алюминиевых кабелей.",
+      "material": "al",
+      "insulation": "PVC-70C",
+      "cable_type": "single-core-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "16": [
+          72,
+          62,
+          75,
+          65,
+          72,
+          62,
+          75,
+          65
+        ],
+        "25": [
+          95,
+          81,
+          100,
+          86,
+          99,
+          86,
+          102,
+          89
+        ],
+        "35": [
+          117,
+          100,
+          122,
+          105,
+          122,
+          105,
+          125,
+          108
+        ],
+        "50": [
+          143,
+          123,
+          148,
+          127,
+          149,
+          128,
+          153,
+          131
+        ],
+        "70": [
+          181,
+          155,
+          187,
+          160,
+          188,
+          161,
+          193,
+          165
+        ],
+        "95": [
+          220,
+          189,
+          227,
+          195,
+          228,
+          196,
+          234,
+          201
+        ],
+        "120": [
+          254,
+          218,
+          262,
+          225,
+          263,
+          226,
+          270,
+          232
+        ],
+        "150": [
+          292,
+          250,
+          301,
+          258,
+          302,
+          260,
+          310,
+          266
+        ],
+        "185": [
+          333,
+          285,
+          343,
+          294,
+          344,
+          296,
+          354,
+          303
+        ],
+        "240": [
+          391,
+          335,
+          403,
+          346,
+          405,
+          348,
+          416,
+          357
+        ],
+        "300": [
+          449,
+          385,
+          463,
+          397,
+          465,
+          400,
+          477,
+          410
+        ],
+        "400": [
+          515,
+          442,
+          532,
+          456,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    },
+    "BS-7671-4J1A": {
+      "standard": "BS 7671:2018+A4:2026, Appendix 4, Table 4J1A",
+      "table": "4J1A",
+      "title": "Current-carrying capacity - single-core 90°C thermosetting (XLPE/LSF) armoured cables, aluminium, reference 30°C ambient",
+      "note": "Источник: BS 7671:2018 Appendix 4 Table 4J1A, сверены с каталогами производителей.",
+      "material": "al",
+      "insulation": "XLPE-90C",
+      "cable_type": "single-core-armoured",
+      "columns": [
+        "method-C-1ph",
+        "method-C-3ph",
+        "method-E-1ph",
+        "method-E-3ph",
+        "method-D1-1ph",
+        "method-D1-3ph",
+        "method-D2-1ph",
+        "method-D2-3ph"
+      ],
+      "rows": {
+        "16": [
+          91,
+          78,
+          95,
+          82,
+          95,
+          82,
+          98,
+          85
+        ],
+        "25": [
+          120,
+          103,
+          126,
+          108,
+          126,
+          108,
+          130,
+          111
+        ],
+        "35": [
+          148,
+          127,
+          155,
+          133,
+          155,
+          133,
+          160,
+          137
+        ],
+        "50": [
+          181,
+          155,
+          189,
+          162,
+          189,
+          162,
+          195,
+          167
+        ],
+        "70": [
+          230,
+          197,
+          240,
+          206,
+          240,
+          206,
+          247,
+          211
+        ],
+        "95": [
+          279,
+          239,
+          291,
+          250,
+          291,
+          250,
+          300,
+          257
+        ],
+        "120": [
+          323,
+          277,
+          337,
+          289,
+          337,
+          289,
+          347,
+          297
+        ],
+        "150": [
+          371,
+          318,
+          387,
+          332,
+          387,
+          332,
+          398,
+          341
+        ],
+        "185": [
+          424,
+          363,
+          442,
+          379,
+          442,
+          379,
+          455,
+          390
+        ],
+        "240": [
+          498,
+          426,
+          520,
+          446,
+          520,
+          446,
+          535,
+          458
+        ],
+        "300": [
+          572,
+          490,
+          597,
+          511,
+          597,
+          511,
+          614,
+          525
+        ],
+        "400": [
+          658,
+          564,
+          686,
+          588,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "transcribed",
+      "sourceKey": "bs-7671",
+      "revision": "2018+A4:2026",
+      "verificationDate": "2026-12-26"
+    }
+  }
+}

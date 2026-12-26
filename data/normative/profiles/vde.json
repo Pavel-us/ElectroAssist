@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "vde",
+  "label": "DIN VDE — Германия",
+  "short": "VDE",
+  "order": 4,
+  "description": "Внутренний невыбираемый профиль DIN VDE 0100-430 / VDE 0298-4:2013-06."
+}

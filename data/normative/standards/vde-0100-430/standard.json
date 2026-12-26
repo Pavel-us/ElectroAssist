@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "vde-0100-430",
+  "profile": "vde",
+  "label": "DIN VDE 0100-430 / VDE 0298-4:2013-06",
+  "revision": "2013-06",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 50,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "extraTables": [
+    "tables/ampacity.json"
+  ],
+  "notes": "Таблицы перенесены из legacy-extra-tables.json в модуль стандарта; совместимый фасад EAExtraTablesData генерируется сборкой.",
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

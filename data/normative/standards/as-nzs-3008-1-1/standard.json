@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "as-nzs-3008-1-1",
+  "profile": "aszns",
+  "label": "AS/NZS 3008.1.1:2017",
+  "revision": "2017",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 50,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "extraTables": [
+    "tables/ampacity.json"
+  ],
+  "notes": "Таблицы перенесены из legacy-extra-tables.json в модуль стандарта; совместимый фасад EAExtraTablesData генерируется сборкой.",
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

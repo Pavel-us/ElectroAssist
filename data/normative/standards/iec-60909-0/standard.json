@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60909-0",
+  "profile": "iec",
+  "label": "IEC 60909-0:2016",
+  "revision": "2016",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 65,
+  "tables": [
+    "tables/voltage-factor.json"
+  ],
+  "templates": [],
+  "rules": [],
+  "notes": "Таблица коэффициента напряжения c перенесена из legacy-tables.json в модуль стандарта.",
+  "metadata": {
+    "objectScope": [
+      "short-circuit"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "IEC60909-T1": {
+      "standard": "IEC 60909-0:2016",
+      "table": "Table 1",
+      "title": "Voltage factor c для расчёта токов КЗ",
+      "columns": [
+        "c max",
+        "c min"
+      ],
+      "rows": [
+        [
+          "НН 100–1000 В, допуск ±6 %",
+          1.05,
+          0.95
+        ],
+        [
+          "НН 100–1000 В, допуск ±10 %",
+          1.1,
+          0.9
+        ],
+        [
+          "ВН >1 кВ … 230 кВ",
+          1.1,
+          1
+        ],
+        [
+          "ВН >230 кВ",
+          1.1,
+          1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "iec-60909-0",
+      "revision": "2016",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "short-circuit"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    }
+  }
+}

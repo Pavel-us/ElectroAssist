@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60204-1",
+  "profile": "iec60204",
+  "label": "IEC 60204-1:2016+AMD1:2021",
+  "revision": "2016+AMD1:2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 55,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "extraTables": [
+    "tables/ampacity.json"
+  ],
+  "notes": "Таблицы перенесены из legacy-extra-tables.json в модуль стандарта; совместимый фасад EAExtraTablesData генерируется сборкой.",
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
