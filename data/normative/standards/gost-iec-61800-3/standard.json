@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-61800-3",
+  "profile": "pue",
+  "label": "ГОСТ IEC 61800-3-2016",
+  "revision": "2016",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/vfd-filter.json"
+  ],
+  "notes": "Пороги и справочные значения для фильтров ЧРП перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "vfd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
