@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-183-74",
+  "profile": "pue",
+  "label": "ГОСТ 183-74",
+  "revision": "74",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/winding.json"
+  ],
+  "notes": "Константы и пояснения по температуре обмоток перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "motor",
+      "transformer"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}
