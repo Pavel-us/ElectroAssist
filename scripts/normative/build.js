@@ -25,6 +25,10 @@ const TABLES_TARGET = path.join(ROOT, 'src', 'normative-tables.js');
 const STANDARDS_TARGET = path.join(ROOT, 'src', 'normative-standards.js');
 const TABLES_DATA_TARGET = path.join(ROOT, 'data', 'normative', 'tables.json');
 const EXTRA_TABLES_TARGET = path.join(ROOT, 'src', 'normative-extra-data.js');
+const IEC_AMPACITY_JSON_TARGET = path.join(ROOT, 'src', 'iec-ampacity-db.json');
+const IEC_AMPACITY_JS_TARGET = path.join(ROOT, 'src', 'iec-ampacity-db.js');
+const IEC_CATALOG_JSON_TARGET = path.join(ROOT, 'src', 'iec-installation-catalog.json');
+const IEC_CATALOG_JS_TARGET = path.join(ROOT, 'src', 'iec-installation-catalog.js');
 const CHECK = process.argv.includes('--check');
 const SELECTABLE = ['iec', 'pue'];
 const REF_FIELDS = ['standard', 'clauses', 'scope', 'embedded'];
@@ -159,13 +163,14 @@ function safeRelative(value, where) {
 }
 
 function loadModularStandards() {
-  const aggregate = { schemaVersion: 1, profiles: {}, standards: {}, tableIndex: {}, extraTableIndex: {} };
+  const aggregate = { schemaVersion: 1, profiles: {}, standards: {}, tableIndex: {}, extraTableIndex: {}, datasetIndex: {} };
   const profileSchema = readJson('data/normative/schema/profile.schema.json');
   const standardSchema = readJson('data/normative/schema/standard.schema.json');
   const tableSchema = readJson('data/normative/schema/table.schema.json');
   const templateSchema = readJson('data/normative/schema/template.schema.json');
   const ruleSchema = readJson('data/normative/schema/rule.schema.json');
   const extraTableSchema = readJson('data/normative/schema/extra-table.schema.json');
+  const datasetSchema = readJson('data/normative/schema/dataset.schema.json');
 
   const profilesDir = path.join(ROOT, 'data', 'normative', 'profiles');
   if (fs.existsSync(profilesDir)) {
@@ -198,7 +203,7 @@ function loadModularStandards() {
       if (['verified', 'transcribed'].includes(manifest.status) && !String(manifest.verificationDate || '').trim()) {
         fail(where + ': для статуса ' + manifest.status + ' требуется verificationDate');
       }
-      const parsed = Object.assign({}, manifest, { tablesData: {}, extraTablesData: {}, templatesData: {}, rulesData: {} });
+      const parsed = Object.assign({}, manifest, { tablesData: {}, extraTablesData: {}, datasetsData: {}, templatesData: {}, rulesData: {} });
       for (const rel of manifest.tables || []) {
         const pathWhere = where + '.tables';
         if (!safeRelative(rel, pathWhere)) continue;
@@ -239,6 +244,22 @@ function loadModularStandards() {
             aggregate.extraTableIndex[tableId] = manifest.id;
             parsed.extraTablesData[tableId] = table;
           }
+        }
+      }
+      for (const rel of manifest.datasets || []) {
+        const pathWhere = where + '.datasets';
+        if (!safeRelative(rel, pathWhere)) continue;
+        const abs = path.join(dir, rel);
+        if (!fs.existsSync(abs)) { fail(pathWhere + ': файл не найден ' + rel); continue; }
+        const doc = JSON.parse(fs.readFileSync(abs, 'utf8'));
+        validateSchema(doc, datasetSchema, datasetSchema, pathWhere + '.' + rel);
+        checkNoUrls(doc, pathWhere + '.' + rel);
+        if (process.exitCode) continue;
+        if (Object.prototype.hasOwnProperty.call(aggregate.datasetIndex, doc.id)) {
+          fail(where + '.dataset.' + doc.id + ': дублирующийся id набора данных (уже в ' + aggregate.datasetIndex[doc.id] + ')');
+        } else {
+          aggregate.datasetIndex[doc.id] = manifest.id;
+          parsed.datasetsData[doc.id] = doc;
         }
       }
       for (const [kind, schema, key] of [['templates', templateSchema, 'templatesData'], ['rules', ruleSchema, 'rulesData']]) {
@@ -318,6 +339,29 @@ function mergeCompatibilityExtra(legacyExtra, standards) {
   return merged;
 }
 
+function buildIecCompatibility(standards) {
+  const docs = {};
+  for (const [stdId, standard] of Object.entries(standards.standards || {})) {
+    for (const [id, doc] of Object.entries(standard.datasetsData || {})) {
+      if (Object.prototype.hasOwnProperty.call(docs, id)) fail('datasets.' + id + ': дублирующийся набор данных в ' + stdId);
+      docs[id] = doc;
+    }
+  }
+  const ampacityDoc = docs['iec-ampacity-db'], catalogDoc = docs['installation-catalog'];
+  if (!ampacityDoc) fail('datasets.iec-ampacity-db: набор данных IEC B.52.x отсутствует');
+  if (!catalogDoc) fail('datasets.installation-catalog: каталог способов прокладки IEC A.52.3 отсутствует');
+  const ampacity = ampacityDoc ? ampacityDoc.data : {};
+  const catalog = catalogDoc ? catalogDoc.data : {};
+  return {
+    ampacity,
+    catalog,
+    ampacityJson: JSON.stringify(ampacity),
+    catalogJson: JSON.stringify(catalog),
+    ampacityJs: '/* Сгенерировано scripts/normative/build.js из standards/iec-60364-5-52/datasets/iec-ampacity-db.json. Не редактировать вручную. */\n(function(){\'use strict\';const db=' + JSON.stringify(ampacity) + ';if(typeof window!==\'undefined\')window.EAIecAmpacityDB=db;else if(typeof global!==\'undefined\')global.EAIecAmpacityDB=db;})();\n',
+    catalogJs: '/* Сгенерировано scripts/normative/build.js из standards/iec-60364-5-52/datasets/installation-catalog.json. Не редактировать вручную. */\nwindow.EAIecInstallationCatalog=' + JSON.stringify(catalog) + ';\n'
+  };
+}
+
 function main() {
   const registry = readJson('data/normative/registry.json');
   const legacy = readJson('data/normative/legacy-tables.json');
@@ -325,6 +369,7 @@ function main() {
   const standards = loadModularStandards();
   const tables = mergeCompatibilityTables(legacy, standards);
   const extraTables = mergeCompatibilityExtra(legacyExtra, standards);
+  const iec = buildIecCompatibility(standards);
   const registrySchema = readJson('data/normative/schema.json');
   const tablesSchema = readJson('data/normative/tables.schema.json');
 
@@ -520,6 +565,10 @@ function main() {
     const currentStandards = fs.existsSync(STANDARDS_TARGET) ? fs.readFileSync(STANDARDS_TARGET, 'utf8') : '';
     const currentExtraTables = fs.existsSync(EXTRA_TABLES_TARGET) ? fs.readFileSync(EXTRA_TABLES_TARGET, 'utf8') : '';
     const currentTablesData = fs.existsSync(TABLES_DATA_TARGET) ? fs.readFileSync(TABLES_DATA_TARGET, 'utf8') : '';
+    const currentAmpacityJson = fs.existsSync(IEC_AMPACITY_JSON_TARGET) ? fs.readFileSync(IEC_AMPACITY_JSON_TARGET, 'utf8') : '';
+    const currentAmpacityJs = fs.existsSync(IEC_AMPACITY_JS_TARGET) ? fs.readFileSync(IEC_AMPACITY_JS_TARGET, 'utf8') : '';
+    const currentCatalogJson = fs.existsSync(IEC_CATALOG_JSON_TARGET) ? fs.readFileSync(IEC_CATALOG_JSON_TARGET, 'utf8') : '';
+    const currentCatalogJs = fs.existsSync(IEC_CATALOG_JS_TARGET) ? fs.readFileSync(IEC_CATALOG_JS_TARGET, 'utf8') : '';
     if (currentRegistry !== registryTarget) {
       fail('src/normative-registry.js устарел: выполните npm run normative:build');
       return;
@@ -540,6 +589,22 @@ function main() {
       fail('src/normative-extra-data.js устарел: выполните npm run normative:build');
       return;
     }
+    if (currentAmpacityJson !== iec.ampacityJson) {
+      fail('src/iec-ampacity-db.json устарел: выполните npm run normative:build');
+      return;
+    }
+    if (currentAmpacityJs !== iec.ampacityJs) {
+      fail('src/iec-ampacity-db.js устарел: выполните npm run normative:build');
+      return;
+    }
+    if (currentCatalogJson !== iec.catalogJson) {
+      fail('src/iec-installation-catalog.json устарел: выполните npm run normative:build');
+      return;
+    }
+    if (currentCatalogJs !== iec.catalogJs) {
+      fail('src/iec-installation-catalog.js устарел: выполните npm run normative:build');
+      return;
+    }
     console.log('Нормативный реестр: ' + Object.keys(registry.tools || {}).length + ' инструментов, '
       + tableIds.size + ' таблиц, ' + Object.keys(standards.profiles).length + ' профилей, '
       + Object.keys(standards.standards).length + ' стандартов, привязки согласованы — PASS');
@@ -550,11 +615,17 @@ function main() {
   fs.writeFileSync(STANDARDS_TARGET, standardsTarget, 'utf8');
   fs.writeFileSync(TABLES_DATA_TARGET, tablesDataTarget, 'utf8');
   fs.writeFileSync(EXTRA_TABLES_TARGET, extraTablesTarget, 'utf8');
+  fs.writeFileSync(IEC_AMPACITY_JSON_TARGET, iec.ampacityJson, 'utf8');
+  fs.writeFileSync(IEC_AMPACITY_JS_TARGET, iec.ampacityJs, 'utf8');
+  fs.writeFileSync(IEC_CATALOG_JSON_TARGET, iec.catalogJson, 'utf8');
+  fs.writeFileSync(IEC_CATALOG_JS_TARGET, iec.catalogJs, 'utf8');
   console.log('written src/normative-registry.js', (registryTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-tables.js', (tablesTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-standards.js', (standardsTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written data/normative/tables.json', (tablesDataTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-extra-data.js', (extraTablesTarget.length / 1024).toFixed(1) + ' KB');
+  console.log('written src/iec-ampacity-db.json', (iec.ampacityJson.length / 1024).toFixed(1) + ' KB');
+  console.log('written src/iec-installation-catalog.json', (iec.catalogJson.length / 1024).toFixed(1) + ' KB');
 }
 
 main();

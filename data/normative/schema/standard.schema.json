@@ -81,6 +81,16 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metadata": {
+      "type": "object"
     }
   }
 }

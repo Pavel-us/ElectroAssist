@@ -87,4 +87,23 @@ assert.deepEqual(pue.rulesData.grouping.rules.multilayer.singleCore[0], [2, 2, 0
 assert.ok(!legacySource.profileMap.pueMinUses, 'pueMinUses удалён из legacy-tables.json');
 assert.equal(global.EANormativeTables.profileMap.pueMinUses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'совместимый фасад собирает pueMinUses из rules');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы и rules/шаблоны — PASS');
+/* Этап 4: IEC B.52.x и каталог A.52.3 перенесены в стандарт iec-60364-5-52. */
+const iec = mod.standards['iec-60364-5-52'];
+assert.equal(iec.status, 'transcribed');
+assert.equal(iec.verificationDate, '2026-12-26');
+assert.equal(mod.datasetIndex['iec-ampacity-db'], 'iec-60364-5-52', 'БД B.52.x принадлежит IEC-стандарту');
+assert.equal(mod.datasetIndex['installation-catalog'], 'iec-60364-5-52', 'каталог A.52.3 принадлежит IEC-стандарту');
+assert.equal(iec.metadata.sectionSeries, 'cable');
+assert.deepEqual(iec.metadata.methods, ['A1', 'A2', 'B1', 'B2', 'C', 'D1', 'D2', 'E', 'F', 'G']);
+assert.ok(iec.metadata.insulationScope.includes('pvc') && iec.metadata.insulationScope.includes('xlpe'), 'метаданные IEC содержат области изоляции');
+assert.equal(iec.metadata.temperatureBases.ambientAirBaseC, 30);
+assert.equal(iec.metadata.temperatureBases.conductorXlpeC, 90);
+const iecDbJson = JSON.parse(fs.readFileSync(path.join(SRC, 'iec-ampacity-db.json'), 'utf8'));
+const iecCatalogJson = JSON.parse(fs.readFileSync(path.join(SRC, 'iec-installation-catalog.json'), 'utf8'));
+assert.deepEqual(iecDbJson, iec.datasetsData['iec-ampacity-db'].data, 'сгенерированный JSON БД совпадает с dataset стандарта');
+assert.deepEqual(iecCatalogJson, iec.datasetsData['installation-catalog'].data, 'сгенерированный JSON каталога совпадает с dataset стандарта');
+assert.equal(Object.keys(iecDbJson.iec2009Complete.tables).length, 12, 'B.52.2–B.52.13 сохранены');
+assert.equal(Object.keys(iecDbJson.iec2009Complete.correctionTables).length, 8, 'B.52.14–B.52.21 сохранены');
+assert.equal(iecCatalogJson.items.length, 57, 'каталог A.52.3 содержит 57 позиций');
+
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules и IEC B.52.x — PASS');

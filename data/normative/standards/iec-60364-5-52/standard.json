@@ -3,11 +3,47 @@
   "id": "iec-60364-5-52",
   "profile": "iec",
   "label": "IEC 60364-5-52:2009",
-  "revision": "2009",
-  "status": "planned",
+  "revision": "2009 + COR1:2011",
+  "status": "transcribed",
   "priority": 100,
   "tables": [],
   "templates": [],
   "rules": [],
-  "notes": "Каркас стандарта; таблицы B.52.x будут перенесены из src/iec-ampacity-db.js на этапе 4."
+  "notes": "Таблицы B.52.2–B.52.21 и каталог A.52.3 перенесены из src/iec-ampacity-db.json и src/iec-installation-catalog.json; совместимые модули генерируются сборкой.",
+  "verificationDate": "2026-12-26",
+  "datasets": [
+    "datasets/iec-ampacity-db.json",
+    "datasets/installation-catalog.json"
+  ],
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "insulationScope": [
+      "pvc",
+      "xlpe",
+      "epr",
+      "mineral"
+    ],
+    "temperatureBases": {
+      "ambientAirBaseC": 30,
+      "ambientGroundBaseC": 20,
+      "conductorPvcC": 70,
+      "conductorXlpeC": 90
+    },
+    "sectionSeries": "cable",
+    "methods": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C",
+      "D1",
+      "D2",
+      "E",
+      "F",
+      "G"
+    ]
+  }
 }
