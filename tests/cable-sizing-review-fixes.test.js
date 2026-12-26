@@ -95,7 +95,7 @@ setPue();
 
   /* Non-default X is echoed and used in the ΔU calculation. */
   const customX = sizing({ normMethod: 'pue-air-three-core', L: 100, xkm: 0.075 });
-  assert.equal(rowValue(customX, /^Принятое реактивное сопротивление X \(ввод\)$/), 0.075, 'echo equals the non-default input X');
+  assert.equal(String(rowValue(customX, /^Принятое реактивное сопротивление X \(ввод\)$/)), '0,075', 'echo equals the non-default input X without 2-decimal rounding');
   const sinPhi = Math.sqrt(1 - 0.9 * 0.9);
   const expectedCustomDrop = Math.sqrt(3) * 32 * 100 * (core.earho('cu', 90) / 25 * 0.9 + 0.075 / 1000 * sinPhi) / 400 * 100;
   assert.ok(Math.abs(Number(rowValue(customX, /^Расчётное падение напряжения$/)) - expectedCustomDrop) < 1e-9, 'ΔU is recalculated with the entered X=0.075');
@@ -105,7 +105,7 @@ setPue();
   assert.equal(peNotes.length, 1, 'only one PE note is shown for a 3-core cable');
   assert.match(String(peNotes[0][0]), /^Примечание по PE трёхжильного кабеля$/, 'the concrete PE note is kept');
   assert.match(String(peNotes[0][1]), /16 мм².*систему заземления/s, 'the PE note includes the concrete section and earthing-system reminder');
-  assert.equal(rowValue(rows, /^Принятое реактивное сопротивление X \(ввод\)$/), 0.08, 'result echoes the actual input X value');
+  assert.equal(String(rowValue(rows, /^Принятое реактивное сопротивление X \(ввод\)$/)), '0,08', 'result echoes the actual default X value');
   assert.ok(!/подтвердите схему группировки/.test(String(rowValue(rows, /^Нормативная проверка$/))), 'single-circuit calculation does not ask to confirm the grouping scheme');
   const tnNote = String(rowValue(rows, /^Область применения времени отключения TN$/));
   assert.match(tnNote, /1\.7\.79.*5 с/s, 'TN 0.4 s final-circuit scope and 5 s distribution note is present');
