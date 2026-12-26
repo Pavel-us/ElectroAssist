@@ -52,7 +52,7 @@ const row = (rows, re) => rows.find(r => re.test(String(r[0])));
 /* No visible string result may leak a raw number with 6+ fractional digits. */
 {
   const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'ui.js'), 'utf8');
-  assert.ok(ui.includes('const dryValue=row=>') && ui.includes('dryText=String(warnRows[0][0])+\': \'+dryValue(warnRows[0])'), 'result summary formats numeric warning/error values with fm instead of String(raw number)');
+  assert.ok(ui.includes('const dryValue=row=>') && ui.includes('dryText=String(badRows[0][0])+\': \'+dryValue(badRows[0])'), 'result summary formats numeric error values with fm instead of String(raw number)');
 }
 {
   const leaks = [];

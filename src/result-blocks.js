@@ -67,6 +67,21 @@
     const counts = 'Ошибок: ' + errors + ' · Замечаний: ' + warnings + (notes ? ' · Примечаний: ' + notes : '');
     return {status, label, errors, warnings, notes, counts};
   }
+  function resultLimitationRows(rows){
+    return (Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && row[3] === 'warn' && !resultNoteRow(row));
+  }
+  function limitationText(row){
+    if (!Array.isArray(row)) return '';
+    const label = String(row[0] == null ? '' : row[0]).trim(), value = String(row[1] == null ? '' : row[1]).trim();
+    if (/^Проверка длительно допустимого тока$/i.test(label)) {
+      if (/не выполнялась/i.test(value) && /способ прокладки не выбран/i.test(value)) return 'не проверен длительно допустимый ток (не выбран способ прокладки)';
+      return 'длительно допустимый ток не подтверждён';
+    }
+    if (/^Проверка допустимого тока$/i.test(label)) return 'длительно допустимый ток не подтверждён';
+    if (/^Применимость адиабатической формулы$/i.test(label)) return 'адиабатическая формула вне диапазона';
+    const v = value.length > 120 ? value.slice(0, 117) + '…' : value;
+    return label ? (v ? label + ': ' + v : label) : v;
+  }
   function resultSource(t, normStatus){
     if (normStatus && normStatus.relevant === false && normStatus.gap) {
       return {text: 'Норматив не реализован', tone: 'bad', title: normStatus.message || 'Нормативная зависимость известна, но проверенная таблица не встроена.'};
@@ -3399,7 +3414,7 @@
   }
 
   return {
-    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,

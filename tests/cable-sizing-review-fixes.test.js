@@ -81,6 +81,12 @@ setPue();
   assert.doesNotMatch(bases, /одной проверки/, 'old misleading wording is gone');
   assert.ok(!rows.some(r => /^Причина ограничения$/.test(String(r[0])) && /Одна цепь/.test(String(r[1]))), 'single-circuit grouping does not produce a fake limitation reason');
   assert.ok(!/Одна цепь; коэффициент группировки 1/.test(JSON.stringify(rows)), 'the false single-circuit limitation line is absent from the banner data');
+  const chosenMeta = blocks.resultStatus(rows);
+  assert.equal(chosenMeta.status, 'ok', 'selected-method reference case has no warnings');
+  assert.equal(chosenMeta.warnings, 0, 'ordinary coefficient 0.94 is not a warning');
+  assert.ok(chosenMeta.notes >= 5, 'informational notes remain counted in the header');
+  assert.notEqual(row(rows, /^Итоговый коэффициент$/)[3], 'warn', 'ordinary coefficient is not marked as a warning');
+  assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), [], 'no limitations means no limitation banner');
 
   const methodRow = row(rows, /^Выбранный способ прокладки по нормативу$/);
   assert.ok(methodRow, 'selected normative method row exists');
@@ -170,6 +176,10 @@ setPue();
   assert.ok(status, 'dry result uses the narrower ampacity-check label');
   assert.match(String(status[1]), /Не выполнялась.*способ прокладки не выбран/);
   assert.ok(!row(dry, /^Статус нормативной проверки$/), 'old broad status label is gone');
+  const dryMeta = blocks.resultStatus(dry);
+  assert.equal(dryMeta.warnings, 1, 'dry case has exactly one limitation warning');
+  assert.ok(dryMeta.notes >= 4, 'dry case still reports its notes');
+  assert.deepEqual(blocks.limitationRows(dry).map(blocks.limitationText), ['не проверен длительно допустимый ток (не выбран способ прокладки)'], 'banner reason matches the unperformed ampacity check');
   assert.equal(core2.fieldDisplayValue(tool, { normMethod: '' }, 'normMethod'), 'Способ прокладки не выбран', 'empty normative method has a neutral label');
   assert.ok(!fs.readFileSync(path.join(ROOT, 'src', 'core2.js'), 'utf8').includes('Сначала выберите нормативный профиль'), 'stale normative-profile placeholder is removed');
 }
@@ -207,12 +217,16 @@ setPue();
 /* Adiabatic applicability warning for t outside 0.1–5 s. */
 setPue();
 {
+  const dryLong = sizing({ normMethod: '', install: '', variant: '', t: 6 });
+  assert.deepEqual(blocks.limitationRows(dryLong).map(blocks.limitationText), ['не проверен длительно допустимый ток (не выбран способ прокладки)', 'адиабатическая формула вне диапазона'], 'dry + out-of-range t enumerates both limitations');
+  assert.equal(blocks.resultStatus(dryLong).warnings, 2, 'warning counter matches the two limitations');
   for (const t of [0.05, 6]) {
     const out = sizing({ normMethod: 'pue-air-three-core', t });
     const warning = row(out, /^Применимость адиабатической формулы$/);
     assert.ok(warning, `t=${t} s produces an applicability warning`);
     assert.equal(warning[3], 'warn', `t=${t} s warning has warn status`);
     assert.match(String(warning[1]), /0,1–5 с/, 'warning names the 0.1–5 s range');
+    assert.deepEqual(blocks.limitationRows(out).map(blocks.limitationText), ['адиабатическая формула вне диапазона'], 'out-of-range time is reported as the limitation');
   }
   assert.ok(!row(sizing({ normMethod: 'pue-air-three-core', t: 0.2 }), /^Применимость адиабатической формулы$/), 't=0.2 s stays inside the adiabatic range');
 }

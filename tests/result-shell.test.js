@@ -102,7 +102,7 @@ assert.match(ui, /class="result-counts"/, 'result header contains error/warning 
 assert.match(ui, /class="result-source-badge/, 'result header contains source/confidence badge');
 assert.match(ui, /class="result-summary"/, 'summary text has a stable selector for journal and copy');
 assert.match(ui, /id="resCopy"/, 'result header has a copy-result button');
-assert.match(journal, /dry\.querySelector\('\.result-summary'\)\|\|dry\.querySelector\(':scope > div'\)/, 'journal reads the summary line, not the badge line');
+assert.match(journal, /const line=dry\.querySelector\('\.result-summary'\);/, 'journal reads only the real summary/banner line, never the status badge line');
 assert.match(pilot, /function resultCopyText\(\)/, 'pilot exposes result text builder');
 assert.match(pilot, /window\.EAResultCopy=\{buildText:resultCopyText,copyResult\}/, 'pilot exposes result copy API');
 assert.match(pilot, /b\.id==='resCopy'\)copyResult\(b\)/, 'copy-result button is wired');

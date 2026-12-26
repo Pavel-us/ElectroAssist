@@ -20,7 +20,7 @@ function readResultRows(){
  // The primary result is rendered in .dry-result, not .row. Include it explicitly
  // so the journal never saves only secondary figures or warnings.
  const dry=document.querySelector('#res .dry-result');
- if(dry){const line=dry.querySelector('.result-summary')||dry.querySelector(':scope > div');const strong=line?.querySelector('strong');const value=(line?.textContent||dry.textContent||'').replace(/\s+/g,' ').trim();if(value)out.push({label:'Итог расчёта',value,unit:'',status:dry.classList.contains('bad')?'warning':dry.classList.contains('warn')?'warning':'ok'});}
+ if(dry){const line=dry.querySelector('.result-summary');const value=line?String(line.textContent||'').replace(/\s+/g,' ').trim():'';if(value)out.push({label:'Итог расчёта',value,unit:'',status:dry.classList.contains('bad')?'warning':dry.classList.contains('warn')?'warning':'ok'});}
  for(const row of document.querySelectorAll('#res .row')){
   const label=row.querySelector(':scope > span')?.textContent?.trim()||'Результат';
   const valueEl=row.querySelector(':scope > .result-value > strong')||row.querySelector(':scope > b')||row.querySelector('strong');

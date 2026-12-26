@@ -84,7 +84,10 @@ function resultCopyText(){
  const status=[statusEl?String(statusEl.textContent||'').trim():'',countsEl?'('+String(countsEl.textContent||'').trim()+')':''].filter(Boolean).join(' ');
  const lines=['### Результат расчёта','**Инструмент:** '+cur.n+' ('+cur.id+')','**Статус:** '+(status||'—')];
  if(sourceEl&&String(sourceEl.textContent||'').trim())lines.push('**Источник:** '+String(sourceEl.textContent||'').trim());
- lines.push('','**Ввод:**',inputLines(cur),'','**Итог:**',summaryEl?String(summaryEl.textContent||'').replace(/\s+/g,' ').trim():'—','','**Результат:**',resultLines(document)||'—');
+ lines.push('','**Ввод:**',inputLines(cur));
+ const summaryText=summaryEl?String(summaryEl.textContent||'').replace(/\s+/g,' ').trim():'';
+ if(summaryText)lines.push('','**Итог:**',summaryText);
+ lines.push('','**Результат:**',resultLines(document)||'—');
  return lines.join('\n')+'\n';
 }
 function copyResult(b){const text=resultCopyText();if(!text)return;copy(text,b,'Скопировано')}

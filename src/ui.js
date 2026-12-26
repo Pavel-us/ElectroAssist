@@ -2067,16 +2067,18 @@ function calc(){const t=cur,v={...t.v};
  const visibleRows=r.filter(row=>row!==summaryRow&&!caveatRows.includes(row));
  const badRows=r.filter(row=>row[3]==='bad'),warnRows=r.filter(row=>row[3]==='warn');
  const dryValue=row=>{const x=row&&row[1];if(typeof x==='number'&&Number.isFinite(x))return fm(x)+(row[2]?' '+row[2]:'');return String(x??'')};
- let dryTitle='Расчёт выполнен',dryText='';
- if(summaryRow){dryTitle='Итог расчёта';dryText=dryValue(summaryRow);}
- else if(badRows.length){dryTitle='Требуется действие';dryText=String(badRows[0][0])+': '+dryValue(badRows[0]);}
- else if(warnRows.length){dryTitle='Расчёт с ограничениями';dryText=String(warnRows[0][0])+': '+dryValue(warnRows[0]);}
- else if(invalidOutput){dryTitle='Не все результаты определены';dryText='Проверьте исходные данные; неопределённые величины не заменяются нулями.';}
- else {const firstNumeric=r.find(row=>typeof row[1]==='number'&&Number.isFinite(row[1]));dryText=firstNumeric?`${firstNumeric[0]} — ${fm(firstNumeric[1])} ${firstNumeric[2]||''}.`:'Результаты приведены ниже.';}
- if(caveats.length){const caveatText=caveats.filter(c=>!dryText.includes(c)).join(' ');if(caveatText)dryText+=(dryText?' ':'')+caveatText;}
  const resultApi=window.EAResultBlocks||{},resultMeta=resultApi.resultStatus?resultApi.resultStatus(r,{invalidOutput}):(()=>{const errors=badRows.length,warnings=warnRows.length+(invalidOutput?1:0),status=errors?'bad':warnings?'warn':'ok';return{status,label:status==='bad'?'✕ Не проходит':status==='warn'?'! Есть замечания':'✓ Проходит',errors,warnings,counts:`Ошибок: ${errors} · Замечаний: ${warnings}`}})();
+ const limitationRows=resultApi.limitationRows?resultApi.limitationRows(r):warnRows.filter(row=>!(resultApi.isNoteRow&&resultApi.isNoteRow(row)));
+ const limitations=[...new Set(limitationRows.map(row=>resultApi.limitationText?resultApi.limitationText(row):String(row&&row[0]||'').trim()).filter(Boolean))];
+ let dryTitle='',dryText='',showSummary=false;
+ if(summaryRow){dryTitle='Итог расчёта';dryText=dryValue(summaryRow);showSummary=true;}
+ else if(badRows.length){dryTitle='Требуется действие';dryText=String(badRows[0][0])+': '+dryValue(badRows[0]);showSummary=true;}
+ else if(limitations.length){dryTitle='Расчёт с ограничениями';dryText=limitations.join('; ');showSummary=true;}
+ else if(invalidOutput){dryTitle='Не все результаты определены';dryText='Проверьте исходные данные; неопределённые величины не заменяются нулями.';showSummary=true;}
+ if(showSummary&&caveats.length){const caveatText=caveats.filter(c=>!dryText.includes(c)).join(' ');if(caveatText)dryText+=(dryText?' ':'')+caveatText;}
  const dryClass=resultMeta.status,sourceMeta=resultApi.resultSource?resultApi.resultSource(t,normStatus):{text:'Инженерный расчёт',tone:'muted',title:''};
- const resultHeaderHtml=`<div class="result-head ${dryClass}" data-result-status="${dryClass}" data-result-errors="${resultMeta.errors}" data-result-warnings="${resultMeta.warnings}"><div class="dry-result ${dryClass}"><div class="result-status-line"><span class="result-status-badge ${dryClass}">${normEsc(resultMeta.label)}</span><span class="result-counts">${normEsc(resultMeta.counts)}</span><span class="result-source-badge ${sourceMeta.tone||''}" title="${normEsc(sourceMeta.title||'')}">${normEsc(sourceMeta.text)}</span></div><div class="result-summary"><strong>${normEsc(dryTitle)}:</strong> ${normEsc(dryText)}</div></div><div class="result-actions"><button type="button" id="resCopy" class="result-copy" aria-label="Скопировать результат расчёта">Скопировать результат</button><button type="button" id="resPin" class="result-copy" aria-label="Закрепить расчёт для сравнения" aria-pressed="false" title="Сохранить текущий расчёт для сравнения">Закрепить</button><button type="button" id="resCompare" class="result-copy" aria-label="Сравнить закреплённые расчёты" hidden>Сравнить</button><label class="result-print-option" id="resPrintTablesWrap" hidden title="Включить числовые таблицы нормативов в печатный лист и PDF"><input type="checkbox" id="resPrintTables" aria-label="Включить числовые таблицы нормативов в PDF"${printTablesCur===cur&&printTablesChoice?' checked':''}> Таблицы в PDF</label><button type="button" id="resPrint" class="result-copy" aria-label="Печать или сохранить результат в PDF">Печать / PDF</button></div></div>`;
+ const summaryHtml=showSummary?`<div class="result-summary"><strong>${normEsc(dryTitle)}:</strong> ${normEsc(dryText)}</div>`:'';
+ const resultHeaderHtml=`<div class="result-head ${dryClass}" data-result-status="${dryClass}" data-result-errors="${resultMeta.errors}" data-result-warnings="${resultMeta.warnings}"><div class="dry-result ${dryClass}"><div class="result-status-line"><span class="result-status-badge ${dryClass}">${normEsc(resultMeta.label)}</span><span class="result-counts">${normEsc(resultMeta.counts)}</span><span class="result-source-badge ${sourceMeta.tone||''}" title="${normEsc(sourceMeta.title||'')}">${normEsc(sourceMeta.text)}</span></div>${summaryHtml}</div><div class="result-actions"><button type="button" id="resCopy" class="result-copy" aria-label="Скопировать результат расчёта">Скопировать результат</button><button type="button" id="resPin" class="result-copy" aria-label="Закрепить расчёт для сравнения" aria-pressed="false" title="Сохранить текущий расчёт для сравнения">Закрепить</button><button type="button" id="resCompare" class="result-copy" aria-label="Сравнить закреплённые расчёты" hidden>Сравнить</button><label class="result-print-option" id="resPrintTablesWrap" hidden title="Включить числовые таблицы нормативов в печатный лист и PDF"><input type="checkbox" id="resPrintTables" aria-label="Включить числовые таблицы нормативов в PDF"${printTablesCur===cur&&printTablesChoice?' checked':''}> Таблицы в PDF</label><button type="button" id="resPrint" class="result-copy" aria-label="Печать или сохранить результат в PDF">Печать / PDF</button></div></div>`;
  const guidance=$('#inputGuidance');if(guidance)guidance.innerHTML=inputGuidance(t,v,r,normStatus);
  let cableAdvice='';
  if(t.id==='cable_sizing_full'&&window.EANormative&&normStatus&&(badRows.length||r.some(row=>/не найден|не выполнен|отсутствует|недостаточно данных/i.test(String(row[1]||''))))){
@@ -2464,8 +2466,8 @@ function pinnedOutputs(){
  const out=[];
  const dry=document.querySelector('#res .dry-result');
  if(dry){
-  const line=dry.querySelector('.result-summary')||dry.querySelector(':scope > div');
-  const value=(line?.textContent||dry.textContent||'').replace(/\s+/g,' ').trim();
+  const line=dry.querySelector('.result-summary');
+  const value=line?String(line.textContent||'').replace(/\s+/g,' ').trim():'';
   if(value)out.push({label:'Итог расчёта',value,unit:'',status:dry.classList.contains('bad')?'bad':dry.classList.contains('warn')?'warn':'ok'});
  }
  for(const row of document.querySelectorAll('#res .row')){
