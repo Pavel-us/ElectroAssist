@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "citations",
+  "kind": "citations",
+  "description": "Централизованные ссылки на таблицы и пункты ПУЭ для подписей, подсказок и результатов.",
+  "rules": {
+    "tables": {
+      "overloadShort": {
+        "tableId": "PUE-1.3.1"
+      },
+      "overloadEmergency": {
+        "tableId": "PUE-1.3.2"
+      },
+      "tempCorrection": {
+        "tableId": "PUE-1.3.3"
+      },
+      "wireCu": {
+        "tableId": "PUE-1.3.4"
+      },
+      "wireAl": {
+        "tableId": "PUE-1.3.5"
+      },
+      "cableCu": {
+        "tableId": "PUE-1.3.6"
+      },
+      "cableAl": {
+        "tableId": "PUE-1.3.7"
+      },
+      "bundles": {
+        "number": "1.3.10"
+      },
+      "boxes": {
+        "number": "1.3.11"
+      },
+      "grouping": {
+        "tableId": "PUE-1.3.12"
+      },
+      "soilResistivity": {
+        "tableId": "PUE-1.3.23"
+      },
+      "groundGrouping": {
+        "tableId": "PUE-1.3.26"
+      },
+      "bareWires": {
+        "tableId": "PUE-1.3.29"
+      },
+      "roundBars": {
+        "tableId": "PUE-1.3.30-round"
+      },
+      "rectBars": {
+        "tableId": "PUE-1.3.31"
+      },
+      "bronzeWires": {
+        "tableId": "PUE-1.3.32"
+      },
+      "steelWires": {
+        "tableId": "PUE-1.3.33"
+      },
+      "hollowBars": {
+        "tableId": "PUE-1.3.34"
+      },
+      "boxBars": {
+        "tableId": "PUE-1.3.35"
+      },
+      "earthElectrode": {
+        "number": "1.7.4"
+      },
+      "earthSection": {
+        "tableId": "PUE-1.7.5"
+      },
+      "peKOut": {
+        "tableId": "PUE-1.7.6"
+      },
+      "peKIn": {
+        "tableId": "PUE-1.7.7"
+      },
+      "peSectionClause": {
+        "number": "1.7.126"
+      },
+      "peMechanical": {
+        "number": "1.7.127"
+      }
+    }
+  }
+}

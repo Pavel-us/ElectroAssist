@@ -21,6 +21,8 @@
   'use strict';
 
   const pickApi = (root && root.EACatalogPick) || (typeof require === 'function' ? (() => { try { return require('./catalog-pick.js'); } catch (_) { return null; } })() : null);
+  const citationsApi = (root && root.EACitations) || (typeof require === 'function' ? (() => { try { return require('./normative-citations.js'); } catch (_) { return null; } })() : null);
+  const cite = value => citationsApi && typeof citationsApi.resolveString === 'function' ? citationsApi.resolveString(value) : value;
   const picker = pickApi ? pickApi.create('cable_catalog', {
     visibleKeys: () => allDialog && allDialog.open
       ? allFound().slice(0, allState.limit).map(record => String(record.vid))
@@ -56,8 +58,8 @@
     ['E', 'E — многожильный кабель в свободном воздухе']
   ];
   const PUE_METHODS = [
-    ['pue-air', 'ПУЭ: воздух (табл. 1.3.6, 1.3.7)'],
-    ['pue-ground', 'ПУЭ: земля (табл. 1.3.6, 1.3.7)']
+    ['pue-air', cite('ПУЭ: воздух (табл. {{pue.cableCu.number}}, {{pue.cableAl.number}})')],
+    ['pue-ground', cite('ПУЭ: земля (табл. {{pue.cableCu.number}}, {{pue.cableAl.number}})')]
   ];
   const METHOD_OPTIONS = [['', 'Не выбрано (C для IEC, воздух для ПУЭ)']]
     .concat(IEC_METHODS.map(item => [item[0], item[1], 'IEC 60364-5-52, Приложение B']))
@@ -417,7 +419,7 @@
       const condition = PUE_CONDITION[method];
       if (!condition) return null;
       if (cores === 1) {
-        /* ПУЭ 1.3.6/1.3.7 не содержит одножильного кабеля в земле. */
+        /* ПУЭ {{pue.cableCu.number}}/{{pue.cableAl.number}} не содержит одножильного кабеля в земле. */
         if (condition === 'ground') return null;
         return {installMethod: 'pue-air-single-core', cores: cores, coreCount: cores, loadedConductors: 1, ph: 3, install: 'air'};
       }
@@ -425,7 +427,7 @@
       if (condition === 'ground') return {installMethod: three ? 'pue-ground-three-core' : 'pue-ground-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'ground'};
       return {installMethod: three ? 'pue-air-three-core' : 'pue-air-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'air'};
     }
-    /* Профиль IEC: движок строит таблицы B.52.2–B.52.5 для двух и трёх
+    /* Профиль IEC: движок строит таблицы {{iec.b52_2.number}}–{{iec.b52_5.number}} для двух и трёх
      * нагруженных проводников, поэтому одножильный кабель и методы F/G здесь
      * не поддерживаются — это ограничение данных, а не результат. */
     if (!IEC_METHOD_IDS.has(method)) return null;
@@ -888,7 +890,7 @@
         ? ' Выбран способ прокладки IEC, а активен профиль ПУЭ: допустимый ток не подставляется. Выберите воздух или землю.'
         : ' Выбран способ прокладки ПУЭ, а активен профиль IEC: допустимый ток не подставляется. Выберите метод IEC.';
     }
-    if (profile() === 'pue') return ' Допустимый ток — ПУЭ-7, гл. 1.3 (табл. 1.3.6, 1.3.7).';
+    if (profile() === 'pue') return cite(' Допустимый ток — ПУЭ-7, гл. 1.3 (табл. {{pue.cableCu.number}}, {{pue.cableAl.number}}).');
     return ' Допустимый ток — IEC 60364-5-52:2009, Приложение B, выбранный ссылочный метод.';
   }
 

@@ -1,6 +1,7 @@
 /* Справочник неизолированных проводов ВЛ АС / АЖ / АН / ПС (ГОСТ 839-2019, ПУЭ, ТУ 14-4-661-91).
  * Данные перенесены из справочника проекта; внешние ссылки не входят. */
 (function(root){
+  if(!root.EACitations&&typeof require==='function'){try{root.EACitations=require('./normative-citations.js')}catch(_){}}
   const DATA = {
     "schema_version": "1.0",
     "source": "Bare_Conductors_VL_AS_AZh_Steel_ElectroAssist",
@@ -1703,7 +1704,7 @@
         "breaking_force_n": 14994,
         "mass_kg_km": 194.3,
         "ampacity_a": 60,
-        "standard": "ТУ 14-4-661-91 / ПУЭ табл. 1.3.33"
+        "standard": "ТУ 14-4-661-91 / ПУЭ табл. {{pue.steelWires.number}}"
       },
       {
         "model": "ПС-35",
@@ -1714,7 +1715,7 @@
         "breaking_force_n": 20960,
         "mass_kg_km": 272,
         "ampacity_a": 75,
-        "standard": "ТУ 14-4-661-91 / ПУЭ табл. 1.3.33"
+        "standard": "ТУ 14-4-661-91 / ПУЭ табл. {{pue.steelWires.number}}"
       },
       {
         "model": "ПС-50",
@@ -1725,7 +1726,7 @@
         "breaking_force_n": 30100,
         "mass_kg_km": 389.4,
         "ampacity_a": 90,
-        "standard": "ТУ 14-4-661-91 / ПУЭ табл. 1.3.33"
+        "standard": "ТУ 14-4-661-91 / ПУЭ табл. {{pue.steelWires.number}}"
       },
       {
         "model": "ПС-70",
@@ -1736,7 +1737,7 @@
         "breaking_force_n": 46158,
         "mass_kg_km": 616.6,
         "ampacity_a": 125,
-        "standard": "ТУ 14-4-661-91 / ПУЭ табл. 1.3.33"
+        "standard": "ТУ 14-4-661-91 / ПУЭ табл. {{pue.steelWires.number}}"
       },
       {
         "model": "ПС-95",
@@ -1747,7 +1748,7 @@
         "breaking_force_n": 57500,
         "mass_kg_km": 755,
         "ampacity_a": 135,
-        "standard": "ТУ 14-4-661-91 / ПУЭ табл. 1.3.33"
+        "standard": "ТУ 14-4-661-91 / ПУЭ табл. {{pue.steelWires.number}}"
       }
     ],
     "temperature_factors": [
@@ -2600,6 +2601,7 @@
       }
     ]
   };
+  if(root.EACitations&&typeof root.EACitations.resolve==='function')root.EACitations.resolve(DATA);
   function items(){
     const out = [];
     for (const x of DATA.ac) out.push(Object.assign({brand:'АС', kind:'AS', section_mm2:x.aluminum_section_mm2}, x));

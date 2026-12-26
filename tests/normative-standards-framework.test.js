@@ -151,5 +151,7 @@ assert.equal(mod.standards['iec-60947-2'].rulesData['mccb-calibration'].rules.co
 assert.equal(pue.rulesData['fire-zones'].rules.entries['machine-spark'].values[1], 'IP54*');
 assert.equal(pue.rulesData['conduit-fill'].rules.boxLimits['box-open'], 40);
 assert.equal(pue.rulesData['cable-overload-1.3'].rules.polymer.peRatio, 1.1);
+assert.equal(pue.rulesData.citations.rules.tables.cableCu.tableId, 'PUE-1.3.6', 'ссылки ПУЭ централизованы в rules/citations.json');
+assert.equal(mod.standards['iec-60364-5-52'].rulesData.citations.rules.tables.b52_14.number, 'B.52.14', 'ссылки IEC централизованы в rules/citations.json');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны и перегрузка — PASS');
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка и citations — PASS');
