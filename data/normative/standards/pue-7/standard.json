@@ -21,10 +21,50 @@
   "rules": [
     "rules/overload.json",
     "rules/minimum-sections.json",
-    "rules/grouping.json"
+    "rules/grouping.json",
+    "rules/ampacity-selection.json"
   ],
   "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
   "extraTables": [
     "tables/extra-ampacity.json"
-  ]
+  ],
+  "metadata": {
+    "objectScope": [
+      "wire",
+      "cord",
+      "cable"
+    ],
+    "insulationScope": [
+      "rubber",
+      "pvc",
+      "epr",
+      "xlpe"
+    ],
+    "temperatureBases": {
+      "ambient": {
+        "air": 25,
+        "ground": 15
+      },
+      "conductor": {
+        "PVC": 65,
+        "XLPE": 90,
+        "EPR": 90
+      }
+    },
+    "sectionSeries": [
+      "cable",
+      "wire"
+    ],
+    "methods": [
+      "pue-air-single-core",
+      "pue-air-two-core",
+      "pue-ground-two-core",
+      "pue-air-three-core",
+      "pue-ground-three-core",
+      "pue-tray-air",
+      "pue-wire-open",
+      "pue-wire-pipe-1x2c",
+      "pue-wire-pipe-1x3c"
+    ]
+  }
 }

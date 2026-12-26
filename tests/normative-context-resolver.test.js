@@ -47,6 +47,8 @@ assert.equal(tables.temperatureBases.deltaU.XLPE, 90);
 
 /* Resolver: cable object + wire table is a documented transfer; series comes from data. */
 setPue();
+assert.equal(N.pueTableIdFor('cu', { installMethod: 'pue-wire-pipe-1x3c' }), 'PUE-1.3.4', 'PUE selection rule maps wire copper to table 1.3.4');
+assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 'PUE-1.3.7', 'PUE selection rule maps cable aluminium to table 1.3.7');
 {
   const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-wire-pipe-1x3c', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'EPR', ambientC: 30, selectedSection: 25, baseCurrent: 85, airCurrent: 95 });
   assert.equal(info.tableId, 'PUE-1.3.4');
@@ -77,6 +79,11 @@ setPue();
   assert.ok(info.insulationScope.includes('pvc'), 'PVC is in the table applicability scope');
   assert.match(info.sourceLabel, /ПВХ — прямое соответствие таблице, консервативно по температурной базе 65 °C вместо номинальных 70 °C/);
   assert.doesNotMatch(info.sourceLabel, /принят по таблице для кабелей с резиновой изоляцией/);
+  assert.equal(info.standardId, 'pue-7', 'resolver context names the active PUE standard');
+  assert.equal(info.standardStatus, 'transcribed');
+  assert.equal(info.verificationDate, '2026-12-26');
+  assert.ok(info.standardMetadata.insulationScope.includes('pvc'), 'resolver exposes PUE standard metadata');
+  assert.equal(info.standardMetadata.temperatureBases.ambient.ground, 15);
 }
 {
   const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-air-three-core', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'XLPE', ambientC: 40 });
@@ -94,6 +101,12 @@ setPue();
   assert.equal(info.deltaUTempBasis.conductorC, 70);
   assert.ok(info.sectionSeries.includes(25));
   assert.ok(!info.sectionSeries.includes(8));
+  assert.equal(info.standardId, 'iec-60364-5-52', 'resolver context names the active IEC standard');
+  assert.equal(info.standardStatus, 'transcribed');
+  assert.equal(info.verificationDate, '2026-12-26');
+  assert.ok(info.standardMetadata.methods.includes('A1'), 'IEC standard metadata lists reference methods');
+  assert.ok(info.objectScope.includes('cable'), 'IEC object scope falls back to standard metadata');
+  assert.ok(info.insulationScope.includes('pvc'), 'IEC insulation scope falls back to standard metadata');
   setPue();
 }
 

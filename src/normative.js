@@ -82,6 +82,12 @@ function resolverRules(standardId,ruleId){
  const S=root.EANormativeStandards,std=S&&S.standards&&S.standards[standardId],doc=std&&std.rulesData&&std.rulesData[ruleId];
  return doc&&doc.rules?doc.rules:null;
 }
+function resolverStandardFor(profile){
+ const S=root.EANormativeStandards;if(!S||!S.standards)return null;
+ const list=Object.values(S.standards).filter(item=>item&&item.profile===profile&&['verified','transcribed'].includes(item.status));
+ list.sort((a,b)=>(Number(b.priority)||0)-(Number(a.priority)||0)||String(a.id).localeCompare(String(b.id)));
+ return list[0]||null;
+}
 
 function resolverTables(){return (root.EANormativeTables&&root.EANormativeTables.tables)||{}}
 function normSectionSeries(){return (root.EANormativeTables&&root.EANormativeTables.sectionSeries)||{}}
@@ -89,7 +95,12 @@ function normTemperatureBases(){return (root.EANormativeTables&&root.EANormative
 function resolverSourceTemplates(){return (root.EANormativeTables&&root.EANormativeTables.sourceLabelTemplates)||{}}
 function pueTableIdFor(material,context={}){
  if(state.profile!=='pue')return null;
- const mat=material==='al'?'al':'cu',method=String(context.installMethod||'');
+ const mat=material==='al'?'al':'cu',method=String(context.installMethod||''),rule=resolverRules('pue-7','ampacity-selection');
+ if(rule){
+  if(rule.wireMethodPrefix&&method.startsWith(rule.wireMethodPrefix))return (rule.wireTables||{})[mat]||null;
+  if((rule.cableInstallations||[]).includes(String(context.install||''))||(rule.cableMethodPrefixes||[]).some(prefix=>method.startsWith(prefix)))return (rule.cableTables||{})[mat]||null;
+  return null;
+ }
  if(/^pue-wire-/.test(method))return mat==='al'?'PUE-1.3.5':'PUE-1.3.4';
  if(/^pue-(air|ground|tray)/.test(method)||['air','ground','tray'].includes(String(context.install||'')))return mat==='al'?'PUE-1.3.7':'PUE-1.3.6';
  return null;
@@ -118,6 +129,7 @@ function resolveAmpacityContext(context={}){
  const objectType=String(context.objectType||'cable')==='wire'?'wire':'cable',seriesMap=normSectionSeries(),seriesKey=Array.isArray(seriesMap[objectType])?objectType:(app&&app.sectionSeries)||objectType,sectionSeries=Array.isArray(seriesMap[seriesKey])?seriesMap[seriesKey].slice():[];
  const ins=String(context.insulation||'').toUpperCase(),bases=normTemperatureBases(),deltaUMap=bases.deltaU||{},deltaUValue=deltaUMap[ins],deltaUC=deltaUValue&&typeof deltaUValue==='object'?deltaUValue[state.profile]:deltaUValue;
  const tableRef=state.profile==='pue'?(pueTableRefFor(mat,context)||(origin==='pue-table'?pueCableTableRef():'')||'активная токовая таблица ПУЭ'):'активная токовая таблица';
+ const std=resolverStandardFor(state.profile),stdMeta=std&&std.metadata?std.metadata:null,metaScopes=stdMeta&&Array.isArray(stdMeta.objectScope)?stdMeta.objectScope:[],metaIns=stdMeta&&Array.isArray(stdMeta.insulationScope)?stdMeta.insulationScope:[];
  const transferToCable=!!(state.profile==='pue'&&app&&Array.isArray(app.objectScope)&&objectType==='cable'&&!app.objectScope.includes('cable')&&app.objectScope.includes('wire'));
  const assumptions=[];if(app&&app.note)assumptions.push(app.note);if(transferToCable&&app.transferNote)assumptions.push(app.transferNote);
  const typedRows=[];
@@ -127,7 +139,7 @@ function resolveAmpacityContext(context={}){
   const airPart=context.airCurrent!=null&&Number.isFinite(Number(context.airCurrent))?` < ${fmtCtxNum(context.airCurrent)} А по ${airRef||'кабельной таблице'} для воздуха`:'';
   typedRows.push(typedResultRow('assumption','Примечание о переносе таблицы (провод → кабель)',`${tableRef} — для проводов и шнуров; кабель в трубе принят консервативно как ${coreWord} провод: ${fmtCtxNum(context.baseCurrent)} А на ${fmtCtxNum(context.selectedSection)} мм²${airPart}. ${app.transferNote} Для расчёта провода выберите объект «Провод / шнур».`,'','warn','cable.transfer.wire_to_cable',{}));
  }
- return {profileId:state.profile,material:mat,origin,tableId,tableMeta:table,applicability:app,tableRef,temperatureTableRef:state.profile==='pue'?pueTemperatureTableRef():'',sectionSeries,objectType,objectScope:app&&Array.isArray(app.objectScope)?app.objectScope.slice():[],insulationScope:app&&Array.isArray(app.insulationScope)?app.insulationScope.slice():[],temperatureBasis:app?{conductorTempC:app.conductorTempC??null,ambientBaseC:app.ambientBaseC||null}:null,deltaUTempBasis:deltaUC!=null?{conductorC:Number(deltaUC),source:'temperatureBases.deltaU'}:null,transferToCable,isWireTable:!!(app&&app.sectionSeries==='wire'),airTableRef:state.profile==='pue'?pueTableRefFor(mat,{install:'air',installMethod:'pue-air-three-core'})||pueCableTableRef():'активная токовая таблица',sourceLabel:ampacitySourceLabel(context),assumptions,assumptionRows:typedRows,limitations:[]};
+ return {profileId:state.profile,standardId:std?std.id:null,standardPriority:std?Number(std.priority)||0:0,standardStatus:std?std.status||'':'',verificationDate:std?(std.verificationDate||''):'',standardMetadata:stdMeta,material:mat,origin,tableId,tableMeta:table,applicability:app,tableRef,temperatureTableRef:state.profile==='pue'?pueTemperatureTableRef():'',sectionSeries,objectType,objectScope:app&&Array.isArray(app.objectScope)?app.objectScope.slice():metaScopes.slice(),insulationScope:app&&Array.isArray(app.insulationScope)?app.insulationScope.slice():metaIns.slice(),temperatureBasis:app?{conductorTempC:app.conductorTempC??null,ambientBaseC:app.ambientBaseC||null}:null,deltaUTempBasis:deltaUC!=null?{conductorC:Number(deltaUC),source:'temperatureBases.deltaU'}:null,transferToCable,isWireTable:!!(app&&app.sectionSeries==='wire'),airTableRef:state.profile==='pue'?pueTableRefFor(mat,{install:'air',installMethod:'pue-air-three-core'})||pueCableTableRef():'активная токовая таблица',sourceLabel:ampacitySourceLabel(context),assumptions,assumptionRows:typedRows,limitations:[]};
 }
 function pueGroupingFactor(context={}){
  const count=Math.floor(Number(context.groupCount??context.circuits??1));

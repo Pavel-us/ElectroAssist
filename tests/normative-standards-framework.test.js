@@ -83,6 +83,9 @@ assert.equal(pue.rulesData.overload.rules.modularBreaker.tripFactor, 1.45, 'ко
 assert.equal(pue.rulesData.overload.rules.modularBreaker.standard, 'ГОСТ IEC 60898-1');
 assert.equal(pue.rulesData['minimum-sections'].rules.uses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'ссылка минимального сечения хранится в rules');
 assert.equal(pue.rulesData['minimum-sections'].rules.uses['res-group'][2], 'табл. 7.1.1');
+assert.equal(pue.rulesData['ampacity-selection'].rules.cableTables.cu, 'PUE-1.3.6', 'правило выбора таблицы ПУЭ хранится в rules');
+assert.equal(pue.metadata.objectScope.includes('cable'), true, 'метаданные pue-7 заполнены');
+assert.ok(pue.metadata.methods.includes('pue-ground-three-core'));
 assert.deepEqual(pue.rulesData.grouping.rules.multilayer.singleCore[0], [2, 2, 0.85], 'таблица 1.3.12 хранится в rules');
 assert.ok(!legacySource.profileMap.pueMinUses, 'pueMinUses удалён из legacy-tables.json');
 assert.equal(global.EANormativeTables.profileMap.pueMinUses.pipes[2], 'табл. 2.1.1 (п. 2.1.14)', 'совместимый фасад собирает pueMinUses из rules');

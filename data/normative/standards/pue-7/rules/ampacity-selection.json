@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ampacity-selection",
+  "kind": "ampacity-selection",
+  "description": "Выбор таблицы допустимого тока ПУЭ по материалу и способу прокладки.",
+  "rules": {
+    "wireMethodPrefix": "pue-wire-",
+    "wireTables": {
+      "cu": "PUE-1.3.4",
+      "al": "PUE-1.3.5"
+    },
+    "cableTables": {
+      "cu": "PUE-1.3.6",
+      "al": "PUE-1.3.7"
+    },
+    "cableInstallations": [
+      "air",
+      "ground",
+      "tray"
+    ],
+    "cableMethodPrefixes": [
+      "pue-air",
+      "pue-ground",
+      "pue-tray"
+    ]
+  }
+}
