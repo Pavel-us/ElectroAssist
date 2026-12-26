@@ -10,7 +10,8 @@
   "tables": [],
   "templates": [],
   "rules": [
-    "rules/contactor-test.json"
+    "rules/contactor-test.json",
+    "rules/motor-annex-g.json"
   ],
   "notes": "Данные контакторов и реле перегрузки IEC 60947-4-1 для профиля ПУЭ/ГОСТ выделены в отдельный стандарт.",
   "metadata": {

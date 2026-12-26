@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-50571-5-54",
+  "profile": "pue",
+  "label": "ГОСТ Р 50571.5.54-2024",
+  "revision": "2024",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/pe-gost.json"
+  ],
+  "notes": "Правила защитного проводника PE для профиля ПУЭ/ГОСТ выделены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "protective"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

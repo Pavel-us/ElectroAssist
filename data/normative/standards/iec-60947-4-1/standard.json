@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60947-4-1",
+  "profile": "iec",
+  "label": "IEC 60947-4-1:2020",
+  "revision": "2020",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 65,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/contactor-test.json",
+    "rules/motor-annex-g.json"
+  ],
+  "notes": "Данные контакторов, реле перегрузки и Annex G перенесены из motor-data.js/iec-motor-data.js в модуль стандарта.",
+  "metadata": {
+    "objectScope": [
+      "motor",
+      "contactor",
+      "overload-relay"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

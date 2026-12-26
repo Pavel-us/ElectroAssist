@@ -146,7 +146,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
 /* Semantic queries to standards: rules, PE coefficients, minimum sections, earth electrodes. */
 assert.equal(N.standardFor('pue').id, 'pue-7');
 assert.equal(N.standardFor('iec').id, 'iec-60364-5-52', 'основной стандарт IEC по-прежнему 60364-5-52');
-assert.equal(N.standardsForProfile('iec').length, 6, 'IEC-профиль видит все подключённые стандарты');
+assert.equal(N.standardsForProfile('iec').length, 7, 'IEC-профиль видит все подключённые стандарты');
 assert.equal(N.standardRule('pue', 'protective-conductor').rules.tableIds.out, 'PUE-1.7.6');
 assert.equal(N.standardRule('iec', 'protective-conductor').standardId, 'iec-60364-5-54');
 assert.equal(N.protectiveConductorK({ profile: 'pue', material: 'cu', place: 'out', insulation: 'PVC' }).value, 143);
@@ -174,7 +174,10 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 5, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 6, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardRule('iec', 'motor-annex-g').standardId, 'iec-60947-4-1');
+assert.equal(N.standardRule('pue', 'motor-annex-g').standardId, 'gost-iec-60947-4-1');
+assert.equal(N.standardRule('pue', 'pe-gost').standardId, 'gost-r-50571-5-54');
 assert.equal(N.standardRule('pue', 'motor-temp-rise').standardId, 'gost-iec-60034-1');
 assert.equal(N.standardRule('pue', 'contactor-test').standardId, 'gost-iec-60947-4-1');
 assert.equal(N.standardRule('pue', 'contactor-test').rules.multiples.D, 7.2);

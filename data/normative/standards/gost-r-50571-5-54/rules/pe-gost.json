@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "pe-gost",
+  "kind": "pe-gost",
+  "description": "ГОСТ Р 50571.5.54-2024: минимальное сечение PE и согласование с ПУЭ.",
+  "rules": {
+    "minSection": {
+      "sameMax": 16,
+      "fixedMax": 35,
+      "fixedValue": 16,
+      "halfDivisor": 2
+    },
+    "table": "54.2",
+    "source": "ПУЭ {{pue.peSectionClause.number}}, табл. {{pue.earthSection.number}}; ПУЭ {{pue.peKOut.number}}/{{pue.peKIn.number}} (коэффициент k); ПУЭ {{pue.peMechanical.number}} (минимальное сечение отдельно проложенного PE); согласование с ГОСТ Р 50571.5.54-2024, 543.1 и табл. 54.2. Сечение также не должно быть ниже требуемого по механической прочности."
+  }
+}

@@ -1324,7 +1324,7 @@ const iecMotorDataOf=()=>(typeof globalThis!=='undefined'&&globalThis.EAIecMotor
 const motorHpList=['1/6','1/4','1/3','1/2','3/4','1','1-1/2','2','3','5','7-1/2','10','15','20','25','30','40','50','60','75','100','125','150','200','250','300','350','400','450','500'];
 
 function motorIecRows(v){
- const C=iecMotorDataOf();if(!C)return[['Данные недоступны','Таблицы двигателей не загружены','','bad']];
+ const C=standardRules('iec','motor-annex-g')||iecMotorDataOf();if(!C)return[['Данные недоступны','Таблицы двигателей не загружены','','bad']];
  const ph=String(v.phase);
  if(ph!=='3')return[['Нет таблицы','IEC 60947-4-1, Annex G, Table G.1 содержит только трёхфазные двигатели с короткозамкнутым ротором. Для выбранного типа двигателя таблицы нет; расчёт не выполняется.','','bad']];
  const V=String(v.V),hp=String(v.hp),col=C.threePhase.columns[V];
@@ -1973,8 +1973,9 @@ T.push({id:'nec_egc_250_122',s:'prot',w:1,n:'Защитный проводник
   }
   const needed=Math.max(tableMin||0,adiabatic?adiabatic.value:0,mechMin||0);
   rows.push(['Требуемое сечение PE (не менее)',needed,'мм²'],['Ближайшее стандартное сечение не меньше',metricStep(needed),'мм²','ok']);
+  const gostPe=standardRules('pue','pe-gost')||{};
   rows.push(['Источник',pue
-   ?'ПУЭ {{pue.peSectionClause.number}}, табл. {{pue.earthSection.number}}; ПУЭ {{pue.peKOut.number}}/{{pue.peKIn.number}} (коэффициент k); ПУЭ {{pue.peMechanical.number}} (минимальное сечение отдельно проложенного PE); согласование с ГОСТ Р 50571.5.54-2024, 543.1 и табл. 54.2. Сечение также не должно быть ниже требуемого по механической прочности.'
+   ?String(gostPe.source||'ГОСТ Р 50571.5.54-2024, 543.1 и табл. 54.2')
    :'IEC 60364-5-54: таблица 54.2 (минимальное сечение защитного проводника по сечению фазного проводника) и адиабатическое уравнение S = Ik·√t / k; сечение также не должно быть ниже требуемого по механической прочности.','','ok']);
   return rows},
 th:'IEC 60364-5-54: минимальное сечение PE по таблице 54.2 (S ≤ 16 — PE = S; 16 < S ≤ 35 — 16 мм²; S > 35 — PE = S/2) и адиабатическая проверка S = Ik·√t / k. ПУЭ {{pue.peSectionClause.number}}/{{pue.earthSection.number}}, коэффициенты k по ПУЭ {{pue.peKOut.number}}/{{pue.peKIn.number}} и минимальное сечение отдельно проложенного PE по ПУЭ {{pue.peMechanical.number}}; значения согласованы с ГОСТ Р 50571.5.54-2024 для того же материала.',
@@ -1990,7 +1991,7 @@ f:[['cls','Класс нагревостойкости','155','',[['130','130 (B
  ['alt','Высота над уровнем моря','1000','',[['1000','до 1000 м'],['2000','до 2000 м'],['3000','до 3000 м'],['4000','до 4000 м']]]],
 fn(v){
  const pue=String(v.normProfile||'iec')==='pue';
- const R=(pue&&standardRules('pue','motor-temp-rise'))||(motorDataOf()&&motorDataOf().iec60034_1);
+ const R=standardRules(pue?'pue':'iec','motor-temp-rise')||(motorDataOf()&&motorDataOf().iec60034_1);
  if(!R)return[['Данные недоступны','Таблицы не загружены','','bad']];
  const cls=String(v.cls),it=R.items[v.item],tc=+v.tc,alt=String(v.alt);
  if(!it||!R.classes.includes(cls)||!Number.isFinite(tc))return[['Проверка исходных данных','Проверьте класс, часть машины и температуру','','bad']];
@@ -2021,7 +2022,7 @@ fn(v){
  const profile=String(v.normProfile||'iec');
  if(profile!=='iec'&&profile!=='pue')return[['Норматив не реализован','Для профиля '+profile+' в этом расчёте нет таблиц. Доступны IEC 60947-4-1/4-3 и ГОСТ IEC 60947-4-1-2021.','','bad']];
  const pue=profile==='pue';
- const R=(pue&&standardRules('pue','contactor-test'))||(motorDataOf()&&motorDataOf().iec60947_4_1);
+ const R=standardRules(pue?'pue':'iec','contactor-test')||(motorDataOf()&&motorDataOf().iec60947_4_1);
  if(!R||!R.makeBreak)return[['Данные недоступны','Таблицы не загружены','','bad']];
  const c=R.makeBreak[v.cat],Ie=+v.Ie,Ue=+v.Ue;
  if(!c||!(Ie>0)||!(Ue>0))return[['Проверка исходных данных','Выберите категорию; Ie и Ue должны быть больше нуля','','bad']];
@@ -2044,7 +2045,7 @@ fn(v){
  const profile=String(v.normProfile||'iec');
  if(profile!=='iec'&&profile!=='pue')return[['Норматив не реализован','Для профиля '+profile+' в этом расчёте нет таблиц. Доступны IEC 60947-4-1 и ГОСТ IEC 60947-4-1-2021.','','bad']];
  const pue=profile==='pue';
- const R=(pue&&standardRules('pue','contactor-test'))||(motorDataOf()&&motorDataOf().iec60947_4_1);
+ const R=standardRules(pue?'pue':'iec','contactor-test')||(motorDataOf()&&motorDataOf().iec60947_4_1);
  if(!R)return[['Данные недоступны','Таблицы не загружены','','bad']];
  const Ir=+v.Ir,m=+v.m,ts=+v.ts,cls=String(v.cls),E=v.bandE===true||v.bandE==='true';
  if(!(Ir>0)||!(m>0)||!(ts>=0))return[['Проверка исходных данных','Уставка и кратность должны быть положительными, время пуска неотрицательным','','bad']];
