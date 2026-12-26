@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "machine-losses",
+  "kind": "machine-losses",
+  "description": "ГОСТ IEC 60034-2-2:2010 — коэффициенты теплоотдачи и методы определения потерь крупных машин.",
+  "rules": {
+    "heatTransfer": {
+      "natural": 15,
+      "forcedExternalBase": 11,
+      "forcedInternalBase": 5,
+      "forcedSlope": 3
+    },
+    "clauses": {
+      "efficiency": "6.1",
+      "lossSum": "6.2",
+      "coastDown": "7.2.4–7.2.5",
+      "calorimetry": "7.3.4.2–7.3.4.3"
+    }
+  }
+}

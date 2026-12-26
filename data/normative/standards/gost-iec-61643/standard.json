@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-61643",
+  "profile": "pue",
+  "label": "ГОСТ IEC 61643-12-2022 / 61643-22-2022",
+  "revision": "2022",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/spd.json"
+  ],
+  "notes": "Коэффициенты выбора УЗИП перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "spd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

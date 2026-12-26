@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-r-50571-4-44",
+  "profile": "pue",
+  "label": "ГОСТ Р 50571.4.44-2019",
+  "revision": "2019",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/overvoltage.json"
+  ],
+  "notes": "Таблица 443.2 и параметры систем для УЗИП перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "spd"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

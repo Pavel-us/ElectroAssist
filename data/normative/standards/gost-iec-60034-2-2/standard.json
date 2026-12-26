@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60034-2-2",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60034-2-2",
+  "revision": "IEC 60034-2-2:2010",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/machine-losses.json"
+  ],
+  "notes": "Коэффициенты методов потерь крупных машин перенесены в стандарт профиля ПУЭ/ГОСТ.",
+  "metadata": {
+    "objectScope": [
+      "motor"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

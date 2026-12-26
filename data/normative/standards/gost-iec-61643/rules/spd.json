@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "spd",
+  "kind": "spd",
+  "description": "ГОСТ IEC 61643-12-2022 и ГОСТ IEC 61643-22-2022 — коэффициенты выбора Uc, Up/F и категорий сигнальных УЗИП.",
+  "rules": {
+    "minUcFactor": 1.1,
+    "wireDeltaFactor": 0.1,
+    "wireLongThresholdM": 0.5,
+    "shortWireLimitFactor": 0.8,
+    "distanceDoubleM": 10,
+    "distanceFactor": 2,
+    "signalLpzCategory": {
+      "0/1": "D1",
+      "1/2": "C2",
+      "2/3": "C1"
+    },
+    "signalCategoryOrder": {
+      "C1": 1,
+      "C2": 2,
+      "D1": 3
+    }
+  }
+}

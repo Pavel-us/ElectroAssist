@@ -174,36 +174,19 @@ function networkSc(v){
 /* IEC 60364-4-44:2007+AMD1:2015, Table 44.B — required rated impulse withstand
  * voltage Uw, kV, by nominal installation voltage and overvoltage category.
  * The 230/400 row also applies to 277/480 and to IT systems at 220–240 V. */
-const SPD_UW_44B={
- '120/208':{'IV':4,'III':2.5,'II':1.5,'I':0.8},
- '230/400':{'IV':6,'III':4,'II':2.5,'I':1.5},
- '277/480':{'IV':6,'III':4,'II':2.5,'I':1.5},
- '400/690':{'IV':8,'III':6,'II':4,'I':2.5},
- '1000':{'IV':12,'III':8,'II':6,'I':4}
-};
-const SPD_UW_LABEL={
- '120/208':'120/208 В (линия — нейтраль 150 В)',
- '230/400':'230/400 В (линия — нейтраль 300 В)',
- '277/480':'277/480 В (линия — нейтраль 300 В)',
- '400/690':'400/690 В (линия — нейтраль 600 В)',
- '1000':'1000 В'
-};
-const SPD_SYSTEMS=['TN-S','TN-C','TT','IT'];
-const SPD_MODES=['L-N','L-PE','L-PEN','N-PE','L-L'];
-const SPD_UW_SYSTEM={
- '120/208':{u0:120,uLine:208},
- '230/400':{u0:230,uLine:400},
- '277/480':{u0:277,uLine:480},
- '400/690':{u0:400,uLine:690},
- '1000':{u0:1000/Math.sqrt(3),uLine:1000}
-};
-/* ГОСТ IEC 61643-12-2022, таблица 4 — минимальное рекомендуемое Uc УЗИП
- * по конфигурации системы (U0 — фазное, U — линейное напряжение). */
+const SPD_OVER_RULES=standardRules('pue','overvoltage')||{};
+const SPD_RULES=standardRules('pue','spd')||{};
+const SPD_UW_44B=SPD_OVER_RULES.uwTable||{};
+const SPD_UW_LABEL=SPD_OVER_RULES.uwLabels||{};
+const SPD_SYSTEMS=SPD_OVER_RULES.systems||[];
+const SPD_MODES=SPD_OVER_RULES.modes||[];
+const SPD_UW_SYSTEM=SPD_OVER_RULES.uwSystems||{};
 function spdMinUc(system,u0,uLine,mode){
- if(mode==='L-PE')return 1.1*(system==='IT'?uLine:u0);
- if(mode==='L-L')return 1.1*uLine;
- if(mode==='L-PEN')return(system==='TN-S'||system==='TN-C')?1.1*u0:null;
- return 1.1*u0; /* L-N и N-PE */
+ const k=Number(SPD_RULES.minUcFactor);
+ if(mode==='L-PE')return k*(system==='IT'?uLine:u0);
+ if(mode==='L-L')return k*uLine;
+ if(mode==='L-PEN')return(system==='TN-S'||system==='TN-C')?k*u0:null;
+ return k*u0; /* L-N и N-PE */
 }
 function spdModeValid(system,phases,mode){
  if(mode==='L-PEN'&&!(system==='TN-S'||system==='TN-C'))return false;
@@ -217,13 +200,13 @@ function spdModeValid(system,phases,mode){
 function spdEffectiveUp(v,up,uw,idis){
  const wire=Number.isFinite(v&&v.wire)&&v.wire>=0?v.wire:0.5;
  const dist=Number.isFinite(v&&v.dist)&&v.dist>=0?v.dist:5;
- const wireLong=wire>0.5;
- const delta=0.1*idis*wire;
+ const wireLong=wire>Number(SPD_RULES.wireLongThresholdM);
+ const delta=Number(SPD_RULES.wireDeltaFactor)*idis*wire;
  const deltaApplied=wireLong?delta:0;
  const upf=up+deltaApplied;
- const osc=dist>=10?2:1;
+ const osc=dist>=Number(SPD_RULES.distanceDoubleM)?Number(SPD_RULES.distanceFactor):1;
  const effective=upf*osc;
- const limit=(wireLong?1:0.8)*uw;
+ const limit=(wireLong?1:Number(SPD_RULES.shortWireLimitFactor))*uw;
  return{wire,dist,wireLong,delta,deltaApplied,upf,osc,effective,limit,ok:effective<=limit+1e-9};
 }
 function spdCheck(v){
@@ -235,8 +218,8 @@ function spdCheck(v){
    return[['Ошибка','Напряжения > 0; вносимые потери ≥ 0','','bad']];
   const lpz=['0/1','1/2','2/3'].includes(String(v.sigLpz))?String(v.sigLpz):'1/2';
   const cat=['D1','C2','C1'].includes(String(v.sigCat))?String(v.sigCat):'C2';
-  const reqMap={'0/1':'D1','1/2':'C2','2/3':'C1'},reqCat=reqMap[lpz];
-  const order={C1:1,C2:2,D1:3},catOk=order[cat]>=order[reqCat];
+  const reqMap=SPD_RULES.signalLpzCategory||{},reqCat=reqMap[lpz];
+  const order=SPD_RULES.signalCategoryOrder||{},catOk=order[cat]>=order[reqCat];
   const ucOk=Uc+1e-9>=Umax,cmOk=UpCM+1e-9<UwCM,dmOk=UpDM+1e-9<UwDM;
   const rows=[
    ['Вид защищаемой линии','Сигнальная / телекоммуникационная',''],
@@ -2095,7 +2078,7 @@ fn(v){
  const Pk=Pfw+PFe,PT=Pk+Ps+Pr+PLL,eta=P2/(P2+PT)*100;
  const rows=[['Постоянные потери Pk = Pfw + PFe',Pk,'кВт'],['Суммарные потери PT = Pk + Ps + Pr + PLL (асинхронная машина, п. 6.2)',PT,'кВт'],['КПД η = P2/(P2 + PT) (п. 6.1)',eta,'%',eta>0&&eta<100?'ok':'warn'],['Потребляемая мощность P1',P2+PT,'кВт']];
  const Pirs1=+v.cp*(+v.Q)*(+v.rho)*(+v.dth);
- if(Pirs1>0){const h=v.hmode==='ext'?11+3*(+v.vair):v.hmode==='int'?5+3*(+v.vair):15,Pirs2=h*(+v.A)*(+v.dths)/1000,Pirs=Pirs1+Pirs2;
+ if(Pirs1>0){const ht=(standardRules('pue','machine-losses')||{}).heatTransfer||{},h=v.hmode==='ext'?Number(ht.forcedExternalBase)+Number(ht.forcedSlope)*(+v.vair):v.hmode==='int'?Number(ht.forcedInternalBase)+Number(ht.forcedSlope)*(+v.vair):Number(ht.natural),Pirs2=h*(+v.A)*(+v.dths)/1000,Pirs=Pirs1+Pirs2;
   rows.push(['Калориметрия: потери в охладителе Pirs,1 = cp·Q·ρ·Δθ (п. 7.3.4.2)',Pirs1,'кВт'],['Коэффициент теплоотдачи h (п. 7.3.4.3)',h,'Вт/(м²·К)'],['Потери через поверхность отсчёта Pirs,2 = h·A·Δθ',Pirs2,'кВт'],['Потери внутри поверхности отсчёта Pirs = Pirs,1 + Pirs,2',Pirs,'кВт']);
   const share=Pirs2/Pirs*100;rows.push(['Доля Pirs,2 в Pirs',share,'%',share<=2.5?'ok':'warn']);
   if(share>2.5)rows.push(['Проверка п. 7.3.4.3','Стандарт допускает учитывать только потери поверхности машины, если Pirs,2 < 2,5 % от Pirs при полной нагрузке (5 % при раздельных потерях): уменьшите утечки через изоляцию поверхности или измеряйте Pirs,2 иначе','','warn'])}
