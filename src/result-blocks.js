@@ -41,8 +41,10 @@
   const NOTE_HINT_RE = /(оценочн|упрощённ|упрощенн|предварительн|ориентировочн|справочн|проверьте|проверяйте|проверить|сверить|сверьте|подтверд|требуется отдельно|не заменяет|не является|для точного расчёта|нужн|не требуется|рекомендуется|рассмотреть|предусмотреть|приблизительн|должны попадать|подберите|выбирают|используйте|при необходимости)/i;
   const SOFT_NOTE_RE = /(не задано\s*[—–-]\s*проверьте|не задано[^.]*проверьте)/i;
   const HARD_WARN_RE = /(не выполняется|недостаточ|недостаточен|превышает|выше заданного|выше\s+1\/3|может отключиться|ложные срабатывания|не найден|не подтвержд|не задан|отсутств|дефицит|перегруз|риск|опасн|критичн|не проходит|не соответствует|не обеспечивает|не защищает|нельзя|запрещ|ошибк|авар|поврежд|неверн)/i;
-  function resultNoteRow(row){
-    if (!Array.isArray(row) || row[3] !== 'warn') return false;
+  function rowMeta(row){
+    return Array.isArray(row) && row[4] && typeof row[4] === 'object' && !Array.isArray(row[4]) ? row[4] : null;
+  }
+  function legacyNoteRow(row){
     const label = String(row[0] == null ? '' : row[0]);
     const value = String(row[1] == null ? '' : row[1]);
     if (NOTE_LABEL_ALWAYS.test(label)) return true;
@@ -50,14 +52,50 @@
     if (HARD_WARN_RE.test(value)) return false;
     return NOTE_HINT_RE.test(value) || NOTE_HINT_RE.test(label);
   }
+  function resultNoteRow(row){
+    if (!Array.isArray(row)) return false;
+    const meta = rowMeta(row);
+    if (meta && meta.kind) return meta.kind === 'note' || meta.kind === 'assumption';
+    return row[3] === 'warn' && legacyNoteRow(row);
+  }
+  function resultKind(row){
+    if (!Array.isArray(row)) return 'result';
+    const meta = rowMeta(row);
+    if (meta && meta.kind) {
+      if (row[3] === 'bad' && meta.kind === 'result') return 'error';
+      return meta.kind;
+    }
+    if (row[3] === 'bad') return 'error';
+    if (row[3] === 'warn') return legacyNoteRow(row) ? 'note' : 'limitation';
+    return 'result';
+  }
+  function resultCode(row){
+    const meta = rowMeta(row);
+    return meta && meta.code ? String(meta.code) : '';
+  }
+  function dedupeRows(rows){
+    const list = Array.isArray(rows) ? rows : [], seen = new Set(), out = [];
+    for (const row of list) {
+      const code = resultCode(row);
+      if (code) {
+        if (seen.has(code)) continue;
+        seen.add(code);
+      }
+      out.push(row);
+    }
+    return out;
+  }
   function resultStatus(rows, options){
-    const list = Array.isArray(rows) ? rows : [];
+    const list = dedupeRows(Array.isArray(rows) ? rows : []);
     let errors = 0, warnings = 0, notes = 0;
     for (const row of list) {
       if (!Array.isArray(row)) continue;
-      if (row[3] === 'bad') errors += 1;
+      const kind = resultKind(row);
+      if (row[3] === 'bad' || kind === 'error') errors += 1;
+      else if (kind === 'limitation') warnings += 1;
+      else if (kind === 'note' || kind === 'assumption') notes += 1;
       else if (row[3] === 'warn') {
-        if (resultNoteRow(row)) notes += 1;
+        if (legacyNoteRow(row)) notes += 1;
         else warnings += 1;
       }
     }
@@ -68,10 +106,20 @@
     return {status, label, errors, warnings, notes, counts};
   }
   function resultLimitationRows(rows){
-    return (Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && row[3] === 'warn' && !resultNoteRow(row));
+    return dedupeRows(Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && resultKind(row) === 'limitation');
   }
   function limitationText(row){
     if (!Array.isArray(row)) return '';
+    const meta = rowMeta(row);
+    if (meta && meta.code) {
+      if (meta.limitationText) return String(meta.limitationText);
+      const byCode = {
+        'cable.limitation.ampacity_unchecked': 'не проверен длительно допустимый ток (не выбран способ прокладки)',
+        'cable.limitation.ampacity_unconfirmed': 'длительно допустимый ток не подтверждён',
+        'thermal.adiabatic_range': 'адиабатическая формула вне диапазона'
+      };
+      if (byCode[meta.code]) return byCode[meta.code];
+    }
     const label = String(row[0] == null ? '' : row[0]).trim(), value = String(row[1] == null ? '' : row[1]).trim();
     if (/^Проверка длительно допустимого тока$/i.test(label)) {
       if (/не выполнялась/i.test(value) && /способ прокладки не выбран/i.test(value)) return 'не проверен длительно допустимый ток (не выбран способ прокладки)';
@@ -3414,7 +3462,7 @@
   }
 
   return {
-    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, dedupeRows, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,

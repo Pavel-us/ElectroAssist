@@ -1,5 +1,18 @@
 const N=x=>parseFloat(String(x).replace(',','.'));
 const fm=(n,d=2)=>typeof n==='number'&&isFinite(n)?(typeof EAFormat!=='undefined'&&EAFormat?EAFormat.number(n,d):n.toLocaleString('ru',{maximumFractionDigits:d})):(typeof n==='number'&&!isFinite(n)?'—':String(n));
+function resultRowWith(kind,label,value,unit,status,code,extra){
+ const meta={kind:kind||'result',code:String(code||'')};
+ if(extra&&typeof extra==='object')Object.assign(meta,extra);
+ return [label,value,unit||'',status||'',meta];
+}
+const ROW={
+ result:(label,value,unit='',status='',code='',extra={})=>resultRowWith('result',label,value,unit,status,code,extra),
+ note:(label,value,unit='',code='',extra={},status='warn')=>resultRowWith('note',label,value,unit,status,code,extra),
+ assumption:(label,value,unit='',code='',extra={},status='warn')=>resultRowWith('assumption',label,value,unit,status,code,extra),
+ limitation:(label,value,unit='',code='',extra={},status='warn')=>resultRowWith('limitation',label,value,unit,status,code,extra),
+ source:(label,value,unit='',code='',extra={},status='')=>resultRowWith('source',label,value,unit,status,code,extra),
+ error:(label,value,unit='',code='',extra={})=>resultRowWith('error',label,value,unit,'bad',code,extra)
+};
 const marginText=(actual,limit,mode)=>{const a=Number(actual),l=Number(limit);if(!Number.isFinite(a)||!Number.isFinite(l)||l===0)return '';const pct=(mode==='max'?(1-a/l):(a/l-1))*100;return pct>=0?`запас ${fm(pct,1)} %`:`${mode==='max'?'превышение':'дефицит'} ${fm(Math.abs(pct),1)} %`};
 const SQ=[1.5,2.5,4,6,10,16,25,35,50,70,95],CU={1.5:19,2.5:27,4:38,6:46,10:70,16:85,25:115,35:135,50:175,70:215,95:260},AL={2.5:20,4:28,6:36,10:50,16:60,25:85,35:100,50:135,70:165,95:200},AU=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250];
 const SEC={sil:['Силовая электрика','#e8890c'],mot:['Двигатели и электроприводы','#d9691f'],trafo:['Трансформаторы','#bc6b36'],cab:['Кабели, провода и шины','#c58b24'],prot:['Электрическая защита и безопасность','#d94c4c'],kip:['КИПиА — датчики и измерения','#2f7de1'],asu:['АСУ ТП и автоматизация','#2eaa5c'],el:['Электроника и электрические цепи','#8e5bd6'],dg:['Поиск повреждений и изоляция','#b54b4b'],met:['Метрология','#0f9d9a'],cv:['Конвертеры и прикладные пересчёты','#64748b'],fot:['Волоконно-оптические технологии','#1a6fd4']};
@@ -1755,4 +1768,4 @@ function balancePhaseLines(lines=[],options={}){
 }
 function vals(t,o={}){const v={};for(const[k,,d,,op]of t.f)v[k]=typeof d==='boolean'?d:op==='t'?d:(Array.isArray(op)&&typeof op[0][0]==='string'?d:N(d));return Object.assign(v,o)}
 function runTests(){const out=[],g=typeof globalThis!=='undefined'?globalThis:null,hidden=['EANormative','EANormativeLinks'],saved={};if(g)for(const k of hidden){if(k in g){saved[k]=g[k];try{delete g[k]}catch(e){g[k]=undefined}}}try{for(const t of T)for(const[o,i,e,tol]of(t.t||[])){const fn=t.__baseFn||t.fn;let r,ok=false;try{const row=fn(vals(t,o))[i];r=row?row[1]:undefined;ok=row?(typeof e==='string'?r===e:Math.abs(r-e)<=tol):false}catch(error){r='ошибка: '+String(error&&error.message||error)}out.push([t.n,r,e,ok])}}finally{if(g)for(const k of hidden)if(k in saved)g[k]=saved[k]}return out}
-if(typeof module!=='undefined')module.exports={T,runTests,vals,SEC,N,fm,marginText,eng,DG,MU,r3,NE43,earho,RHO20,ALPHA,PHASE_KEYS,cableProfile,cableConductorTemp,cableTempLabel,cableOverloadCheck,phaseLineMetrics,phaseLinesMetrics,phaseBalanceEffective,phaseBalanceMetrics,balancePhaseLines};
+if(typeof module!=='undefined')module.exports={T,runTests,vals,SEC,N,fm,marginText,ROW,resultRowWith,eng,DG,MU,r3,NE43,earho,RHO20,ALPHA,PHASE_KEYS,cableProfile,cableConductorTemp,cableTempLabel,cableOverloadCheck,phaseLineMetrics,phaseLinesMetrics,phaseBalanceEffective,phaseBalanceMetrics,balancePhaseLines};

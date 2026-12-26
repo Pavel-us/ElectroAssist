@@ -2050,7 +2050,7 @@ function calc(){const t=cur,v={...t.v};
     }
    }
   }else r=t.fn(v);
-  if(!Array.isArray(r))throw new Error('Расчётная функция вернула результат неверного формата');r=r.filter(row=>Array.isArray(row)&&row.length>=2).map(row=>[row[0]??'Результат',row[1]??'—',row[2]??'',row[3]??'']);if(!r.length)throw new Error('Расчётная функция не вернула ни одного результата')
+  if(!Array.isArray(r))throw new Error('Расчётная функция вернула результат неверного формата');r=r.filter(row=>Array.isArray(row)&&row.length>=2).map(row=>{const q=[row[0]??'Результат',row[1]??'—',row[2]??'',row[3]??''];if(row[4]&&typeof row[4]==='object')q[4]=row[4];return q});const RB0=window.EAResultBlocks;if(RB0&&typeof RB0.dedupeRows==='function')r=RB0.dedupeRows(r);if(!r.length)throw new Error('Расчётная функция не вернула ни одного результата')
  }catch(e){r=[['Ошибка расчёта',String(e&&e.message||'Проверьте исходные данные'),'','bad']]}
  const invalidOutput=r.some(row=>typeof row[1]==='number'&&!Number.isFinite(row[1])||(typeof row[1]==='string'&&/\b(?:NaN|Infinity|-Infinity)\b/.test(row[1])));r=r.map(row=>{const q=[...row];if(typeof q[1]==='number'&&!Number.isFinite(q[1])){q[1]='— (недостаточно данных)';q[3]=q[3]==='bad'?'bad':'warn'}else if(typeof q[1]==='string'&&/\b(?:NaN|Infinity|-Infinity)\b/.test(q[1])){q[1]=q[1].replace(/-?Infinity|NaN/g,'— (недостаточно данных)');q[3]=q[3]==='bad'?'bad':'warn'}return q});
  const normStatus=normStatusFor(t);
