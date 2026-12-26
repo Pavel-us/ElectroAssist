@@ -37,6 +37,10 @@ for (const id of ['PUE-1.3.4', 'PUE-1.3.5', 'PUE-1.3.6', 'PUE-1.3.7']) {
   assert.ok(Array.isArray(tables.sectionSeries[app.sectionSeries]), id + ' section series is declared');
 }
 assert.match(tables.tables['PUE-1.3.4'].applicability.transferNote, /перенос области применения/i);
+assert.ok(tables.tables['PUE-1.3.6'].applicability.insulationScope.includes('pvc'), 'PUE-1.3.6 includes PVC insulation directly');
+assert.match(tables.tables['PUE-1.3.6'].title, /резиновой и поливинилхлоридной изоляцией/, 'PUE-1.3.6 title names rubber and PVC insulation');
+assert.ok(tables.tables['PUE-1.3.7'].applicability.insulationScope.includes('pvc'), 'PUE-1.3.7 includes PVC insulation directly');
+assert.equal(tables.sourceLabelTemplates.ampacity.byInsulation.PVC, 'ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C');
 assert.equal(tables.temperatureBases.ampacity.PUE.conductorTempC, 65);
 assert.equal(tables.temperatureBases.deltaU.PVC.pue, 65);
 assert.equal(tables.temperatureBases.deltaU.XLPE, 90);
@@ -66,6 +70,13 @@ setPue();
   assert.equal(info.transferToCable, false);
   assert.ok(info.sectionSeries.includes(8), 'wire series is returned for a wire object');
   assert.equal(info.assumptionRows.length, 0);
+}
+{
+  const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-air-three-core', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'PVC', ambientC: 30 });
+  assert.equal(info.tableId, 'PUE-1.3.6');
+  assert.ok(info.insulationScope.includes('pvc'), 'PVC is in the table applicability scope');
+  assert.match(info.sourceLabel, /ПВХ — прямое соответствие таблице, консервативно по температурной базе 65 °C вместо номинальных 70 °C/);
+  assert.doesNotMatch(info.sourceLabel, /принят по таблице для кабелей с резиновой изоляцией/);
 }
 {
   const info = N.resolveAmpacityContext({ material: 'cu', installMethod: 'pue-air-three-core', install: 'air', coreCount: 3, loadedConductors: 3, objectType: 'cable', insulation: 'XLPE', ambientC: 40 });

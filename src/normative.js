@@ -9,7 +9,7 @@ if(!REG)throw new Error('Нормативный реестр не загруже
 const KEY='ea.normative.v2';
 const PROFILES={
  iec:{label:'IEC — международные стандарты',short:'IEC',publisher:'International Electrotechnical Commission',docs:'IEC 60364-5-52:2009, таблицы B.52.2–B.52.21 Приложения B и таблица E.52.1 Приложения E (поддержанные подмножества); AMD1:2024 не включена; остальные серии IEC встроены не полностью'},
- pue:{label:'ПУЭ / ГОСТ — российские нормы',short:'ПУЭ',publisher:'Правила устройства электроустановок и применимые ГОСТ',docs:'ПУЭ 6/7: таблицы 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле для кабелей с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Температурные поправки — табл. 1.3.3; в ней нет колонки 90 °C, поэтому для ПВХ/XLPE всегда принимается колонка 65 °C, соответствующая базе токовых таблиц 1.3.6/1.3.7 (жилы 65 °C) — слои согласованы и консервативны. Группировка: табл. 1.3.12 для коробов (п. 1.3.11), п. 1.3.10 для пучков в трубах/лотках (0,68/0,63/0,6), табл. 1.3.26 для кабелей рядом в земле и табл. 1.3.23 для удельного сопротивления земли. Остальные таблицы гл. 1.3 в профиль не входят; применимые ГОСТ включены в российский профиль; индекс 208 таблиц ПУЭ и карта глав остаются в реестре.'},
+ pue:{label:'ПУЭ / ГОСТ — российские нормы',short:'ПУЭ',publisher:'Правила устройства электроустановок и применимые ГОСТ',docs:'ПУЭ 6/7: таблицы 1.3.6/1.3.7 (5 граф: 1/2/3 жилы в воздухе и в земле для кабелей с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Температурные поправки — табл. 1.3.3; в ней нет колонки 90 °C, поэтому для ПВХ/XLPE всегда принимается колонка 65 °C, соответствующая базе токовых таблиц 1.3.6/1.3.7 (жилы 65 °C) — слои согласованы; для ПВХ таблица применима напрямую (консервативна температурная база 65 °C вместо 70 °C), для XLPE перенос с резиновой изоляции консервативен (65 °C вместо 90 °C). Группировка: табл. 1.3.12 для коробов (п. 1.3.11), п. 1.3.10 для пучков в трубах/лотках (0,68/0,63/0,6), табл. 1.3.26 для кабелей рядом в земле и табл. 1.3.23 для удельного сопротивления земли. Остальные таблицы гл. 1.3 в профиль не входят; применимые ГОСТ включены в российский профиль; индекс 208 таблиц ПУЭ и карта глав остаются в реестре.'},
  vde:{label:'DIN VDE — Германия',short:'VDE',publisher:'DIN Deutsche Industrienorm / VDE',docs:'DIN VDE 0100-430, DIN VDE 0298 part 4, 2013-06, таблица 12-1: допустимые токи кабелей (база +30 °C), таблица 12-2: поправочные коэффициенты для температуры окружающей среды. Значения извлечены из первоисточника Lapp Group T12 Technical Tables.'},
  nf:{label:'NF C 15-100 — Франция',short:'NF',publisher:'Association Française de Normalisation',docs:'NF C 15-100:2002, TITRE 5 Partie 52: таблица 52G (режимы прокладки → метод опорного монтажа и коэффициент k1), таблица 52H (допустимые токи в воздухе для методов B, C, E, F), таблица 52J (допустимые токи заглублённых кабелей, метод D), таблица 52K (поправка на температуру воздуха), таблица 52N (группировка в воздухе), таблица 52R (группировка заглублённых кабелей). Значения извлечены из первоисточника (NF C 15-100, декабрь 2002) и подтверждены независимыми публикациями.'},
  bs7671:{label:'BS 7671 — Великобритания',short:'BS 7671',publisher:'BSI / IET',docs:'Профиль зарегистрирован без встроенных таблиц: BS 7671 и связанные документы в приложение не перенесены. До подтверждения источников любой расчёт по этому профилю останавливается с явным сообщением.'},
@@ -85,6 +85,7 @@ const PUE_TABLE_13_12={
 function resolverTables(){return (root.EANormativeTables&&root.EANormativeTables.tables)||{}}
 function normSectionSeries(){return (root.EANormativeTables&&root.EANormativeTables.sectionSeries)||{}}
 function normTemperatureBases(){return (root.EANormativeTables&&root.EANormativeTables.temperatureBases)||{}}
+function resolverSourceTemplates(){return (root.EANormativeTables&&root.EANormativeTables.sourceLabelTemplates)||{}}
 function pueTableIdFor(material,context={}){
  if(state.profile!=='pue')return null;
  const mat=material==='al'?'al':'cu',method=String(context.installMethod||'');
@@ -543,7 +544,23 @@ function ampacitySourceLabel(context={}){
   const column=(method==='D')?(context.loadedConductors===2?'графа 2 (PVC 2 проводника)':context.loadedConductors===3?'графа 1 (PVC 3 проводника)':'графа по числу нагруженных проводников'):({B:'графа 1 (метод B, 3 нагруженных проводника)',C:'графа 2 (метод C, 3 нагруженных проводника)',E:'графа 3 (метод E, 3 нагруженных проводника)',F:'графа 9 (метод F, одножильные кабели)'}[method]||'графа по методу опорного монтажа');
   return `${table}, ${column} — ${material}; режим прокладки ${mode} по таблице 52G`;
  }
- if(origin==='pue-table'){const method=context.installMethod||'',labels=({'pue-air-single-core':'графа 1 — одножильный кабель в воздухе','pue-air-two-core':'графа 2 — двухжильный кабель в воздухе','pue-ground-two-core':'графа 3 — двухжильный кабель в земле','pue-air-three-core':'графа 4 — трёхжильный кабель в воздухе','pue-ground-three-core':'графа 5 — трёхжильный кабель в земле'}),cond=labels[method]||((context.install||'air')==='ground'?'кабель в земле':'кабель в воздухе'),ins=String(context.insulation||'').toUpperCase(),tableNo=(resolverTables()[pueTableIdFor(mat,context)]||{}).table||'1.3.6',tableScope=mat==='al'?'для кабелей с резиновой/пластиковой изоляцией':'для кабелей с резиновой изоляцией',insNote=(ins==='PVC'?`ПВХ принят по таблице ${tableScope} консервативно, жилы 65 °C вместо 70 °C`:ins==='EPR'?`EPR — прямое соответствие таблице (резиновая изоляция), консервативно по температурной базе 65 °C вместо номинальных 90 °C`:ins==='XLPE'?`XLPE принят по таблице ${tableScope} консервативно, жилы 65 °C вместо 90 °C`:ins==='XLPE/EPR'?`XLPE принят по таблице ${tableScope} консервативно (65 °C вместо 90 °C); EPR — прямое соответствие таблице (резиновая изоляция), консервативно по температурной базе 65 °C`:'температура жилы принята 65 °C — консервативно');return `ПУЭ, гл. 1.3, табл. ${tableNo}, ${cond} — ${mat==='al'?'алюминий':'медь'}; ${insNote}; проверьте конструкцию и условия прокладки по таблице`;}
+ if(origin==='pue-table'){
+  const method=context.installMethod||'',
+   labels=({'pue-air-single-core':'графа 1 — одножильный кабель в воздухе','pue-air-two-core':'графа 2 — двухжильный кабель в воздухе','pue-ground-two-core':'графа 3 — двухжильный кабель в земле','pue-air-three-core':'графа 4 — трёхжильный кабель в воздухе','pue-ground-three-core':'графа 5 — трёхжильный кабель в земле'}),
+   cond=labels[method]||((context.install||'air')==='ground'?'кабель в земле':'кабель в воздухе'),
+   ins=String(context.insulation||'').toUpperCase(),
+   table=resolverTables()[pueTableIdFor(mat,context)]||{},
+   tableNo=table.table||'1.3.6',
+   tableTempC=table.applicability&&table.applicability.conductorTempC!=null?Number(table.applicability.conductorTempC):65,
+   tableScope=mat==='al'?'для кабелей с резиновой/пластиковой изоляцией':'для кабелей с резиновой изоляцией',
+   tplAll=resolverSourceTemplates().ampacity||{},
+   tpl=(tplAll.byInsulation||{})[ins]||tplAll.default||'температура жилы принята {tableTempC} °C — консервативно',
+   nominalMap=tplAll.nominalTempC||{},
+   nominal=nominalMap[ins]!=null?nominalMap[ins]:nominalMap[String(ins).split('/')[0]],
+   vars={tableScope,tableTempC,nominalTempC:nominal!=null?nominal:''},
+   insNote=String(tpl).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?String(vars[k]):m);
+  return `ПУЭ, гл. 1.3, табл. ${tableNo}, ${cond} — ${mat==='al'?'алюминий':'медь'}; ${insNote}; проверьте конструкцию и условия прокладки по таблице`;
+ }
  if(origin==='iec-table'){
   const install=context.install||'air',method=context.installMethod||({air:'C',pipe:'B2',ground:'D1'})[install],loaded=Number(context.loadedConductors??context.coreCount??(Number(context.ph??3)===1?2:3)),ins=String(context.insulation||'PVC').toUpperCase(),isMineral=['MINERAL','MINERAL-INSULATED','MI'].includes(ins),matName=mat==='cu'?'медь':'алюминий';
   const arrangement=String(context.cableArrangement||'touching').toLowerCase();

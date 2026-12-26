@@ -537,7 +537,8 @@ const row = (rows, label) => {
 /* ---------- PUE table titles are full and match the table scope ---------- */
 {
   const tables = require('../data/normative/tables.json').tables;
-  assert.match(tables['PUE-1.3.6'].title, /проводов с медными жилами.*кабелей с медными жилами/);
+  assert.match(tables['PUE-1.3.6'].title, /кабелей с резиновой и поливинилхлоридной изоляцией/);
+  assert.match(tables['PUE-1.3.6'].title, /свинцовой, поливинилхлоридной, найритовой или резиновой оболочке/);
   assert.doesNotMatch(tables['PUE-1.3.6'].title, /одножильных/);
   assert.match(tables['PUE-1.3.7'].title, /кабелей с алюминиевыми жилами/);
   assert.doesNotMatch(tables['PUE-1.3.7'].title, /одножильных/);

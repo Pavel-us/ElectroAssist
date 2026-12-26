@@ -204,6 +204,9 @@ const close = (actual, expected, message) => assert.ok(Math.abs(Number(actual) -
   assert.equal(value(rows, /^Минимальное сечение по расчёту$/), 25);
   assert.equal(value(rows, /^Минимальное сечение по длительно допустимому току$/), 2.5, 'поправка грунта 1,05 переворачивает минимум по току с 4 на 2,5 мм²');
   assert.equal(value(rows, /^Принятое реактивное сопротивление X \(ввод\)$/), '0,075');
+  const source = String(value(rows, /^Источник таблицы допустимого тока$/));
+  assert.match(source, /ПВХ — прямое соответствие таблице, консервативно по температурной базе 65 °C вместо номинальных 70 °C/);
+  assert.doesNotMatch(source, /ПВХ принят по таблице|резиновой изоляцией/);
   const bases = String(value(rows, /^Температурные базы проверок$/));
   assert.match(bases, /температура жилы по ПУЭ для ПВХ \(65 °C\).*та же база ПУЭ 65 °C.*Базы проверок совпадают/s, 'PVC PUE: temperature bases coincide');
   assert.doesNotMatch(bases, /разные консервативные базы|максимальная температура изоляции/, 'PVC PUE does not claim different bases');

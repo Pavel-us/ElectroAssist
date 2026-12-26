@@ -138,6 +138,37 @@
     },
     "temperatureBases": {
       "type": "object"
+    },
+    "sourceLabelTemplates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "default",
+          "nominalTempC",
+          "byInsulation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nominalTempC": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "byInsulation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
     }
   }
 }
