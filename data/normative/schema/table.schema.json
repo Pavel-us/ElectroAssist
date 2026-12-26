@@ -38,10 +38,6 @@
       "additionalProperties": false,
       "required": [
         "objectScope",
-        "insulationScope",
-        "conductorTempC",
-        "ambientBaseC",
-        "sectionSeries",
         "verificationDate"
       ],
       "properties": {

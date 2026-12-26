@@ -80,10 +80,6 @@
             "additionalProperties": false,
             "required": [
               "objectScope",
-              "insulationScope",
-              "conductorTempC",
-              "ambientBaseC",
-              "sectionSeries",
               "verificationDate"
             ],
             "properties": {
@@ -123,6 +119,28 @@
                 "type": "string"
               }
             }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "transcribed",
+              "reference_only",
+              "incomplete",
+              "planned"
+            ]
+          },
+          "sourceKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verificationDate": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

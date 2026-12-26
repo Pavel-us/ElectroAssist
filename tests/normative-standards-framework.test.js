@@ -48,4 +48,20 @@ for (const standard of Object.values(mod.standards)) {
 }
 assert.ok(mod.tableIndex && typeof mod.tableIndex === 'object', 'индекс таблиц сформирован');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов и совместимый фасад — PASS');
+/* Этап 2: таблицы ПУЭ перенесены в стандарт pue-7; legacy-файл хранит только IEC. */
+const pue = mod.standards['pue-7'];
+assert.equal(Object.keys(pue.tablesData).length, 84, 'pue-7 содержит 84 таблицы ПУЭ');
+assert.equal(mod.tableIndex['PUE-1.3.6'], 'pue-7', 'PUE-1.3.6 принадлежит pue-7');
+assert.equal(pue.tablesData['PUE-1.3.6'].status, 'transcribed', 'рабочая таблица имеет статус transcribed');
+assert.equal(pue.tablesData['PUE-1.3.6'].sourceKey, 'pue-7', 'рабочая таблица ссылается на стандарт-источник');
+assert.equal(pue.tablesData['PUE-1.3.6'].verificationDate, '2026-12-26', 'рабочая таблица имеет дату сверки');
+assert.equal(pue.tablesData['2.5.12'].status, 'reference_only', 'пустые таблицы 2.5.12–2.5.40 помечены reference_only');
+assert.ok(pue.tablesData['PUE-1.3.6'].applicability && pue.tablesData['PUE-1.3.6'].applicability.objectScope.includes('cable'), 'область применения сохранена');
+assert.equal(pue.templatesData['ampacity-source'].kind, 'sourceLabelTemplates', 'шаблоны перенесены в стандарт');
+assert.equal(global.EANormativeTables.sourceLabelTemplates.ampacity.byInsulation.PVC, 'ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C', 'совместимый фасад получает шаблоны из стандарта');
+const legacySource = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-tables.json'), 'utf8'));
+assert.ok(Object.keys(legacySource.tables).every(id => id.startsWith('IEC')), 'legacy-tables.json хранит только IEC-таблицы');
+assert.ok(!Object.keys(legacySource.tables).some(id => id.startsWith('PUE-') || /^2\.5\./.test(id)), 'в legacy-файле не осталось таблиц ПУЭ');
+assert.ok(!legacySource.sourceLabelTemplates, 'шаблоны ПУЭ удалены из legacy-файла');
+
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ перенесён и совместимый фасад — PASS');

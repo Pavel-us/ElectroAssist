@@ -140,153 +140,17 @@
           1.7,
           1.6
         ]
-      ]
-    },
-    "PUE-1.7.1": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.1",
-      "title": "Наибольшее допустимое время защитного отключения, система TN",
-      "columns": [
-        "Время, с"
       ],
-      "rows": [
-        [
-          "U0 = 127 В",
-          0.8
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "economic-density"
         ],
-        [
-          "U0 = 220 В",
-          0.4
-        ],
-        [
-          "U0 = 380 В",
-          0.2
-        ],
-        [
-          "U0 более 380 В",
-          0.1
-        ]
-      ]
-    },
-    "PUE-1.7.2": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.2",
-      "title": "Наибольшее допустимое время защитного отключения, система IT",
-      "columns": [
-        "Время, с"
-      ],
-      "rows": [
-        [
-          "Uл = 220 В",
-          0.8
-        ],
-        [
-          "Uл = 380 В",
-          0.4
-        ],
-        [
-          "Uл = 660 В",
-          0.2
-        ],
-        [
-          "Uл более 660 В",
-          0.1
-        ]
-      ]
-    },
-    "PUE-1.7.5": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.5",
-      "title": "Наименьшие сечения защитных проводников",
-      "columns": [
-        "Наименьшее сечение PE, мм²"
-      ],
-      "rows": [
-        [
-          "Сечение фазных проводников S ≤ 16 мм²",
-          "S"
-        ],
-        [
-          "16 < S ≤ 35 мм²",
-          16
-        ],
-        [
-          "S > 35 мм²",
-          "S/2"
-        ]
-      ]
-    },
-    "PUE-1.7.6": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.6",
-      "title": "Коэффициент k: изолированные защитные проводники вне кабеля и неизолированные, касающиеся оболочки (начало 30 °C)",
-      "columns": [
-        "ПВХ (160 °C)",
-        "XLPE/EPR (250 °C)",
-        "Бутиловая резина (220 °C)"
-      ],
-      "rows": [
-        [
-          "Медь",
-          143,
-          176,
-          166
-        ],
-        [
-          "Алюминий",
-          95,
-          116,
-          110
-        ],
-        [
-          "Сталь",
-          52,
-          64,
-          60
-        ]
-      ]
-    },
-    "PUE-1.7.7": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.7",
-      "title": "Коэффициент k: защитный проводник в многожильном кабеле",
-      "columns": [
-        "ПВХ (70→160 °C)",
-        "XLPE/EPR (90→250 °C)",
-        "Бутиловая резина (85→220 °C)"
-      ],
-      "rows": [
-        [
-          "Медь",
-          115,
-          143,
-          134
-        ],
-        [
-          "Алюминий",
-          76,
-          94,
-          89
-        ]
-      ]
-    },
-    "PUE-1.7.8": {
-      "standard": "ПУЭ, гл. 1.7",
-      "table": "1.7.8",
-      "title": "Коэффициент k: алюминиевая оболочка кабеля как защитный проводник",
-      "columns": [
-        "ПВХ (60→160 °C)",
-        "XLPE/EPR (80→250 °C)",
-        "Бутиловая резина (75→220 °C)"
-      ],
-      "rows": [
-        [
-          "Алюминиевая оболочка",
-          81,
-          98,
-          93
-        ]
-      ]
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.4": {
       "standard": "ПУЭ, гл. 1.3",
@@ -544,7 +408,11 @@
         "sectionSeries": "wire",
         "transferNote": "Для кабеля в трубе таблица применяется консервативно как перенос области применения с ограничением стандартного кабельного ряда.",
         "verificationDate": "2026-12-26"
-      }
+      },
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26"
     },
     "PUE-1.3.5": {
       "standard": "ПУЭ, гл. 1.3",
@@ -757,7 +625,11 @@
         "sectionSeries": "wire",
         "transferNote": "Для кабеля в трубе таблица применяется консервативно как перенос области применения с ограничением стандартного кабельного ряда.",
         "verificationDate": "2026-12-26"
-      }
+      },
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26"
     },
     "PUE-1.3.24": {
       "standard": "ПУЭ, гл. 1.3",
@@ -866,7 +738,17 @@
           "—",
           "—"
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.25": {
       "standard": "ПУЭ, гл. 1.3",
@@ -975,7 +857,17 @@
           "—",
           "—"
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.26": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1017,7 +909,17 @@
           0.86,
           0.85
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "grouping"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.30": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1209,7 +1111,18 @@
           "—",
           "—"
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity",
+          "busbar"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.32": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1272,7 +1185,18 @@
           "БС-500",
           980
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity",
+          "busbar"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.33": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1319,7 +1243,18 @@
           "ПС-95",
           135
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity",
+          "busbar"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.34": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1380,7 +1315,18 @@
           9050,
           7300
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity",
+          "busbar"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.35": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1495,7 +1441,18 @@
           "—",
           10800
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity",
+          "busbar"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.1": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1606,7 +1563,17 @@
           78,
           90
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.2": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1717,7 +1684,17 @@
           62,
           72
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.6": {
       "standard": "ПУЭ, гл. 1.3",
@@ -1871,7 +1848,11 @@
         "sectionSeries": "cable",
         "note": "Таблица для кабелей с резиновой и поливинилхлоридной изоляцией; ПВХ — прямое соответствие таблице с консервативной температурной базой 65 °C вместо номинальных 70 °C; XLPE применяется консервативно по температурной базе 65 °C вместо 90 °C.",
         "verificationDate": "2026-12-26"
-      }
+      },
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26"
     },
     "PUE-1.3.7": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2017,7 +1998,11 @@
         "sectionSeries": "cable",
         "note": "Таблица для кабелей с резиновой или пластмассовой изоляцией; ПВХ — прямое соответствие таблице с консервативной температурной базой 65 °C вместо номинальных 70 °C; XLPE применяется консервативно по температурной базе 65 °C.",
         "verificationDate": "2026-12-26"
-      }
+      },
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26"
     },
     "PUE-1.3.8": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2069,7 +2054,17 @@
           55,
           51
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.10": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2136,7 +2131,17 @@
           800,
           "—"
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.12": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2199,7 +2204,17 @@
           null,
           0.6
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "grouping"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.9": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2254,7 +2269,17 @@
           195,
           "—"
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.3": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2452,7 +2477,17 @@
           0.45,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "temperature-correction"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.13": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2531,7 +2566,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.14": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2610,7 +2655,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.15": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2689,7 +2744,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.16": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2768,7 +2833,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.17": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2847,7 +2922,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.18": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2926,7 +3011,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.19": {
       "standard": "ПУЭ, гл. 1.3",
@@ -2997,7 +3092,17 @@
           400,
           155
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.20": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3068,7 +3173,17 @@
           400,
           125
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.21": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3243,7 +3358,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.22": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3426,7 +3551,17 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.23": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3453,7 +3588,17 @@
           300,
           0.75
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "soil-correction"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.27": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3622,7 +3767,17 @@
           79,
           55
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.28": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3699,7 +3854,17 @@
           1.68,
           1.55
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "PUE-1.3.29": {
       "standard": "ПУЭ, гл. 1.3",
@@ -3867,7 +4032,1519 @@
           null,
           null
         ]
-      ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "ampacity"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.1": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.1",
+      "title": "Наибольшее допустимое время защитного отключения, система TN",
+      "columns": [
+        "Время, с"
+      ],
+      "rows": [
+        [
+          "U0 = 127 В",
+          0.8
+        ],
+        [
+          "U0 = 220 В",
+          0.4
+        ],
+        [
+          "U0 = 380 В",
+          0.2
+        ],
+        [
+          "U0 более 380 В",
+          0.1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.2": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.2",
+      "title": "Наибольшее допустимое время защитного отключения, система IT",
+      "columns": [
+        "Время, с"
+      ],
+      "rows": [
+        [
+          "Uл = 220 В",
+          0.8
+        ],
+        [
+          "Uл = 380 В",
+          0.4
+        ],
+        [
+          "Uл = 660 В",
+          0.2
+        ],
+        [
+          "Uл более 660 В",
+          0.1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.5": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.5",
+      "title": "Наименьшие сечения защитных проводников",
+      "columns": [
+        "Наименьшее сечение PE, мм²"
+      ],
+      "rows": [
+        [
+          "Сечение фазных проводников S ≤ 16 мм²",
+          "S"
+        ],
+        [
+          "16 < S ≤ 35 мм²",
+          16
+        ],
+        [
+          "S > 35 мм²",
+          "S/2"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.6": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.6",
+      "title": "Коэффициент k: изолированные защитные проводники вне кабеля и неизолированные, касающиеся оболочки (начало 30 °C)",
+      "columns": [
+        "ПВХ (160 °C)",
+        "XLPE/EPR (250 °C)",
+        "Бутиловая резина (220 °C)"
+      ],
+      "rows": [
+        [
+          "Медь",
+          143,
+          176,
+          166
+        ],
+        [
+          "Алюминий",
+          95,
+          116,
+          110
+        ],
+        [
+          "Сталь",
+          52,
+          64,
+          60
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.7": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.7",
+      "title": "Коэффициент k: защитный проводник в многожильном кабеле",
+      "columns": [
+        "ПВХ (70→160 °C)",
+        "XLPE/EPR (90→250 °C)",
+        "Бутиловая резина (85→220 °C)"
+      ],
+      "rows": [
+        [
+          "Медь",
+          115,
+          143,
+          134
+        ],
+        [
+          "Алюминий",
+          76,
+          94,
+          89
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.8": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.8",
+      "title": "Коэффициент k: алюминиевая оболочка кабеля как защитный проводник",
+      "columns": [
+        "ПВХ (60→160 °C)",
+        "XLPE/EPR (80→250 °C)",
+        "Бутиловая резина (75→220 °C)"
+      ],
+      "rows": [
+        [
+          "Алюминиевая оболочка",
+          81,
+          98,
+          93
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.1.1": {
+      "standard": "ПУЭ, гл. 2.1 и 7.1",
+      "table": "табл. 2.1.1 (п. 2.1.14), табл. 7.1.1",
+      "title": "Наименьшие сечения токопроводящих жил проводов и кабелей, мм²",
+      "columns": [
+        "Медь",
+        "Алюминий"
+      ],
+      "rows": [
+        [
+          "Шнуры для присоединения бытовых электроприёмников",
+          0.35,
+          "—"
+        ],
+        [
+          "Кабели для переносных и передвижных электроприёмников в промышленных установках",
+          0.75,
+          "—"
+        ],
+        [
+          "Скрученные двухжильные многопроволочные провода на роликах",
+          1,
+          "—"
+        ],
+        [
+          "Незащищённые провода внутри помещений по основаниям, на роликах, клицах и тросах",
+          1,
+          2.5
+        ],
+        [
+          "На лотках, в коробах (кроме глухих), жилы на винтовых зажимах",
+          1,
+          2
+        ],
+        [
+          "На изоляторах внутри помещений",
+          1.5,
+          4
+        ],
+        [
+          "Наружные: по стенам, конструкциям, опорам на изоляторах",
+          2.5,
+          4
+        ],
+        [
+          "Вводы от воздушной линии под навесами на роликах",
+          1.5,
+          2.5
+        ],
+        [
+          "В трубах, металлических рукавах и глухих коробах",
+          1,
+          2
+        ],
+        [
+          "Кабели и защищённые провода без труб и глухих коробов, жилы на винтовых зажимах",
+          1,
+          2
+        ],
+        [
+          "В замкнутых каналах или замоноличенно",
+          1,
+          2
+        ],
+        [
+          "Жилые здания: линии групповых сетей",
+          1.5,
+          "—"
+        ],
+        [
+          "Жилые здания: от этажных до квартирных щитков и к счётчику",
+          2.5,
+          "—"
+        ],
+        [
+          "Жилые здания: стояки для питания квартир",
+          4,
+          "—"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "minimum-section"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.6.1": {
+      "standard": "ПУЭ, гл. 1.6",
+      "table": "1.6.1",
+      "title": "Классы точности средств измерений",
+      "columns": [
+        "Класс точности прибора",
+        "Класс точности шунта",
+        "Класс точности измерительного преобразователя",
+        "Класс точности измерительного трансформатора"
+      ],
+      "rows": [
+        [
+          1,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          1.5,
+          0.5,
+          "0.5*",
+          "0.5*"
+        ],
+        [
+          2.5,
+          0.5,
+          1,
+          "1.0**"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "metrology"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-7.4.1": {
+      "standard": "ПУЭ, гл. 7.4",
+      "table": "7.4.1",
+      "title": "Минимальные допустимые степени защиты оболочек электрических машин в зависимости от класса пожароопасной зоны",
+      "columns": [
+        "Вид установки и условия работы",
+        "П-I",
+        "П-II",
+        "П-IIа",
+        "П-III"
+      ],
+      "rows": [
+        [
+          "Стационарно установленные машины, искрящие или с искрящими частями по условиям работы",
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44"
+        ],
+        [
+          "Стационарно установленные машины, не искрящие и без искрящих частей по условиям работы",
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        [
+          "Машины с частями, искрящими и не искрящими по условиям работы, установленные на передвижных механизмах и установках (краны, тельферы, электротележки и т.п.)",
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "fire-safety"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-7.4.2": {
+      "standard": "ПУЭ, гл. 7.4",
+      "table": "7.4.2",
+      "title": "Минимальные допустимые степени защиты оболочек электрических аппаратов, приборов, шкафов и сборок зажимов в зависимости от класса пожароопасной зоны",
+      "columns": [
+        "Вид установки и условия работы",
+        "П-I",
+        "П-II",
+        "П-IIа",
+        "П-III"
+      ],
+      "rows": [
+        [
+          "Установленные стационарно или на передвижных механизмах и установках (краны, тельферы, электротележки и т.п.), искрящие по условиям работы",
+          "IP44",
+          "IP54",
+          "IP44",
+          "IP44"
+        ],
+        [
+          "Установленные стационарно или на передвижных механизмах и установках, не искрящие по условиям работы",
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ],
+        [
+          "Шкафы для размещения аппаратов и приборов",
+          "IP44",
+          "IP54*",
+          "IP44",
+          "IP44**"
+        ],
+        [
+          "Коробки сборок зажимов силовых и вторичных цепей",
+          "IP44",
+          "IP44",
+          "IP44",
+          "IP44"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "fire-safety"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.1": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.1",
+      "title": "Нормативное ветровое давление W0 на высоте 10 м над поверхностью земли",
+      "columns": [
+        "Район по ветру"
+      ],
+      "rows": [
+        [
+          "I",
+          400
+        ],
+        [
+          "II",
+          500
+        ],
+        [
+          "III",
+          650
+        ],
+        [
+          "IV",
+          800
+        ],
+        [
+          "V",
+          1000
+        ],
+        [
+          "VI",
+          1250
+        ],
+        [
+          "VII",
+          1500
+        ],
+        [
+          "Особые территории",
+          ">1500"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.2": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.2",
+      "title": "Коэффициент изменения ветрового давления Kw по высоте",
+      "columns": [
+        "Высота, м",
+        "Тип А",
+        "Тип Б",
+        "Тип В"
+      ],
+      "rows": [
+        [
+          "До 15",
+          1,
+          0.65,
+          0.4
+        ],
+        [
+          "20",
+          1.25,
+          0.85,
+          0.55
+        ],
+        [
+          "40",
+          1.5,
+          1.1,
+          0.8
+        ],
+        [
+          "60",
+          1.7,
+          1.3,
+          1
+        ],
+        [
+          "80",
+          1.85,
+          1.45,
+          1.15
+        ],
+        [
+          "100",
+          2,
+          1.6,
+          1.25
+        ],
+        [
+          "150",
+          2.25,
+          1.9,
+          1.55
+        ],
+        [
+          "200",
+          2.45,
+          2.1,
+          1.8
+        ],
+        [
+          "250",
+          2.65,
+          2.3,
+          2
+        ],
+        [
+          "300",
+          2.75,
+          2.5,
+          2.2
+        ],
+        [
+          "350 и выше",
+          2.75,
+          2.75,
+          2.35
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.3": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.3",
+      "title": "Нормативная толщина стенки гололеда bэ",
+      "columns": [
+        "Район по гололеду"
+      ],
+      "rows": [
+        [
+          "I",
+          20
+        ],
+        [
+          "II",
+          16
+        ],
+        [
+          "III",
+          14
+        ],
+        [
+          "IV",
+          12
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "VI",
+          8
+        ],
+        [
+          "VII",
+          6
+        ],
+        [
+          "Особые территории",
+          4
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.4": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.4",
+      "title": "Повелительная сила провода (разрушающая нагрузка)",
+      "columns": [
+        "Марка",
+        "Ток, А"
+      ],
+      "rows": [
+        [
+          "Медь",
+          19
+        ],
+        [
+          "Алюминий",
+          15
+        ],
+        [
+          "Сталь",
+          11
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.5": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.5",
+      "title": "Коэффициент лобового сопротивления Сх",
+      "columns": [
+        "Тип конструкции"
+      ],
+      "rows": [
+        [
+          "Стационарные опоры",
+          1.1
+        ],
+        [
+          "Подвесные конструкции",
+          1.2
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.6": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.6",
+      "title": "Ветровое давление W при гололеде",
+      "columns": [
+        "W, Па"
+      ],
+      "rows": [
+        [
+          "80"
+        ],
+        [
+          "120"
+        ],
+        [
+          "160"
+        ],
+        [
+          "200"
+        ],
+        [
+          "240"
+        ],
+        [
+          "280"
+        ],
+        [
+          "320"
+        ],
+        [
+          "360"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.7": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.7",
+      "title": "Коэффициент надежности по гололеду γf",
+      "columns": [
+        "Район по гололеду",
+        "γf"
+      ],
+      "rows": [
+        [
+          "I и II",
+          1.3
+        ],
+        [
+          "III и выше",
+          1.6
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.8": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.8",
+      "title": "Коэффициент надежности по ветру γd",
+      "columns": [
+        "Группа предельных состояний",
+        "γd"
+      ],
+      "rows": [
+        [
+          "I",
+          0.5
+        ],
+        [
+          "II",
+          0.5
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.9": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.9",
+      "title": "Коэффициент условий работы γd для гололеда",
+      "columns": [
+        "Группа предельных состояний",
+        "γd"
+      ],
+      "rows": [
+        [
+          "I",
+          1
+        ],
+        [
+          "II",
+          0.5
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.10": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.10",
+      "title": "Нормативная гололедная нагрузка на 1 м провода",
+      "columns": [
+        "Район по гололеду",
+        "Нагрузка, Н/м"
+      ],
+      "rows": [
+        [
+          "I",
+          160
+        ],
+        [
+          "II",
+          200
+        ],
+        [
+          "III",
+          280
+        ],
+        [
+          "IV",
+          360
+        ],
+        [
+          "V",
+          450
+        ],
+        [
+          "VI",
+          550
+        ],
+        [
+          "VII",
+          650
+        ],
+        [
+          "Особые территории",
+          750
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-2.5.11": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.11",
+      "title": "Коэффициент скорости ветра νg по району",
+      "columns": [
+        "Район",
+        "νg"
+      ],
+      "rows": [
+        [
+          "I",
+          1
+        ],
+        [
+          "II",
+          0.95
+        ],
+        [
+          "III",
+          0.9
+        ],
+        [
+          "IV",
+          0.85
+        ],
+        [
+          "V",
+          0.8
+        ],
+        [
+          "VI",
+          0.75
+        ],
+        [
+          "VII",
+          0.7
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.12": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.12",
+      "title": "Нормативные значения нагрузок от веса оборудования, материалов, тяги проводов и грозозащитных тросов",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.12 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.13": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.13",
+      "title": "Основная характеристика сопротивления материала элементов ВЛ: разрывное усилие для проводов и тросов, механическая разрушающая нагрузка для изоляторов",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.13 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.14": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.14",
+      "title": "На ВЛ 110 кВ и выше длиной более определенного значения",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.14 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.15": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.15",
+      "title": "На ВЛ с горизонтальным расположением фаз",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.15 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.16": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.16",
+      "title": "Для ВЛ в районах с толщиной стенки гололеда 25 мм и более",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.16 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.17": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.17",
+      "title": "Интенсивность электромагнитного поля ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.17 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.18": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.18",
+      "title": "Земление и рекультивация земель после сооружения ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.18 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.19": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.19",
+      "title": "Ремонт и техническое обслуживание ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.19 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.20": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.20",
+      "title": "Численность персонала и площадь производственных помещений",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.20 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.21": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.21",
+      "title": "Технологическая связь и подъезд к ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.21 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.22": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.22",
+      "title": "Постоянные знаки на опорах ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.22 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.23": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.23",
+      "title": "Защита от коррозии",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.23 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.24": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.24",
+      "title": "Линейные разъединители и переключательные пункты",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.24 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.25": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.25",
+      "title": "Защита металлических и бетонных конструкций от коррозии",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.25 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.26": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.26",
+      "title": "Стальные канаты, грозозащитные тросы и оттяжки",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.26 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.27": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.27",
+      "title": "Участие ВЛ в горных условиях",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.27 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.28": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.28",
+      "title": "Защита от оползней",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.28 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.29": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.29",
+      "title": "Прохождение ВЛ по просадочным грунтам",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.29 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.30": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.30",
+      "title": "Прохождение ВЛ по полузакрепленным и незакрепленным пескам",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.30 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.31": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.31",
+      "title": "Опоры ВЛ в зонах размыва берегов рек",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.31 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.32": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.32",
+      "title": "Опоры с оттяжками на обрабатываемых землях",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.32 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.33": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.33",
+      "title": "Применение опор с оттяжками до 330 кВ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.33 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.34": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.34",
+      "title": "Двухцепные и многоцепные опоры на стесненных подходах",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.34 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.35": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.35",
+      "title": "Деревянные опоры в зонах низовых пожаров",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.35 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.36": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.36",
+      "title": "Защита от загрязнения и гибели птиц",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.36 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.37": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.37",
+      "title": "Защита в районах сильноагрессивной среды",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.37 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.38": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.38",
+      "title": "Климатические условия для расчета ВЛ",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.38 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.39": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.39",
+      "title": "Учет микро- и мезорельефа при определении климатических условий",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.39 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "2.5.40": {
+      "standard": "ПУЭ, гл. 2.5",
+      "table": "2.5.40",
+      "title": "Значения максимальных ветровых давлений и толщин стенок гололеда",
+      "columns": [
+        ""
+      ],
+      "rows": [],
+      "note": "Обратитесь к ПУЭ 2.5.40 — нормативный раздел без числовых таблиц",
+      "status": "reference_only",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "overhead-line"
+        ],
+        "verificationDate": "2026-12-26"
+      }
     },
     "IEC-K-PHASE": {
       "standard": "IEC 60364-4-43",
@@ -4073,87 +5750,6 @@
         ]
       ]
     },
-    "PUE-2.1.1": {
-      "standard": "ПУЭ, гл. 2.1 и 7.1",
-      "table": "табл. 2.1.1 (п. 2.1.14), табл. 7.1.1",
-      "title": "Наименьшие сечения токопроводящих жил проводов и кабелей, мм²",
-      "columns": [
-        "Медь",
-        "Алюминий"
-      ],
-      "rows": [
-        [
-          "Шнуры для присоединения бытовых электроприёмников",
-          0.35,
-          "—"
-        ],
-        [
-          "Кабели для переносных и передвижных электроприёмников в промышленных установках",
-          0.75,
-          "—"
-        ],
-        [
-          "Скрученные двухжильные многопроволочные провода на роликах",
-          1,
-          "—"
-        ],
-        [
-          "Незащищённые провода внутри помещений по основаниям, на роликах, клицах и тросах",
-          1,
-          2.5
-        ],
-        [
-          "На лотках, в коробах (кроме глухих), жилы на винтовых зажимах",
-          1,
-          2
-        ],
-        [
-          "На изоляторах внутри помещений",
-          1.5,
-          4
-        ],
-        [
-          "Наружные: по стенам, конструкциям, опорам на изоляторах",
-          2.5,
-          4
-        ],
-        [
-          "Вводы от воздушной линии под навесами на роликах",
-          1.5,
-          2.5
-        ],
-        [
-          "В трубах, металлических рукавах и глухих коробах",
-          1,
-          2
-        ],
-        [
-          "Кабели и защищённые провода без труб и глухих коробов, жилы на винтовых зажимах",
-          1,
-          2
-        ],
-        [
-          "В замкнутых каналах или замоноличенно",
-          1,
-          2
-        ],
-        [
-          "Жилые здания: линии групповых сетей",
-          1.5,
-          "—"
-        ],
-        [
-          "Жилые здания: от этажных до квартирных щитков и к счётчику",
-          2.5,
-          "—"
-        ],
-        [
-          "Жилые здания: стояки для питания квартир",
-          4,
-          "—"
-        ]
-      ]
-    },
     "IEC60909-T1": {
       "standard": "IEC 60909-0:2016",
       "table": "Table 1",
@@ -4184,781 +5780,6 @@
           1
         ]
       ]
-    },
-    "PUE-1.6.1": {
-      "standard": "ПУЭ, гл. 1.6",
-      "table": "1.6.1",
-      "title": "Классы точности средств измерений",
-      "columns": [
-        "Класс точности прибора",
-        "Класс точности шунта",
-        "Класс точности измерительного преобразователя",
-        "Класс точности измерительного трансформатора"
-      ],
-      "rows": [
-        [
-          1,
-          0.5,
-          0.5,
-          0.5
-        ],
-        [
-          1.5,
-          0.5,
-          "0.5*",
-          "0.5*"
-        ],
-        [
-          2.5,
-          0.5,
-          1,
-          "1.0**"
-        ]
-      ]
-    },
-    "PUE-7.4.1": {
-      "standard": "ПУЭ, гл. 7.4",
-      "table": "7.4.1",
-      "title": "Минимальные допустимые степени защиты оболочек электрических машин в зависимости от класса пожароопасной зоны",
-      "columns": [
-        "Вид установки и условия работы",
-        "П-I",
-        "П-II",
-        "П-IIа",
-        "П-III"
-      ],
-      "rows": [
-        [
-          "Стационарно установленные машины, искрящие или с искрящими частями по условиям работы",
-          "IP44",
-          "IP54*",
-          "IP44",
-          "IP44"
-        ],
-        [
-          "Стационарно установленные машины, не искрящие и без искрящих частей по условиям работы",
-          "IP44",
-          "IP44",
-          "IP44",
-          "IP44"
-        ],
-        [
-          "Машины с частями, искрящими и не искрящими по условиям работы, установленные на передвижных механизмах и установках (краны, тельферы, электротележки и т.п.)",
-          "IP44",
-          "IP54*",
-          "IP44",
-          "IP44"
-        ]
-      ]
-    },
-    "PUE-7.4.2": {
-      "standard": "ПУЭ, гл. 7.4",
-      "table": "7.4.2",
-      "title": "Минимальные допустимые степени защиты оболочек электрических аппаратов, приборов, шкафов и сборок зажимов в зависимости от класса пожароопасной зоны",
-      "columns": [
-        "Вид установки и условия работы",
-        "П-I",
-        "П-II",
-        "П-IIа",
-        "П-III"
-      ],
-      "rows": [
-        [
-          "Установленные стационарно или на передвижных механизмах и установках (краны, тельферы, электротележки и т.п.), искрящие по условиям работы",
-          "IP44",
-          "IP54",
-          "IP44",
-          "IP44"
-        ],
-        [
-          "Установленные стационарно или на передвижных механизмах и установках, не искрящие по условиям работы",
-          "IP44",
-          "IP44",
-          "IP44",
-          "IP44"
-        ],
-        [
-          "Шкафы для размещения аппаратов и приборов",
-          "IP44",
-          "IP54*",
-          "IP44",
-          "IP44**"
-        ],
-        [
-          "Коробки сборок зажимов силовых и вторичных цепей",
-          "IP44",
-          "IP44",
-          "IP44",
-          "IP44"
-        ]
-      ]
-    },
-    "PUE-2.5.1": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.1",
-      "title": "Нормативное ветровое давление W0 на высоте 10 м над поверхностью земли",
-      "columns": [
-        "Район по ветру"
-      ],
-      "rows": [
-        [
-          "I",
-          400
-        ],
-        [
-          "II",
-          500
-        ],
-        [
-          "III",
-          650
-        ],
-        [
-          "IV",
-          800
-        ],
-        [
-          "V",
-          1000
-        ],
-        [
-          "VI",
-          1250
-        ],
-        [
-          "VII",
-          1500
-        ],
-        [
-          "Особые территории",
-          ">1500"
-        ]
-      ]
-    },
-    "PUE-2.5.2": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.2",
-      "title": "Коэффициент изменения ветрового давления Kw по высоте",
-      "columns": [
-        "Высота, м",
-        "Тип А",
-        "Тип Б",
-        "Тип В"
-      ],
-      "rows": [
-        [
-          "До 15",
-          1,
-          0.65,
-          0.4
-        ],
-        [
-          "20",
-          1.25,
-          0.85,
-          0.55
-        ],
-        [
-          "40",
-          1.5,
-          1.1,
-          0.8
-        ],
-        [
-          "60",
-          1.7,
-          1.3,
-          1
-        ],
-        [
-          "80",
-          1.85,
-          1.45,
-          1.15
-        ],
-        [
-          "100",
-          2,
-          1.6,
-          1.25
-        ],
-        [
-          "150",
-          2.25,
-          1.9,
-          1.55
-        ],
-        [
-          "200",
-          2.45,
-          2.1,
-          1.8
-        ],
-        [
-          "250",
-          2.65,
-          2.3,
-          2
-        ],
-        [
-          "300",
-          2.75,
-          2.5,
-          2.2
-        ],
-        [
-          "350 и выше",
-          2.75,
-          2.75,
-          2.35
-        ]
-      ]
-    },
-    "PUE-2.5.3": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.3",
-      "title": "Нормативная толщина стенки гололеда bэ",
-      "columns": [
-        "Район по гололеду"
-      ],
-      "rows": [
-        [
-          "I",
-          20
-        ],
-        [
-          "II",
-          16
-        ],
-        [
-          "III",
-          14
-        ],
-        [
-          "IV",
-          12
-        ],
-        [
-          "V",
-          10
-        ],
-        [
-          "VI",
-          8
-        ],
-        [
-          "VII",
-          6
-        ],
-        [
-          "Особые территории",
-          4
-        ]
-      ]
-    },
-    "PUE-2.5.4": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.4",
-      "title": "Повелительная сила провода (разрушающая нагрузка)",
-      "columns": [
-        "Марка",
-        "Ток, А"
-      ],
-      "rows": [
-        [
-          "Медь",
-          19
-        ],
-        [
-          "Алюминий",
-          15
-        ],
-        [
-          "Сталь",
-          11
-        ]
-      ]
-    },
-    "PUE-2.5.5": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.5",
-      "title": "Коэффициент лобового сопротивления Сх",
-      "columns": [
-        "Тип конструкции"
-      ],
-      "rows": [
-        [
-          "Стационарные опоры",
-          1.1
-        ],
-        [
-          "Подвесные конструкции",
-          1.2
-        ]
-      ]
-    },
-    "PUE-2.5.6": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.6",
-      "title": "Ветровое давление W при гололеде",
-      "columns": [
-        "W, Па"
-      ],
-      "rows": [
-        [
-          "80"
-        ],
-        [
-          "120"
-        ],
-        [
-          "160"
-        ],
-        [
-          "200"
-        ],
-        [
-          "240"
-        ],
-        [
-          "280"
-        ],
-        [
-          "320"
-        ],
-        [
-          "360"
-        ]
-      ]
-    },
-    "PUE-2.5.7": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.7",
-      "title": "Коэффициент надежности по гололеду γf",
-      "columns": [
-        "Район по гололеду",
-        "γf"
-      ],
-      "rows": [
-        [
-          "I и II",
-          1.3
-        ],
-        [
-          "III и выше",
-          1.6
-        ]
-      ]
-    },
-    "PUE-2.5.8": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.8",
-      "title": "Коэффициент надежности по ветру γd",
-      "columns": [
-        "Группа предельных состояний",
-        "γd"
-      ],
-      "rows": [
-        [
-          "I",
-          0.5
-        ],
-        [
-          "II",
-          0.5
-        ]
-      ]
-    },
-    "PUE-2.5.9": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.9",
-      "title": "Коэффициент условий работы γd для гололеда",
-      "columns": [
-        "Группа предельных состояний",
-        "γd"
-      ],
-      "rows": [
-        [
-          "I",
-          1
-        ],
-        [
-          "II",
-          0.5
-        ]
-      ]
-    },
-    "PUE-2.5.10": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.10",
-      "title": "Нормативная гололедная нагрузка на 1 м провода",
-      "columns": [
-        "Район по гололеду",
-        "Нагрузка, Н/м"
-      ],
-      "rows": [
-        [
-          "I",
-          160
-        ],
-        [
-          "II",
-          200
-        ],
-        [
-          "III",
-          280
-        ],
-        [
-          "IV",
-          360
-        ],
-        [
-          "V",
-          450
-        ],
-        [
-          "VI",
-          550
-        ],
-        [
-          "VII",
-          650
-        ],
-        [
-          "Особые территории",
-          750
-        ]
-      ]
-    },
-    "PUE-2.5.11": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.11",
-      "title": "Коэффициент скорости ветра νg по району",
-      "columns": [
-        "Район",
-        "νg"
-      ],
-      "rows": [
-        [
-          "I",
-          1
-        ],
-        [
-          "II",
-          0.95
-        ],
-        [
-          "III",
-          0.9
-        ],
-        [
-          "IV",
-          0.85
-        ],
-        [
-          "V",
-          0.8
-        ],
-        [
-          "VI",
-          0.75
-        ],
-        [
-          "VII",
-          0.7
-        ]
-      ]
-    },
-    "2.5.12": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.12",
-      "title": "Нормативные значения нагрузок от веса оборудования, материалов, тяги проводов и грозозащитных тросов",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.12 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.13": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.13",
-      "title": "Основная характеристика сопротивления материала элементов ВЛ: разрывное усилие для проводов и тросов, механическая разрушающая нагрузка для изоляторов",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.13 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.14": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.14",
-      "title": "На ВЛ 110 кВ и выше длиной более определенного значения",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.14 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.15": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.15",
-      "title": "На ВЛ с горизонтальным расположением фаз",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.15 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.16": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.16",
-      "title": "Для ВЛ в районах с толщиной стенки гололеда 25 мм и более",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.16 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.17": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.17",
-      "title": "Интенсивность электромагнитного поля ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.17 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.18": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.18",
-      "title": "Земление и рекультивация земель после сооружения ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.18 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.19": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.19",
-      "title": "Ремонт и техническое обслуживание ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.19 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.20": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.20",
-      "title": "Численность персонала и площадь производственных помещений",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.20 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.21": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.21",
-      "title": "Технологическая связь и подъезд к ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.21 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.22": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.22",
-      "title": "Постоянные знаки на опорах ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.22 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.23": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.23",
-      "title": "Защита от коррозии",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.23 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.24": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.24",
-      "title": "Линейные разъединители и переключательные пункты",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.24 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.25": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.25",
-      "title": "Защита металлических и бетонных конструкций от коррозии",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.25 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.26": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.26",
-      "title": "Стальные канаты, грозозащитные тросы и оттяжки",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.26 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.27": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.27",
-      "title": "Участие ВЛ в горных условиях",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.27 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.28": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.28",
-      "title": "Защита от оползней",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.28 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.29": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.29",
-      "title": "Прохождение ВЛ по просадочным грунтам",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.29 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.30": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.30",
-      "title": "Прохождение ВЛ по полузакрепленным и незакрепленным пескам",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.30 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.31": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.31",
-      "title": "Опоры ВЛ в зонах размыва берегов рек",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.31 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.32": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.32",
-      "title": "Опоры с оттяжками на обрабатываемых землях",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.32 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.33": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.33",
-      "title": "Применение опор с оттяжками до 330 кВ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.33 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.34": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.34",
-      "title": "Двухцепные и многоцепные опоры на стесненных подходах",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.34 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.35": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.35",
-      "title": "Деревянные опоры в зонах низовых пожаров",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.35 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.36": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.36",
-      "title": "Защита от загрязнения и гибели птиц",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.36 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.37": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.37",
-      "title": "Защита в районах сильноагрессивной среды",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.37 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.38": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.38",
-      "title": "Климатические условия для расчета ВЛ",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.38 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.39": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.39",
-      "title": "Учет микро- и мезорельефа при определении климатических условий",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.39 — нормативный раздел без числовых таблиц"
-    },
-    "2.5.40": {
-      "standard": "ПУЭ, гл. 2.5",
-      "table": "2.5.40",
-      "title": "Значения максимальных ветровых давлений и толщин стенок гололеда",
-      "columns": [
-        ""
-      ],
-      "rows": [],
-      "note": "Обратитесь к ПУЭ 2.5.40 — нормативный раздел без числовых таблиц"
     }
   },
   "sectionSeries": {

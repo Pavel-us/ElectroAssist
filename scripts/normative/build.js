@@ -23,6 +23,7 @@ const TABLES_PATH = path.join(ROOT, 'data', 'normative', 'tables.json');
 const REGISTRY_TARGET = path.join(ROOT, 'src', 'normative-registry.js');
 const TABLES_TARGET = path.join(ROOT, 'src', 'normative-tables.js');
 const STANDARDS_TARGET = path.join(ROOT, 'src', 'normative-standards.js');
+const TABLES_DATA_TARGET = path.join(ROOT, 'data', 'normative', 'tables.json');
 const CHECK = process.argv.includes('--check');
 const SELECTABLE = ['iec', 'pue'];
 const REF_FIELDS = ['standard', 'clauses', 'scope', 'embedded'];
@@ -236,12 +237,45 @@ function loadModularStandards() {
   return aggregate;
 }
 
+function mergeCompatibilityTables(legacy, standards) {
+  const merged = {
+    schemaVersion: 1,
+    profileMap: legacy.profileMap,
+    tables: {},
+    sectionSeries: legacy.sectionSeries,
+    temperatureBases: legacy.temperatureBases
+  };
+  for (const [stdId, standard] of Object.entries(standards.standards || {})) {
+    for (const [id, table] of Object.entries(standard.tablesData || {})) {
+      if (Object.prototype.hasOwnProperty.call(merged.tables, id)) fail('tables.' + id + ': дублирующаяся таблица в стандарте ' + stdId);
+      merged.tables[id] = table;
+    }
+  }
+  for (const [id, table] of Object.entries(legacy.tables || {})) {
+    if (Object.prototype.hasOwnProperty.call(merged.tables, id)) fail('tables.' + id + ': дублирующаяся таблица в legacy-tables.json');
+    merged.tables[id] = table;
+  }
+  const sourceTemplates = {};
+  for (const [stdId, standard] of Object.entries(standards.standards || {})) {
+    for (const doc of Object.values(standard.templatesData || {})) {
+      if (doc.kind !== 'sourceLabelTemplates') continue;
+      for (const [key, value] of Object.entries(doc.templates || {})) {
+        if (Object.prototype.hasOwnProperty.call(sourceTemplates, key)) fail('templates.' + key + ': дублирующийся шаблон стандарта ' + stdId);
+        sourceTemplates[key] = value;
+      }
+    }
+  }
+  if (Object.keys(sourceTemplates).length) merged.sourceLabelTemplates = sourceTemplates;
+  return merged;
+}
+
 function main() {
   const registry = readJson('data/normative/registry.json');
-  const tables = readJson('data/normative/tables.json');
+  const legacy = readJson('data/normative/legacy-tables.json');
+  const standards = loadModularStandards();
+  const tables = mergeCompatibilityTables(legacy, standards);
   const registrySchema = readJson('data/normative/schema.json');
   const tablesSchema = readJson('data/normative/tables.schema.json');
-  const standards = loadModularStandards();
 
   validateSchema(registry, registrySchema, registrySchema, 'registry');
   validateSchema(tables, tablesSchema, tablesSchema, 'tables');
@@ -333,7 +367,7 @@ function main() {
   for (const [id, table] of Object.entries(tables.tables || {})) {
     const app = table.applicability;
     if (!app) continue;
-    if (!app.sectionSeries || !Array.isArray(seriesMap[app.sectionSeries])) {
+    if (app.sectionSeries != null && !Array.isArray(seriesMap[app.sectionSeries])) {
       fail('tables.' + id + '.applicability.sectionSeries: неизвестный ряд сечений');
     }
     if (!app.verificationDate || !String(app.verificationDate).trim()) {
@@ -426,10 +460,12 @@ function main() {
   const registryTarget = generatedModule('EANormativeRegistry', 'registry.json', registry);
   const tablesTarget = generatedModule('EANormativeTables', 'tables.json', tables);
   const standardsTarget = generatedModule('EANormativeStandards', 'standards', standards);
+  const tablesDataTarget = JSON.stringify(tables, null, 2) + '\n';
   if (CHECK) {
     const currentRegistry = fs.existsSync(REGISTRY_TARGET) ? fs.readFileSync(REGISTRY_TARGET, 'utf8') : '';
     const currentTables = fs.existsSync(TABLES_TARGET) ? fs.readFileSync(TABLES_TARGET, 'utf8') : '';
     const currentStandards = fs.existsSync(STANDARDS_TARGET) ? fs.readFileSync(STANDARDS_TARGET, 'utf8') : '';
+    const currentTablesData = fs.existsSync(TABLES_DATA_TARGET) ? fs.readFileSync(TABLES_DATA_TARGET, 'utf8') : '';
     if (currentRegistry !== registryTarget) {
       fail('src/normative-registry.js устарел: выполните npm run normative:build');
       return;
@@ -442,6 +478,10 @@ function main() {
       fail('src/normative-standards.js устарел: выполните npm run normative:build');
       return;
     }
+    if (currentTablesData !== tablesDataTarget) {
+      fail('data/normative/tables.json устарел: выполните npm run normative:build');
+      return;
+    }
     console.log('Нормативный реестр: ' + Object.keys(registry.tools || {}).length + ' инструментов, '
       + tableIds.size + ' таблиц, ' + Object.keys(standards.profiles).length + ' профилей, '
       + Object.keys(standards.standards).length + ' стандартов, привязки согласованы — PASS');
@@ -450,9 +490,11 @@ function main() {
   fs.writeFileSync(REGISTRY_TARGET, registryTarget, 'utf8');
   fs.writeFileSync(TABLES_TARGET, tablesTarget, 'utf8');
   fs.writeFileSync(STANDARDS_TARGET, standardsTarget, 'utf8');
+  fs.writeFileSync(TABLES_DATA_TARGET, tablesDataTarget, 'utf8');
   console.log('written src/normative-registry.js', (registryTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-tables.js', (tablesTarget.length / 1024).toFixed(1) + ' KB');
   console.log('written src/normative-standards.js', (standardsTarget.length / 1024).toFixed(1) + ' KB');
+  console.log('written data/normative/tables.json', (tablesDataTarget.length / 1024).toFixed(1) + ' KB');
 }
 
 main();

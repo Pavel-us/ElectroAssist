@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "ampacity-source",
+  "kind": "sourceLabelTemplates",
+  "description": "Шаблоны формулировок источника допустимого тока для таблиц ПУЭ.",
+  "templates": {
+    "ampacity": {
+      "default": "температура жилы принята {tableTempC} °C — консервативно",
+      "nominalTempC": {
+        "PVC": 70,
+        "XLPE": 90,
+        "EPR": 90
+      },
+      "byInsulation": {
+        "PVC": "ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C",
+        "EPR": "EPR — прямое соответствие таблице (резиновая изоляция), консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C",
+        "XLPE": "XLPE принят по таблице {tableScope} консервативно, жилы {tableTempC} °C вместо {nominalTempC} °C",
+        "XLPE/EPR": "XLPE принят по таблице {tableScope} консервативно ({tableTempC} °C вместо {nominalTempC} °C); EPR — прямое соответствие таблице (резиновая изоляция), консервативно по температурной базе {tableTempC} °C"
+      }
+    }
+  }
+}

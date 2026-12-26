@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "PUE-1.7.1": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.1",
+      "title": "Наибольшее допустимое время защитного отключения, система TN",
+      "columns": [
+        "Время, с"
+      ],
+      "rows": [
+        [
+          "U0 = 127 В",
+          0.8
+        ],
+        [
+          "U0 = 220 В",
+          0.4
+        ],
+        [
+          "U0 = 380 В",
+          0.2
+        ],
+        [
+          "U0 более 380 В",
+          0.1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.2": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.2",
+      "title": "Наибольшее допустимое время защитного отключения, система IT",
+      "columns": [
+        "Время, с"
+      ],
+      "rows": [
+        [
+          "Uл = 220 В",
+          0.8
+        ],
+        [
+          "Uл = 380 В",
+          0.4
+        ],
+        [
+          "Uл = 660 В",
+          0.2
+        ],
+        [
+          "Uл более 660 В",
+          0.1
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.5": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.5",
+      "title": "Наименьшие сечения защитных проводников",
+      "columns": [
+        "Наименьшее сечение PE, мм²"
+      ],
+      "rows": [
+        [
+          "Сечение фазных проводников S ≤ 16 мм²",
+          "S"
+        ],
+        [
+          "16 < S ≤ 35 мм²",
+          16
+        ],
+        [
+          "S > 35 мм²",
+          "S/2"
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.6": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.6",
+      "title": "Коэффициент k: изолированные защитные проводники вне кабеля и неизолированные, касающиеся оболочки (начало 30 °C)",
+      "columns": [
+        "ПВХ (160 °C)",
+        "XLPE/EPR (250 °C)",
+        "Бутиловая резина (220 °C)"
+      ],
+      "rows": [
+        [
+          "Медь",
+          143,
+          176,
+          166
+        ],
+        [
+          "Алюминий",
+          95,
+          116,
+          110
+        ],
+        [
+          "Сталь",
+          52,
+          64,
+          60
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.7": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.7",
+      "title": "Коэффициент k: защитный проводник в многожильном кабеле",
+      "columns": [
+        "ПВХ (70→160 °C)",
+        "XLPE/EPR (90→250 °C)",
+        "Бутиловая резина (85→220 °C)"
+      ],
+      "rows": [
+        [
+          "Медь",
+          115,
+          143,
+          134
+        ],
+        [
+          "Алюминий",
+          76,
+          94,
+          89
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    },
+    "PUE-1.7.8": {
+      "standard": "ПУЭ, гл. 1.7",
+      "table": "1.7.8",
+      "title": "Коэффициент k: алюминиевая оболочка кабеля как защитный проводник",
+      "columns": [
+        "ПВХ (60→160 °C)",
+        "XLPE/EPR (80→250 °C)",
+        "Бутиловая резина (75→220 °C)"
+      ],
+      "rows": [
+        [
+          "Алюминиевая оболочка",
+          81,
+          98,
+          93
+        ]
+      ],
+      "status": "transcribed",
+      "sourceKey": "pue-7",
+      "revision": "7",
+      "verificationDate": "2026-12-26",
+      "applicability": {
+        "objectScope": [
+          "protective"
+        ],
+        "verificationDate": "2026-12-26"
+      }
+    }
+  }
+}
