@@ -59,7 +59,10 @@ assert.ok(global.EANormative.requirementsFor({id:'insnorm'}).some(x=>x.key==='in
 global.EANormative.save({profile:'pue',mode:'mixed',revision:'ПУЭ round-trip',criteriaCsv:'thd_limit_pct;3;test source\nconduit_fill_pct;20;test source\nselectivity_margin_s;0.3;test source\nemergency_runtime_h;4;test source'});
 const pueQuick=quick.fn(core.vals(quick,{P:7.5,U:380,ph:3,cos:1,L:30,mat:'cu'}));
 assert.match(pueQuick.find(r=>r[0]==='Источник допустимого тока')?.[1]||'',/ПУЭ.*табл\. 1\.3\.6/,'quick cable calculator must show the actual built-in PUE table source');
-assert.match(global.EANormative.status(quick).message,/встроена часть таблиц ПУЭ/,'normative status must explain the built-in PUE table subset');
+global.EANormative.save({revision:''});
+assert.match(global.EANormative.status(quick).message,/встроены таблицы ПУЭ 1\.3\.6\/1\.3\.7/,'normative status must name the built-in PUE tables');
+assert.equal(global.EANormative.status(quick).revision,'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7','normative revision must not label the supported 1.3.6/1.3.7 case as partial');
+assert.ok(!/частичн/i.test(global.EANormative.status(quick).revision),'revision wording must not claim a partial table set for the supported tables');
 const core2=require('../src/core2.js');
 const byId=id=>core2.T.find(t=>t.id===id);
 const thd=byId('harmonics_thd').fn(core2.vals(byId('harmonics_thd'),{H:'3;4',H1:100,mode:'percent'}));
