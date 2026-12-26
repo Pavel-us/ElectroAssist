@@ -129,6 +129,9 @@ setPue();
 setPue();
 {
   const ground = sizing({ normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'PVC', L: 400, ambientC: 30 });
+  const groundBases = String(rowValue(ground, /^Температурные базы проверок$/));
+  assert.match(groundBases, /температура жилы по ПУЭ для ПВХ \(65 °C\).*та же база ПУЭ 65 °C.*Базы проверок совпадают/s, 'PVC PUE states that the ΔU and ampacity temperature bases coincide');
+  assert.doesNotMatch(groundBases, /разные консервативные базы|максимальная температура изоляции/, 'PVC PUE does not claim different bases or maximum insulation temperature');
   assert.equal(rowValue(ground, /^Минимальное сечение по расчёту$/), 50, 'case 2 selects 50 mm²');
   assert.equal(rowValue(ground, /^Минимальное сечение по длительно допустимому току$/), 4, '2.5 mm² is rejected before rounding: 38 × 0.84 = 31.92 A < 32 A, so minimum is 4 mm²');
   assert.equal(rowValue(ground, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.84, 'ground row uses 0.84 at 30 °C for PVC');
@@ -171,8 +174,16 @@ setPue();
   const minLabelResult = sizing({ normMethod: 'pue-air-three-core', pueMinUse: 'cord' });
   const minLabelRow = row(minLabelResult, /^Наименьшее сечение по ПУЭ:/);
   assert.ok(minLabelRow, 'minimum-section row exists');
-  assert.match(String(minLabelRow[0]), /табл\. 2\.1\.1 \(п\. 2\.1\.14\), табл\. 7\.1\.1/, 'minimum-section reference names tables 2.1.1/7.1.1 and clause 2.1.14');
-  assert.ok(!/по ПУЭ 2\.1\.1\/7\.1\.1/.test(String(minLabelRow[0])), 'tables are not mislabelled as clauses without the table prefix');
+  assert.match(String(minLabelRow[0]), /^Наименьшее сечение по ПУЭ: табл\. 2\.1\.1 \(п\. 2\.1\.14\) для «Шнуры для присоединения бытовых электроприёмников»/, 'cord row cites only table 2.1.1 and clause 2.1.14');
+  assert.doesNotMatch(String(minLabelRow[0]), /7\.1\.1/, 'cord row does not cite table 7.1.1');
+  assert.ok(!/по ПУЭ 2\.1\.1/.test(String(minLabelRow[0])), 'table is not mislabelled as a clause without the table prefix');
+  const pipesRow = row(sizing({ normMethod: 'pue-air-three-core', pueMinUse: 'pipes' }), /^Наименьшее сечение по ПУЭ:/);
+  assert.match(String(pipesRow[0]), /^Наименьшее сечение по ПУЭ: табл\. 2\.1\.1 \(п\. 2\.1\.14\) для «В трубах, металлических рукавах и глухих коробах»$/, 'pipes row cites only table 2.1.1');
+  assert.doesNotMatch(String(pipesRow[0]), /7\.1\.1/);
+  const dwellingRow = row(sizing({ normMethod: 'pue-air-three-core', pueMinUse: 'res-group' }), /^Наименьшее сечение по ПУЭ:/);
+  assert.match(String(dwellingRow[0]), /^Наименьшее сечение по ПУЭ: табл\. 7\.1\.1 для «Жилые здания: линии групповых сетей»$/, 'residential group row cites only table 7.1.1');
+  assert.doesNotMatch(String(dwellingRow[0]), /2\.1\.1/);
+  assert.equal(Number(dwellingRow[1]), 1.5, 'residential group minimum is 1.5 mm²');
 
   /* Cable bundles in boxes/trays use table 1.3.12, never the wire-only 0.68/0.63/0.6 from p. 1.3.10. */
   const cableGroup = N.pueCorrectionFactors({ installMethod: 'pue-tray-air', install: 'tray', ambientC: 25, conductorTempC: 65, coreCount: 3, loadedConductors: 3, groupCount: 5, groupLayout: 'bunched', utilizationFactor: 0.7, insulation: 'PVC' });

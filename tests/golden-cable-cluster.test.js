@@ -52,7 +52,8 @@ const caseDefs = {
   quick_pue: { profile: 'pue', tool: quickTool, base: {}, input: {} },
   cablemulti_pue: { profile: 'pue', tool: multiTool, base: {}, input: {} },
   cable_protect_pue: { profile: 'pue', tool: protectTool, base: {}, input: {} },
-  mcb_pue: { profile: 'pue', tool: mcbTool, base: {}, input: {} }
+  mcb_pue: { profile: 'pue', tool: mcbTool, base: {}, input: {} },
+  pue_ground_pvc_pipes: { profile: 'pue', tool: sizingTool, base: sizingBase, input: { normMethod: 'pue-ground-three-core', insulation: 'PVC', pueSoilRho: 80, pueMinUse: 'pipes', xkm: 0.075 } }
 };
 
 function runCase(name) {
@@ -195,6 +196,23 @@ const close = (actual, expected, message) => assert.ok(Math.abs(Number(actual) -
   assert.match(String(value(rows, /^Источник допустимого тока$/)), /ПУЭ.*табл\. 1\.3\.6/);
 }
 
+{
+  const rows = runCase('pue_ground_pvc_pipes');
+  assert.equal(value(rows, /^Итоговый коэффициент$/), 0.882);
+  assert.equal(value(rows, /^Базовый допустимый ток цепи\/кабеля по таблице$/), 150);
+  close(value(rows, /^Допустимый ток после коэффициентов и параллельных жил$/), 132.3, 'допустимый ток с грунтовой поправкой 1,05');
+  assert.equal(value(rows, /^Минимальное сечение по расчёту$/), 25);
+  assert.equal(value(rows, /^Минимальное сечение по длительно допустимому току$/), 2.5, 'поправка грунта 1,05 переворачивает минимум по току с 4 на 2,5 мм²');
+  assert.equal(value(rows, /^Принятое реактивное сопротивление X \(ввод\)$/), '0,075');
+  const bases = String(value(rows, /^Температурные базы проверок$/));
+  assert.match(bases, /температура жилы по ПУЭ для ПВХ \(65 °C\).*та же база ПУЭ 65 °C.*Базы проверок совпадают/s, 'PVC PUE: temperature bases coincide');
+  assert.doesNotMatch(bases, /разные консервативные базы|максимальная температура изоляции/, 'PVC PUE does not claim different bases');
+  const minRow = row(rows, /^Наименьшее сечение по ПУЭ:/);
+  assert.match(String(minRow[0]), /^Наименьшее сечение по ПУЭ: табл\. 2\.1\.1 \(п\. 2\.1\.14\) для «В трубах, металлических рукавах и глухих коробах»$/, 'pipes row cites only table 2.1.1');
+  assert.doesNotMatch(String(minRow[0]), /7\.1\.1/);
+  assert.equal(Number(minRow[1]), 1);
+}
+
 /* Tier 2: структура kind/code, счётчики и баннер ограничений. */
 const structural = {
   "pue_air_xlpe_25": {"status": "ok", "errors": 0, "warnings": 0, "notes": 4, "kinds": {"result": 25, "source": 6, "note": 4}, "codes": ["cable.sizing.method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.sizing.temperature_factor", "cable.sizing.temperature_explanation", "cable.sizing.grouping_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []},
@@ -209,7 +227,8 @@ const structural = {
   "quick_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 1, "kinds": {"result": 6, "note": 1, "source": 1}, "codes": ["cable.quick.current", "cable.quick.section", "cable.quick.breaker", "cable.quick.min_ampacity_section", "cable.quick.voltage_drop", "cable.quick.voltage_drop_20", "cable.quick.selection_reason", "cable.source.ampacity_table"], "limitations": []},
   "cablemulti_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 2, "kinds": {"result": 14, "note": 2}, "codes": ["cable.multi.demand_current", "cable.multi.max_voltage_drop", "cable.multi.ampacity_source_note", "cable.multi.selected_section", "cable.multi.min_ampacity_section", "cable.multi.min_drop_section", "cable.multi.min_thermal_section", "cable.multi.base_current", "cable.multi.corrected_current", "cable.multi.voltage_drop_v", "cable.multi.voltage_drop", "cable.multi.voltage_drop_20", "cable.multi.conductor_temp", "cable.multi.thermal_current", "cable.multi.selection_reason", "cable.multi.summary"], "limitations": []},
   "cable_protect_pue": {"status": "bad", "errors": 2, "warnings": 0, "notes": 0, "kinds": {"result": 4, "source": 2, "error": 1, "note": 1}, "codes": ["cable.protect.load_condition", "cable.source.ampacity_table", "cable.protect.overload_check", "cable.protect.breaking_capacity", "cable.protect.thermal_check", "cable.protect.summary", "cable.protect.reference_k", "cable.protect.source_k"], "limitations": []},
-  "mcb_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 2, "kinds": {"result": 7, "source": 1, "note": 2}, "codes": ["protection.mcb.rating", "cable.source.ampacity_table", "protection.mcb.curve", "protection.mcb.trip_range", "protection.mcb.cable_protection", "protection.mcb.min_rating", "protection.mcb.max_rating", "protection.mcb.rejected_ratings", "protection.mcb.selection_reason", "protection.mcb.overload_note"], "limitations": []}
+  "mcb_pue": {"status": "ok", "errors": 0, "warnings": 0, "notes": 2, "kinds": {"result": 7, "source": 1, "note": 2}, "codes": ["protection.mcb.rating", "cable.source.ampacity_table", "protection.mcb.curve", "protection.mcb.trip_range", "protection.mcb.cable_protection", "protection.mcb.min_rating", "protection.mcb.max_rating", "protection.mcb.rejected_ratings", "protection.mcb.selection_reason", "protection.mcb.overload_note"], "limitations": []},
+  "pue_ground_pvc_pipes": {"status": "ok", "errors": 0, "warnings": 0, "notes": 4, "kinds": {"result": 27, "source": 6, "note": 4}, "codes": ["cable.sizing.method", "cable.sizing.profile_id", "cable.sizing.k", "cable.source.k", "cable.source.ampacity_table", "cable.sizing.temperature_factor", "cable.sizing.grouping_factor", "cable.sizing.soil_factor", "cable.source.coefficient_matrix", "cable.sizing.other_factor", "cable.sizing.total_factor", "cable.sizing.parallel_count", "cable.sizing.parallel_current", "cable.sizing.selected_section", "cable.sizing.base_current", "cable.sizing.allowed_current", "cable.sizing.voltage_drop", "cable.sizing.voltage_drop_model", "cable.sizing.temperature_bases", "cable.sizing.reactance_input", "cable.sizing.thermal_check", "cable.sizing.min_ampacity_section", "cable.sizing.min_drop_section", "cable.sizing.min_thermal_section", "cable.sizing.selection_reason", "cable.note.normative_check", "thermal.adiabatic_note", "cable.sizing.reference_k", "cable.source.reference_k", "cable.sizing.tn_time", "cable.source.tn_time", "cable.note.tn_scope", "cable.sizing.min_section_standard", "cable.sizing.min_section_adjusted", "cable.sizing.reference_pe", "cable.source.pe_section", "cable.note.pe_three_core"], "limitations": []}
 };
 for (const [name, expected] of Object.entries(structural)) {
   const rows = runCase(name);
