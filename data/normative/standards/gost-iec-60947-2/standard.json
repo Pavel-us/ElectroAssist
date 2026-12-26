@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-iec-60947-2",
+  "profile": "pue",
+  "label": "ГОСТ IEC 60947-2-2021",
+  "revision": "2021",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 80,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/mccb-calibration.json"
+  ],
+  "notes": "Правила калибровки MCCB для профиля ПУЭ/ГОСТ выделены в отдельный стандарт.",
+  "metadata": {
+    "objectScope": [
+      "breaker"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

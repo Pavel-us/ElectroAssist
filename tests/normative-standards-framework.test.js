@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'hd-60364-5-52', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60909-0', 'iec-60947-2', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-32144', 'gost-iec-60947-2', 'hd-60364-5-52', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60909-0', 'iec-60947-2', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -153,5 +153,8 @@ assert.equal(pue.rulesData['conduit-fill'].rules.boxLimits['box-open'], 40);
 assert.equal(pue.rulesData['cable-overload-1.3'].rules.polymer.peRatio, 1.1);
 assert.equal(pue.rulesData.citations.rules.tables.cableCu.tableId, 'PUE-1.3.6', 'ссылки ПУЭ централизованы в rules/citations.json');
 assert.equal(mod.standards['iec-60364-5-52'].rulesData.citations.rules.tables.b52_14.number, 'B.52.14', 'ссылки IEC централизованы в rules/citations.json');
+assert.equal(mod.standards['gost-32144'].rulesData['power-quality'].rules.voltageClasses['0.38'].thd95, 8, 'ГОСТ 32144 выделен в отдельный стандарт профиля pue');
+assert.equal(mod.standards['gost-32144'].rulesData['power-quality'].rules.frequencyHz.sync.limit95, 0.2);
+assert.equal(mod.standards['gost-iec-60947-2'].rulesData['mccb-calibration'].rules.trippingFactor, 1.3, 'ГОСТ IEC 60947-2 выделен в отдельный стандарт');
 
-console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка и citations — PASS');
+console.log('Каркас модульных нормативов: схемы, профили, автосборка стандартов, ПУЭ, extra-таблицы, rules, IEC B.52.x, защитные стандарты, моторы, ВЛ, зоны, перегрузка, citations и ГОСТ — PASS');

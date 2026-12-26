@@ -171,6 +171,10 @@ assert.equal(N.standardRule('pue', 'overhead-lines').rules.vliMain['15'][0], 50)
 assert.equal(N.iecHarmonicFactors({ thirdHarmonicPct: 20, coreCount: 4, loadedConductors: 4 }).factor, 0.86);
 assert.equal(N.iecCorrectionFactors({ installMethod: 'C', insulation: 'PVC', ambientC: 30 }).temperature, 1);
 assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3);
+assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
+assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
+assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
+assert.equal(N.standardsForProfile('pue').length, 3, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
 assert.equal(N.standardRule('pue', 'fire-zones').rules.entries['lamp-drl'].source, 'ПУЭ, таблица 7.4.3');
 assert.equal(N.standardRule('pue', 'conduit-fill').rules.boxLimits['box-blind'], 35);
 assert.equal(N.standardRule('pue', 'cable-overload-1.3').rules.polymer.maxHours, 6);
