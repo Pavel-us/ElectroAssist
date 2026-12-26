@@ -96,6 +96,10 @@ function pueCableTableRef(){
  const tables=resolverTables(),cu=tables['PUE-1.3.6'],al=tables['PUE-1.3.7'];
  return cu&&al&&cu.table&&al.table?`табл. ${cu.table}/${al.table}`:'';
 }
+function pueTemperatureTableRef(){
+ const t=resolverTables()['PUE-1.3.3'];
+ return t&&t.table?`табл. ${t.table}`:'';
+}
 function pueTableRefFor(material,context={}){
  const id=pueTableIdFor(material,context);if(!id)return '';
  if(id==='PUE-1.3.6'||id==='PUE-1.3.7')return pueCableTableRef();
@@ -121,7 +125,7 @@ function resolveAmpacityContext(context={}){
   const airPart=context.airCurrent!=null&&Number.isFinite(Number(context.airCurrent))?` < ${fmtCtxNum(context.airCurrent)} А по ${airRef||'кабельной таблице'} для воздуха`:'';
   typedRows.push(typedResultRow('assumption','Примечание о переносе таблицы (провод → кабель)',`${tableRef} — для проводов и шнуров; кабель в трубе принят консервативно как ${coreWord} провод: ${fmtCtxNum(context.baseCurrent)} А на ${fmtCtxNum(context.selectedSection)} мм²${airPart}. ${app.transferNote} Для расчёта провода выберите объект «Провод / шнур».`,'','warn','cable.transfer.wire_to_cable',{}));
  }
- return {profileId:state.profile,material:mat,origin,tableId,tableMeta:table,applicability:app,tableRef,sectionSeries,objectType,objectScope:app&&Array.isArray(app.objectScope)?app.objectScope.slice():[],insulationScope:app&&Array.isArray(app.insulationScope)?app.insulationScope.slice():[],temperatureBasis:app?{conductorTempC:app.conductorTempC??null,ambientBaseC:app.ambientBaseC||null}:null,deltaUTempBasis:deltaUC!=null?{conductorC:Number(deltaUC),source:'temperatureBases.deltaU'}:null,transferToCable,isWireTable:!!(app&&app.sectionSeries==='wire'),airTableRef:state.profile==='pue'?pueTableRefFor(mat,{install:'air',installMethod:'pue-air-three-core'})||pueCableTableRef():'активная токовая таблица',sourceLabel:ampacitySourceLabel(context),assumptions,assumptionRows:typedRows,limitations:[]};
+ return {profileId:state.profile,material:mat,origin,tableId,tableMeta:table,applicability:app,tableRef,temperatureTableRef:state.profile==='pue'?pueTemperatureTableRef():'',sectionSeries,objectType,objectScope:app&&Array.isArray(app.objectScope)?app.objectScope.slice():[],insulationScope:app&&Array.isArray(app.insulationScope)?app.insulationScope.slice():[],temperatureBasis:app?{conductorTempC:app.conductorTempC??null,ambientBaseC:app.ambientBaseC||null}:null,deltaUTempBasis:deltaUC!=null?{conductorC:Number(deltaUC),source:'temperatureBases.deltaU'}:null,transferToCable,isWireTable:!!(app&&app.sectionSeries==='wire'),airTableRef:state.profile==='pue'?pueTableRefFor(mat,{install:'air',installMethod:'pue-air-three-core'})||pueCableTableRef():'активная токовая таблица',sourceLabel:ampacitySourceLabel(context),assumptions,assumptionRows:typedRows,limitations:[]};
 }
 function pueGroupingFactor(context={}){
  const count=Math.floor(Number(context.groupCount??context.circuits??1));

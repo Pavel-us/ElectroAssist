@@ -48,6 +48,7 @@ setPue();
   assert.equal(info.tableId, 'PUE-1.3.4');
   assert.equal(info.tableRef, 'табл. 1.3.4');
   assert.equal(info.airTableRef, 'табл. 1.3.6/1.3.7');
+  assert.equal(info.temperatureTableRef, 'табл. 1.3.3', 'temperature correction table reference comes from tables.json');
   assert.equal(info.transferToCable, true);
   assert.equal(info.isWireTable, true);
   assert.deepEqual(info.objectScope, ['wire', 'cord']);

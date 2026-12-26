@@ -22,7 +22,9 @@ const blocks = require(path.join(ROOT, 'src', 'result-blocks.js'));
 const N = global.EANormative;
 const sizingTool = core2.T.find(t => t.id === 'cable_sizing_full');
 const cbTool = core2.T.find(t => t.id === 'cablebybreaker');
-assert.ok(sizingTool && cbTool, 'кабельные инструменты зарегистрированы');
+const wireTool = core2.T.find(t => t.id === 'cablebywire');
+const dropTool = core2.T.find(t => t.id === 'cablebydrop');
+assert.ok(sizingTool && cbTool && wireTool && dropTool, 'кабельные инструменты зарегистрированы');
 
 const setProfile = profile => N.save({ profile, mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: '' });
 const sizingBase = {
@@ -39,7 +41,10 @@ const caseDefs = {
   pue_wire_table_cable: { profile: 'pue', tool: sizingTool, base: sizingBase, input: { normMethod: 'pue-wire-pipe-1x3c', insulation: 'EPR', xkm: 0.075 } },
   pue_dry_no_method: { profile: 'pue', tool: sizingTool, base: sizingBase, input: { normMethod: '' } },
   iec_air_xlpe: { profile: 'iec', tool: sizingTool, base: sizingBase, input: { install: 'air', method: 'C', normMethod: '', variant: '', insulation: 'XLPE' } },
-  cablebybreaker_pue_air_16: { profile: 'pue', tool: cbTool, base: cbBase, input: {} }
+  cablebybreaker_pue_air_16: { profile: 'pue', tool: cbTool, base: cbBase, input: {} },
+  cablebywire_pue: { profile: 'pue', tool: wireTool, base: {}, input: { ph: 3, S: 10, temp: 30, insul: 'pvc', install: 'air' } },
+  cablebydrop_pue: { profile: 'pue', tool: dropTool, base: {}, input: {} },
+  cablebydrop_iec: { profile: 'iec', tool: dropTool, base: {}, input: {} }
 };
 
 function runCase(name) {
@@ -118,6 +123,30 @@ const close = (actual, expected, message) => assert.ok(Math.abs(Number(actual) -
   close(value(rows, /^Максимальная длина по заданному падению$/), 44.74836020347415, 'максимальная длина линии');
 }
 
+{
+  const rows = runCase('cablebywire_pue');
+  assert.equal(value(rows, /^Базовый допустимый ток$/), 55);
+  assert.equal(value(rows, /^Коэффициент температуры \(по нормативной таблице\)$/), 0.94);
+  close(value(rows, /^Допустимый ток после поправок \(оценка\)$/), 51.7, 'допустимый ток по ПУЭ');
+  assert.equal(value(rows, /^Автомат: предварительный верхний номинал$/), 50);
+  assert.equal(value(rows, /^Температура жилы для расчёта R$/), 65);
+  close(value(rows, /^Падение напряжения при Iдоп, 65 °C \(ПВХ\)$/), 2.2512647309789817, 'ΔU cablebywire');
+  close(value(rows, /^Максимальная длина по заданному падению$/), 39.97752852498281, 'максимальная длина cablebywire');
+  assert.match(String(value(rows, /^Источник допустимого тока$/)), /ПУЭ.*табл\. 1\.3\.6.*трёхжильный кабель в воздухе/s);
+}
+{
+  const pue = runCase('cablebydrop_pue');
+  assert.equal(value(pue, /^Температура жилы для расчёта$/), 65, 'ПУЭ: ПВХ 65 °C');
+  close(value(pue, /^Падение напряжения при 65 °C \(ПВХ\)$/), 3.2179950135652167, 'ΔU ПУЭ');
+  close(value(pue, /^Падение напряжения при 20 °C$/), 2.734413913043478, 'ΔU при 20 °C');
+  close(value(pue, /^Максимальная длина по заданному падению$/), 27.967725127171338, 'максимальная длина ПУЭ');
+  const iec = runCase('cablebydrop_iec');
+  assert.equal(value(iec, /^Температура жилы для расчёта$/), 70, 'IEC: ПВХ 70 °C');
+  close(value(iec, /^Падение напряжения при 70 °C \(ПВХ\)$/), 3.271726246956521, 'ΔU IEC');
+  close(value(iec, /^Падение напряжения при 20 °C$/), 2.734413913043478, 'ΔU при 20 °C не зависит от профиля');
+  close(value(iec, /^Максимальная длина по заданному падению$/), 27.508413970674127, 'максимальная длина IEC');
+}
+
 /* Tier 2: структура kind/code, счётчики и баннер ограничений. */
 const structural = {
   pue_air_xlpe_25: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 30, source: 1, note: 4 }, codes: ['cable.source.ampacity_table', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
@@ -125,7 +154,10 @@ const structural = {
   pue_wire_table_cable: { status: 'ok', errors: 0, warnings: 0, notes: 5, kinds: { result: 31, source: 1, assumption: 1, note: 4 }, codes: ['cable.source.ampacity_table', 'cable.transfer.wire_to_cable', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
   pue_dry_no_method: { status: 'warn', errors: 0, warnings: 1, notes: 3, kinds: { result: 25, limitation: 1, note: 3 }, codes: ['cable.limitation.ampacity_unchecked', 'thermal.adiabatic_note'], limitations: ['не проверен длительно допустимый ток (не выбран способ прокладки)'] },
   iec_air_xlpe: { status: 'ok', errors: 0, warnings: 0, notes: 3, kinds: { result: 28, source: 1, note: 3 }, codes: ['cable.source.ampacity_table', 'cable.note.normative_check', 'thermal.adiabatic_note'], limitations: [] },
-  cablebybreaker_pue_air_16: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 14, note: 4, source: 1 }, codes: ['cable.source.ampacity_table'], limitations: [] }
+  cablebybreaker_pue_air_16: { status: 'ok', errors: 0, warnings: 0, notes: 4, kinds: { result: 14, note: 4, source: 1 }, codes: ['cable.source.ampacity_table'], limitations: [] },
+  cablebywire_pue: { status: 'warn', errors: 0, warnings: 2, notes: 1, kinds: { result: 14, note: 1, limitation: 1, source: 1 }, codes: ['cable.wire.base_current', 'cable.wire.temp_factor', 'cable.wire.group_factor', 'cable.wire.install_factor', 'cable.wire.allowed_current', 'cable.wire.breaker', 'cable.wire.breaker_reason', 'cable.wire.power', 'cable.wire.active_power', 'cable.wire.section_estimate', 'cable.wire.voltage_drop', 'cable.wire.voltage_drop_20', 'cable.wire.max_length', 'cable.wire.conductor_temp', 'cable.wire.reactance', 'cable.limitation.short_circuit_unchecked', 'cable.source.ampacity_table'], limitations: ['не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] },
+  cablebydrop_pue: { status: 'bad', errors: 3, warnings: 2, notes: 0, kinds: { error: 3, result: 8, limitation: 2 }, codes: ['cable.drop.voltage_drop', 'cable.drop.voltage_drop_20', 'cable.drop.voltage_drop_v', 'cable.drop.conductor_temp', 'cable.drop.max_length', 'cable.drop.resistivity', 'cable.drop.reactance', 'cable.drop.apparent_power', 'cable.drop.active_power', 'cable.drop.section_evaluation', 'cable.drop.exceed_reason', 'cable.limitation.heating_unchecked', 'cable.limitation.short_circuit_unchecked'], limitations: ['не проверен нагрев (нужна нормативная таблица)', 'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] },
+  cablebydrop_iec: { status: 'bad', errors: 3, warnings: 2, notes: 0, kinds: { error: 3, result: 8, limitation: 2 }, codes: ['cable.drop.voltage_drop', 'cable.drop.voltage_drop_20', 'cable.drop.voltage_drop_v', 'cable.drop.conductor_temp', 'cable.drop.max_length', 'cable.drop.resistivity', 'cable.drop.reactance', 'cable.drop.apparent_power', 'cable.drop.active_power', 'cable.drop.section_evaluation', 'cable.drop.exceed_reason', 'cable.limitation.heating_unchecked', 'cable.limitation.short_circuit_unchecked'], limitations: ['не проверен нагрев (нужна нормативная таблица)', 'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'] }
 };
 for (const [name, expected] of Object.entries(structural)) {
   const rows = runCase(name);
@@ -144,6 +176,16 @@ for (const [name, expected] of Object.entries(structural)) {
   assert.deepEqual(kinds, expected.kinds, name + ': распределение kind');
   assert.deepEqual(codes, expected.codes, name + ': коды строк');
   assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), expected.limitations, name + ': баннер ограничений');
+  if (name.startsWith('cablebywire_') || name.startsWith('cablebydrop_')) {
+    assert.equal(rows.filter(r => !(blocks.rowMeta(r) && blocks.rowMeta(r).kind)).length, 0, name + ': нет строк без kind');
+    for (const r of rows) {
+      const meta = blocks.rowMeta(r);
+      assert.ok(meta.code && typeof meta.code === 'string', name + ': у строки есть стабильный code');
+      assert.ok(Number.isFinite(meta.priority) && meta.priority > 0, name + ': у строки есть priority');
+    }
+    const uniqueCodes = new Set(rows.map(blocks.rowCode));
+    assert.equal(uniqueCodes.size, rows.length, name + ': коды строк не дублируются');
+  }
 }
 
 /* Tier 3: снимки презентации (подпись, значение, единица, статус). */
