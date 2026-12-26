@@ -13,8 +13,7 @@
  *
  * Порядок конвейера:
  *   db/cable_db.json → finalize_db.mjs → build_v2.py → emit_app_modules.py
- * Слои enrich_v3…v8 — история наполнения. Повторный прогон на готовой базе
- * меняет данные, поэтому в конвейер они не входят (см. data/cable/README.md).
+ * Исторические enrich-слои и импортёры удалены: их результат уже внесён в базу.
  */
 import fs from 'node:fs';
 
