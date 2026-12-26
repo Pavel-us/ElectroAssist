@@ -13,6 +13,7 @@ global.window = global;
 for (const file of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normative-data', 'motor-data', 'normative-extra-data', 'normative-extra', 'normative-links']) require(path.join(ROOT, 'src', file + '.js'));
 require(path.join(ROOT, 'src', 'normative.js'));
 const N = global.EANormative;
+const core = require(path.join(ROOT, 'src', 'core.js'));
 const core2 = require(path.join(ROOT, 'src', 'core2.js'));
 const { T, vals } = core2;
 const tool = T.find(t => t.id === 'cable_sizing_full');
@@ -49,21 +50,32 @@ setPue();
   assert.match(note, /65 °C/, 'explanation names the adopted 65 °C column');
   assert.match(note, /консервативно/, 'explanation marks the choice as conservative');
   assert.match(note, /0,96/, 'explanation shows the 90 °C formula reference 0,96');
+  assert.match(note, /1\.3\.6\/1\.3\.7/, 'explanation states the 65 °C base of ampacity tables 1.3.6/1.3.7');
+  assert.match(note, /слои согласованы/, 'explanation says the temperature and ampacity layers are consistent');
+  assert.match(note, /всегда принимается/, 'column 65 °C rule is stated as permanent, not chosen at 30 °C');
+  assert.match(note, /случайно/, 'coincidence with 70 °C at 30 °C is explicitly not the basis');
+  assert.match(note, /40 °C: 0,79 против 0,81/, 'explanation shows divergence at 40 °C');
 
   const tableSource = String(rowValue(rows, /^Источник таблицы допустимого тока$/));
-  assert.match(tableSource, /XLPE\/EPR.*65 °C.*консервативно/, 'table 1.3.6/1.3.7 wording states the conservative XLPE assumption');
+  assert.match(tableSource, /табл\. 1\.3\.6/, 'table source names table 1.3.6');
+  assert.match(tableSource, /резиновой изоляцией/, 'table source states that table 1.3.6 is for rubber insulation');
+  assert.match(tableSource, /XLPE\/EPR принят.*65 °C вместо 90 °C.*консервативно/, 'table 1.3.6/1.3.7 wording states the conservative XLPE assumption');
   assert.doesNotMatch(tableSource, /применять только к конструкции/, 'generic table-scope phrase is replaced by an explicit decision');
 
   const groupingLabel = String(row(rows, /^Поправка группировки по ПУЭ/) ? row(rows, /^Поправка группировки по ПУЭ/)[0] : '');
   assert.match(groupingLabel, /1\.3\.11/, 'grouping row names clause 1.3.11');
   assert.match(groupingLabel, /табл\. 1\.3\.12/, 'grouping row names table 1.3.12 for boxes');
   assert.match(groupingLabel, /1\.3\.26/, 'grouping row mentions ground table 1.3.26');
+  assert.match(groupingLabel, /1\.3\.10.*0,68\/0,63\/0,6/, 'grouping row includes bundles in pipes/trays p. 1.3.10 and coefficients 0.68/0.63/0.6');
   assert.doesNotMatch(groupingLabel, /1\.3\.9/, 'grouping row no longer cites clause 1.3.9');
 
   const model = String(rowValue(rows, /^Модель падения напряжения$/));
   assert.match(model, /R·cosφ \+ X·sinφ/);
   assert.match(model, /90 °C/, 'ΔU model row states the R temperature basis');
   assert.match(model, /консервативно/, 'ΔU model row marks the temperature assumption conservative');
+  const bases = String(rowValue(rows, /^Температурные базы проверок$/));
+  assert.match(bases, /Для ΔU — максимальная температура изоляции \(90 °C\)/, 'temperature-basis row states max insulation temperature for ΔU');
+  assert.match(bases, /база ПУЭ 65 °C/, 'temperature-basis row states the PUE 65 °C base for ampacity/temperature correction');
 
   const methodRow = row(rows, /^Выбранный способ прокладки по нормативу$/);
   assert.ok(methodRow, 'selected normative method row exists');
@@ -112,6 +124,19 @@ setPue();
   assert.equal(rowValue(air, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.94, 'air base row is 0.94');
   assert.equal(rowValue(ground, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.84, 'ground base row switches to 0.84');
 
+  /* Ground + XLPE keeps the explicit conservative wording and PUE soil source. */
+  const groundXlpe = sizing({ normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'XLPE', ambientC: 30 });
+  const groundSource = String(rowValue(groundXlpe, /^Источник таблицы допустимого тока$/));
+  assert.match(groundSource, /табл\. 1\.3\.6.*XLPE\/EPR принят.*резиновой изоляцией.*65 °C.*консервативно/s, 'ground XLPE result keeps table/pvc conservative wording');
+  assert.ok(!JSON.stringify(groundXlpe).includes('B.52.16'), 'ground XLPE PUE result has no IEC B.52.16 reference');
+
+  /* Column stability: 65 °C is used at 35/40 °C even when 70 °C differs. */
+  const hot35 = sizing({ normMethod: 'pue-air-three-core', insulation: 'XLPE', ambientC: 35 });
+  const hot40 = sizing({ normMethod: 'pue-air-three-core', insulation: 'XLPE', ambientC: 40 });
+  assert.equal(rowValue(hot35, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.87, '35 °C XLPE uses the 65 °C column (0.87, not 0.88)');
+  assert.equal(rowValue(hot40, /^Поправка температуры по ПУЭ табл\. 1\.3\.3$/), 0.79, '40 °C XLPE uses the 65 °C column (0.79, not 0.81)');
+  assert.match(String(rowValue(hot40, /^Пояснение к температурной поправке ПУЭ$/)), /40 °C: 0,79 против 0,81/, '40 °C explanation shows both columns');
+
   /* Grouping in ground with more than one cable uses table 1.3.26. */
   const grouped = sizing({ normMethod: 'pue-ground-three-core', insulation: 'PVC', group: 2, groundSpacing: 200 });
   assert.equal(rowValue(grouped, /^Поправка группировки по ПУЭ/), 0.92, 'two cables 200 mm apart in ground use 0.92 from table 1.3.26');
@@ -158,6 +183,34 @@ setPue();
   assert.match(journal, /API\.activeFields\(t,v\)/, 'journal uses the active field set');
   assert.match(pilot, /EAFieldApplicability/, 'result copy uses the shared field filter');
   assert.match(pilot, /API\.isActive\(cur,cur\.v\|\|\{\},k\)/, 'result copy filters inactive fields');
+}
+
+/* Adiabatic applicability warning for t outside 0.1–5 s. */
+setPue();
+{
+  for (const t of [0.05, 6]) {
+    const out = sizing({ normMethod: 'pue-air-three-core', t });
+    const warning = row(out, /^Применимость адиабатической формулы$/);
+    assert.ok(warning, `t=${t} s produces an applicability warning`);
+    assert.equal(warning[3], 'warn', `t=${t} s warning has warn status`);
+    assert.match(String(warning[1]), /0,1–5 с/, 'warning names the 0.1–5 s range');
+  }
+  assert.ok(!row(sizing({ normMethod: 'pue-air-three-core', t: 0.2 }), /^Применимость адиабатической формулы$/), 't=0.2 s stays inside the adiabatic range');
+}
+
+/* Two parallel conductors: equal current sharing for load/fault and ΔU recalculation. */
+setPue();
+{
+  const par = sizing({ normMethod: 'pue-air-three-core', parallel: 2 });
+  assert.equal(rowValue(par, /^Расчётный ток на один параллельный проводник$/), 16, 'load current is split equally between two conductors');
+  assert.equal(rowValue(par, /^Минимальное сечение по термической стойкости КЗ$/), 10, 'fault-current thermal check includes the factor n=2');
+  assert.equal(rowValue(par, /^Минимальное сечение по расчёту$/), 10, 'two parallel conductors select 10 mm² in the reference air case');
+  const rho = core.earho('cu', 90), sin = Math.sqrt(1 - 0.9 * 0.9);
+  const expectedDrop = Math.sqrt(3) * 16 * 40 * (rho / 10 * 0.9 + 0.08 / 1000 * sin) / 400 * 100;
+  const actualDrop = Number(rowValue(par, /^Расчётное падение напряжения$/));
+  assert.ok(Math.abs(actualDrop - expectedDrop) < 1e-9, 'ΔU is recalculated for the per-conductor current I/2 and selected section');
+  const parallelNote = String(rowValue(par, /^Условия параллельных проводников$/));
+  assert.match(parallelNote, /нагрузки и КЗ.*ΔU.*термическая стойкость.*множителем n/s, 'parallel note states equal load/fault sharing and recomputation');
 }
 
 /* IEC profile keeps its own soil source and table wording. */
