@@ -174,5 +174,7 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'fire-zones').rules.entries['lamp-drl'].source, 'ПУЭ, таблица 7.4.3');
 assert.equal(N.standardRule('pue', 'conduit-fill').rules.boxLimits['box-blind'], 35);
 assert.equal(N.standardRule('pue', 'cable-overload-1.3').rules.polymer.maxHours, 6);
+assert.equal(N.standardRule('nf', 'corrections').rules.grouping52R.touching['3'], 0.64);
+assert.equal(N.extraTableById('NF-52J').table, '52J');
 
 console.log('Единый нормативный слой: metadata, узкий резолвер, семантические запросы и пилот cable_sizing_full/cablebybreaker — PASS');

@@ -40,8 +40,8 @@ const legacy = JSON.parse(fs.readFileSync(path.join(DATA, 'tables.json'), 'utf8'
 assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совместимый фасад EANormativeTables.tables совпадает с tables.json');
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
-assert.deepEqual(Object.keys(mod.profiles).sort(), ['iec', 'pue'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60947-2', 'pue-7'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.profiles).sort(), ['iec', 'nf', 'pue'], 'профили обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60947-2', 'nf-c-15-100', 'pue-7'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -76,7 +76,11 @@ assert.equal(extraTables.tables['PUE-1.3.4'].rows['2.5'][0], 30, 'значени
 assert.equal(extraTables.anomalies.length, 0, 'контроль аномалий сохранён');
 const legacyExtra = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-extra-tables.json'), 'utf8'));
 assert.ok(Object.keys(legacyExtra.tables).every(id => !id.startsWith('PUE-')), 'legacy-extra-tables.json не содержит таблиц ПУЭ');
-assert.ok(Object.keys(legacyExtra.tables).length === 32, 'в legacy-extra-tables.json остались 32 таблицы других стандартов');
+assert.equal(Object.keys(legacyExtra.tables).length, 28, 'после переноса NF в legacy-extra-tables.json осталось 28 таблиц других стандартов');
+assert.equal(mod.extraTableIndex['NF-52G'], 'nf-c-15-100', 'таблицы NF принадлежат стандарту nf-c-15-100');
+assert.equal(extraTables.tables['NF-52H'].rows.cu['4']['1'], 28, 'значения NF-52H сохранены в совместимом фасаде');
+assert.equal(mod.standards['nf-c-15-100'].rulesData.corrections.rules.grouping52R.touching['2'], 0.76);
+assert.equal(mod.standards['nf-c-15-100'].rulesData.corrections.rules.ground52L[0][1], 1.1);
 
 /* Этап 3b: правила перегрузки, минимальных сечений и группировки перенесены в pue-7. */
 assert.equal(pue.rulesData.overload.rules.pue.conductorFactor, 1.25, 'коэффициент перегрузки ПУЭ читается из rules');

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "nf-c-15-100",
+  "profile": "nf",
+  "label": "NF C 15-100:2002",
+  "revision": "2002",
+  "status": "transcribed",
+  "verificationDate": "2026-12-26",
+  "priority": 100,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/corrections.json"
+  ],
+  "extraTables": [
+    "tables/ampacity.json"
+  ],
+  "notes": "Таблицы 52G/52H/52J/52K и правила 52N/52R/52L перенесены из legacy-extra-таблиц и расчётного кода; профиль nf остаётся внутренним и не выбирается пользователем.",
+  "metadata": {
+    "objectScope": [
+      "cable",
+      "wire"
+    ],
+    "insulationScope": [
+      "pvc",
+      "pr"
+    ],
+    "sectionSeries": "cable",
+    "methods": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "verificationDate": "2026-12-26"
+  }
+}

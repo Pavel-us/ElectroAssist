@@ -686,7 +686,7 @@ function mergedChoices(profileId){
  const p=INSTALLATION_PROFILES[profileId];if(!p)return [];
  let base=p.choices.slice();const ex=EX();
  if(profileId==='nf'){
-  const D=NF_DATA(),rows=D&&D.tables&&D.tables['NF-52G']&&D.tables['NF-52G'].rows;
+  const t52g=extraTableById('NF-52G'),rows=t52g&&t52g.rows;
   if(rows)base=base.concat(Object.entries(rows).map(([id,r])=>{
     const method=String(r.method||'');
     const methodLabel=method==='E/F'?'E или F':method;
@@ -705,32 +705,22 @@ function mergedChoices(profileId){
 const NOT_EMBEDDED='Таблицы этого норматива не встроены в программу: расчёт по выбранной системе норм остановлен, чтобы не подставить данные другого стандарта. Введите исходные данные вручную или выберите другой норматив.';
 /* NF C 15-100:2002, TITRE 5 Partie 52 — режимы прокладки, допустимые токи и
  * поправочные коэффициенты. Значения взяты из первоисточника (декабрь 2002). */
-const NF_DATA=()=>((typeof window!=='undefined'&&window.EAExtraTablesData)||(typeof global!=='undefined'&&global.EAExtraTablesData)||null);
 function nfModeInfo(mode){
-  const D=NF_DATA(),rows=D&&D.tables&&D.tables['NF-52G']&&D.tables['NF-52G'].rows;
+  const t52g=extraTableById('NF-52G'),rows=t52g&&t52g.rows;
   const row=rows&&rows[String(mode||'')];if(!row)return null;
   const method=String(row.method||'');
   return {method:method,factor:row.factor==null?null:Number(row.factor),install:method==='D'?'ground':method==='B'?'pipe':'air',description:row.description||''};
 }
-/* Столбцы таблицы 52H: метод — изоляция — число нагруженных проводников. */
-const NF_52H_COLUMN={'B|PVC|3':'1','C|PVC|3':'2','E|PVC|3':'3','C|PVC|2':'4','E|PVC|2':'5','E|PR|3':'6','C|PR|2':'7','E|PR|2':'8','F|PR|2':'9'};
-/* Таблица 52N — группировка в воздухе: по расположению кабелей. */
-const NF_GROUP_ROWS={
-  enclosed:[1,0.80,0.70,0.65,0.60,0.55,0.55,0.50,0.50,0.45,0.40,0.40],
-  wall:[1,0.85,0.79,0.75,0.73,0.72,0.72,0.71,0.70],
-  ceiling:[1,0.85,0.76,0.72,0.69,0.67,0.66,0.65,0.64],
-  tray:[1,0.88,0.82,0.77,0.75,0.73,0.73,0.72,0.72],
-  ladder:[1,0.88,0.82,0.80,0.80,0.79,0.79,0.78,0.78]
-};
-const NF_GROUP_MODES={enclosed:['1','2','3','3A','4','4A','5','5A','18','21','22','22A','23','23A','24','24A','25','31','31A','32','32A','33','33A','34','34A','41','42','43','71','73','74'],wall:['11','12'],ceiling:['11A'],tray:['13'],ladder:['14','16','17']};
-/* Таблица 52R — группировка заглублённых кабелей, вплотную (консервативно). */
-const NF_52R_TOUCHING={2:0.76,3:0.64,4:0.57,5:0.52,6:0.49};
+const NF_RULES=standardRulesOrThrow('nf','corrections');
+const NF_52H_COLUMN=NF_RULES.columns52H||{};
+const NF_GROUP_ROWS=(NF_RULES.grouping52N||{}).rows||{};
+const NF_GROUP_MODES=(NF_RULES.grouping52N||{}).modes||{};
+const NF_52R_TOUCHING=(NF_RULES.grouping52R||{}).touching||{};
 function nfGroupingRow(mode){
   for(const [row,modes] of Object.entries(NF_GROUP_MODES))if(modes.includes(String(mode)))return row;
   return 'enclosed';
 }
 function nfTable(material,context={}){
-  const D=NF_DATA();if(!D||!D.tables)return null;
   const info=nfModeInfo(context.installMethod);if(!info)return null;
   const mat=material==='al'?'al':'cu';
   const ins=String(context.insulation||'PVC').toUpperCase();
@@ -739,19 +729,19 @@ function nfTable(material,context={}){
   let method=info.method;if(method==='E/F')method=context.cableType==='single-core'?'F':'E';
   const out={};
   if(method==='D'){
-    const t=D.tables['NF-52J'],rows=t&&t.rows&&t.rows[mat];if(!rows)return null;
+    const t=extraTableById('NF-52J'),rows=t&&t.rows&&t.rows[mat];if(!rows)return null;
     const col=insulation==='PR'?(loaded===2?3:2):(loaded===2?1:0);
     for(const [size,values] of Object.entries(rows)){const v=values[col];if(Number.isFinite(v))out[size]=v;}
     return Object.keys(out).length?out:null;
   }
   const col=NF_52H_COLUMN[method+'|'+insulation+'|'+loaded];if(!col)return null;
-  const t=D.tables['NF-52H'],rows=t&&t.rows&&t.rows[mat];if(!rows)return null;
+  const t=extraTableById('NF-52H'),rows=t&&t.rows&&t.rows[mat];if(!rows)return null;
   for(const [size,values] of Object.entries(rows)){const v=values[col];if(Number.isFinite(v))out[size]=v;}
   return Object.keys(out).length?out:null;
 }
 
 function nfCorrectionFactors(context={}){
-  const D=NF_DATA();const src='NF C 15-100:2002, TITRE 5 Partie 52';
+  const src='NF C 15-100:2002, TITRE 5 Partie 52';
   const info=nfModeInfo(context.installMethod);
   if(!info)return {valid:false,temperature:null,grouping:null,k1:null,total:null,source:src,reason:'Режим прокладки не выбран или отсутствует в таблице 52G NF C 15-100'};
   const ground=info.method==='D';
@@ -760,12 +750,12 @@ function nfCorrectionFactors(context={}){
   /* Поправка на температуру: 52K — для воздуха (база 30 °C), 52L — для грунта (база 20 °C). */
   let tf=null,tfSource='';
   if(ground){
-    const rows=[[10,1.10,1.07],[15,1.05,1.04],[25,0.95,0.96],[30,0.89,0.93],[35,0.84,0.89],[40,0.77,0.85],[45,0.71,0.80]];
+    const rows=NF_RULES.ground52L||[];
     const row=ambient===20?[20,1,1]:rows.find(r=>r[0]===ambient);
     if(!row)return {valid:false,temperature:null,grouping:null,k1:null,total:null,source:src+' (табл. 52L)',reason:`Для температуры грунта ${ambient} °C в таблице 52L нет значения; экстраполяция запрещена`};
     tf=insulationIsPr(context)?row[2]:row[1];tfSource=src+' (табл. 52L)';
   }else{
-    const rows=(D.tables['NF-52K']&&D.tables['NF-52K'].rows)||[];
+    const t52k=extraTableById('NF-52K'),rows=(t52k&&t52k.rows)||[];
     /* 30 °C — базовая температура таблицы 52K: коэффициент равен 1. */
     const row=ambient===30?{ambient:30,elastomer:1,pvc:1,pr:1}:rows.find(r=>Number(r.ambient)===ambient);
     if(!row)return {valid:false,temperature:null,grouping:null,k1:null,total:null,source:src+' (табл. 52K)',reason:`Для температуры воздуха ${ambient} °C в таблице 52K нет значения; экстраполяция запрещена`};
