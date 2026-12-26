@@ -60,7 +60,7 @@ setPue();
   const tableSource = String(rowValue(rows, /^Источник таблицы допустимого тока$/));
   assert.match(tableSource, /табл\. 1\.3\.6/, 'table source names table 1.3.6');
   assert.match(tableSource, /резиновой изоляцией/, 'table source states that table 1.3.6 is for rubber insulation');
-  assert.match(tableSource, /XLPE\/EPR принят.*65 °C вместо 90 °C.*консервативно/, 'table 1.3.6/1.3.7 wording states the conservative XLPE assumption');
+  assert.match(tableSource, /XLPE принят.*резиновой изоляцией консервативно, жилы 65 °C вместо 90 °C/, 'table 1.3.6/1.3.7 wording states the conservative XLPE assumption');
   assert.doesNotMatch(tableSource, /применять только к конструкции/, 'generic table-scope phrase is replaced by an explicit decision');
 
   const groupingLabel = String(row(rows, /^Поправка группировки по ПУЭ/) ? row(rows, /^Поправка группировки по ПУЭ/)[0] : '');
@@ -150,8 +150,15 @@ setPue();
   /* Ground + XLPE keeps the explicit conservative wording and PUE soil source. */
   const groundXlpe = sizing({ normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'XLPE', ambientC: 30 });
   const groundSource = String(rowValue(groundXlpe, /^Источник таблицы допустимого тока$/));
-  assert.match(groundSource, /табл\. 1\.3\.6.*XLPE\/EPR принят.*резиновой изоляцией.*65 °C.*консервативно/s, 'ground XLPE result keeps table/pvc conservative wording');
+  assert.match(groundSource, /табл\. 1\.3\.6.*XLPE принят.*резиновой изоляцией консервативно.*65 °C вместо 90 °C/s, 'ground XLPE result keeps table/pvc conservative wording');
   assert.ok(!JSON.stringify(groundXlpe).includes('B.52.16'), 'ground XLPE PUE result has no IEC B.52.16 reference');
+
+  /* EPR is rubber: direct table correspondence, conservative only in temperature base. */
+  const groundEpr = sizing({ normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'EPR', ambientC: 30, L: 100 });
+  const eprSource = String(rowValue(groundEpr, /^Источник таблицы допустимого тока$/));
+  assert.match(eprSource, /EPR — прямое соответствие таблице \(резиновая изоляция\), консервативно по температурной базе 65 °C вместо номинальных 90 °C/, 'EPR table applicability is direct, conservative only by temperature base');
+  assert.doesNotMatch(eprSource, /XLPE\/EPR принят|XLPE принят/, 'EPR wording does not describe an insulation transfer');
+  assert.match(String(rowValue(groundEpr, /^Пояснение к температурной поправке ПУЭ$/)), /EPR — прямое соответствие таблице \(резиновая изоляция\)/);
 
   /* Column stability: 65 °C is used at 35/40 °C even when 70 °C differs. */
   const hot35 = sizing({ normMethod: 'pue-air-three-core', insulation: 'XLPE', ambientC: 35 });
