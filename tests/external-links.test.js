@@ -16,6 +16,8 @@ assert.match(rust, /fn open_external_url\(/);
 assert.match(rust, /open_external_url,/);
 assert.match(rust, /tauri_plugin_opener::init\(\)/);
 assert.match(rust, /\.opener\(\)\s*\.open_url\(/);
+assert.match(rust, /#\[cfg\(target_os = "android"\)\]\n#\[tauri::command\]\nfn open_external_url\(/, 'Android build keeps an explicit fallback instead of the desktop-only opener plugin');
+assert.match(rust, /#\[cfg\(not\(target_os = "android"\)\)\]\n\s*let builder = builder\n\s*\.plugin\(tauri_plugin_opener::init\(\)\)/);
 assert.match(rust, /Разрешены только ссылки http:\/\/ и https:\/\//);
 
 /* Поведение штатного кода: клик по ссылке в Tauri вызывает invoke, а

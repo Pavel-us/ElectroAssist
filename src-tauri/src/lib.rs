@@ -372,6 +372,7 @@ fn validate_external_url(url: &str) -> Result<&str, String> {
     Ok(value)
 }
 
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
@@ -379,6 +380,12 @@ fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     app.opener()
         .open_url(valid, None::<&str>)
         .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+}
+
+#[cfg(target_os = "android")]
+#[tauri::command]
+fn open_external_url(_url: String) -> Result<(), String> {
+    Err("Открытие внешних ссылок в Android-сборке недоступно".to_string())
 }
 
 #[derive(Serialize)]
@@ -434,14 +441,14 @@ async fn install_update() -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let conn = open_catalog().expect("не удалось открыть встроенную базу кабельного каталога");
-    let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .manage(CatalogState {
-            conn: Mutex::new(conn),
-            snapshot: Mutex::new(None),
-        });
+    let builder = tauri::Builder::default().manage(CatalogState {
+        conn: Mutex::new(conn),
+        snapshot: Mutex::new(None),
+    });
     #[cfg(not(target_os = "android"))]
-    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    let builder = builder
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .invoke_handler(tauri::generate_handler![
             cable_catalog_info,
