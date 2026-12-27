@@ -106,7 +106,31 @@ assert.deepEqual([...seenEmpty], [...allowedEmpty], 'пустой prefill доп
   assert.ok(breakerLink && breakerLink.attention.includes('In'), 'In = I в cablebybreaker помечен как требующий проверки');
 }
 
-/* 6. UI: синяя/красная подсветка полей, легенда и снятие подсветки при редактировании. */
+/* 6. Переход mcb → loop переносит номинал и верхнюю границу кривой. */
+{
+  const mcb = byId('mcb');
+  const rows = mcb.fn(core2.vals(mcb, { Iz: 27 }));
+  const link = links.forSource('mcb', core2.vals(mcb, { Iz: 27 }), { resultRows: rows }).find(item => item.to === 'loop');
+  assert.ok(link, 'переход mcb → loop зарегистрирован и сформирован');
+  assert.equal(link.prefill.In, 16, 'перенесён номинал автомата 16 А');
+  assert.equal(link.prefill.n, 5, 'перенесена верхняя граница кривой B = 5·In');
+  assert.match(link.note, /Введите измеренное сопротивление петли Z/);
+}
+
+/* 7. Ограничения исходного расчёта переносятся в метаданные и результат цели. */
+{
+  const sizing = byId('cable_sizing_full');
+  const values = core2.vals(sizing, {});
+  const synthetic = [['Ограничение', 'не проверено отключение при КЗ', '', 'warn', { kind: 'limitation', code: 'demo.limitation', priority: 80, limitationText: 'не проверено отключение при КЗ' }]];
+  const link = links.forSource('cable_sizing_full', values, { resultRows: synthetic }).find(item => item.to === 'mcb');
+  assert.ok(link && link.limitations.includes('не проверено отключение при КЗ'), 'ограничение источника попало в метаданные перехода');
+  const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /transfer-source-limitations/);
+  assert.match(ui, /Ограничение исходного расчёта/);
+  assert.match(ui, /transfer\.source_limitation_/);
+}
+
+/* 8. UI: синяя/красная подсветка полей, легенда и снятие подсветки при редактировании. */
 {
   const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');

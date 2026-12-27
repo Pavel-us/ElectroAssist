@@ -84,7 +84,9 @@ assert.ok(Number.isNaN(core.vals(ampacityCorrect).Iz0));
   assert.match(toProtect.note, /приоритетный/);
 
   const mcbResult = mcb.fn(core2.vals(mcb, toMcb.prefill));
-  assert.equal(blocks.resultStatus(mcbResult).status, 'ok');
+  assert.equal(blocks.resultStatus(mcbResult).status, 'warn');
+  assert.equal(blocks.resultStatus(mcbResult).warnings, 1);
+  assert.match(String(row(mcbResult, 'Граница проверки')[1]), /полная пригодность|Отключение при минимальном КЗ/);
   assertUniqueCodes(mcbResult, 'mcb переданный Iz');
   assert.equal(row(mcbResult, 'Номинал автомата')[1], 32);
   assert.equal(row(mcbResult, 'Защита кабеля')[3], 'ok');
@@ -103,7 +105,9 @@ assert.ok(Number.isNaN(core.vals(ampacityCorrect).Iz0));
   assert.equal(row(mcbResult, 'Максимальный номинал из ряда по допустимому току кабеля')[1], 63);
 
   const protectResult = protect.fn(core2.vals(protect, toProtect.prefill));
-  assert.equal(blocks.resultStatus(protectResult).status, 'ok');
+  assert.equal(blocks.resultStatus(protectResult).status, 'warn');
+  assert.equal(blocks.resultStatus(protectResult).warnings, 1);
+  assert.match(String(row(protectResult, 'Граница проверки')[1]), /Не проверены минимальный ток КЗ/);
   assertUniqueCodes(protectResult, 'cable_protect переданный Iz');
   assert.equal(row(protectResult, 'Условие нагрузки: Ib ≤ In ≤ Iz')[3], 'ok');
   const protectSource = row(protectResult, 'Источник допустимого тока');

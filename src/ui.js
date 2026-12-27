@@ -361,7 +361,7 @@ function ensureLazyData(spec,done){
  script.onload=()=>finish(true);script.onerror=()=>finish(false);
  (document.head||document.body||document.documentElement).appendChild(script);
 }
-function transferNoticeFor(meta){return meta&&meta.from?{from:String(meta.from),note:String(meta.note||'')}:null}
+function transferNoticeFor(meta){return meta&&meta.from?{from:String(meta.from),note:String(meta.note||''),limitations:Array.isArray(meta.limitations)?meta.limitations.slice():[]}:null}
 function transferHighlightFor(meta,pre){
  if(!meta||!meta.from)return null;
  const transferred=Array.isArray(meta.transferred)?meta.transferred.slice():Object.keys(pre||{});
@@ -390,7 +390,10 @@ function restoreToolState(t,snapshot){
 function toolTransferNotice(t){
  const n=t&&t.transferNotice,prev=toolReturnStack.length?toolReturnStack[toolReturnStack.length-1]:null;
  const back=prev?`<button type="button" class="transfer-back" data-transfer-back>← Вернуться к «${normEsc(prev.title||prev.id)}»</button>`:'';
- if(n)return `<div class="transfer-notice" role="status"><b>Перенесено из «${normEsc(n.from)}».</b> ${normEsc(n.note)}<div class="transfer-legend"><span class="tl transferred">синяя рамка — значение перенесено</span><span class="tl attention">красная рамка — поле не перенесено или требует подтверждения</span></div>${back}</div>`;
+ if(n){
+  const limitations=Array.isArray(n.limitations)&&n.limitations.length?`<div class="transfer-source-limitations"><b>Ограничения исходного расчёта:</b><ul>${n.limitations.map(text=>`<li>${normEsc(text)}</li>`).join('')}</ul></div>`:'';
+  return `<div class="transfer-notice" role="status"><b>Перенесено из «${normEsc(n.from)}».</b> ${normEsc(n.note)}${limitations}<div class="transfer-legend"><span class="tl transferred">синяя рамка — значение перенесено</span><span class="tl attention">красная рамка — поле не перенесено или требует подтверждения</span></div>${back}</div>`;
+ }
  return back?`<div class="transfer-notice" role="status">${back}</div>`:'';
 }
 function transferLinksHtml(t,v,rows){
@@ -2072,6 +2075,9 @@ function calc(){const t=cur,v={...t.v};
   }else r=t.fn(v);
   if(!Array.isArray(r))throw new Error('Расчётная функция вернула результат неверного формата');r=r.filter(row=>Array.isArray(row)&&row.length>=2).map(row=>{const q=[row[0]??'Результат',row[1]??'—',row[2]??'',row[3]??''];if(row[4]&&typeof row[4]==='object')q[4]=row[4];return q});const RB0=window.EAResultBlocks;if(RB0&&typeof RB0.dedupeRows==='function')r=RB0.dedupeRows(r);if(!r.length)throw new Error('Расчётная функция не вернула ни одного результата')
  }catch(e){r=[['Ошибка расчёта',String(e&&e.message||'Проверьте исходные данные'),'','bad']]}
+ if(cur&&cur.transferNotice&&Array.isArray(cur.transferNotice.limitations)){
+  cur.transferNotice.limitations.forEach((text,index)=>{const message=String(text||'').trim();if(!message)return;r.push(['Ограничение исходного расчёта',message,'','warn',{kind:'limitation',code:'transfer.source_limitation_'+(index+1),priority:80,limitationText:message}]);});
+ }
  const invalidOutput=r.some(row=>typeof row[1]==='number'&&!Number.isFinite(row[1])||(typeof row[1]==='string'&&/\b(?:NaN|Infinity|-Infinity)\b/.test(row[1])));r=r.map(row=>{const q=[...row];if(typeof q[1]==='number'&&!Number.isFinite(q[1])){q[1]='— (недостаточно данных)';q[3]=q[3]==='bad'?'bad':'warn'}else if(typeof q[1]==='string'&&/\b(?:NaN|Infinity|-Infinity)\b/.test(q[1])){q[1]=q[1].replace(/-?Infinity|NaN/g,'— (недостаточно данных)');q[3]=q[3]==='bad'?'bad':'warn'}return q});
  const normStatus=normStatusFor(t);
  const materialRange=t.v.temperatureMaterialRange;
@@ -2419,7 +2425,7 @@ document.addEventListener('click',e=>{
   if(!cur)return;
   const L=window.EAToolLinks,links=L&&typeof L.forSource==='function'?L.forSource(b.dataset.transferFrom,cur.v||{},{resultRows:cur.lastResultRows||[],tool:cur}):[];
   const link=links.find(x=>x.to===b.dataset.transferTo);
-  if(link)openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention});
+  if(link)openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations});
  }
  else if(b.hasAttribute('data-transfer-back')){
   if(!toolReturnStack.length)return;

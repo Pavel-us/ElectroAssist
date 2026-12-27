@@ -38,6 +38,17 @@
   }
   function validPositive(value){ const n = Number(value); return Number.isFinite(n) && n > 0 ? n : null; }
   function validNonNegative(value){ const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : null; }
+  function resultLimitations(rows){
+    const out = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!Array.isArray(row)) continue;
+      const meta = row[4];
+      if (!meta || typeof meta !== 'object' || meta.kind !== 'limitation') continue;
+      const text = String(meta.limitationText || row[1] || '').trim();
+      if (text && !out.includes(text)) out.push(text);
+    }
+    return out;
+  }
   function mappedInsulation(value){
     const s = String(value || '').toLowerCase();
     return s === 'pvc' || s === 'xlpe' ? s : null;
@@ -68,6 +79,7 @@
       const prefill = payload.values && typeof payload.values === 'object' ? payload.values : payload;
       const transferred = Array.isArray(payload.transferred) ? payload.transferred.slice() : Object.keys(prefill || {});
       const attention = Array.from(new Set([...(Array.isArray(payload.attention) ? payload.attention : []), ...(Array.isArray(rule.attention) ? rule.attention : [])]));
+      const limitations = Array.from(new Set([...(Array.isArray(payload.limitations) ? payload.limitations : []), ...resultLimitations(ctx.resultRows)]));
       out.push({
         to: rule.to,
         label: payload.label || rule.label || 'Открыть расчёт',
@@ -76,7 +88,7 @@
         transferred,
         attention,
         assumptions: Array.isArray(payload.assumptions) ? payload.assumptions.slice() : [],
-        limitations: Array.isArray(payload.limitations) ? payload.limitations.slice() : []
+        limitations
       });
     }
     return out;
@@ -185,6 +197,22 @@
       label: 'Проверить петлю фаза–ноль',
       note: `Перенесено фазное напряжение Uф = ${fmt(Uph, 2)} В. Сопротивление петли Z и номинал автомата In задайте по измерению и выбранному аппарату; кривую отсечки выберите в целевом расчёте.`,
       values: {U: Uph}
+    };
+  }
+
+  function mcbToLoop(values, context){
+    const rows = Array.isArray(context && context.resultRows) ? context.resultRows : [];
+    const In = rowNumber(rows, /^Номинал автомата$/);
+    if (In === null || In <= 0) return null;
+    const curveRow = rows.find(row => Array.isArray(row) && String(row[0]) === 'Кривая');
+    const curve = curveRow ? String(curveRow[1] || '').trim() : '';
+    const curveN = {B: 5, C: 10, D: 20, K: 14, Z: 3}[curve] || null;
+    const out = {In};
+    if (curveN !== null) out.n = curveN;
+    return {
+      label: 'Проверить петлю фаза–ноль',
+      note: `Перенесены номинал автомата In = ${fmt(In, 2)} А${curveN !== null ? ` и верхняя граница кривой ${curve} (${curveN}·Iном)` : ''}. Введите измеренное сопротивление петли Z — по нему будет проверено условие мгновенного отключения.`,
+      values: out
     };
   }
 
@@ -685,6 +713,7 @@
   register({from: 'cable_sizing_full', to: 'cable_protect', label: 'Проверить согласование с защитой', transfer: cableSizingToProtect});
   register({from: 'cable_sizing_full', to: 'mcb', label: 'Подобрать автомат', transfer: cableSizingToMcb});
   register({from: 'cable_sizing_full', to: 'loop', label: 'Проверить петлю фаза–ноль', transfer: cableSizingToLoop});
+  register({from: 'mcb', to: 'loop', label: 'Проверить петлю фаза–ноль', transfer: mcbToLoop});
   register({from: 'cablebybreaker', to: 'cablebywire', label: 'Проверить по заданному сечению', transfer: breakerToWire});
   register({from: 'cablebybreaker', to: 'cablebydrop', label: 'Проверить падение напряжения', transfer: breakerToDrop});
   register({from: 'cablebywire', to: 'cablebydrop', label: 'Проверить падение напряжения', transfer: wireToDrop});
