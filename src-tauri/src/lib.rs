@@ -356,6 +356,60 @@ fn save_protocol_file(filename: String, data: Vec<u8>) -> Result<String, String>
     Ok(path.to_string_lossy().to_string())
 }
 
+/* Внешние ссылки из WebView: Tauri не открывает системный браузер по target=_blank,
+ * поэтому проверяем http(s)-адрес и запускаем штатное средство ОС. */
+fn validate_external_url(url: &str) -> Result<&str, String> {
+    let value = url.trim();
+    if value.is_empty() || value.len() > 2048 {
+        return Err("Некорректная длина ссылки".to_string());
+    }
+    if !(value.starts_with("https://") || value.starts_with("http://")) {
+        return Err("Разрешены только ссылки http:// и https://".to_string());
+    }
+    if value.chars().any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '`')) {
+        return Err("Ссылка содержит недопустимые символы".to_string());
+    }
+    Ok(value)
+}
+
+#[cfg(target_os = "windows")]
+fn launch_external(url: &str) -> Result<(), String> {
+    std::process::Command::new("rundll32.exe")
+        .args(["url.dll,FileProtocolHandler", url])
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+}
+
+#[cfg(target_os = "macos")]
+fn launch_external(url: &str) -> Result<(), String> {
+    std::process::Command::new("open")
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+}
+
+#[cfg(all(unix, not(target_os = "macos"), not(target_os = "android")))]
+fn launch_external(url: &str) -> Result<(), String> {
+    std::process::Command::new("xdg-open")
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+}
+
+#[cfg(target_os = "android")]
+fn launch_external(_url: &str) -> Result<(), String> {
+    Err("Открытие внешних ссылок в Android-сборке недоступно".to_string())
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let valid = validate_external_url(&url)?;
+    launch_external(valid)
+}
+
 #[derive(Serialize)]
 struct UpdateInfo {
     version: String,
@@ -422,6 +476,7 @@ pub fn run() {
             cable_catalog_records,
             cable_catalog_related,
             save_protocol_file,
+            open_external_url,
             check_update,
             install_update
         ])
@@ -433,6 +488,16 @@ pub fn run() {
 mod tests {
     use super::*;
     use serde_json::Value;
+
+    #[test]
+    fn external_link_validation_allows_only_http_urls() {
+        assert_eq!(validate_external_url(" https://github.com/Pavel-us/ElectroAssist ").unwrap(), "https://github.com/Pavel-us/ElectroAssist");
+        assert!(validate_external_url("javascript:alert(1)").is_err());
+        assert!(validate_external_url("file:///etc/passwd").is_err());
+        assert!(validate_external_url("https://example.com/a b").is_err());
+        let long = format!("https://example.com/{}", "a".repeat(2100));
+        assert!(validate_external_url(&long).is_err());
+    }
 
     #[test]
     fn opens_embedded_catalog_read_only() {

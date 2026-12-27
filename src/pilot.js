@@ -1,5 +1,5 @@
 (function(){
-const $=s=>document.querySelector(s),C=window.APP_CONFIG||{},ISS='https://github.com/'+(C.repo||'')+'/issues/new/choose',DISCUSS='https://github.com/'+(C.repo||'')+'/discussions';
+const $=s=>document.querySelector(s),C=window.APP_CONFIG||{},REPO='https://github.com/'+(C.repo||''),ISS=REPO+'/issues/new/choose',DISCUSS=REPO+'/discussions';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const isApp=!!(window.__TAURI__&&window.__TAURI__.core);
 const canUpdate=isApp&&!window.EA_ANDROID_APP&&!(/Android/i.test(navigator.userAgent))&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function';
@@ -34,7 +34,7 @@ async function installUpdate(b){
  try{await window.__TAURI__.core.invoke('install_update')}
  catch(e){updateBusy=false;if(b){b.disabled=false;b.textContent='Обновить'}const curSt=$('#updateStatus');if(curSt)curSt.textContent='Не удалось установить обновление: '+(e&&e.message?e.message:'')}
 }
-function about(){const diag=T.filter(t=>t.s==='faults').length,calc=T.length-diag;$('#panel').innerHTML='<h2 style="margin:0 0 10px;font-size:18px">ElectroAssist '+esc(C.version)+'</h2><div class="res"><div class="row"><span>Платформа</span><b>'+(isApp?'десктоп':'веб')+'</b></div><div class="row"><span>Расчётных инструментов</span><b>'+calc+'</b></div><div class="row"><span>Диагностических сценариев</span><b>'+diag+'</b></div><div class="row"><span>Всего инструментов</span><b>'+T.length+'</b></div>'+ (canUpdate?'<div class="row"><span>Обновления</span><b id="updateStatus">'+updateStatusText()+'</b></div>':'') +'<div class="row"><span>Обсуждения</span><b><a href="'+esc(DISCUSS)+'" target="_blank" rel="noopener noreferrer">Открыть GitHub Discussions</a></b></div><div class="row"><span>Ошибки и предложения</span><b><a href="'+esc(ISS)+'" target="_blank" rel="noopener noreferrer">Создать обращение</a></b></div></div><p class="th">Бесплатный офлайн-набор расчётов для электриков, КИПиА, АСУ ТП и электронщиков. Результаты ориентировочные и не заменяют проект, нормативы и проверку квалифицированным специалистом. Кнопка «Самотест» проверяет расчёты на эталонных примерах. Нашли ошибку в расчёте: кнопка ⚑ копирует готовый текст для обращения.</p><p><button id="abWiki" class="p">Открыть Wiki программы</button> <button id="st" title="Самотест по эталонным примерам">Самотест</button> <button id="cpl">Скопировать ссылку на обращения</button>'+ (canUpdate?' <button id="updCheck">Проверить обновления</button> <button id="updInstallInAbout" class="p"'+(pendingUpdate?'':' hidden')+'>'+(pendingUpdate?'Установить '+esc(pendingUpdate.version):'Установить обновление')+'</button>':'') +'</p>';$('#app').classList.add('open')}
+function about(){const diag=T.filter(t=>t.s==='faults').length,calc=T.length-diag;$('#panel').innerHTML='<h2 style="margin:0 0 10px;font-size:18px">ElectroAssist '+esc(C.version)+'</h2><div class="res"><div class="row"><span>Платформа</span><b>'+(isApp?'десктоп':'веб')+'</b></div><div class="row"><span>Расчётных инструментов</span><b>'+calc+'</b></div><div class="row"><span>Диагностических сценариев</span><b>'+diag+'</b></div><div class="row"><span>Всего инструментов</span><b>'+T.length+'</b></div>'+ (canUpdate?'<div class="row"><span>Обновления</span><b id="updateStatus">'+updateStatusText()+'</b></div>':'') +'<div class="row"><span>Репозиторий</span><b><a href="'+esc(REPO)+'" target="_blank" rel="noopener noreferrer">Открыть репозиторий на GitHub</a></b></div><div class="row"><span>Обсуждения</span><b><a href="'+esc(DISCUSS)+'" target="_blank" rel="noopener noreferrer">Открыть GitHub Discussions</a></b></div><div class="row"><span>Ошибки и предложения</span><b><a href="'+esc(ISS)+'" target="_blank" rel="noopener noreferrer">Создать обращение</a></b></div></div><p class="th">Бесплатный офлайн-набор расчётов для электриков, КИПиА, АСУ ТП и электронщиков. Результаты ориентировочные и не заменяют проект, нормативы и проверку квалифицированным специалистом. Кнопка «Самотест» проверяет расчёты на эталонных примерах. Нашли ошибку в расчёте: кнопка ⚑ копирует готовый текст для обращения.</p><p><button id="abWiki" class="p">Открыть Wiki программы</button> <button id="st" title="Самотест по эталонным примерам">Самотест</button> <button id="cpl">Скопировать ссылку на обращения</button>'+ (canUpdate?' <button id="updCheck">Проверить обновления</button> <button id="updInstallInAbout" class="p"'+(pendingUpdate?'':' hidden')+'>'+(pendingUpdate?'Установить '+esc(pendingUpdate.version):'Установить обновление')+'</button>':'') +'</p>';$('#app').classList.add('open')}
 function note(t){const r=$('#res')||$('#panel');r.insertAdjacentHTML('afterend','<div class="th">'+t+'</div>')}
 function nodeText(n){
  if(!n)return '';
@@ -93,6 +93,20 @@ function resultCopyText(){
 function copyResult(b){const text=resultCopyText();if(!text)return;copy(text,b,'Скопировано')}
 window.EAResultCopy={buildText:resultCopyText,copyResult};
 function miss(b){const q=($('#q').value||'').trim();copy('Нужна тема или инструмент: '+q+'\nВерсия: '+C.version+'\nЗачем нужна и пример данных:\n',b,'Скопировано');b.insertAdjacentHTML('afterend',' <span class="th">Вставьте в новое обращение: '+esc(ISS)+'</span>')}
+function openExternalUrl(url){
+ const invoke=isApp&&window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function'?window.__TAURI__.core.invoke.bind(window.__TAURI__.core):null;
+ if(!invoke)return false;
+ Promise.resolve(invoke('open_external_url',{url})).catch(error=>{try{alert('Не удалось открыть ссылку в браузере: '+(error&&error.message?error.message:error))}catch(_){}});
+ return true;
+}
+window.EAExternalLinks={open:openExternalUrl,repo:REPO};
+document.addEventListener('click',e=>{
+ const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+ if(!a)return;
+ const href=a.getAttribute('href')||'';
+ if(!/^https?:\/\//i.test(href))return;
+ if(openExternalUrl(href)&&e.preventDefault)e.preventDefault();
+},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='ab')about();else if(b.id==='abWiki'){if(window.EAWiki)window.EAWiki.open({type:'home'})}else if(b.id==='rp')report(b);else if(b.id==='resCopy')copyResult(b);else if(b.id==='ms')miss(b);else if(b.id==='cpl')copy(ISS,b,'Скопировано');else if(b.id==='updCheck')checkUpdates(true);else if(b.id==='updInstallInAbout')installUpdate(b);else if(b.id==='updInstall')installUpdate(b);else if(b.id==='updDismiss'){const el=document.querySelector('#updateBanner');if(el)el.remove()}});
 if(canUpdate)setTimeout(function(){checkUpdates(false)},2500);
