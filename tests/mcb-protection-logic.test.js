@@ -125,6 +125,13 @@ const row = (rows, label) => {
 
 /* 6. Компактная основная форма: стандарт аппарата вынесен в расширенные поля. */
 {
+  const previous = mcb.advOpen;
+  mcb.advOpen = false;
+  assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'std'), false, 'скрытое расширенное поле неактивно до раскрытия');
+  mcb.advOpen = true;
+  assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'std'), true, 'после нажатия «Расширенные поля» adv-поля становятся активными');
+  assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'deviceMaker'), true);
+  mcb.advOpen = previous;
   assert.deepEqual(mcb.adv, ['std','installedCurve','deviceMaker','deviceModel','deviceNote','Icu','IkMax']);
   assert.deepEqual(protect.adv, ['std']);
   assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);

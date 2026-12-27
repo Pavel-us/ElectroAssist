@@ -2268,7 +2268,7 @@ function cableAutoKValue(mat,ins){
 function fieldStaticActive(tool, v, key) {
   if (!tool) return true;
   const val = v || {};
-  if (Array.isArray(tool.adv) && tool.adv.includes(key) && !val.advOpen) return false;
+  if (Array.isArray(tool.adv) && tool.adv.includes(key) && !(tool.advOpen || val.advOpen)) return false;
   if (tool.id === 'phasebalance' && String(val.src || 'manual') === 'lines' && ['I1','I2','I3','cos1','cos2','cos3'].includes(key)) return false;
   if (tool.id === 'cable_sizing_full') {
     if (['install','method','variant'].includes(key)) return false;
