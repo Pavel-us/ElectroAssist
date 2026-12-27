@@ -36,6 +36,7 @@ assert(wiki.includes('не означает, что каждая его табл
 assert(wiki.includes('Начальное значение'),'wiki must disclose field defaults');
 assert(wiki.includes('Офлайн-справка'),'wiki must be offline-first');
 assert(wiki.includes('https://github.com/Pavel-us/ElectroAssist/discussions')&&wiki.includes('>Обсуждения</a>'),'Wiki must link to the project GitHub Discussions');
+assert(wiki.includes('APP_CONFIG')&&wiki.includes('discussionsUrl()'),'Wiki takes external links from APP_CONFIG.links');
 for(const x of ['Журнал расчётов, протоколы и документы','1. Журнал расчётов и замеров','Просмотр и редактирование','Без профиля','{{#if subject}}','{{else}}','{{/if}}','{{calc_summary_block}}','{{normative_basis_block}}','{{calc_images_block}}','{{memo_header_block}}','{{engineer_signature_set}}','{{logo}}','{{row_num}}','{{instrument_name}}','memo_from_position','ea_protocol_custom_templates_v1','ea.protocolPrintPrefs.v1'])assert(wiki.includes(x),'wiki protocols guide missing: '+x);
 assert(wiki.includes("b.dataset.wikiGuide")&&wiki.includes("type:'guide'")&&wiki.includes("current.type==='guide'"),'wiki must route protocol/journal guide help links');
 const journalSrc=fs.readFileSync(path.join(root,'src/journal.js'),'utf8');

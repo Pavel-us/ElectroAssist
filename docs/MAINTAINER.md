@@ -14,6 +14,7 @@
 - `.github/workflows/pages.yml` публикует браузерную версию.
 - `.github/workflows/release.yml` собирает desktop-пакеты только при ручном запуске или push тега `v*`; для подписи автообновлений используется секрет `TAURI_SIGNING_PRIVATE_KEY` и манифест `latest.json`.
 - Релиз создаётся тегом `v*`: `git tag vX.Y.Z && git push origin vX.Y.Z`. Workflow собирает черновик, который нужно проверить и опубликовать вручную. Не запускайте release workflow кнопкой вручную: имя тега берётся из названия ветки.
+- Перед тегом поднимите версию командой `npm run meta:version -- X.Y.Z`, затем выполните `npm run meta:check`, `npm run stats:check`, `npm test` и дополните `CHANGELOG.md`.
 - Windows-установщики не подписаны, а Android-пакет отладочный, поэтому не объявляйте их стабильными без подписи.
 
 Для release workflow потребуется разрешение записи содержимого репозитория (используется `GITHUB_TOKEN`). Не выдавайте дополнительные права workflow без необходимости.

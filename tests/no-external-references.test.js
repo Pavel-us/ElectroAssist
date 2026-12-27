@@ -9,7 +9,7 @@ const files=fs.readdirSync(src).filter(f=>/\.(js|html|json)$/.test(f));
 for(const f of files){
  const text=fs.readFileSync(path.join(src,f),'utf8');
  for(const re of forbidden)assert.ok(!re.test(text),`${f} contains forbidden source reference ${re}`);
- const urls=(text.match(/https?:\/\/[^\s'"`)<>\\]+/g)||[]).filter(u=>!/w3\.org/.test(u)&&!/github\.com/.test(u));
+ const urls=(text.match(/https?:\/\/[^\s'"`)<>\\]+/g)||[]).filter(u=>!/w3\.org/.test(u)&&!/github\.com/.test(u)&&!/^https:\/\/pavel-us\.github\.io\/ElectroAssist\//.test(u));
  assert.deepEqual(urls,[],`${f} contains external URLs`);
 }
 assert.ok(!fs.existsSync(path.join(src,'normative-source-pdfs')),'source PDFs are not shipped with the program');

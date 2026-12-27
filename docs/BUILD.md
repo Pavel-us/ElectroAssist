@@ -24,6 +24,8 @@ npm run build          # сборка установщиков
 
 - `npm test` — расчётные эталоны и границы, обработка некорректного ввода, видимость полей, нормативные связи, каталоги, ПУЭ, вики и отсутствие внешних ссылок в исходниках.
 - `npm run audit` — сводка по реестру инструментов и контрольным примерам.
+- `npm run meta:check` — проверка единой версии приложения и ссылок `src/config.js`.
+- `npm run stats` — фактические числа реестра (инструменты, примеры, нормативные таблицы); `npm run stats:check` сверяет их с документацией.
 - `npm run cable:validate` — проверка кабельной базы и SQLite-снимка.
 - `cargo test --manifest-path src-tauri/Cargo.toml` — тесты Rust-бэкенда и встроенного кабельного каталога.
 
@@ -63,7 +65,17 @@ git push origin main
 git push origin vX.Y.Z
 ```
 
-Workflow собирает Windows-установщики и portable ZIP, Linux-пакеты (AppImage, deb, rpm) и Android test APK, создаёт черновик релиза. Черновик нужно проверить и опубликовать на странице Releases. Перед тегом версия поднимается во всех файлах (`package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`, `src/config.js`, `src/journal.js`, документация и `CHANGELOG.md`).
+Workflow собирает Windows-установщики и portable ZIP, Linux-пакеты (AppImage, deb, rpm) и Android test APK, создаёт черновик релиза. Черновик нужно проверить и опубликовать на странице Releases.
+
+Перед тегом версия поднимается централизованно:
+
+```bash
+npm run meta:version -- X.Y.Z   # package.json, lock-файлы, Cargo, config.js, journal.js, README и docs
+npm run meta:check              # проверка версии и ссылок
+npm run stats:check             # проверка чисел в документации
+```
+
+После этого вручную дополните `CHANGELOG.md` и выполните `npm test`. Версии зависимостей в `Cargo.lock` и `package-lock.json` скрипт не меняет.
 
 Автообновление desktop-версии использует `tauri-plugin-updater`. Публичный ключ хранится в `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`), приватный — только в GitHub Secrets под именем `TAURI_SIGNING_PRIVATE_KEY`. Workflow подписывает обновляемые пакеты и публикует манифест `latest.json`; приложение проверяет его по адресу последнего опубликованного релиза. Приватный ключ нельзя менять или терять: без него существующие установки не смогут принять новые обновления. Windows обновляется через NSIS-установщик, Linux — через AppImage; Android и веб-версия в схему не входят.
 

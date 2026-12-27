@@ -28,7 +28,15 @@ const anchor = {getAttribute: name => name === 'href' ? 'https://github.com/Pave
 const sandbox = {
   console, Date, JSON, Math, Number, String, Object, Array, Error, Promise, RegExp,
   navigator: {userAgent: 'Electron'},
-  APP_CONFIG: {repo: 'Pavel-us/ElectroAssist', version: '1.2.0'},
+  APP_CONFIG: {
+    repo: 'Pavel-us/ElectroAssist', version: '1.2.0',
+    links: {
+      site: 'https://pavel-us.github.io/ElectroAssist/',
+      releases: 'https://github.com/Pavel-us/ElectroAssist/releases',
+      issues: 'https://github.com/Pavel-us/ElectroAssist/issues/new/choose',
+      discussions: 'https://github.com/Pavel-us/ElectroAssist/discussions'
+    }
+  },
   T: [{s: 'sil'}, {s: 'faults'}],
   alert() {},
   setTimeout() {},
@@ -79,6 +87,8 @@ vm.runInContext(pilot, sandbox, {filename: 'pilot.js'});
   assert.equal(calls[0].command, 'open_external_url');
   assert.equal(calls[0].payload.url, 'https://github.com/Pavel-us/ElectroAssist');
   assert.equal(sandbox.EAExternalLinks.repo, 'https://github.com/Pavel-us/ElectroAssist');
+  assert.equal(sandbox.EAExternalLinks.links.site, 'https://pavel-us.github.io/ElectroAssist/');
+  assert.equal(sandbox.EAExternalLinks.links.releases, 'https://github.com/Pavel-us/ElectroAssist/releases');
 }
 
 /* В веб-версии ссылка не перехватывается. */

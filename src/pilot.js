@@ -1,5 +1,5 @@
 (function(){
-const $=s=>document.querySelector(s),C=window.APP_CONFIG||{},REPO='https://github.com/'+(C.repo||''),ISS=REPO+'/issues/new/choose',DISCUSS=REPO+'/discussions';
+const $=s=>document.querySelector(s),C=window.APP_CONFIG||{},L=C.links||{},REPO='https://github.com/'+(C.repo||''),ISS=L.issues||REPO+'/issues/new/choose',DISCUSS=L.discussions||REPO+'/discussions';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const isApp=!!(window.__TAURI__&&window.__TAURI__.core);
 const canUpdate=isApp&&!window.EA_ANDROID_APP&&!(/Android/i.test(navigator.userAgent))&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function';
@@ -99,7 +99,7 @@ function openExternalUrl(url){
  Promise.resolve(invoke('open_external_url',{url})).catch(error=>{try{alert('Не удалось открыть ссылку в браузере: '+(error&&error.message?error.message:error))}catch(_){}});
  return true;
 }
-window.EAExternalLinks={open:openExternalUrl,repo:REPO};
+window.EAExternalLinks={open:openExternalUrl,repo:REPO,links:{site:L.site||'',releases:L.releases||REPO+'/releases',issues:ISS,discussions:DISCUSS}};
 document.addEventListener('click',e=>{
  const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
  if(!a)return;
