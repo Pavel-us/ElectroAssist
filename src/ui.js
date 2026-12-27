@@ -421,13 +421,15 @@ function openTool(id,pre,meta){
  rememberRecent(tool.id);
  const isRestore=!!(meta&&meta.restore&&meta.snapshot),isTransfer=!!(meta&&meta.fromId&&!isRestore);
  const returnSnapshot=meta&&meta.returnSnapshot&&typeof meta.returnSnapshot==='object'?meta.returnSnapshot:null;
+ const clearReturnStack=!!(meta&&meta.clearReturnStack);
  const restoreScroll=isRestore&&meta.snapshot&&Number.isFinite(meta.snapshot.scrollY)?meta.snapshot.scrollY:0;
  if(returnSnapshot)toolReturnStack=[returnSnapshot];
+ else if(clearReturnStack)toolReturnStack=[];
  else if(isTransfer&&cur&&cur.id!==id)toolReturnStack.push(snapshotToolState(cur));
  else if(!isRestore)toolReturnStack=[];
  const applyState=()=>{
-  if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);}
-  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;}
+  if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);cur.templateNotice=meta&&meta.templateNotice?Object.assign({},meta.templateNotice):null;cur.templateLoadedName=cur.templateNotice&&cur.templateNotice.name?cur.templateNotice.name:'';}
+  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;cur.templateNotice=null;cur.templateLoadedName='';}
   temperatureRestoreDraft(cur,pre||{});
  };
  const spec=tool.lazyData;
@@ -2002,7 +2004,7 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  }else{
   mainFieldsHtml=allowedFields.map(fieldHtmlFor).join('');
  }
- P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}${temperatureDraftNoticeHtml(t)}${Array.isArray(t.adv)&&t.adv.length?`<button type="button" class="adv-toggle" id="advToggle" aria-expanded="${t.advOpen?'true':'false'}">${t.advOpen?'Скрыть дополнительные поля':'Расширенные поля'}</button>`:''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
+ P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${toolTemplateNotice(t)}<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}${temperatureDraftNoticeHtml(t)}${Array.isArray(t.adv)&&t.adv.length?`<button type="button" class="adv-toggle" id="advToggle" aria-expanded="${t.advOpen?'true':'false'}">${t.advOpen?'Скрыть дополнительные поля':'Расширенные поля'}</button>`:''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
  EA_TEMP_UI.deferTcrMaterialSelector=false;
  if(t.id==='resistance_temperature_correction'){
   const materialField=[...P.querySelectorAll('.fields>label')].find(field=>field.querySelector('[data-k="material"]'));
@@ -2459,6 +2461,8 @@ document.addEventListener('click',e=>{
  else if(b.id==='resPin'){toggleCurrentPin(b)}
  else if(b.id==='resCompare'||b.id==='cmp'){openCompareDialog()}
  else if(b.id==='bk'){toolReturnStack=[];$('#app').classList.remove('open')}
+ else if(b.id==='tpl'){openTemplatesDialog()}
+ else if(b.id==='templateNoticeClose'){if(cur){cur.templateNotice=null;cur.templateLoadedName='';render()}}
  else if(b.id==='norm'||b.id==='normInline'){openNormSettings()}
  else if(b.id==='proto'){if(window.EAProtocols){if(window.EAProtocols.closeAll)window.EAProtocols.closeAll();window.EAProtocols.openLibrary({})}}
  else if(b.id==='favnav'){favoritesOnly=!favoritesOnly;$('#q').value='';lastQuery='';searchSnapshot=null;$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list();$('#app').classList.remove('open')}
@@ -2696,9 +2700,148 @@ function printResult(b){
 function expandResultDetailsForPrint(){if(typeof cur!=='undefined'&&cur&&document.querySelector('#res')&&!document.querySelector('#report-preview'))prepareResultForPrint();document.querySelectorAll('#res details.result-details').forEach(d=>{if(!d.open){d.open=true;d.dataset.printOpened='1'}})}
 function restoreResultDetailsAfterPrint(){document.querySelectorAll('#res details.result-details[data-print-opened]').forEach(d=>{d.open=false;delete d.dataset.printOpened})}
 try{window.addEventListener('beforeprint',expandResultDetailsForPrint);window.addEventListener('afterprint',restoreResultDetailsAfterPrint)}catch(_){}
+let tplState={search:'',toolFilter:'',message:'',error:false,nameDraft:'',nameEdited:false};
+function currentNormProfileId(){const N=window.EANormative;return String(N&&((N.state&&N.state.profile)||(N.profile&&N.profile.id))||'')}
+function currentNormProfileLabel(id){
+ const key=String(id||'');if(!key)return '';
+ const N=window.EANormative,p=N&&((N.profiles&&N.profiles[key])||(N.selectableProfiles&&N.selectableProfiles[key]));
+ return p&&(p.short||p.label)?String(p.short||p.label):key;
+}
+function templateScreenContext(){
+ if(!cur)return null;
+ const panel=$('#panel');
+ if(!panel||!panel.querySelector('.fields [data-k]'))return null;
+ const H=window.EARefHub;
+ if(H&&typeof H.currentView==='function'){
+  try{const v=H.currentView();if(v&&v.view&&v.view!=='none')return null}catch(_){}
+ }
+ return cur;
+}
+function autoTemplateName(tool){
+ const now=new Date();let when='';
+ try{when=now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}catch(_){when=now.toISOString().slice(0,16).replace('T',' ')}
+ return String(tool&&(tool.n||tool.id)||'Расчёт')+' — '+when;
+}
+function currentTemplatePayload(tool){
+ const raw=Object.assign({},tool.v||{});
+ delete raw.advOpen;delete raw.temperatureUncertaintyResult;delete raw.catalog;delete raw.catalogDismissed;
+ let values;try{values=JSON.parse(JSON.stringify(raw))}catch(_){return null}
+ if(!values||typeof values!=='object'||Array.isArray(values))values={};
+ return {toolId:tool.id,toolTitle:tool.n||tool.id,values,units:tool.units?Object.assign({},tool.units):{},outUnits:tool.outUnits?Object.assign({},tool.outUnits):{},advOpen:!!tool.advOpen,normProfile:currentNormProfileId()};
+}
+function templateSnapshotPayload(tool,tpl){
+ return {id:tool.id,title:tool.n,v:Object.assign({},tpl.values||{}),advOpen:!!tpl.advOpen,units:tpl.units?Object.assign({},tpl.units):null,outUnits:tpl.outUnits?Object.assign({},tpl.outUnits):null,transferNotice:null,transferHighlight:null,transferChain:null,scrollY:0};
+}
+function formatTplDate(iso){
+ if(!iso)return '';const d=new Date(iso);if(Number.isNaN(d.getTime()))return String(iso);
+ try{return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(_){return d.toISOString().slice(0,16).replace('T',' ')}
+}
+function toolTemplateNotice(t){
+ const n=t&&t.templateNotice;if(!n)return '';
+ const warn=n.profileMismatch?` <span class="tpl-profile-warn">Шаблон сохранён для профиля ${normEsc(n.savedProfile||'—')}, сейчас выбран ${normEsc(n.currentProfile||'—')} — проверьте нормы.</span>`:'';
+ return `<div class="transfer-notice template-notice" role="status"><b>Загружен шаблон «${normEsc(n.name)}».</b>${warn}<div class="transfer-clear-row"><button type="button" class="transfer-clear" id="templateNoticeClose">Скрыть</button></div></div>`;
+}
+function renderTemplatesList(d){
+ const host=d&&d.querySelector('#tplList');if(!host)return;
+ const T=window.EATemplates;const all=T?T.list():[];
+ const q=String(tplState.search||'').trim().toLowerCase();
+ const filtered=all.filter(tpl=>{
+  if(tplState.toolFilter&&tpl.toolId!==tplState.toolFilter)return false;
+  if(!q)return true;
+  const title=tpl.toolTitle||(resolveTool(tpl.toolId)?.n)||'';
+  return (tpl.name+' '+title+' '+tpl.toolId).toLowerCase().includes(q);
+ });
+ if(!filtered.length){host.innerHTML=`<div class="tpl-empty">${all.length?'Ничего не найдено. Измените запрос или фильтр.':'Шаблонов пока нет. Откройте расчёт и сохраните его данные.'}</div>`;return;}
+ host.innerHTML=filtered.map(tpl=>{
+  const tool=resolveTool(tpl.toolId),title=tpl.toolTitle||(tool&&tool.n)||tpl.toolId,when=formatTplDate(tpl.updatedAt||tpl.createdAt),count=Object.keys(tpl.values||{}).length;
+  const profile=tpl.normProfile?` · профиль ${normEsc(currentNormProfileLabel(tpl.normProfile))}`:'';
+  return `<article class="tpl-item"><div class="tpl-item-main"><b>${normEsc(tpl.name)}</b><small>${normEsc(title)}${when?` · ${normEsc(when)}`:''}${profile} · полей: ${count}</small></div><div class="tpl-item-actions"><button type="button" class="p" data-tpl-open="${normEsc(tpl.id)}"${tool?'':' disabled'}>Открыть</button><button type="button" data-tpl-rename="${normEsc(tpl.id)}">Переименовать</button><button type="button" data-tpl-delete="${normEsc(tpl.id)}">Удалить</button></div></article>`;
+ }).join('');
+}
+function renderTemplatesDialog(d){
+ const T=window.EATemplates,list=T?T.list():[],tool=templateScreenContext(),profile=currentNormProfileLabel(currentNormProfileId());
+ const saveHtml=tool
+  ?`<div class="tpl-save"><div class="tpl-save-title">Текущий расчёт: <b>${normEsc(tool.n||tool.id)}</b>${profile?` · профиль ${normEsc(profile)}`:''}</div><div class="tpl-save-row"><input id="tplName" maxlength="120" value="${normEsc(tplState.nameDraft||'')}" placeholder="Название шаблона" aria-label="Название шаблона"><button type="button" class="p" id="tplSave">Сохранить шаблон</button></div><div class="tpl-save-hint">Сохраняются введённые значения, единицы и состояние расширенных полей. Результат при открытии пересчитается заново.</div></div>`
+  :`<div class="tpl-save"><div class="tpl-save-title"><b>Сохранение недоступно</b></div><div class="tpl-save-row"><input id="tplName" disabled value="" placeholder="Откройте расчёт, чтобы сохранить данные"><button type="button" id="tplSave" disabled>Сохранить шаблон</button></div><div class="tpl-save-hint">Шаблон можно сохранить только из открытого расчёта. В справочнике, журнале или на главной выберите сохранённый шаблон ниже.</div></div>`;
+ const msg=tplState.message?`<div class="tpl-message ${tplState.error?'bad':'ok'}" role="status">${normEsc(tplState.message)}</div>`:'';
+ const toolsMap=new Map();
+ for(const tpl of list){const title=tpl.toolTitle||(resolveTool(tpl.toolId)?.n)||tpl.toolId;if(!toolsMap.has(tpl.toolId))toolsMap.set(tpl.toolId,title);}
+ if(tplState.toolFilter&&!toolsMap.has(tplState.toolFilter))tplState.toolFilter='';
+ const toolOptions=[...toolsMap.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'ru')).map(([id,title])=>`<option value="${normEsc(id)}"${id===tplState.toolFilter?' selected':''}>${normEsc(title)}</option>`).join('');
+ d.innerHTML=`<div class="tpl-shell"><div class="tpl-head"><div><h2>Шаблоны исходных данных</h2><p>Сохранённые данные расчётов можно открыть из любого экрана.</p></div><button type="button" class="tpl-close" data-tpl-close aria-label="Закрыть">✕</button></div><div class="tpl-body">${saveHtml}${msg}<div class="tpl-tools"><input id="tplSearch" type="search" placeholder="Поиск по названию или инструменту…" value="${normEsc(tplState.search)}" aria-label="Поиск шаблонов"><select id="tplToolFilter" aria-label="Фильтр по инструменту"><option value="">Все инструменты</option>${toolOptions}</select></div><div id="tplList" class="tpl-list"></div></div></div>`;
+ renderTemplatesList(d);
+}
+function saveTemplateFromDialog(d){
+ const T=window.EATemplates;if(!T)return;
+ const tool=templateScreenContext();if(!tool){tplState.message='Сохранение доступно только в открытом расчёте.';tplState.error=true;renderTemplatesDialog(d);return;}
+ const input=d.querySelector('#tplName');
+ let name=String(input?input.value:'').trim()||autoTemplateName(tool);
+ if(name.length>120)name=name.slice(0,120);
+ const data=currentTemplatePayload(tool);
+ if(!data){tplState.message='Не удалось подготовить данные шаблона.';tplState.error=true;renderTemplatesDialog(d);return;}
+ data.name=name;
+ const existing=T.list().find(t=>t.toolId===tool.id&&t.name.toLowerCase()===name.toLowerCase());
+ const res=existing?T.update(existing.id,data):T.create(data);
+ if(!res.ok){tplState.message=res.error||'Не удалось сохранить шаблон.';tplState.error=true;}
+ else{tplState.message=existing?`Шаблон «${res.item.name}» обновлён.`:`Шаблон «${res.item.name}» сохранён.`;tplState.error=false;tplState.nameDraft=res.item.name;if(cur)cur.templateLoadedName=res.item.name;}
+ renderTemplatesDialog(d);
+}
+function loadTemplate(tpl,d){
+ const tool=resolveTool(tpl.toolId);
+ if(!tool){tplState.message='Инструмент шаблона не найден: '+tpl.toolId;tplState.error=true;renderTemplatesList(d);return;}
+ const current=templateScreenContext(),currentSnap=current?snapshotToolState(current):null;
+ const normNow=currentNormProfileId(),saved=tpl.normProfile||'';
+ const notice={id:tpl.id,name:tpl.name,profileMismatch:!!(saved&&normNow&&saved!==normNow),savedProfile:currentNormProfileLabel(saved),currentProfile:currentNormProfileLabel(normNow)};
+ const snap=templateSnapshotPayload(tool,tpl);
+ if(d&&d.open)d.close();
+ openTool(tool.id,snap.v,{restore:true,snapshot:snap,returnSnapshot:currentSnap,clearReturnStack:!currentSnap,templateNotice:notice});
+}
+function ensureTemplatesDialog(){
+ let d=document.getElementById('templatesDialog');
+ if(!d){
+  d=document.createElement('dialog');d.id='templatesDialog';d.className='templates-dialog';document.body.appendChild(d);
+  d.addEventListener('click',e=>{
+   if(e.target===d){d.close();return;}
+   const b=e.target.closest&&e.target.closest('button');if(!b)return;
+   if(b.hasAttribute('data-tpl-close')){d.close();return;}
+   if(b.id==='tplSave'){saveTemplateFromDialog(d);return;}
+   if(b.dataset.tplOpen){const tpl=window.EATemplates&&window.EATemplates.get(b.dataset.tplOpen);if(tpl)loadTemplate(tpl,d);return;}
+   if(b.dataset.tplRename){
+    const tpl=window.EATemplates&&window.EATemplates.get(b.dataset.tplRename);if(!tpl)return;
+    const next=window.prompt('Новое название шаблона:',tpl.name);if(next===null)return;
+    const name=String(next).trim();if(!name){tplState.message='Название не может быть пустым.';tplState.error=true;renderTemplatesDialog(d);return;}
+    const res=window.EATemplates.update(tpl.id,{name});
+    if(!res.ok){tplState.message=res.error||'Не удалось переименовать шаблон.';tplState.error=true;}else{tplState.message='Шаблон переименован.';tplState.error=false;}
+    renderTemplatesDialog(d);return;
+   }
+   if(b.dataset.tplDelete){
+    const tpl=window.EATemplates&&window.EATemplates.get(b.dataset.tplDelete);if(!tpl)return;
+    if(!window.confirm(`Удалить шаблон «${tpl.name}»?`))return;
+    const res=window.EATemplates.remove(tpl.id);
+    if(!res.ok){tplState.message=res.error||'Не удалось удалить шаблон.';tplState.error=true;}else{tplState.message='Шаблон удалён.';tplState.error=false;}
+    renderTemplatesDialog(d);return;
+   }
+  });
+  d.addEventListener('input',e=>{
+   if(e.target.id==='tplSearch'){tplState.search=e.target.value;renderTemplatesList(d);}
+   else if(e.target.id==='tplName'){tplState.nameDraft=e.target.value;tplState.nameEdited=true;}
+  });
+  d.addEventListener('change',e=>{if(e.target.id==='tplToolFilter'){tplState.toolFilter=e.target.value;renderTemplatesList(d);}});
+ }
+ return d;
+}
+function openTemplatesDialog(){
+ const T=window.EATemplates;if(!T){alert('Модуль шаблонов не загружен. Обновите страницу.');return;}
+ const d=ensureTemplatesDialog(),tool=templateScreenContext();
+ tplState={search:'',toolFilter:'',message:'',error:false,nameDraft:tool?(cur.templateLoadedName||autoTemplateName(tool)):'',nameEdited:false};
+ renderTemplatesDialog(d);
+ if(!d.open)d.showModal();
+ const name=d.querySelector('#tplName');if(name&&tool){try{name.focus();if(name.select)name.select()}catch(_){}}
+}
 window.EAUi={
  currentToolSnapshot(){return cur?snapshotToolState(cur):null},
  restoreToolSnapshot(snapshot){if(snapshot)openTool(snapshot.id,snapshot.v,{restore:true,snapshot})},
+ openTemplates(){openTemplatesDialog()},
  closeReference(){if(window.EARefHub&&typeof window.EARefHub.reset==='function')window.EARefHub.reset();toolReturnStack=[];cur=null;const app=document.querySelector('#app');if(app)app.classList.remove('open');const p=document.querySelector('#panel');if(p)p.innerHTML=startPageHtml();list();scrollTo(0,0)}
 };
 updateNormButton();
