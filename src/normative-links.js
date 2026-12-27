@@ -45,8 +45,13 @@ function economicDensity(mat,insClass,hours){
 function voltageFactorC(U,tol){U=Number(U);if(!(U>0))return null;if(U<=1000)return tol==='10'?{cmax:1.10,cmin:0.90,source:src('IEC60909-T1','НН, допуск ±10 %')}:{cmax:1.05,cmin:0.95,source:src('IEC60909-T1','НН, допуск ±6 %')};return {cmax:1.10,cmin:1.00,source:src('IEC60909-T1','ВН')}}
 
 function extraTables(){const x=root.EAExtraTablesData;return x&&x.tables?x.tables:{}}
-function ampacityTableList(){const t=extraTables();const p=activeProfile(),keep=k=>!p||(p==='pue'&&/^PUE-/.test(k));
-  return Object.keys(t).filter(k=>/^PUE-1\.3\./.test(k)&&keep(k)).map(k=>({id:k,title:`${t[k].standard} — табл. ${t[k].table}: ${t[k].title}`,sections:Object.keys(t[k].rows||t[k].methods||{}).length}))}
+function ampacityTableList(){
+ const p=activeProfile();if(p&&p!=='pue')return [];
+ return Object.keys(TABLES).filter(k=>/^PUE-1\.3\./.test(k)&&TABLES[k].status==='transcribed').map(k=>{
+  const rows=TABLES[k].rows;const sections=Array.isArray(rows)?rows.length:(rows&&typeof rows==='object'?Object.keys(rows).length:0);
+  return {id:k,title:`${TABLES[k].standard} — табл. ${TABLES[k].table}: ${TABLES[k].title}`,sections};
+ });
+}
 function activeProfile(){
  const TP=root.EANormativeToolProfiles;
  if(TP&&TP.activeProfile)return TP.activeProfile;

@@ -32,9 +32,6 @@
     "rules/citations.json"
   ],
   "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
-  "extraTables": [
-    "tables/extra-ampacity.json"
-  ],
   "metadata": {
     "objectScope": [
       "wire",

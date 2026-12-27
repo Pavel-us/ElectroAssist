@@ -1371,6 +1371,19 @@ t:[[{phase:'3',hp:'10',V:'460'},0,14,0.001],[{phase:'3',hp:'10',V:'460'},4,14,0.
 
 // ПУЭ {{pue.bareWires.number}} — bare wires (АС / М / А) and ПУЭ {{pue.earthElectrode.number}} — minimum sizes of buried earth electrodes.
 function citationTable(alias){return Citations&&typeof Citations.tableByAlias==='function'?Citations.tableByAlias('pue',alias):null;}
+function tableEntryByKeys(t,keys){
+ if(!t||!t.rows)return null;
+ const norm=x=>String(x).replace(',','.');
+ if(Array.isArray(t.rows)){
+  for(const key of keys){const hit=t.rows.find(r=>Array.isArray(r)&&(String(r[0])===String(key)||norm(r[0])===norm(key)));if(hit)return hit.length===2?hit[1]:hit.slice(1);}
+  return null;
+ }
+ for(const key of keys)if(Object.prototype.hasOwnProperty.call(t.rows,key))return t.rows[key];
+ if(!keys.length)return null;
+ const wanted=norm(keys[keys.length-1]);
+ return Object.entries(t.rows).find(([k])=>norm(k)===wanted)?.[1]??null;
+}
+function tableEntry(t,key){return tableEntryByKeys(t,[String(key)]);}
 function normativeApi(){
  const w=typeof window!=='undefined'?window:null,g=typeof globalThis!=='undefined'?globalThis:null;
  const present=(w&&w.EANormative)||(g&&g.EANormative);if(present)return present;
@@ -1465,7 +1478,7 @@ fn(v){
  }
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте нет проверенной таблицы допустимого тока неизолированных проводов. Данные другого стандарта не подставляются. Доступны ПУЭ, DIN VDE 0100 и IEC 61597.','','bad']];
  const t=citationTable('bareWires');if(!t)return[['Данные недоступны','Таблица не загружена','','bad']];
- const row=t.rows[String(+v.S)];if(!row)return[['Нет значения','Для этого номинального сечения в таблице нет строки','','bad']];
+ const row=tableEntry(t,String(+v.S));if(!row)return[['Нет значения','Для этого номинального сечения в таблице нет строки','','bad']];
  const ci=t.columns.indexOf(String(v.kind)+'-'+String(v.place));
  if(!(ci>=0))return[['Нет значения','Для выбранной марки и условий прокладки в таблице ПУЭ {{pue.bareWires.number}} тока нет','','bad']];
  let base=row[ci],constructionLabel='';
@@ -1534,13 +1547,13 @@ fn(v){
  }
  if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте нет проверенной таблицы допустимого тока шин и специальных проводов. Данные другого стандарта не подставляются. Доступны ПУЭ и IEC 61597.','','bad']];
  const grp=String(v.grp),item=String(v.item);let base=null,src='';
- if(grp.startsWith('round-')){const t=citationTable('roundBars'),row=t&&t.rows[item];const ci=t?t.columns.indexOf((grp.includes('-cu-')?'Cu':'Al')+'-'+(grp.endsWith('ac')?'ac':'dc')):-1;if(row&&ci>=0)base=row[ci];src='таблица {{pue.roundBars.number}}, круглые шины'}
- else if(grp==='bronze'){const t=citationTable('bronzeWires');base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица {{pue.bronzeWires.number}} (бронза с ρ20 = 0,03 Ом·мм²/м)'}
- else if(grp==='steel'){const t=citationTable('steelWires');base=t&&t.rows[item]!=null?t.rows[item]:null;src='таблица {{pue.steelWires.number}}'}
+ if(grp.startsWith('round-')){const t=citationTable('roundBars'),row=tableEntry(t,item),cols=t&&(Array.isArray(t.columns)?t.columns:Object.values(t.columns||{}));const ci=cols?cols.indexOf((grp.includes('-cu-')?'Cu':'Al')+'-'+(grp.endsWith('ac')?'ac':'dc')):-1;if(row&&ci>=0)base=row[ci];src='таблица {{pue.roundBars.number}}, круглые шины'}
+ else if(grp==='bronze'){const t=citationTable('bronzeWires'),x=tableEntry(t,item);base=x!=null?x:null;src='таблица {{pue.bronzeWires.number}} (бронза с ρ20 = 0,03 Ом·мм²/м)'}
+ else if(grp==='steel'){const t=citationTable('steelWires'),x=tableEntry(t,item);base=x!=null?x:null;src='таблица {{pue.steelWires.number}}'}
  if(grp==='bus-rect'){
   const t=citationTable('rectBars');if(!t)return[['Данные недоступны','Таблица {{pue.rectBars.number}} не загружена','','bad']];
   const size=String(v.size);const n=+v.strips;
-  const row=t.rows[size];if(!row)return[['Нет значения','Для этого размера шины в таблице {{pue.rectBars.number}} нет данных','','bad']];
+  const row=tableEntry(t,size);if(!row)return[['Нет значения','Для этого размера шины в таблице {{pue.rectBars.number}} нет данных','','bad']];
   const mat=String(v.mat)==='al'?'al':'cu';
   if(mat==='al'&&t.alUnverified)return[['Данные не подтверждены','Значения допустимого тока алюминиевых шин в таблице {{pue.rectBars.number}} не прошли проверку источника; расчёт остановлен.','','bad']];
   const currentType=String(v.currentType||'ac');
@@ -1597,7 +1610,7 @@ f:[['type','Тип шин','hollow','',[['hollow','четырёхполосна�
 fn(v){
  const t=citationTable(v.type==='box'?'boxBars':'hollowBars');if(!t)return[['Данные недоступны','Таблицы не загружены','','bad']];
  const key=String(v.size).replace('5.5','5,5').replace('4.5','4,5').replace('6.5','6,5').replace('12.5','12,5');
- const row=t&&(t.rows[key]||t.rows[String(v.size)]||Object.entries(t.rows).find(([k])=>k.replace(',', '.')===String(v.size))?.[1]);
+ const row=tableEntryByKeys(t,[key,String(v.size)]);
  if(!row)return[['Нет значения','Для выбранного типа нет такого размера в таблице ПУЭ (полый пакет: 80×8 … 120×10; коробчатые: 75×35×4 … 250×115×12,5)','','bad']];
  const base=row[v.mat==='al'?'al':'cu'];if(base==null)return[['Нет значения','В таблице для этого размера нет значения для выбранного материала','','bad']];
  const ta=+v.ta,N=(typeof window!=='undefined'&&window.EANormative)||(typeof globalThis!=='undefined'&&globalThis.EANormative);
@@ -1688,7 +1701,7 @@ fn(v){
  else if(v.kind==='bus-rect'){
   const t=citationTable('rectBars');if(!t)return[['Данные недоступны','Таблица {{pue.rectBars.number}} не загружена','','bad']];
   const size=String(v.size);const n=+v.strips;
-  const row=t.rows[size];if(!row)return[['Нет значения','Для этого размера шины в таблице {{pue.rectBars.number}} нет данных','','bad']];
+  const row=tableEntry(t,size);if(!row)return[['Нет значения','Для этого размера шины в таблице {{pue.rectBars.number}} нет данных','','bad']];
   const mat=String(v.mat)==='al'?'al':'cu';
   if(mat==='al'&&t.alUnverified)return[['Данные не подтверждены','Значения допустимого тока алюминиевых шин в таблице {{pue.rectBars.number}} не прошли проверку источника; расчёт остановлен.','','bad']];
   const currentType=String(v.currentType||'ac');
@@ -2645,9 +2658,9 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
     const N0=normativeApi(),tableId=kind==='short'?String(paperTables.short||''):String(paperTables.emergency||'');
     const t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById(tableId):null;
     if(!t)return[['Данные недоступны','Таблица не загружена','','bad'],...CM.conclusion('missing','таблица '+tableId+' не встроена')];
-    const ci=t.columns.indexOf(place+'-'+dur+'h');
+    const cols=Array.isArray(t.columns)?t.columns:Object.values(t.columns||{}),ci=cols.indexOf(place+'-'+dur+'h');
     if(ci<0)return[['Нет значения','Для выбранных условий в таблице нет столбца','','bad'],...CM.conclusion('missing','в таблице нет сочетания «'+place+'» и «'+dur+' ч»')];
-    const row=t.rows[base];
+    const row=tableEntry(t,base);
     if(!row)return[['Нет значения','Для коэффициента предварительной нагрузки '+base+' нет строки в таблице','','bad'],...CM.conclusion('missing','в таблице нет строки для k='+base)];
     ratio=row[ci];
     if(ratio==null)return[['Нет значения','Для выбранных условий в таблице нет значения','','bad'],...CM.conclusion('missing','в таблице нет значения для выбранных условий')];

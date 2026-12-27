@@ -109,7 +109,10 @@ function extraTableById(id){
  const S=root.EANormativeStandards,stdId=S&&S.extraTableIndex&&S.extraTableIndex[id],std=stdId&&S.standards&&S.standards[stdId];
  if(std&&std.extraTablesData&&std.extraTablesData[id])return std.extraTablesData[id];
  const D=root.EAExtraTablesData;
- return D&&D.tables&&D.tables[id]?D.tables[id]:null;
+ if(D&&D.tables&&D.tables[id])return D.tables[id];
+ /* Tables migrated into the canonical table registry remain available through
+  * this compatibility accessor for callers that historically used extraTableById. */
+ return tableById(id);
 }
 function standardDataset(id){
  const S=root.EANormativeStandards,stdId=S&&S.datasetIndex&&S.datasetIndex[id],std=stdId&&S.standards&&S.standards[stdId];

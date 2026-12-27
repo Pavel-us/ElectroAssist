@@ -50,12 +50,12 @@ assert.ok(mod.tableIndex && typeof mod.tableIndex === 'object', 'индекс т
 
 /* Этап 2: таблицы ПУЭ перенесены в стандарт pue-7; legacy-файл хранит только IEC. */
 const pue = mod.standards['pue-7'];
-assert.equal(Object.keys(pue.tablesData).length, 84, 'pue-7 содержит 84 таблицы ПУЭ');
+assert.equal(Object.keys(pue.tablesData).length, 57, 'pue-7 содержит 57 числовых таблиц ПУЭ после объединения дублей и удаления пустых заглушек');
 assert.equal(mod.tableIndex['PUE-1.3.6'], 'pue-7', 'PUE-1.3.6 принадлежит pue-7');
 assert.equal(pue.tablesData['PUE-1.3.6'].status, 'transcribed', 'рабочая таблица имеет статус transcribed');
 assert.equal(pue.tablesData['PUE-1.3.6'].sourceKey, 'pue-7', 'рабочая таблица ссылается на стандарт-источник');
 assert.equal(pue.tablesData['PUE-1.3.6'].verificationDate, '2026-12-26', 'рабочая таблица имеет дату сверки');
-assert.equal(pue.tablesData['2.5.12'].status, 'reference_only', 'пустые таблицы 2.5.12–2.5.40 помечены reference_only');
+assert.equal(pue.tablesData['2.5.12'], undefined, 'пустые справочные заглушки 2.5.12–2.5.40 удалены из числового реестра');
 assert.ok(pue.tablesData['PUE-1.3.6'].applicability && pue.tablesData['PUE-1.3.6'].applicability.objectScope.includes('cable'), 'область применения сохранена');
 assert.equal(pue.templatesData['ampacity-source'].kind, 'sourceLabelTemplates', 'шаблоны перенесены в стандарт');
 assert.equal(global.EANormativeTables.sourceLabelTemplates.ampacity.byInsulation.PVC, 'ПВХ — прямое соответствие таблице, консервативно по температурной базе {tableTempC} °C вместо номинальных {nominalTempC} °C', 'совместимый фасад получает шаблоны из стандарта');
@@ -65,14 +65,15 @@ assert.deepEqual(Object.keys(legacySource.tables), [], 'после этапа 5 
 assert.ok(!Object.keys(legacySource.tables).some(id => id.startsWith('PUE-') || /^2\.5\./.test(id)), 'в legacy-файле не осталось таблиц ПУЭ');
 assert.ok(!legacySource.sourceLabelTemplates, 'шаблоны ПУЭ удалены из legacy-файла');
 
-/* Этап 3: дополнительные таблицы ПУЭ вынесены в pue-7, совместимый EAExtraTablesData сохранён. */
-assert.equal(Object.keys(pue.extraTablesData).length, 27, 'pue-7 содержит 27 дополнительных таблиц допустимых токов');
-assert.equal(mod.extraTableIndex['PUE-1.3.4'], 'pue-7', 'дополнительная таблица PUE-1.3.4 принадлежит pue-7');
-assert.equal(pue.extraTablesData['PUE-1.3.4'].sourceKey, 'pue-7');
+/* Этап 3: таблицы ПУЭ объединены в основном реестре pue-7; extra-фасад хранит только не-ПУЭ профили. */
+assert.equal(Object.keys(pue.extraTablesData).length, 0, 'в pue-7 не осталось дублирующего extra-слоя');
+assert.equal(mod.tableIndex['PUE-1.3.4'], 'pue-7', 'таблица PUE-1.3.4 принадлежит pue-7');
+assert.equal(pue.tablesData['PUE-1.3.4'].sourceKey, 'pue-7');
+assert.equal(pue.tablesData['PUE-1.3.4'].rows.find(row => String(row[0]) === '2.5')[1], 30, 'значения PUE-1.3.4 сохранены в каноническом реестре');
 require(path.join(SRC, 'normative-extra-data.js'));
 const extraTables = global.EAExtraTablesData;
-assert.equal(Object.keys(extraTables.tables).length, 59, 'совместимый EAExtraTablesData содержит все 59 таблиц');
-assert.equal(extraTables.tables['PUE-1.3.4'].rows['2.5'][0], 30, 'значения PUE-1.3.4 сохранены');
+assert.equal(Object.keys(extraTables.tables).length, 32, 'совместимый EAExtraTablesData содержит 32 таблицы не-ПУЭ профилей');
+assert.equal(extraTables.tables['PUE-1.3.4'], undefined, 'дублирующая таблица ПУЭ удалена из extra-фасада');
 assert.equal(extraTables.anomalies.length, 0, 'контроль аномалий сохранён');
 const legacyExtra = JSON.parse(fs.readFileSync(path.join(DATA, 'legacy-extra-tables.json'), 'utf8'));
 assert.ok(Object.keys(legacyExtra.tables).every(id => !id.startsWith('PUE-')), 'legacy-extra-tables.json не содержит таблиц ПУЭ');

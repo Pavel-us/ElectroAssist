@@ -12,13 +12,14 @@ const cable=T.find(x=>x.id==='cable_sizing_full');
 // --- 1. extracted data integrity (spot checks against the source PDF text)
 const D=global.EAExtraTablesData;
 assert.equal(D.anomalies.length,0,'extraction self-check (monotonic / 3>2 loaded) must report no anomalies');
-const t=D.tables;
-assert.equal(t['PUE-1.3.4'].rows['2.5'][0],30,'ПУЭ 1.3.4: 2,5 мм² Cu открыто = 30 А');
-assert.equal(t['PUE-1.3.4'].rows['10'][2],60,'ПУЭ 1.3.4: 10 мм² три одножильных в трубе = 60 А');
-assert.equal(t['PUE-1.3.5'].rows['16'][0],75,'ПУЭ 1.3.5: 16 мм² Al открыто = 75 А');
-assert.equal(t['PUE-1.3.13'].rows['35'][2],190,'ПУЭ 1.3.13: 35 мм² Cu 3-жильный до 3 кВ в земле = 190 А');
-assert.equal(t['PUE-1.3.18'].rows['70'][2],155,'ПУЭ 1.3.18: 70 мм² Al 3-жильный до 3 кВ в воздухе = 155 А');
-assert.equal(t['PUE-1.3.14'].rows['50'][1],255,'ПУЭ 1.3.14: 50 мм² Cu 6 кВ в воде = 255 А');
+const TABS=global.EANormativeTables.tables;
+const pueRow=(id,section)=>{const table=TABS[id],row=table&&Array.isArray(table.rows)?table.rows.find(item=>String(item[0])===String(section)):null;return row?row.slice(1):null};
+assert.equal(pueRow('PUE-1.3.4','2.5')[0],30,'ПУЭ 1.3.4: 2,5 мм² Cu открыто = 30 А');
+assert.equal(pueRow('PUE-1.3.4','10')[2],60,'ПУЭ 1.3.4: 10 мм² три одножильных в трубе = 60 А');
+assert.equal(pueRow('PUE-1.3.5','16')[0],75,'ПУЭ 1.3.5: 16 мм² Al открыто = 75 А');
+assert.equal(pueRow('PUE-1.3.13','35')[2],190,'ПУЭ 1.3.13: 35 мм² Cu 3-жильный до 3 кВ в земле = 190 А');
+assert.equal(pueRow('PUE-1.3.18','70')[2],155,'ПУЭ 1.3.18: 70 мм² Al 3-жильный до 3 кВ в воздухе = 155 А');
+assert.equal(pueRow('PUE-1.3.14','50')[1],255,'ПУЭ 1.3.14: 50 мм² Cu 6 кВ в воде = 255 А');
 
 // --- 2. every profile exposes the new selectable methods
 const counts={};

@@ -367,6 +367,25 @@ function main() {
   const legacy = readJson('data/normative/legacy-tables.json');
   const legacyExtra = readJson('data/normative/legacy-extra-tables.json');
   const standards = loadModularStandards();
+  for (const id of Object.keys(standards.tableIndex || {})) {
+    if (Object.prototype.hasOwnProperty.call(standards.extraTableIndex || {}, id)) {
+      fail('tables.' + id + ': id одновременно присутствует в основном и дополнительном реестре стандартов');
+    }
+  }
+  const numericEntries = table => {
+    if (!table || typeof table !== 'object') return 0;
+    if (Array.isArray(table.rows)) return table.rows.length;
+    if (table.rows && typeof table.rows === 'object') return Object.keys(table.rows).length;
+    if (Array.isArray(table.points)) return table.points.length;
+    if (table.factors && typeof table.factors === 'object') return Object.keys(table.factors).length;
+    return 0;
+  };
+  for (const standard of Object.values(standards.standards || {})) {
+    for (const [id, table] of Object.entries(Object.assign({}, standard.tablesData || {}, standard.extraTablesData || {}))) {
+      if (!numericEntries(table)) fail('table.' + id + ': числовая таблица не содержит строк/точек/коэффициентов; удалите пустую запись');
+    }
+  }
+  if (process.exitCode) return;
   const tables = mergeCompatibilityTables(legacy, standards);
   const extraTables = mergeCompatibilityExtra(legacyExtra, standards);
   const iec = buildIecCompatibility(standards);
