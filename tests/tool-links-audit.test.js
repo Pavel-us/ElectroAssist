@@ -106,6 +106,22 @@ assert.deepEqual([...seenEmpty], [...allowedEmpty], 'пустой prefill доп
   assert.ok(breakerLink && breakerLink.attention.includes('In'), 'In = I в cablebybreaker помечен как требующий проверки');
 }
 
+/* 5b. Быстрый расчёт передаёт данные в комплексный подбор кабеля. */
+{
+  const quick = byId('quick');
+  const values = core2.vals(quick, {});
+  const rows = quick.fn(values);
+  const link = links.forSource('quick', values, { resultRows: rows }).find(item => item.to === 'cable_sizing_full');
+  assert.ok(link, 'переход quick → cable_sizing_full зарегистрирован');
+  assert.ok(link.prefill.I > 11 && link.prefill.I < 12, 'расчётный ток передан');
+  assert.equal(link.prefill.U, 380);
+  assert.equal(link.prefill.ph, '3');
+  assert.equal(link.prefill.insulation, 'PVC');
+  assert.equal(link.prefill.install, undefined, 'способ прокладки не подменяется догадкой');
+  assert.ok(link.attention.includes('install') && link.attention.includes('du'));
+  assert.match(link.note, /одиночный кабель в воздухе/);
+}
+
 /* 6. Переход mcb → loop переносит номинал и верхнюю границу кривой. */
 {
   const mcb = byId('mcb');

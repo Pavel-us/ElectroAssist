@@ -160,6 +160,24 @@
     if (I === null) return null;
     return {v, I};
   }
+  function quickToCableSizing(values){
+    const v = values || {};
+    const P = validPositive(v.P), U = validPositive(v.U), L = validPositive(v.L), ph = Number(v.ph);
+    const cos = ph === 0 ? 1 : Number(v.cos);
+    if (P === null || U === null || L === null || ![0, 1, 3].includes(ph) || !Number.isFinite(cos) || cos <= 0 || cos > 1) return null;
+    const I = P * 1000 / (ph === 3 ? Math.sqrt(3) * U * cos : U * cos);
+    const out = {I, U, ph: ph === 3 ? '3' : '1', cos, L};
+    if (['cu', 'al'].includes(String(v.mat))) out.mat = String(v.mat);
+    const ins = mappedInsulation(v.insul);
+    if (ins) out.insulation = ins === 'xlpe' ? 'XLPE' : ins === 'pvc' ? 'PVC' : ins.toUpperCase();
+    if (ph === 0) out.currentType = 'dc';
+    return {
+      label: 'Уточнить в комплексном подборе кабеля',
+      note: `Перенесены расчётный ток I = ${fmt(I, 2)} А, напряжение U = ${fmt(U, 2)} В, длина L = ${fmt(L, 2)} м, cosφ и материал/изоляция. Быстрый расчёт предполагает одиночный кабель в воздухе без группировки; здесь задайте фактический способ прокладки, число нагруженных жил, поправки, ток КЗ и требуемое ΔU.`,
+      values: out,
+      attention: ['install', 'normMethod', 'du']
+    };
+  }
   function cableSizingToProtect(values, context){
     const base = cableSizingBase(values);
     if (!base) return null;
@@ -744,6 +762,7 @@
   register({from: 'phasebalance', to: 'current_imbalance', label: 'Проверить несимметрию токов', transfer: phaseToCurrentImbalance});
   register({from: 'phasebalance', to: 'neutral', label: 'Посчитать ток нейтрали', transfer: phaseToNeutral});
   register({from: 'current_imbalance', to: 'phasebalance', label: 'Открыть распределение нагрузки', transfer: currentToPhase});
+  register({from: 'quick', to: 'cable_sizing_full', label: 'Уточнить в комплексном подборе кабеля', transfer: quickToCableSizing});
   register({from: 'cable_sizing_full', to: 'cable_protect', label: 'Проверить согласование с защитой', transfer: cableSizingToProtect});
   register({from: 'cable_sizing_full', to: 'mcb', label: 'Подобрать автомат', transfer: cableSizingToMcb});
   register({from: 'cable_sizing_full', to: 'loop', label: 'Проверить петлю фаза–ноль', transfer: cableSizingToLoop});
