@@ -348,4 +348,32 @@ const row = (rows, label) => {
   assert.match(link.note, /Перенесены паспортные данные проверяемого аппарата/);
 }
 
+/* 13. Проверка установленной C16 при sens=1: Z не влияет на заключение, Icn не путается с Icu, нет NaN. */
+{
+  setProfile('pue');
+  const values = core2.vals(mcb, { I: 14, kp: 2, Iz: 28, sens: 1, S: 2.5, mat: 'cu', installedCurve: 'C', std: 'iec60898', breakType: 'icn' });
+  assert.equal(values.Icu, '', 'пустое Icu не превращается в NaN');
+  assert.equal(values.IkMax, '', 'пустой IkMax не превращается в NaN');
+  const rows = mcb.fn(values);
+  assert.equal(blocks.resultStatus(rows).status, 'warn');
+  assert.equal(row(rows, 'Кривая')[1], 'C');
+  const reason = String(row(rows, 'Причина выбора номинала и кривой')[1]);
+  assert.match(reason, /Проверяется заданная кривая C/);
+  assert.doesNotMatch(reason, /Z|Не прошли кривые|Требуют внимания другие кривые/);
+  assert.equal(rows.some(r => /NaN/.test(JSON.stringify(r))), false, 'в результате mcb нет NaN');
+  const scope = row(rows, 'Граница проверки');
+  assert.match(String(scope[1]), /отключающая способность Icn относительно максимального ожидаемого КЗ/);
+  assert.match(String(scope[4].limitationText), /Icn/);
+  assert.doesNotMatch(String(scope[1]), /отключающая способность Icu/);
+
+  const loop = core2.T.find(tool => tool.id === 'loop');
+  const loopValues = core2.vals(loop, { U: 230, Z: 0.5, In: 16, n: 10, kz: 1.1, loopType: 'L-PEN', tReq: 0.3, tTrip: 0.2, zSource: 'calculation', zNote: '1', deviceNote: '123', breakType: 'icu', Icu: 35, IkMax: 45 });
+  assert.equal(loopValues.deviceMaker, '', 'пустой производитель — пустая строка, не NaN');
+  const loopRows = loop.fn(loopValues);
+  assert.equal(blocks.resultStatus(loopRows).status, 'bad');
+  assert.equal(loopRows.some(r => /NaN/.test(JSON.stringify(r))), false, 'в результате loop нет NaN');
+  assert.match(String(row(loopRows, 'Отключающая способность Icu')[1]), /35 кА < максимального ожидаемого Iкз = 45 кА/);
+  assert.equal(row(loopRows, 'Граница проверки')[4].limitationText.includes('селективность'), true);
+}
+
 console.log('Логика mcb, loop, паспорт аппарата, происхождение Iк/t/k и сводка цепи: PASS');
