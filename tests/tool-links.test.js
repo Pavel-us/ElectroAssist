@@ -59,12 +59,12 @@ assert.ok(html.includes('<script src="tool-links.js" defer></script>'), 'tool-li
 assert.ok(ui.includes('function transferNoticeFor(meta)') && ui.includes('cur.transferNotice=transferNoticeFor(meta)'), 'openTool carries transfer notice metadata');
 assert.ok(ui.includes('function transferLinksHtml(t,v,rows)') && ui.includes('data-transfer-to="${normEsc(x.to)}"'), 'result renders active related-calculation buttons');
 assert.ok(ui.includes('forSource(t.id,v||{},{resultRows:rows||[],tool:t})') && ui.includes('cur.lastResultRows=r'), 'result rows are passed to link rules');
-assert.ok(ui.includes('b.dataset.transferTo&&b.dataset.transferFrom') && ui.includes('openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note})'), 'clicking the link opens target with prefill and notice');
+assert.ok(ui.includes('b.dataset.transferTo&&b.dataset.transferFrom') && ui.includes('openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention})'), 'clicking the link opens target with prefill, provenance and notice');
 assert.ok(html.includes('.transfer-notice{') && html.includes('.result-transfer{'), 'transfer notice and link block have styles');
 
 // Return navigation: the transfer chain keeps snapshots of the source calc.
 assert.ok(ui.includes('let toolReturnStack=[]') && ui.includes('function snapshotToolState(t)') && ui.includes('function restoreToolState(t,snapshot)'), 'tool navigation keeps a return stack with state snapshots');
-assert.ok(ui.includes('v:Object.assign({},t.v||{})') && ui.includes('advOpen:!!t.advOpen') && ui.includes('outUnits:t.outUnits?') && ui.includes('transferNotice:t.transferNotice?'), 'snapshot preserves inputs, advanced state, units and notice');
+assert.ok(ui.includes('v:Object.assign({},t.v||{})') && ui.includes('advOpen:!!t.advOpen') && ui.includes('outUnits:t.outUnits?') && ui.includes('transferNotice:t.transferNotice?') && ui.includes('transferHighlight:t.transferHighlight?'), 'snapshot preserves inputs, advanced state, units, notice and transfer highlights');
 assert.ok(ui.includes('data-transfer-back') && ui.includes('← Вернуться к «') && ui.includes('const snapshot=toolReturnStack.pop()'), 'transfer notice shows a back action that pops the snapshot');
 assert.ok(ui.includes('const isRestore=!!(meta&&meta.restore&&meta.snapshot)') && ui.includes('if(isTransfer&&cur&&cur.id!==id)toolReturnStack.push(snapshotToolState(cur))') && ui.includes('else if(!isRestore)toolReturnStack=[]'), 'normal navigation clears the stack while transfer/restore preserves it');
 assert.ok(ui.includes("else if(b.id==='bk'){toolReturnStack=[]"), 'main back-to-catalog action clears the transfer stack');

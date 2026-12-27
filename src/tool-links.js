@@ -66,11 +66,17 @@
       try { payload = rule.transfer(values || {}, ctx); } catch (error) { payload = null; }
       if (!payload) continue;
       const prefill = payload.values && typeof payload.values === 'object' ? payload.values : payload;
+      const transferred = Array.isArray(payload.transferred) ? payload.transferred.slice() : Object.keys(prefill || {});
+      const attention = Array.from(new Set([...(Array.isArray(payload.attention) ? payload.attention : []), ...(Array.isArray(rule.attention) ? rule.attention : [])]));
       out.push({
         to: rule.to,
         label: payload.label || rule.label || 'Открыть расчёт',
         note: typeof payload.note === 'string' ? payload.note : (rule.note || ''),
-        prefill
+        prefill,
+        transferred,
+        attention,
+        assumptions: Array.isArray(payload.assumptions) ? payload.assumptions.slice() : [],
+        limitations: Array.isArray(payload.limitations) ? payload.limitations.slice() : []
       });
     }
     return out;
@@ -113,7 +119,8 @@
         U1: Uph, U2: Uph, U3: Uph,
         I1: totalCurrent, I2: totalCurrent, I3: totalCurrent,
         cos1: cos, cos2: cos, cos3: cos
-      }
+      },
+      attention: ['Uph', 'U1', 'U2', 'U3', 'I1', 'I2', 'I3']
     };
   }
 
@@ -202,7 +209,7 @@
     const S = rowNumber(context && context.resultRows, /^Предварительное сечение/);
     if (S !== null && S > 0) out.S = S;
     const note = `Перенесены параметры линии и предварительное сечение${S ? ` S = ${fmt(S, 2)} мм²` : ''}; в качестве расчётного тока I подставлен номинал автомата In = ${fmt(In, 2)} А. Проверьте фактический ток нагрузки.`;
-    return {label: 'Проверить падение напряжения', note, values: out};
+    return {label: 'Проверить падение напряжения', note, values: out, attention: ['I']};
   }
   function wireToDrop(values){
     const v = values || {};
@@ -238,7 +245,8 @@
     return {
       label: 'Открыть подбор кабеля по автомату',
       note: `Перенесены параметры линии; номинал автомата In подставлен равным расчётному току I = ${fmt(I, 2)} А. Замените In на фактический номинал автомата, если он отличается.`,
-      values: out
+      values: out,
+      attention: ['In']
     };
   }
   function wireToBreaker(values, context){
@@ -250,7 +258,8 @@
     return {
       label: 'Открыть подбор кабеля по автомату',
       note: `Перенесены сечение S = ${fmt(v.S, 2)} мм² и параметры линии${In !== null ? `; предварительный номинал автомата In = ${fmt(In, 2)} А взят из результата` : '. Номинал автомата In задайте по нагрузке и защите'}.`,
-      values: out
+      values: out,
+      attention: In !== null ? ['In'] : []
     };
   }
 
@@ -343,7 +352,8 @@
     return {
       label: 'Открыть расчёт ЧРП',
       note: `Перенесены номинальная мощность двигателя Pн = ${fmt(P, 3)} кВт${f !== null ? `, частота ${fmt(f, 0)} Гц` : ''}${out.p ? `, число пар полюсов p = ${out.p}` : ''}. Обороты nн — ориентир 0,98·nсинх; проверьте по шильдику и задайте рабочую частоту.`,
-      values: out
+      values: out,
+      attention: out.nn ? ['nn'] : []
     };
   }
   function vfdToReactor(values, context){
@@ -473,7 +483,7 @@
       values: {mode: 'ui', ph: 0, U: d.U, I: d.Istrip, cos: 1}
     };
   }
-  function ledStripToDrop(values){
+  function ledStripToCableDrop(values){
     const d = ledStripData(values); if (!d) return null;
     return {
       label: 'Проверить падение напряжения на подводе',
@@ -642,7 +652,8 @@
     return {
       label: 'Проверить несимметрию токов',
       note: `Перенесены токи фаз ${fmt(I[0], 2)} / ${fmt(I[1], 2)} / ${fmt(I[2], 2)} А. Углы заданы номинальными 0/−120/+120°; для оценки I₂/I₁ по фактическим углам введите измеренные углы.`,
-      values: { Ia: I[0], Ib: I[1], Ic: I[2], a1: 0, a2: -120, a3: 120, limit: 10 }
+      values: { Ia: I[0], Ib: I[1], Ic: I[2], a1: 0, a2: -120, a3: 120, limit: 10 },
+      attention: ['a1', 'a2', 'a3']
     };
   }
   function phaseToNeutral(values){
@@ -652,7 +663,8 @@
     return {
       label: 'Посчитать ток нейтрали',
       note: `Перенесены токи фаз ${fmt(I[0], 2)} / ${fmt(I[1], 2)} / ${fmt(I[2], 2)} А. Углы приняты номинальными; при наличии 3-й гармоники задайте её RMS-составляющую на фазу.`,
-      values: { I1: I[0], I2: I[1], I3: I[2], a1: 0, a2: -120, a3: 120, I3h: 0 }
+      values: { I1: I[0], I2: I[1], I3: I[2], a1: 0, a2: -120, a3: 120, I3h: 0 },
+      attention: ['a1', 'a2', 'a3']
     };
   }
   function currentToPhase(values){
@@ -695,7 +707,7 @@
   register({from: 'lighting_load', to: 'cable_sizing_full', label: 'Подобрать кабель и проверить ΔU', transfer: lightingLoadToCable});
   register({from: 'lighting_load', to: 'mcb', label: 'Подобрать автомат защиты', transfer: lightingLoadToMcb});
   register({from: 'led_strip', to: 'power', label: 'Проверить мощность и ток в расчёте 1ф/3ф', transfer: ledStripToPower});
-  register({from: 'led_strip', to: 'cablebydrop', label: 'Проверить падение напряжения на подводе', transfer: ledStripToDrop});
+  register({from: 'led_strip', to: 'cablebydrop', label: 'Проверить падение напряжения на подводе', transfer: ledStripToCableDrop});
   register({from: 'lighting_flux', to: 'lighting_load', label: 'Посчитать нагрузку этих светильников', transfer: lightingFluxToLoad});
   register({from: 'lighting_flux', to: 'lighting_protect', label: 'Подобрать автомат и УЗО', transfer: lightingFluxToProtect});
   register({from: 'lighting_norm', to: 'lighting_flux', label: 'Перейти к расчёту освещённости', transfer: lightingNormToFlux});

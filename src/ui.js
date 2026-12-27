@@ -362,9 +362,22 @@ function ensureLazyData(spec,done){
  (document.head||document.body||document.documentElement).appendChild(script);
 }
 function transferNoticeFor(meta){return meta&&meta.from?{from:String(meta.from),note:String(meta.note||'')}:null}
+function transferHighlightFor(meta,pre){
+ if(!meta||!meta.from)return null;
+ const transferred=Array.isArray(meta.transferred)?meta.transferred.slice():Object.keys(pre||{});
+ const attention=Array.isArray(meta.attention)?meta.attention.slice():[];
+ return {transferred,attention};
+}
+function clearTransferHighlightForField(target){
+ if(!cur||!cur.transferHighlight||!target||!target.dataset||!target.dataset.k)return;
+ const k=target.dataset.k,label=target.closest&&target.closest('.fields label');
+ if(label)label.classList.remove('input-transferred','input-attention');
+ cur.transferHighlight.transferred=(cur.transferHighlight.transferred||[]).filter(key=>key!==k);
+ cur.transferHighlight.attention=(cur.transferHighlight.attention||[]).filter(key=>key!==k);
+}
 function snapshotToolState(t){
  if(!t)return null;
- return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
+ return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
 }
 function restoreToolState(t,snapshot){
  t.v=vals(t,snapshot&&snapshot.v||{});
@@ -372,11 +385,12 @@ function restoreToolState(t,snapshot){
  if(snapshot&&snapshot.units)t.units=Object.assign({},snapshot.units);else delete t.units;
  if(snapshot&&snapshot.outUnits)t.outUnits=Object.assign({},snapshot.outUnits);else delete t.outUnits;
  t.transferNotice=snapshot&&snapshot.transferNotice?Object.assign({},snapshot.transferNotice):null;
+ t.transferHighlight=snapshot&&snapshot.transferHighlight?{transferred:(snapshot.transferHighlight.transferred||[]).slice(),attention:(snapshot.transferHighlight.attention||[]).slice()}:null;
 }
 function toolTransferNotice(t){
  const n=t&&t.transferNotice,prev=toolReturnStack.length?toolReturnStack[toolReturnStack.length-1]:null;
  const back=prev?`<button type="button" class="transfer-back" data-transfer-back>← Вернуться к «${normEsc(prev.title||prev.id)}»</button>`:'';
- if(n)return `<div class="transfer-notice" role="status"><b>Перенесено из «${normEsc(n.from)}».</b> ${normEsc(n.note)}${back}</div>`;
+ if(n)return `<div class="transfer-notice" role="status"><b>Перенесено из «${normEsc(n.from)}».</b> ${normEsc(n.note)}<div class="transfer-legend"><span class="tl transferred">синяя рамка — значение перенесено</span><span class="tl attention">красная рамка — поле не перенесено или требует подтверждения</span></div>${back}</div>`;
  return back?`<div class="transfer-notice" role="status">${back}</div>`:'';
 }
 function transferLinksHtml(t,v,rows){
@@ -403,7 +417,7 @@ function openTool(id,pre,meta){
  else if(!isRestore)toolReturnStack=[];
  const applyState=()=>{
   if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);}
-  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);}
+  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);}
   temperatureRestoreDraft(cur,pre||{});
  };
  const spec=tool.lazyData;
@@ -1687,8 +1701,17 @@ function renderToolField(t,k,l,d,u,op,profileFieldLabels,fieldOptionsFor){
   inlineUnit=true;
  }
  if(inlineUnit){control=`<div class="temperature-inline-unit">${control}${unitHtml}</div>`;unitHtml=''}
- const labelClass=[unitHtml?'has-unit':'',isColorSwatch?'has-swatches':'',inlineUnit?'temperature-inline-field':''].filter(Boolean).join(' ');
- return `<label ${t.s==='faults'&&['maker','model'].includes(k)?`data-diagnostic-selector style="${(t.v.searchMode==='maker'||String(t.v.code||'').trim())?'':'display:none'}" `:''}${((['color','cap_marking','indcol'].includes(t.id))?markingFieldVisible(t,k):fieldVisible(t,k))?'':' style="display:none"'}class="${labelClass}" title="${(l+(u?', '+u:'')+': '+hp(t,k,l,u)).replace(/"/g,'')}"><span class="field-label">${l}</span>${t.id==='resistance_temperature_correction'&&k==='material'?temperatureTcrMaterialSelector(t):''}${control}${unitHtml}</label>`;
+ const isVisible=((['color','cap_marking','indcol'].includes(t.id))?markingFieldVisible(t,k):fieldVisible(t,k));
+ const transfer=cur&&cur.id===t.id&&cur.transferHighlight?cur.transferHighlight:null;
+ const transferClasses=[];
+ if(transfer&&isVisible){
+  const moved=Array.isArray(transfer.transferred)&&transfer.transferred.includes(k);
+  const needsAttention=Array.isArray(transfer.attention)&&transfer.attention.includes(k);
+  if(moved)transferClasses.push('input-transferred');
+  if(needsAttention||!moved)transferClasses.push('input-attention');
+ }
+ const labelClass=[unitHtml?'has-unit':'',isColorSwatch?'has-swatches':'',inlineUnit?'temperature-inline-field':'',...transferClasses].filter(Boolean).join(' ');
+ return `<label ${t.s==='faults'&&['maker','model'].includes(k)?`data-diagnostic-selector style="${(t.v.searchMode==='maker'||String(t.v.code||'').trim())?'':'display:none'}" `:''}${isVisible?'':' style="display:none"'}class="${labelClass}" title="${(l+(u?', '+u:'')+': '+hp(t,k,l,u)).replace(/"/g,'')}"><span class="field-label">${l}</span>${t.id==='resistance_temperature_correction'&&k==='material'?temperatureTcrMaterialSelector(t):''}${control}${unitHtml}</label>`;
 }
 function temperatureTcrPresetList(){
  const helpers=window.EATemperatureUIHelpers;if(!helpers)return [];
@@ -2244,8 +2267,8 @@ document.addEventListener('input',e=>{if(cur&&cur.id==='resistance_temperature_c
 document.addEventListener('change',e=>{if(cur&&cur.id==='resistance_temperature_correction'&&e.target.matches('#panel [data-k="material"],#panel [data-k="source"],#panel [data-k="tcr"],#panel [data-k="tcrUnit"]')){delete cur.v.temperatureMaterialRange;delete cur.v.temperatureMaterialModel;cur.v.temperatureTcrMaterialId='manual';const select=$('#temperatureTcrMaterialSelect');if(select)select.value='manual'}},true);
 document.addEventListener('input',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}},true);
 document.addEventListener('change',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}if(e.target.id==='temperatureCorrectionPoint')EA_TEMP_UI.selectedTemperaturePointId=e.target.value},true);
-document.addEventListener('input',e=>{if(e.target.dataset.k){if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
-document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))))render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
+document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))))render()}});
 document.addEventListener('change',e=>{if(cur?.id==='bare_wire_ampacity_pue'&&['S','kind'].includes(e.target.dataset.k))render()},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='home'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goHome()}});
 function temperatureHandleAction(button){
@@ -2396,7 +2419,7 @@ document.addEventListener('click',e=>{
   if(!cur)return;
   const L=window.EAToolLinks,links=L&&typeof L.forSource==='function'?L.forSource(b.dataset.transferFrom,cur.v||{},{resultRows:cur.lastResultRows||[],tool:cur}):[];
   const link=links.find(x=>x.to===b.dataset.transferTo);
-  if(link)openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note});
+  if(link)openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention});
  }
  else if(b.hasAttribute('data-transfer-back')){
   if(!toolReturnStack.length)return;

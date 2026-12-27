@@ -78,6 +78,15 @@ button.p{background:var(--ac);border-color:var(--ac);color:#fff}
 .row.row-reason .result-label{font-weight:650}
 .fields label.input-error input,.fields label.input-error select,.fields label.input-error textarea{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important}
 .fields label.input-error .field-label{color:var(--er)}
+.fields label.input-transferred input,.fields label.input-transferred select,.fields label.input-transferred textarea{border-color:var(--ac)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 20%,transparent)!important}
+.fields label.input-transferred .field-label{color:var(--ac)}
+.fields label.input-attention input,.fields label.input-attention select,.fields label.input-attention textarea{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 18%,transparent)!important}
+.fields label.input-attention .field-label{color:var(--er)}
+.transfer-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--mu)}
+.transfer-legend .tl{display:inline-flex;align-items:center;gap:5px}
+.transfer-legend .tl::before{content:"";width:12px;height:12px;border-radius:3px;border:2px solid var(--bd);display:inline-block;flex:none}
+.transfer-legend .tl.transferred::before{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 18%,transparent)}
+.transfer-legend .tl.attention::before{border-color:var(--er);box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 16%,transparent)}
 @media(max-width:560px){.result-actions{width:100%}.result-copy{width:100%}.result-print-option{width:100%;min-height:30px}}
 @media print{.result-actions{display:none}.result-details>summary{display:none}.result-details-body{display:block}}
 .print-result-sheet h1{font-size:18px;margin:2px 0 3px}
