@@ -372,42 +372,13 @@ fn validate_external_url(url: &str) -> Result<&str, String> {
     Ok(value)
 }
 
-#[cfg(target_os = "windows")]
-fn launch_external(url: &str) -> Result<(), String> {
-    std::process::Command::new("rundll32.exe")
-        .args(["url.dll,FileProtocolHandler", url])
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
-}
-
-#[cfg(target_os = "macos")]
-fn launch_external(url: &str) -> Result<(), String> {
-    std::process::Command::new("open")
-        .arg(url)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
-}
-
-#[cfg(all(unix, not(target_os = "macos"), not(target_os = "android")))]
-fn launch_external(url: &str) -> Result<(), String> {
-    std::process::Command::new("xdg-open")
-        .arg(url)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
-}
-
-#[cfg(target_os = "android")]
-fn launch_external(_url: &str) -> Result<(), String> {
-    Err("Открытие внешних ссылок в Android-сборке недоступно".to_string())
-}
-
 #[tauri::command]
-fn open_external_url(url: String) -> Result<(), String> {
+fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
     let valid = validate_external_url(&url)?;
-    launch_external(valid)
+    app.opener()
+        .open_url(valid, None::<&str>)
+        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
 }
 
 #[derive(Serialize)]
@@ -464,6 +435,7 @@ async fn install_update() -> Result<(), String> {
 pub fn run() {
     let conn = open_catalog().expect("не удалось открыть встроенную базу кабельного каталога");
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(CatalogState {
             conn: Mutex::new(conn),
             snapshot: Mutex::new(None),

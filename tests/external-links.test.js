@@ -14,9 +14,8 @@ const rust = fs.readFileSync(path.join(ROOT, 'src-tauri', 'src', 'lib.rs'), 'utf
 assert.match(rust, /fn validate_external_url\(/);
 assert.match(rust, /fn open_external_url\(/);
 assert.match(rust, /open_external_url,/);
-assert.match(rust, /Command::new\("xdg-open"\)/);
-assert.match(rust, /Command::new\("open"\)/);
-assert.match(rust, /Command::new\("rundll32\.exe"\)/);
+assert.match(rust, /tauri_plugin_opener::init\(\)/);
+assert.match(rust, /\.opener\(\)\s*\.open_url\(/);
 assert.match(rust, /Разрешены только ссылки http:\/\/ и https:\/\//);
 
 /* Поведение штатного кода: клик по ссылке в Tauri вызывает invoke, а
