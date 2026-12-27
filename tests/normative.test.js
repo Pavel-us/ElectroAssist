@@ -78,7 +78,7 @@ assert.equal(em.find(r=>r[0]==='Проверка пользовательско�
 global.EANormative.save({mode:'mixed',ampacityCsv:'Cu;2.5;10\nCu;10;25'});
 const protect=byId('cable_protect').fn(core2.vals(byId('cable_protect'),{Ib:20,In:32,Iz:40,S:10,mat:'cu',Isc:6000,Icu:10,Ik:6000,t:.1,k:115}));
 assert.equal(protect.find(r=>r[0]==='Допустимый ток по ручной таблице')?.[1],25);
-const mcb=core2.T.find(t=>t.id==='mcb').fn(core2.vals(core2.T.find(t=>t.id==='mcb'),{I:14,kp:1,Iz:40,S:2.5,mat:'cu'}));
+const mcb=core2.T.find(t=>t.id==='mcb').fn(core2.vals(core2.T.find(t=>t.id==='mcb'),{I:14,kp:1,S:2.5,mat:'cu'}));
 assert.equal(mcb.find(r=>r[0]==='Допустимый ток по ручной таблице')?.[1],10);
 const byWire=byId('cablebywire').fn(core2.vals(byId('cablebywire'),{S:2.5,mat:'cu'}));
 assert.equal(byWire.find(r=>r[0]==='Базовый допустимый ток')?.[1],10,'cable-by-wire uses the profile ampacity table');

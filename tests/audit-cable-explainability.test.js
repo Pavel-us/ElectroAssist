@@ -119,7 +119,7 @@ const row = (rows, label) => {
 /* ---------- batch 1: mcb and cable_protect trace + overload checks ---------- */
 {
   const mcb = get('mcb');
-  const defaults = mcb.fn(core.vals(mcb));
+  const defaults = mcb.fn(core.vals(mcb, { Iz: 27 }));
   assert.equal(row(defaults, 'Номинал автомата')[1], 16);
   assert.equal(row(defaults, 'Минимальный номинал по току нагрузки')[1], 16);
   assert.equal(row(defaults, 'Максимальный номинал из ряда по допустимому току кабеля')[1], 25);
