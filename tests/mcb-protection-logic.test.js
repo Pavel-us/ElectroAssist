@@ -137,7 +137,7 @@ const row = (rows, label) => {
   assert.equal(row(pe, 'Тип проверяемой петли')[1], 'L-PE');
   assert.equal(row(pe, 'Ток короткого замыкания')[1], 460);
   assert.equal(row(pe, 'Порог мгновенного расцепления с запасом')[1], 96);
-  assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено только условие мгновенного отключения/);
+  assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено условие мгновенного отключения по введённому Z/);
 
   const ln = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-N' }));
   const lnType = row(ln, 'Тип проверяемой петли');
@@ -148,6 +148,27 @@ const row = (rows, label) => {
 
   const bad = loop.fn(core2.vals(loop, { loopType: 'bad' }));
   assert.equal(bad[0][0], 'Ошибка ввода');
+
+  /* Время отключения: без подтверждения — warn/limitation; с подтверждением — сравнение. */
+  const noTime = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE' }));
+  assert.equal(noTime.find(r => r[0] === 'Проверка времени отключения')[3], 'warn');
+  assert.match(String(noTime.find(r => r[0] === 'Проверка времени отключения')[1]), /Время отключения не подтверждено/);
+  assert.match(String(noTime.find(r => r[0] === 'Граница проверки')[1]), /время отключения по паспортной кривой/);
+  const okTime = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', tReq: 0.4, tTrip: 0.1 }));
+  assert.equal(okTime.find(r => r[0] === 'Проверка времени отключения')[3], 'ok');
+  assert.match(String(okTime.find(r => r[0] === 'Проверка времени отключения')[1]), /0,1 с ≤ нормативного 0,4 с/);
+  assert.doesNotMatch(String(okTime.find(r => r[0] === 'Граница проверки')[1]), /время отключения по паспортной кривой/);
+  const badTime = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', tReq: 0.4, tTrip: 0.8 }));
+  assert.equal(badTime.find(r => r[0] === 'Проверка времени отключения')[3], 'bad');
+  const badTrip = loop.fn(core2.vals(loop, { tTrip: -1 }));
+  assert.equal(badTrip[0][0], 'Ошибка ввода');
+
+  /* Происхождение Z: без источника — предупреждение, с измерением и примечанием — ok. */
+  const noSource = loop.fn(core2.vals(loop, { Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', zSource: 'unspecified' }));
+  assert.equal(noSource.find(r => r[0] === 'Происхождение сопротивления петли')[3], 'warn');
+  const measured = loop.fn(core2.vals(loop, { Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', zSource: 'measurement', zNote: 'Прибор MZC-304, розетка у щита, 27.12.2026' }));
+  assert.equal(measured.find(r => r[0] === 'Происхождение сопротивления петли')[3], 'ok');
+  assert.match(String(measured.find(r => r[0] === 'Происхождение сопротивления петли')[1]), /измерение — Прибор MZC-304/);
 }
 
 console.log('Логика mcb и loop: пуск, кривая Z, I2 и тип петли — PASS');

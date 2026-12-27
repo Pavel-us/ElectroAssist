@@ -38,17 +38,30 @@
   }
   function validPositive(value){ const n = Number(value); return Number.isFinite(n) && n > 0 ? n : null; }
   function validNonNegative(value){ const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : null; }
-  function resultLimitations(rows){
-    const out = [];
+  function resultLimitationItems(rows){
+    const out = [], seen = new Set();
+    const add = (code, text) => {
+      const message = String(text || '').trim(), id = String(code || '') + '|' + message;
+      if (!message || seen.has(id)) return;
+      seen.add(id); out.push({ code: String(code || ''), text: message });
+    };
     for (const row of Array.isArray(rows) ? rows : []) {
       if (!Array.isArray(row)) continue;
       const meta = row[4];
       if (!meta || typeof meta !== 'object' || meta.kind !== 'limitation') continue;
-      const text = String(meta.limitationText || row[1] || '').trim();
-      if (text && !out.includes(text)) out.push(text);
+      if (Array.isArray(meta.structuredLimitations) && meta.structuredLimitations.length) {
+        for (const item of meta.structuredLimitations) if (item) add(item.code, item.text);
+      } else if (meta.code) add(meta.code, meta.limitationText || row[1] || '');
+      else add('', meta.limitationText || row[1] || '');
     }
     return out;
   }
+  function resultLimitations(rows){
+    return resultLimitationItems(rows).map(item => item.text);
+  }
+  const LIMITATIONS_HANDLED_BY_TARGET = {
+    loop: new Set(['protection.mcb.loop_check', 'protection.mcb.icu_check', 'protection.mcb.selectivity_check', 'protection.mcb.i2t_check'])
+  };
   function mappedInsulation(value){
     const s = String(value || '').toLowerCase();
     return s === 'pvc' || s === 'xlpe' ? s : null;
@@ -79,7 +92,11 @@
       const prefill = payload.values && typeof payload.values === 'object' ? payload.values : payload;
       const transferred = Array.isArray(payload.transferred) ? payload.transferred.slice() : Object.keys(prefill || {});
       const attention = Array.from(new Set([...(Array.isArray(payload.attention) ? payload.attention : []), ...(Array.isArray(rule.attention) ? rule.attention : [])]));
-      const limitations = Array.from(new Set([...(Array.isArray(payload.limitations) ? payload.limitations : []), ...resultLimitations(ctx.resultRows)]));
+      const handled = LIMITATIONS_HANDLED_BY_TARGET[rule.to] || new Set();
+      const sourceItems = resultLimitationItems(ctx.resultRows).filter(item => !handled.has(item.code));
+      const payloadItems = Array.isArray(payload.limitationItems) ? payload.limitationItems : [];
+      const allItems = [...payloadItems, ...sourceItems].filter(item => item && !handled.has(String(item.code || '')));
+      const limitations = Array.from(new Set([...(Array.isArray(payload.limitations) ? payload.limitations : []), ...allItems.map(item => String(item.text || '').trim()).filter(Boolean)]));
       out.push({
         to: rule.to,
         label: payload.label || rule.label || 'Открыть расчёт',
@@ -211,7 +228,7 @@
     if (curveN !== null) out.n = curveN;
     return {
       label: 'Проверить петлю фаза–ноль',
-      note: `Перенесены номинал автомата In = ${fmt(In, 2)} А${curveN !== null ? ` и верхняя граница кривой ${curve} (${curveN}·Iном)` : ''}. Введите измеренное сопротивление петли Z — по нему будет проверено условие мгновенного отключения.`,
+      note: `Перенесены номинал автомата In = ${fmt(In, 2)} А${curveN !== null ? ` и верхняя граница кривой ${curve} (${curveN}·Iном)` : ''}. Выберите тип проверяемой петли (L–PE/L–PEN для защиты) и введите измеренное сопротивление петли Z — по нему будет проверено условие мгновенного отключения.`,
       values: out
     };
   }
