@@ -132,7 +132,7 @@ const row = (rows, label) => {
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'std'), true, 'после нажатия «Расширенные поля» adv-поля становятся активными');
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'deviceMaker'), true);
   mcb.advOpen = previous;
-  assert.deepEqual(mcb.adv, ['std','installedCurve','izConditions','deviceMaker','deviceModel','deviceNote','breakType','Icu','IkMax']);
+  assert.deepEqual(mcb.adv, ['std','installedCurve','izConditions','deviceMaker','deviceModel','deviceNote','breakType','Icu','IkMax','loopCheck','loopCheckNote','selectivityCheck','selectivityCheckNote','i2tCheck','i2tCheckNote']);
   assert.deepEqual(protect.adv, ['std']);
   assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);
 }
@@ -331,6 +331,9 @@ const row = (rows, label) => {
   assert.match(ui, /cloneTransferChain\(cur\.transferChain\)/);
   assert.match(html, /\.chain-summary\{/);
   assert.match(html, /\.chain-item\.bad em\{color:var\(--er\)\}/);
+  assert.match(ui, /advancedRows=renderedRows\.filter\(r=>r\.advanced\)/);
+  assert.match(ui, /Дополнительные проверки и границы/);
+  assert.match(ui, /mainRowsHtml=renderedRows\.filter\(r=>!r\.detail&&!r\.advanced\)/);
 }
 
 /* 12. Паспортные данные аппарата передаются из mcb в loop. */
@@ -355,7 +358,10 @@ const row = (rows, label) => {
   assert.equal(values.Icu, '', 'пустое Icu не превращается в NaN');
   assert.equal(values.IkMax, '', 'пустой IkMax не превращается в NaN');
   const rows = mcb.fn(values);
-  assert.equal(blocks.resultStatus(rows).status, 'warn');
+  const baseStatus = blocks.resultStatus(rows);
+  assert.equal(baseStatus.status, 'ok');
+  assert.equal(baseStatus.label, '✓ Подбор выполнен');
+  assert.equal(baseStatus.warnings, 0, 'непроверенные дополнительные критерии не считаются замечаниями базового подбора');
   assert.equal(row(rows, 'Кривая')[1], 'C');
   const reason = String(row(rows, 'Причина выбора номинала и кривой')[1]);
   assert.match(reason, /Проверяется заданная кривая C/);
@@ -371,6 +377,12 @@ const row = (rows, label) => {
   assert.match(String(scope[1]), /отключающая способность Icn относительно максимального ожидаемого КЗ/);
   assert.match(String(scope[4].limitationText), /Icn/);
   assert.doesNotMatch(String(scope[1]), /отключающая способность Icu/);
+  assert.equal(scope[4].advanced, true, 'граница проверки вынесена в дополнительные проверки');
+  assert.equal(row(rows, 'Условия допустимого тока')[4].advanced, true, 'условия Iдоп вынесены в дополнительные проверки');
+  assert.equal(row(rows, 'Петля фаза–ноль')[1], 'не проверялось');
+  assert.equal(row(rows, 'Селективность с вышестоящей защитой')[1], 'не проверялось');
+  assert.equal(row(rows, 'Термическая стойкость I²t')[1], 'не проверялось');
+  assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), [], 'расширенные непроверенные критерии не дают баннер ограничений базового подбора');
 
   const loop = core2.T.find(tool => tool.id === 'loop');
   const loopValues = core2.vals(loop, { U: 230, Z: 0.5, In: 16, n: 10, kz: 1.1, loopType: 'L-PEN', tReq: 0.3, tTrip: 0.2, zSource: 'calculation', zNote: '1', deviceNote: '123', breakType: 'icu', Icu: 35, IkMax: 45 });
@@ -380,6 +392,47 @@ const row = (rows, label) => {
   assert.equal(loopRows.some(r => /NaN/.test(JSON.stringify(r))), false, 'в результате loop нет NaN');
   assert.match(String(row(loopRows, 'Отключающая способность Icu')[1]), /35 кА < максимального ожидаемого Iкз = 45 кА/);
   assert.equal(row(loopRows, 'Граница проверки')[4].limitationText.includes('селективность'), true);
+}
+
+/* 14. Расширенные отметки о проверках: выпадающие списки, основание и влияние на границу. */
+{
+  setProfile('pue');
+  const baseInput = { I: 14, kp: 1, Iz: 28, S: 2.5, mat: 'cu', installedCurve: 'C', std: 'iec60898', breakType: 'icn' };
+  const partial = mcb.fn(core2.vals(mcb, Object.assign({}, baseInput, {
+    loopCheck: 'checked', loopCheckNote: 'Протокол замера петли №12 от 27.12.2026',
+    selectivityCheck: 'checked', selectivityCheckNote: 'Координационная таблица изготовителя'
+  })));
+  assert.equal(blocks.resultStatus(partial).status, 'ok');
+  assert.equal(blocks.resultStatus(partial).label, '✓ Подбор выполнен');
+  const loopRow = row(partial, 'Петля фаза–ноль');
+  assert.equal(loopRow[3], 'ok');
+  assert.match(String(loopRow[1]), /отмечено пользователем: Протокол замера петли/);
+  const selectivityRow = row(partial, 'Селективность с вышестоящей защитой');
+  assert.equal(selectivityRow[3], 'ok');
+  assert.match(String(selectivityRow[1]), /Координационная таблица изготовителя/);
+  const i2tRow = row(partial, 'Термическая стойкость I²t');
+  assert.equal(i2tRow[3], '');
+  assert.match(String(i2tRow[1]), /не проверялось/);
+  const partialScope = row(partial, 'Граница проверки');
+  assert.match(String(partialScope[1]), /Дополнительно отмечено пользователем как проверенное: петля фаза–ноль, селективность/);
+  assert.doesNotMatch(String(partialScope[1]), /1\) отключение при КЗ по петле/);
+  assert.doesNotMatch(String(partialScope[1]), /селективность с вышестоящей защитой/);
+  const partialCodes = partialScope[4].structuredLimitations.map(item => item.code);
+  assert.ok(!partialCodes.includes('protection.mcb.loop_check'));
+  assert.ok(!partialCodes.includes('protection.mcb.selectivity_check'));
+  assert.ok(partialCodes.includes('protection.mcb.icu_check'));
+  assert.ok(partialCodes.includes('protection.mcb.i2t_check'));
+
+  const allChecked = mcb.fn(core2.vals(mcb, Object.assign({}, baseInput, {
+    loopCheck: 'checked', selectivityCheck: 'checked', i2tCheck: 'checked'
+  })));
+  assert.equal(blocks.resultStatus(allChecked).label, '✓ Подбор выполнен');
+  assert.equal(row(allChecked, 'Селективность с вышестоящей защитой')[1], 'проверено — отмечено пользователем; основание не указано');
+  assert.equal(row(allChecked, 'Граница проверки')[4].structuredLimitations.some(item => item.code === 'protection.mcb.loop_check' || item.code === 'protection.mcb.selectivity_check' || item.code === 'protection.mcb.i2t_check'), false);
+
+  const badCheck = mcb.fn(core2.vals(mcb, Object.assign({}, baseInput, { loopCheck: 'bad' })));
+  assert.equal(badCheck[0][0], 'Ошибка ввода');
+  assert.match(String(badCheck[0][4].code), /invalid_option|invalid_loopCheck/);
 }
 
 console.log('Логика mcb, loop, паспорт аппарата, происхождение Iк/t/k и сводка цепи: PASS');

@@ -125,7 +125,7 @@ assert.match(html, /@media print\{\.result-actions\{display:none\}\.result-detai
   assert.match(ui, /const renderedRows=visibleRows\.map/, 'main and detail rows are split during render without changing result indices');
   assert.match(ui, /resultDetailsHtml=detailRows\.length/, 'details block is built only when detail rows exist');
   assert.match(ui, /<details class="result-details"><summary>Методика, источники и ограничения/, 'detail rows are collapsed under an explicit summary');
-  assert.match(ui, /mainRowsHtml=renderedRows\.filter\(r=>!r\.detail\)/, 'normal rows remain visible above details');
+  assert.match(ui, /mainRowsHtml=renderedRows\.filter\(r=>!r\.detail&&!r\.advanced\)/, 'normal rows remain visible above details');
   assert.match(ui, /realWarning=w==='warn'&&!\(resultApi\.isNoteRow&&resultApi\.isNoteRow\(row\)\)/, 'real warnings stay outside collapsed details');
   assert.match(ui, /window\.addEventListener\('beforeprint',expandResultDetailsForPrint\)/, 'print expands collapsed details');
   assert.match(ui, /window\.addEventListener\('afterprint',restoreResultDetailsAfterPrint\)/, 'collapsed state is restored after print');

@@ -95,27 +95,33 @@
   }
   function resultStatus(rows, options){
     const list = dedupeRows(Array.isArray(rows) ? rows : []);
-    let errors = 0, warnings = 0, notes = 0;
+    let errors = 0, warnings = 0, notes = 0, okLabel = '';
     for (const row of list) {
       if (!Array.isArray(row)) continue;
-      const kind = resultKind(row);
+      const kind = resultKind(row), meta = rowMeta(row);
+      if (meta && meta.okLabel) okLabel = String(meta.okLabel);
       if (row[3] === 'bad' || kind === 'error') errors += 1;
+      else if (meta && meta.advanced) continue;
       else if (kind === 'limitation') warnings += 1;
       else if (kind === 'note' || kind === 'assumption') notes += 1;
       else if (row[3] === 'warn') {
-        const meta = rowMeta(row), typedKind = meta && meta.kind;
+        const typedKind = meta && meta.kind;
         if ((!typedKind && legacyNoteRow(row)) || typedKind === 'source') notes += 1;
         else warnings += 1;
       }
     }
     if (options && options.invalidOutput) warnings += 1;
     const status = errors ? 'bad' : (warnings ? 'warn' : 'ok');
-    const label = status === 'bad' ? '✕ Не проходит' : status === 'warn' ? '! Есть замечания' : '✓ Проходит';
+    const label = status === 'bad' ? '✕ Не проходит' : status === 'warn' ? '! Есть замечания' : (okLabel || '✓ Проходит');
     const counts = 'Ошибок: ' + errors + ' · Замечаний: ' + warnings + (notes ? ' · Примечаний: ' + notes : '');
     return {status, label, errors, warnings, notes, counts};
   }
   function resultLimitationRows(rows){
-    return dedupeRows(Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && resultKind(row) === 'limitation');
+    return dedupeRows(Array.isArray(rows) ? rows : []).filter(row => {
+      if (!Array.isArray(row) || resultKind(row) !== 'limitation') return false;
+      const meta = rowMeta(row);
+      return !(meta && meta.advanced);
+    });
   }
   function limitationText(row){
     if (!Array.isArray(row)) return '';
@@ -3523,8 +3529,12 @@
         const partial = getRow('mcb', 'protection.mcb.icu_partial') || getRow('loop', 'protection.loop.icu_partial');
         add('mcb_icu', 'Автомат: отключающая способность Icu/Icn', 'unverified', partial ? String(partial[1] || '') : 'нужны Icu/Icn и максимальный ожидаемый ток КЗ');
       }
-      add('selectivity', 'Селективность с вышестоящей защитой', 'unverified', 'не проверена: нужны характеристики вышестоящего и нижестоящего аппаратов');
-      add('mcb_i2t', 'Фактическое I²t аппарата', 'unverified', 'не проверено: нужно паспортное I²t и сопоставление с (k·S)² кабеля');
+      const selectivity = getRow('mcb', 'protection.mcb.selectivity_manual_check');
+      if (selectivity && selectivity[3] === 'ok') add('selectivity', 'Селективность с вышестоящей защитой', 'ok', String(selectivity[1] || 'отмечено пользователем как проверенное'));
+      else add('selectivity', 'Селективность с вышестоящей защитой', 'unverified', 'не проверена: нужны характеристики вышестоящего и нижестоящего аппаратов');
+      const i2t = getRow('mcb', 'protection.mcb.i2t_manual_check');
+      if (i2t && i2t[3] === 'ok') add('mcb_i2t', 'Фактическое I²t аппарата', 'ok', String(i2t[1] || 'отмечено пользователем как проверенное'));
+      else add('mcb_i2t', 'Фактическое I²t аппарата', 'unverified', 'не проверено: нужно паспортное I²t и сопоставление с (k·S)² кабеля');
     } else add('mcb_stage', 'Автомат: проверка', 'unverified', 'расчёт автомата не входил в цепочку');
 
     if (byId.loop) {

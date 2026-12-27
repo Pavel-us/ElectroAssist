@@ -144,7 +144,11 @@ assert.deepEqual([...seenEmpty], [...allowedEmpty], 'пустой prefill доп
   assert.match(ui, /transferClasses\.push\('input-transferred'\)/);
   assert.match(ui, /transferClasses\.push\('input-attention'\)/);
   assert.match(ui, /синяя рамка — значение перенесено/);
-  assert.match(ui, /красная рамка — поле не перенесено или требует подтверждения/);
+  assert.match(ui, /красная рамка — поле требует подтверждения/);
+  assert.match(ui, /if\(needsAttention\)transferClasses\.push\('input-attention'\)/);
+  assert.match(ui, /addEventListener\('focusin'/);
+  assert.match(ui, /id="transferClearHighlight"/);
+  assert.match(html, /\.result-advanced\{/);
   assert.match(html, /\.fields label\.input-transferred input,\.fields label\.input-transferred select,\.fields label\.input-transferred textarea\{border-color:var\(--ac\)/);
   assert.match(html, /\.fields label\.input-attention input,\.fields label\.input-attention select,\.fields label\.input-attention textarea\{border-color:var\(--er\)/);
   assert.match(html, /\.transfer-legend\{/);

@@ -89,8 +89,9 @@ assert.ok(Number.isNaN(core.vals(ampacityCorrect).Iz0));
   assert.match(toProtect.note, /приоритетный/);
 
   const mcbResult = mcb.fn(core2.vals(mcb, toMcb.prefill));
-  assert.equal(blocks.resultStatus(mcbResult).status, 'warn');
-  assert.equal(blocks.resultStatus(mcbResult).warnings, 1);
+  assert.equal(blocks.resultStatus(mcbResult).status, 'ok');
+  assert.equal(blocks.resultStatus(mcbResult).label, '✓ Подбор выполнен');
+  assert.equal(blocks.resultStatus(mcbResult).warnings, 0);
   assert.match(String(row(mcbResult, 'Граница проверки')[1]), /Отдельно не проверены: 1\) отключение при КЗ/);
   assert.match(String(row(mcbResult, 'Граница проверки')[1]), /2\) отключающая способность Icu/);
   assertUniqueCodes(mcbResult, 'mcb переданный Iz');
