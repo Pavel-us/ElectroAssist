@@ -113,7 +113,7 @@ for (const id of ['pid_closed_loop_sim', 'smith_predictor_sim', 'calibration_cur
 
 /* Time-current checks: cable protection and cable thermal withstand. */
 {
-  const tool = byId('cable_protect'), values = core.vals(tool), rows = tool.fn(values), chart = tool.chart(values);
+  const tool = byId('cable_protect'), values = core.vals(tool, { Iz: 55 }), rows = tool.fn(values), chart = tool.chart(values);
   assert.equal(chart.xScale, 'log');
   assert.equal(chart.yScale, 'log');
   finiteDeep(chart, 'cable_protect');

@@ -128,6 +128,7 @@ const row = (rows, label) => {
   assert.match(reason, /Номинал 16 А — ближайший в ряду 6–63 А не ниже тока нагрузки 14 А/);
   assert.match(reason, /Условие Iнагр ≤ Iном ≤ Iдоп выполняется: 14 ≤ 16 ≤ 27 А/);
   assert.match(reason, /Принята кривая B: нижняя граница мгновенного расцепления 3·Iном = 48 А/);
+  assert.match(reason, /1,2·kp·Iном = 1,2·1·16 = 19,2 А \(по кратности: 3 ≥ 1,2·kp = 1,2\)/);
   const note = row(defaults, 'Примечание по защите от перегрузки');
   assert.equal(note[3], 'ok');
   assert.match(String(note[1]), /I2 = 1,45·In = 23,2 А/);
@@ -139,7 +140,8 @@ const row = (rows, label) => {
   assert.equal(row(motor, 'Кривая')[1], 'D');
   const curveReason = String(row(motor, 'Причина выбора номинала и кривой')[1]);
   assert.match(curveReason, /Принята кривая D: нижняя граница мгновенного расцепления 10·Iном = 160 А/);
-  assert.match(curveReason, /не прошли кривые: B \(3 < 8,4\), C \(5 < 8,4\), K \(8 < 8,4\)/);
+  assert.match(curveReason, /Не прошли кривые по кратности: B \(3 < 8,4\), C \(5 < 8,4\), K \(8 < 8,4\)/);
+  assert.match(curveReason, /1,2·kp·Iном = 1,2·7·16 = 134,4 А/);
 
   const tight = mcb.fn(core.vals(mcb, { I: 14, kp: 1, Iz: 16, S: 2.5, mat: 'cu' }));
   assert.equal(row(tight, 'Примечание по защите от перегрузки')[3], 'warn',

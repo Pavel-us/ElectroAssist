@@ -842,7 +842,7 @@ function inputGuidance(t,v,r=[],normStatus=null){
   const el=document.querySelector('#panel [data-k="'+k+'"]');if(!el||!fieldVisible(t,k))continue;
   const raw=String(el.value??'').trim(),isChoice=(Array.isArray(op)||typeof def==='boolean')&&!(t.id==='winding_temperature_resistance'&&k==='K');
   if(raw===''){
-   if(t.id==='mcb'&&k==='Iz')continue;
+   if((t.id==='mcb'||t.id==='cable_protect')&&k==='Iz'||(t.id==='cable_ampacity_correct'&&k==='Iz0'))continue;
    items.push({kind:'warn',title:`Заполните поле «${label}»`,detail:`Для расчёта требуется исходное значение${unit?' ('+unit+')':''}.`});continue;
   }
   if(!isChoice&&op!=='t'){
@@ -1677,7 +1677,7 @@ function renderToolField(t,k,l,d,u,op,profileFieldLabels,fieldOptionsFor){
  else if(typeof d==='boolean'){control=`<select data-k="${k}" aria-label="${l}"><option value="true"${t.v[k]===true?' selected':''}>Да</option><option value="false"${t.v[k]===false?' selected':''}>Нет</option></select>`}
  else if(Array.isArray(op)){control=selH(k,fieldOptionsFor(k)||op,t.v[k])}
  else if(op==='t'){control=`<input data-k="${k}" type="text" autocomplete="off" value="${normEsc(t.v[k])}" aria-label="${l}" placeholder="Введите значение">`}
- else{const placeholder=(t.id==='mcb'&&k==='Iz')?'Пусто — по таблице профиля':'Введите число';control=`<input data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${normEsc(shown)}" aria-label="${l}" placeholder="${placeholder}">`}
+ else{const placeholder=((t.id==='mcb'||t.id==='cable_protect')&&k==='Iz'||(t.id==='cable_ampacity_correct'&&k==='Iz0'))?'Пусто — по таблице профиля':'Введите число';control=`<input data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${normEsc(shown)}" aria-label="${l}" placeholder="${placeholder}">`}
  let inlineUnit=false;
  if(t.id==='resistance_temperature_correction'&&k==='tcr'){
   const unitDef=t.f.find(field=>field[0]==='tcrUnit'),unitOptions=(unitDef&&Array.isArray(unitDef[4])?unitDef[4]:[['ppm/°C','ppm/°C'],['1/°C','1/°C']]),currentUnit=String(t.v.tcrUnit||(unitDef&&unitDef[2])||'ppm/°C');

@@ -137,12 +137,20 @@
     const ins = mappedInsulation(v.insulation);
     if (ins) out.insul = ins;
     if (['air','tray','pipe','ground'].includes(String(v.install))) out.install = String(v.install);
+    else {
+      const method = String(v.normMethod || v.method || '');
+      const mappedInstall = /^pue-ground-|^(?:D1|D2)$/.test(method) ? 'ground'
+        : /^pue-tray-|^(?:E|F)$/.test(method) ? 'tray'
+        : /^pue-air-|^C$/.test(method) ? 'air'
+        : /^pue-wire-|^B[12]?$/.test(method) ? 'pipe' : '';
+      if (mappedInstall) out.install = mappedInstall;
+    }
     if ([2,3,4].includes(Number(v.loaded))) out.cores = Number(v.loaded);
     const S = rowNumber(context && context.resultRows, /^Минимальное сечение по расчёту/);
     if (S !== null && S > 0) out.S = S;
     const Iz = rowNumber(context && context.resultRows, /^Допустимый ток после коэффициентов и параллельных жил/);
     if (Iz !== null && Iz > 0) out.Iz = Iz;
-    const note = `Перенесены расчётный ток Ib = ${fmt(base.I, 2)} А${S ? `, сечение S = ${fmt(S, 2)} мм²` : ''}${Iz ? `, допустимый ток Iz = ${fmt(Iz, 2)} А` : ''} и параметры кабеля. Проверьте номинал защиты In, Icu и допустимый ток Iz по выбранному аппарату и таблице.`;
+    const note = `Перенесены расчётный ток Ib = ${fmt(base.I, 2)} А${S ? `, сечение S = ${fmt(S, 2)} мм²` : ''}${Iz ? `, допустимый ток Iz = ${fmt(Iz, 2)} А` : ''} и параметры кабеля.${Iz ? ' Переданный Iz используется как приоритетный; при его очистке будет взята консервативная таблица профиля.' : ''} Проверьте номинал защиты In, Icu и допустимый ток Iz по выбранному аппарату и таблице.`;
     return {label: 'Проверить согласование с защитой', note, values: out};
   }
   function cableSizingToMcb(values, context){
