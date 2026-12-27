@@ -29,7 +29,7 @@ const anchor = {getAttribute: name => name === 'href' ? 'https://github.com/Pave
 const sandbox = {
   console, Date, JSON, Math, Number, String, Object, Array, Error, Promise, RegExp,
   navigator: {userAgent: 'Electron'},
-  APP_CONFIG: {repo: 'Pavel-us/ElectroAssist', version: '1.1.0'},
+  APP_CONFIG: {repo: 'Pavel-us/ElectroAssist', version: '1.2.0'},
   T: [{s: 'sil'}, {s: 'faults'}],
   alert() {},
   setTimeout() {},
@@ -88,7 +88,7 @@ vm.runInContext(pilot, sandbox, {filename: 'pilot.js'});
   const webSandbox = {
     console, Date, JSON, Math, Number, String, Object, Array, Error, Promise, RegExp,
     navigator: {userAgent: 'Mozilla/5.0'},
-    APP_CONFIG: {repo: 'Pavel-us/ElectroAssist', version: '1.1.0'},
+    APP_CONFIG: {repo: 'Pavel-us/ElectroAssist', version: '1.2.0'},
     T: [],
     document: {addEventListener(event, handler) { (webListeners[event] = webListeners[event] || []).push(handler); }, querySelector() { return null; }}
   };
