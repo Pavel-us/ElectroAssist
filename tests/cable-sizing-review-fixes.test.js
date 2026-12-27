@@ -84,7 +84,7 @@ setPue();
   const chosenMeta = blocks.resultStatus(rows);
   assert.equal(chosenMeta.status, 'ok', 'selected-method reference case has no warnings');
   assert.equal(chosenMeta.warnings, 0, 'ordinary coefficient 0.94 is not a warning');
-  assert.equal(chosenMeta.notes, 4, 'informational notes are counted in the header after removing the duplicate PE note');
+  assert.equal(chosenMeta.notes, 5, 'informational notes incl. data provenance are counted in the header');
   assert.notEqual(row(rows, /^Итоговый коэффициент$/)[3], 'warn', 'ordinary coefficient is not marked as a warning');
   assert.deepEqual(blocks.limitationRows(rows).map(blocks.limitationText), [], 'no limitations means no limitation banner');
 
@@ -247,7 +247,7 @@ setPue();
   assert.ok(!row(dry, /^Статус нормативной проверки$/), 'old broad status label is gone');
   const dryMeta = blocks.resultStatus(dry);
   assert.equal(dryMeta.warnings, 1, 'dry case has exactly one limitation warning');
-  assert.equal(dryMeta.notes, 3, 'dry case reports its notes after removing the duplicate PE note');
+  assert.equal(dryMeta.notes, 4, 'dry case reports its notes after removing the duplicate PE note');
   assert.deepEqual(blocks.limitationRows(dry).map(blocks.limitationText), ['не проверен длительно допустимый ток (не выбран способ прокладки)'], 'banner reason matches the unperformed ampacity check');
   const dryLimRow = row(dry, /^Проверка длительно допустимого тока$/);
   assert.equal(blocks.rowKind(dryLimRow), 'limitation', 'dry ampacity row has typed limitation kind');

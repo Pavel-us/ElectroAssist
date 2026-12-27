@@ -115,6 +115,7 @@ assert.deepEqual([...seenEmpty], [...allowedEmpty], 'пустой prefill доп
   assert.equal(link.prefill.In, 16, 'перенесён номинал автомата 16 А');
   assert.equal(link.prefill.n, 5, 'перенесена верхняя граница кривой B = 5·In');
   assert.match(link.note, /введите измеренное сопротивление петли Z/);
+  assert.match(link.note, /не равен току КЗ у защиты для термической проверки кабеля/);
   assert.deepEqual(link.limitations, [], 'общие ограничения mcb поглощаются границей проверки loop без дублей');
   const mcbScope = rows.find(r => r[0] === 'Граница проверки');
   assert.ok(mcbScope && Array.isArray(mcbScope[4].structuredLimitations) && mcbScope[4].structuredLimitations.length === 4, 'mcb отдаёт структурированные ограничения');

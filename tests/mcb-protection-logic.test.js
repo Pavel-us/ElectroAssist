@@ -135,7 +135,7 @@ const row = (rows, label) => {
   const loop = core2.T.find(tool => tool.id === 'loop');
   const pe = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE' }));
   assert.equal(row(pe, 'Тип проверяемой петли')[1], 'L-PE');
-  assert.equal(row(pe, 'Ток короткого замыкания')[1], 460);
+  assert.equal(row(pe, 'Ток КЗ в рассматриваемой точке (по введённому Z)')[1], 460);
   assert.equal(row(pe, 'Порог мгновенного расцепления с запасом')[1], 96);
   assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено условие мгновенного отключения по введённому Z/);
 
@@ -171,4 +171,32 @@ const row = (rows, label) => {
   assert.match(String(measured.find(r => r[0] === 'Происхождение сопротивления петли')[1]), /измерение — Прибор MZC-304/);
 }
 
-console.log('Логика mcb и loop: пуск, кривая Z, I2 и тип петли — PASS');
+/* 8. Происхождение Iк/t/k в cable_sizing_full и разделение точек КЗ. */
+{
+  setProfile('pue');
+  const sizing = core2.T.find(tool => tool.id === 'cable_sizing_full');
+  const base = core2.vals(sizing, { I: 32, U: 400, ph: '3', L: 40, du: 3, cos: 0.9, xkm: 0.075, mat: 'cu', install: '', normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'PVC', ambientC: 30, soilRho: 2.5, group: 1, parallel: 1, kt: 1, kg: 1, kother: 1, Ik: 6, t: 0.2, k: 'auto', pueSoilRho: 120, groundSpacing: 100, pueGroupLayout: 'multilayer', pueMinUse: 'none', objectType: 'cable' });
+  const defaultRows = sizing.fn(base);
+  const prov = row(defaultRows, 'Происхождение исходных данных');
+  assert.equal(prov[3], 'warn', 'без источника происхождение Iк/t/k предупреждает');
+  assert.match(String(prov[1]), /Iк = 6 кА — не указано — принято как допущение/);
+  assert.match(String(prov[1]), /t = 0,2 с — не указано — принято как допущение/);
+  assert.match(String(prov[1]), /k = 115 А·√с\/мм² — авто по материалу\/изоляции/);
+  assert.match(String(prov[1]), /не к току КЗ в удалённой точке петли/);
+
+  const confirmed = sizing.fn(Object.assign({}, base, {
+    ikSource: 'measurement', ikSourceNote: 'Прибор MZC-304, щит ВРУ, 27.12.2026',
+    tSource: 'manufacturer_curve', tSourceNote: 'Кривая B32, производитель',
+    kSource: 'confirmed', kSourceNote: 'Подтверждено для кабеля ВВГнг-LS'
+  }));
+  const confirmedProv = row(confirmed, 'Происхождение исходных данных');
+  assert.equal(confirmedProv[3], 'ok');
+  assert.match(String(confirmedProv[1]), /измерение \(Прибор MZC-304, щит ВРУ, 27\.12\.2026\)/);
+  assert.match(String(confirmedProv[1]), /кривая изготовителя \(Кривая B32, производитель\)/);
+  assert.match(String(confirmedProv[1]), /подтверждён для типа кабеля\/изоляции/);
+
+  const badProv = sizing.fn(Object.assign({}, base, { ikSource: 'unknown' }));
+  assert.equal(badProv[0][0], 'Ошибка ввода');
+}
+
+console.log('Логика mcb, loop и происхождение Iк/t/k: PASS');
