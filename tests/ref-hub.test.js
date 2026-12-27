@@ -33,7 +33,8 @@ const ctx = {
 ctx.window = ctx;
 const scrollCalls = [];
 ctx.scrollTo = (x, y) => { scrollCalls.push([x, y]); ctx.scrollY = y; };
-let restored = [], closed = 0, currentSnapshot = null;
+let restored = [], closed = 0, currentSnapshot = null, openedTools = [];
+ctx.openTool = function(id, pre, meta) { openedTools.push({id, pre, meta}); };
 ctx.EAUi = {
   currentToolSnapshot() { return currentSnapshot; },
   restoreToolSnapshot(snapshot) { restored.push(snapshot); currentSnapshot = null; ctx.EARefHub.reset(); },
@@ -144,6 +145,9 @@ assert.equal(H.leftListHtml('совершеннонеизвестныйзапр�
   const pinout = H.articleHtml('pinout', {backLabel: '← К справочникам'});
   assert.match(pinout, /pinoutSelect/);
   assert.match(pinout, /← К справочникам/);
+  const nested = H.articleHtml('mcbref', {backLabel: '← К справочникам', toolBackLabel: '← К расчёту «Подбор автомата»'});
+  assert.match(nested, /data-ref-back-tool/);
+  assert.match(nested, /← К расчёту «Подбор автомата»/);
   assert.match(H.articleHtml('missing', {}), /Справочник не найден/);
 }
 
@@ -180,13 +184,38 @@ function input(value) {
   assert.equal(H.currentView().hubState.category, 'all', 'typing search resets category filter');
   H.openArticle('mcbref');
   assert.match(panel.innerHTML, /← К справочникам/);
+  assert.match(panel.innerHTML, /data-ref-back-tool/, 'article from calculator reaches direct return button');
+  assert.match(panel.innerHTML, /← К расчёту «Подбор автомата»/);
   assert.equal(H.currentView().articleParent.type, 'hub');
+  /* Прямой возврат из статьи к расчёту не теряет снимок. */
+  restored = [];
+  click({refBackTool: ''});
+  assert.equal(restored.length, 1, 'direct article return restores the calculation');
+  assert.equal(restored[0].id, 'mcb');
+  /* Обычный возврат из статьи по-прежнему сохраняет фильтр хаба. */
+  currentSnapshot = {id: 'mcb', title: 'Подбор автомата', v: {In: 16}, scrollY: 120};
+  restored = []; closed = 0;
+  H.reset();
+  H.openHub({category: 'lighting'});
+  input('автомат');
+  H.openArticle('mcbref');
   click({refBack: ''});
   assert.equal(H.currentView().view, 'hub', 'back from article returns to the hub');
   assert.equal(H.currentView().hubState.query, 'автомат', 'hub search query is preserved');
   click({refHubBack: ''});
   assert.equal(restored.length, 1, 'hub back restores the calculation snapshot');
   assert.equal(restored[0].title, 'Подбор автомата');
+
+  /* Старый снимок не теряется: если состояние справочника устарело, возврат берёт текущий расчёт. */
+  currentSnapshot = {id: 'cable_protect', title: 'Проверка защиты кабеля', v: {Ib: 25}, scrollY: 0};
+  restored = []; closed = 0;
+  H.reset();
+  H.openArticle('mcbref');
+  assert.equal(H.currentView().articleParent.type, 'tool');
+  restored = [];
+  click({refBackTool: ''});
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].id, 'cable_protect');
 
   /* Direct references from the calculator header/result. */
   currentSnapshot = {id: 'mcb', title: 'Подбор автомата', v: {}, scrollY: 0};
@@ -216,6 +245,28 @@ function input(value) {
   click({refHubBack: ''});
   assert.equal(closed, 1, 'hub back without a calculation closes the reference view');
   assert.equal(H.currentView().view, 'none');
+
+  /* Если статья открыта без снимка, но расчёт уже активен, «Назад» вернёт к нему, а не закроет всё. */
+  currentSnapshot = null;
+  restored = []; closed = 0;
+  H.reset();
+  H.openArticle('mcbref');
+  assert.equal(H.currentView().articleParent.type, 'none');
+  currentSnapshot = {id: 'mcb', title: 'Подбор автомата', v: {I: 21}, scrollY: 0};
+  click({refBack: ''});
+  assert.equal(restored.length, 1, 'fallback restores active calculation');
+  assert.equal(restored[0].v.I, 21);
+
+  /* Переход из статьи в связанный расчёт сохраняет расчёт-источник для возврата. */
+  currentSnapshot = {id: 'mcb', title: 'Подбор автомата', v: {I: 32}, scrollY: 0};
+  restored = []; openedTools = [];
+  H.reset();
+  H.openArticle('mcbref');
+  click({refTool: 'cablebybreaker'});
+  assert.equal(openedTools.length, 1);
+  assert.equal(openedTools[0].id, 'cablebybreaker');
+  assert.equal(openedTools[0].meta.returnSnapshot.id, 'mcb', 'related calculation receives origin snapshot');
+  assert.equal(openedTools[0].meta.returnSnapshot.v.I, 32);
 }
 
 /* Page wiring: hub loads after all reference data; the calculator panel renders entry points. */
@@ -227,6 +278,9 @@ function input(value) {
   assert.ok(ui.includes('function toolRefButton') && ui.includes('data-tool-refs='), 'calculator header has a topic reference button');
   assert.ok(ui.includes('result-refs') && ui.includes('По теме в справочнике:'), 'results show a topic reference line');
   assert.ok(ui.includes('window.EAUi=') && ui.includes('restoreToolSnapshot'), 'calculator exposes snapshot restore for references');
+  assert.match(ui, /returnSnapshot\)toolReturnStack=\[returnSnapshot\]/, 'openTool keeps the originating calculation when opened from a reference');
+  assert.match(ui, /const returnSnapshot=meta&&meta\.returnSnapshot/, 'openTool accepts returnSnapshot metadata');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'ref-hub.js'), 'utf8'), /data-ref-back-tool/);
   assert.ok(ref.includes("window.EARefHub.openArticle") && ref.includes('renderRefFallback'), 'reference renderer delegates to the hub with a fallback');
   for (const removed of ['pue-reader.js', 'pteep-reader.js', 'standards-reader.js', 'pue-index.js', 'pteep-index.js', 'standards-index.js']) assert.ok(!html.includes(removed), 'public index.html does not load ' + removed);
 }

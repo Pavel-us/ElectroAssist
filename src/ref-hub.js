@@ -317,6 +317,8 @@
     const decorated = decorateHeadings(r.b || '');
     const figure = root.EARefSvg && typeof root.EARefSvg.forRef === 'function' ? (root.EARefSvg.forRef(id) || '') : '';
     const backLabel = opts && opts.backLabel ? opts.backLabel : '← Назад';
+    const toolBackLabel = opts && opts.toolBackLabel ? String(opts.toolBackLabel) : '';
+    const toolBack = toolBackLabel ? '<button type="button" class="ref-tool-return-btn" data-ref-back-tool title="' + esc(toolBackLabel) + '">' + esc(toolBackLabel) + '</button>' : '';
     const toc = tocHtml(decorated.headings);
     const bottom = decorated.headings.length >= 2 ? '<div class="ref-back-bottom"><button type="button" class="ref-link-btn" data-ref-toc-top>↑ К содержанию</button></div>' : '';
     return '<div class="ref-article" data-ref-article="' + esc(id) + '">' +
@@ -326,7 +328,7 @@
           '<div class="ref-crumb"><button type="button" class="ref-link-btn" data-ref-all>Справочники</button>' +
             (cat ? '<span> / ' + esc(cat.title) + '</span>' : '') + '</div>' +
           '<h2>' + esc(r.t) + '</h2>' +
-          '<p class="ref-summary">' + esc(m.summary || '') + '</p>' +
+          '<p class="ref-summary">' + esc(m.summary || '') + '</p>' + toolBack +
         '</div>' +
       '</div>' +
       '<div class="ref-article-main">' + toc +
@@ -449,6 +451,22 @@
     }
     return null;
   }
+  function originToolParent(){
+    if (view === 'article') {
+      if (articleParent.type === 'tool' && articleParent.snapshot) return articleParent;
+      if (articleParent.type === 'hub' && articleParent.hubParent && articleParent.hubParent.type === 'tool' && articleParent.hubParent.snapshot) return articleParent.hubParent;
+    }
+    if (view === 'hub' && hubParent.type === 'tool' && hubParent.snapshot) return hubParent;
+    return null;
+  }
+  function originSnapshot(){
+    const parent = originToolParent();
+    return parent ? parent.snapshot : null;
+  }
+  function restoreCurrentToolIfAny(){
+    const snap = snapshotCurrent();
+    return snap ? restoreParent({type:'tool', snapshot:snap}) : null;
+  }
   function copyHubState(state){
     return {category:state.category || 'all', query:state.query || '', relatedToolId:state.relatedToolId || '', scrollY:state.scrollY || 0};
   }
@@ -473,7 +491,9 @@
   }
   function paintArticle(p, id){
     const backLabel = backLabelFor(articleParent);
-    p.innerHTML = articleHtml(id, {backLabel:backLabel});
+    const parentTool = articleParent.type === 'hub' && articleParent.hubParent && articleParent.hubParent.type === 'tool' && articleParent.hubParent.snapshot ? articleParent.hubParent : null;
+    const toolBackLabel = parentTool ? backLabelFor(parentTool) : '';
+    p.innerHTML = articleHtml(id, {backLabel:backLabel, toolBackLabel:toolBackLabel});
     openPanel();
     const body = typeof p.querySelector === 'function' ? p.querySelector('.ref') : null;
     const articleApi = root.EARefArticle;
@@ -546,6 +566,7 @@
 
   function hubBack(){
     if (restoreParent(hubParent)) return;
+    if (restoreCurrentToolIfAny()) return;
     closeToCatalog();
   }
 
@@ -561,6 +582,7 @@
       return;
     }
     if (restoreParent(parent)) return;
+    if (restoreCurrentToolIfAny()) return;
     closeToCatalog();
   }
 
@@ -628,6 +650,7 @@
     if (d.refOpen !== undefined) { openArticle(d.refOpen); return; }
     if (d.toolRefs !== undefined) { openToolRefs(d.toolRefs); return; }
     if (d.refBack !== undefined) { articleBack(); return; }
+    if (d.refBackTool !== undefined) { if (!restoreParent(originToolParent())) restoreCurrentToolIfAny(); return; }
     if (d.refHubBack !== undefined) { hubBack(); return; }
     if (d.refHubClear !== undefined) { clearHub(); return; }
     if (d.refShowAll !== undefined) {
@@ -640,7 +663,10 @@
     if (d.refTocTop !== undefined) { scrollToElement('refToc'); return; }
     if (d.refAll !== undefined) { articleToHub(); return; }
     if (d.refTool !== undefined) {
-      if (typeof root.openTool === 'function') root.openTool(d.refTool, {});
+      if (typeof root.openTool === 'function') {
+        const snap = originSnapshot();
+        root.openTool(d.refTool, {}, snap ? {returnSnapshot:snap} : {});
+      }
       return;
     }
   }
@@ -690,6 +716,7 @@
       '.ref-article-head .ref-head-main{min-width:0;flex:1 1 auto}',
       '.ref-crumb{font-size:12px;color:var(--mu);margin:0 0 2px}',
       '.ref-summary{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mu)}',
+      '.ref-tool-return-btn{margin:8px 0 0;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--ac);font:inherit;font-size:12px;line-height:1.3;cursor:pointer;text-align:left;white-space:normal}',
       '.ref-toc{margin:0 0 12px;border:1px solid var(--bd);border-radius:10px;padding:8px 11px;background:var(--bg);font-size:12.5px}',
       '.ref-toc>summary{cursor:pointer;font-weight:600;color:var(--ac)}',
       '.ref-toc ol{margin:6px 0 0;padding-left:20px}',

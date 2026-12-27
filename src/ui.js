@@ -420,8 +420,10 @@ function openTool(id,pre,meta){
  printTablesChoice=false;printTablesCur=null;
  rememberRecent(tool.id);
  const isRestore=!!(meta&&meta.restore&&meta.snapshot),isTransfer=!!(meta&&meta.fromId&&!isRestore);
+ const returnSnapshot=meta&&meta.returnSnapshot&&typeof meta.returnSnapshot==='object'?meta.returnSnapshot:null;
  const restoreScroll=isRestore&&meta.snapshot&&Number.isFinite(meta.snapshot.scrollY)?meta.snapshot.scrollY:0;
- if(isTransfer&&cur&&cur.id!==id)toolReturnStack.push(snapshotToolState(cur));
+ if(returnSnapshot)toolReturnStack=[returnSnapshot];
+ else if(isTransfer&&cur&&cur.id!==id)toolReturnStack.push(snapshotToolState(cur));
  else if(!isRestore)toolReturnStack=[];
  const applyState=()=>{
   if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);}
