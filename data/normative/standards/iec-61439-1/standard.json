@@ -3,9 +3,9 @@
   "id": "iec-61439-1",
   "profile": "iec61439",
   "label": "IEC 61439-1:2020",
-  "revision": "2020",
+  "revision": "2020 (GOST IEC 61439-1-2024)",
   "status": "transcribed",
-  "verificationDate": "2026-12-26",
+  "verificationDate": "2026-12-27",
   "priority": 55,
   "tables": [],
   "templates": [],
@@ -13,7 +13,7 @@
   "extraTables": [
     "tables/ampacity.json"
   ],
-  "notes": "Таблицы перенесены из legacy-extra-tables.json в модуль стандарта; совместимый фасад EAExtraTablesData генерируется сборкой.",
+  "notes": "IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024: полные таблицы K.1, K.2, H.1, H.2 для медных шин и кабелей. Алюминиевые таблицы в стандарте отсутствуют.",
   "metadata": {
     "objectScope": [
       "cable",
