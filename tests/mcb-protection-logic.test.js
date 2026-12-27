@@ -132,7 +132,7 @@ const row = (rows, label) => {
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'std'), true, 'после нажатия «Расширенные поля» adv-поля становятся активными');
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'deviceMaker'), true);
   mcb.advOpen = previous;
-  assert.deepEqual(mcb.adv, ['std','installedCurve','deviceMaker','deviceModel','deviceNote','breakType','Icu','IkMax']);
+  assert.deepEqual(mcb.adv, ['std','installedCurve','izConditions','deviceMaker','deviceModel','deviceNote','breakType','Icu','IkMax']);
   assert.deepEqual(protect.adv, ['std']);
   assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);
 }
@@ -361,6 +361,12 @@ const row = (rows, label) => {
   assert.match(reason, /Проверяется заданная кривая C/);
   assert.doesNotMatch(reason, /Z|Не прошли кривые|Требуют внимания другие кривые/);
   assert.equal(rows.some(r => /NaN/.test(JSON.stringify(r))), false, 'в результате mcb нет NaN');
+  const noConditions = row(rows, 'Условия допустимого тока');
+  assert.equal(noConditions[3], 'warn');
+  assert.match(String(noConditions[1]), /не указаны — подтвердите способ прокладки/);
+  const withConditions = mcb.fn(core2.vals(mcb, { I: 14, kp: 2, Iz: 28, sens: 1, S: 2.5, mat: 'cu', installedCurve: 'C', std: 'iec60898', breakType: 'icn', izConditions: 'прокладка открыто, 2 нагруженных жилы, 25 °C, изоляция ПВХ' }));
+  assert.equal(row(withConditions, 'Условия допустимого тока')[3], 'ok');
+  assert.match(String(row(withConditions, 'Условия допустимого тока')[1]), /изоляция ПВХ/);
   const scope = row(rows, 'Граница проверки');
   assert.match(String(scope[1]), /отключающая способность Icn относительно максимального ожидаемого КЗ/);
   assert.match(String(scope[4].limitationText), /Icn/);

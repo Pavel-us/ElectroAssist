@@ -199,6 +199,16 @@
     if (S !== null && S > 0) out.S = S;
     const Iz = rowNumber(context && context.resultRows, /^Допустимый ток после коэффициентов и параллельных жил/);
     if (Iz !== null && Iz > 0) out.Iz = Iz;
+    const conditions = [];
+    const method = v.normMethod || v.install || v.method;
+    if (method) conditions.push(`прокладка ${method}`);
+    if (v.insulation) conditions.push(`изоляция ${v.insulation}`);
+    if (v.loaded) conditions.push(`нагруженных жил ${v.loaded}`);
+    if (v.ambientC !== undefined && v.ambientC !== '') conditions.push(`температура ${fmt(v.ambientC, 1)} °C`);
+    if (v.group !== undefined && v.group !== '') conditions.push(`группировка ${fmt(v.group, 1)}`);
+    if (v.parallel !== undefined && v.parallel !== '') conditions.push(`параллельных ${fmt(v.parallel, 1)}`);
+    if (v.pueSoilRho !== undefined && String(method || '').startsWith('pue-ground')) conditions.push(`грунт ${fmt(v.pueSoilRho, 0)} см·К/Вт`);
+    if (conditions.length) out.izConditions = conditions.join(', ');
     const note = `Перенесены ток нагрузки I = ${fmt(base.I, 2)} А${S ? `, сечение S = ${fmt(S, 2)} мм²` : ''}${Iz ? `, допустимый ток Iz = ${fmt(Iz, 2)} А` : ''}. ${Iz ? 'Перенесённый Iz используется как исходное значение и имеет приоритет над табличной оценкой; при очистке поля будет взята консервативная таблица профиля. ' : ''}Проверьте пусковой коэффициент kp.`;
     return {label: 'Подобрать автомат', note, values: out};
   }
