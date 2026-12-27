@@ -34,10 +34,10 @@ const journal = fs.readFileSync(path.join(__dirname, '../src/journal.js'), 'utf8
   require('../src/core2.js');
   const cableBreaker = core.T.find(t => t.id === 'cablebybreaker');
   const cableStatus = blocks.resultStatus(cableBreaker.fn(core.vals(cableBreaker)));
-  assert.equal(cableStatus.status, 'ok', 'valid cablebybreaker calculation is green, with notes separated from warnings');
+  assert.equal(cableStatus.status, 'warn', 'cablebybreaker is preliminary and keeps an explicit scope limitation');
   assert.equal(cableStatus.errors, 0);
-  assert.equal(cableStatus.warnings, 0);
-  assert.ok(cableStatus.notes >= 4, 'explanations, limitations and overload note are counted as notes');
+  assert.equal(cableStatus.warnings, 1, 'only the explicit scope limitation is a warning');
+  assert.ok(cableStatus.notes >= 4, 'explanations and overload note are counted as notes');
 
   const moreNotes = blocks.resultStatus([
     ['Защита перегрузки', 'предусмотреть и согласовать', '', 'warn'],
@@ -46,7 +46,7 @@ const journal = fs.readFileSync(path.join(__dirname, '../src/journal.js'), 'utf8
   assert.deepEqual([moreNotes.status, moreNotes.warnings, moreNotes.notes], ['ok', 0, 2], 'preliminary notes do not become result warnings');
 
   const statusById = id => blocks.resultStatus(core.T.find(t => t.id === id).fn(core.vals(core.T.find(t => t.id === id))));
-  for (const id of ['cablebybreaker', 'motor_fuse_select', 'motor_reversing_starter', 'ssr_select']) {
+  for (const id of ['motor_fuse_select', 'motor_reversing_starter', 'ssr_select']) {
     const meta = statusById(id);
     assert.equal(meta.status, 'ok', id + ': normal selection is not permanently yellow');
     assert.equal(meta.warnings, 0, id + ': only notes remain');
