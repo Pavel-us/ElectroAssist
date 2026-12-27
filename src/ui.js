@@ -2744,6 +2744,7 @@ function toolTemplateNotice(t){
 function renderTemplatesList(d){
  const host=d&&d.querySelector('#tplList');if(!host)return;
  const T=window.EATemplates;const all=T?T.list():[];
+ const expBtn=d&&d.querySelector('#tplExport');if(expBtn)expBtn.disabled=!all.length;
  const q=String(tplState.search||'').trim().toLowerCase();
  const filtered=all.filter(tpl=>{
   if(tplState.toolFilter&&tpl.toolId!==tplState.toolFilter)return false;
@@ -2768,8 +2769,26 @@ function renderTemplatesDialog(d){
  for(const tpl of list){const title=tpl.toolTitle||(resolveTool(tpl.toolId)?.n)||tpl.toolId;if(!toolsMap.has(tpl.toolId))toolsMap.set(tpl.toolId,title);}
  if(tplState.toolFilter&&!toolsMap.has(tplState.toolFilter))tplState.toolFilter='';
  const toolOptions=[...toolsMap.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'ru')).map(([id,title])=>`<option value="${normEsc(id)}"${id===tplState.toolFilter?' selected':''}>${normEsc(title)}</option>`).join('');
- d.innerHTML=`<div class="tpl-shell"><div class="tpl-head"><div><h2>Шаблоны исходных данных</h2><p>Сохранённые данные расчётов можно открыть из любого экрана.</p></div><button type="button" class="tpl-close" data-tpl-close aria-label="Закрыть">✕</button></div><div class="tpl-body">${saveHtml}${msg}<div class="tpl-tools"><input id="tplSearch" type="search" placeholder="Поиск по названию или инструменту…" value="${normEsc(tplState.search)}" aria-label="Поиск шаблонов"><select id="tplToolFilter" aria-label="Фильтр по инструменту"><option value="">Все инструменты</option>${toolOptions}</select></div><div id="tplList" class="tpl-list"></div></div></div>`;
+ const ioHtml=`<div class="tpl-io"><button type="button" id="tplExport"${list.length?'':' disabled'}>Экспорт JSON</button><button type="button" id="tplImport">Импорт JSON</button><input type="file" id="tplImportFile" accept=".json,application/json" hidden></div>`;
+ d.innerHTML=`<div class="tpl-shell"><div class="tpl-head"><div><h2>Шаблоны исходных данных</h2><p>Сохранённые данные расчётов можно открыть из любого экрана.</p></div><button type="button" class="tpl-close" data-tpl-close aria-label="Закрыть">✕</button></div><div class="tpl-body">${saveHtml}${msg}<div class="tpl-tools"><input id="tplSearch" type="search" placeholder="Поиск по названию или инструменту…" value="${normEsc(tplState.search)}" aria-label="Поиск шаблонов"><select id="tplToolFilter" aria-label="Фильтр по инструменту"><option value="">Все инструменты</option>${toolOptions}</select></div><div id="tplList" class="tpl-list"></div>${ioHtml}</div></div>`;
  renderTemplatesList(d);
+}
+function exportTemplatesFile(d){
+ const T=window.EATemplates;if(!T)return;
+ try{
+  const json=T.exportJson(),blob=new Blob([json],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const now=new Date(),stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  a.href=url;a.download='electroassist-templates-'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(error){tplState.message='Не удалось экспортировать шаблоны: '+String(error&&error.message||error);tplState.error=true;const dlg=d||document.getElementById('templatesDialog');if(dlg)renderTemplatesDialog(dlg);}
+}
+async function importTemplatesFile(file,d){
+ const T=window.EATemplates;if(!T||!file)return;
+ if(Number(file.size)>2000000){tplState.message='Файл слишком большой для импорта шаблонов.';tplState.error=true;renderTemplatesDialog(d);return;}
+ let text;try{text=await file.text()}catch(_){tplState.message='Не удалось прочитать выбранный файл.';tplState.error=true;renderTemplatesDialog(d);return;}
+ const res=T.importJson(text);
+ if(!res.ok){tplState.message=res.error||'Не удалось импортировать шаблоны.';tplState.error=true;}
+ else{tplState.message=`Импортировано: ${res.added} · Обновлено: ${res.updated} · Пропущено: ${res.skipped}`;tplState.error=false;tplState.search='';tplState.toolFilter='';}
+ renderTemplatesDialog(d);
 }
 function saveTemplateFromDialog(d){
  const T=window.EATemplates;if(!T)return;
@@ -2805,6 +2824,8 @@ function ensureTemplatesDialog(){
    const b=e.target.closest&&e.target.closest('button');if(!b)return;
    if(b.hasAttribute('data-tpl-close')){d.close();return;}
    if(b.id==='tplSave'){saveTemplateFromDialog(d);return;}
+   if(b.id==='tplExport'){exportTemplatesFile(d);return;}
+   if(b.id==='tplImport'){const f=d.querySelector('#tplImportFile');if(f){f.value='';f.click();}return;}
    if(b.dataset.tplOpen){const tpl=window.EATemplates&&window.EATemplates.get(b.dataset.tplOpen);if(tpl)loadTemplate(tpl,d);return;}
    if(b.dataset.tplRename){
     const tpl=window.EATemplates&&window.EATemplates.get(b.dataset.tplRename);if(!tpl)return;
@@ -2826,7 +2847,10 @@ function ensureTemplatesDialog(){
    if(e.target.id==='tplSearch'){tplState.search=e.target.value;renderTemplatesList(d);}
    else if(e.target.id==='tplName'){tplState.nameDraft=e.target.value;tplState.nameEdited=true;}
   });
-  d.addEventListener('change',e=>{if(e.target.id==='tplToolFilter'){tplState.toolFilter=e.target.value;renderTemplatesList(d);}});
+  d.addEventListener('change',e=>{
+   if(e.target.id==='tplToolFilter'){tplState.toolFilter=e.target.value;renderTemplatesList(d);return;}
+   if(e.target.id==='tplImportFile'){const file=e.target.files&&e.target.files[0];e.target.value='';if(file)importTemplatesFile(file,d);}
+  });
  }
  return d;
 }

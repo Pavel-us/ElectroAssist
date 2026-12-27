@@ -39,7 +39,9 @@
     const toolId = resolveToolId(raw.toolId);
     if (!toolId) return null;
     const toolTitle = String(raw.toolTitle == null ? '' : raw.toolTitle).trim().slice(0, 200);
-    const name = (String(raw.name == null ? '' : raw.name).trim().slice(0, 120) || toolTitle || toolId).slice(0, 120);
+    const rawName = String(raw.name == null ? '' : raw.name).trim();
+    if (raw.name !== undefined && raw.name !== null && !rawName) return null;
+    const name = (rawName.slice(0, 120) || toolTitle || toolId).slice(0, 120);
     if (!name) return null;
     const created = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : nowIso();
     const updated = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : created;
@@ -121,5 +123,83 @@
     return {ok:true};
   }
 
-  return {KEY, MAX_TEMPLATES, normalize, load, list, get, create, update, remove, persist};
+  const EXPORT_VERSION = 1;
+  const MAX_IMPORT_BYTES = 2_000_000;
+  const MAX_IMPORT_ITEMS = 2000;
+
+  function exportData(){
+    return {
+      schemaVersion: EXPORT_VERSION,
+      app: 'ElectroAssist',
+      exportedAt: nowIso(),
+      templates: load()
+    };
+  }
+  function exportJson(){
+    return JSON.stringify(exportData(), null, 2) + '\n';
+  }
+  function parsePayload(input){
+    let raw = input;
+    if (typeof input === 'string') {
+      if (input.length > MAX_IMPORT_BYTES) return {ok:false, error:'Файл слишком большой для импорта шаблонов.'};
+      try { raw = JSON.parse(input); } catch (_) { return {ok:false, error:'Не удалось прочитать JSON: файл повреждён или выбран не тот формат.'}; }
+    }
+    let list;
+    if (Array.isArray(raw)) {
+      list = raw;
+    } else if (raw && typeof raw === 'object' && Array.isArray(raw.templates)) {
+      if (raw.schemaVersion !== undefined && Number(raw.schemaVersion) !== EXPORT_VERSION) {
+        return {ok:false, error:'Неподдерживаемая версия файла шаблонов: ' + String(raw.schemaVersion)};
+      }
+      list = raw.templates;
+    } else {
+      return {ok:false, error:'Файл не похож на экспорт шаблонов ElectroAssist.'};
+    }
+    if (!list.length) return {ok:false, error:'Файл не содержит шаблонов.'};
+    if (list.length > MAX_IMPORT_ITEMS) return {ok:false, error:'В файле слишком много записей для импорта.'};
+    return {ok:true, templates:list};
+  }
+  function importPayload(input){
+    const parsed = parsePayload(input);
+    if (!parsed.ok) return parsed;
+    const items = load();
+    const usedIds = new Set(items.map(function(item){ return item.id; }));
+    let added = 0, updated = 0, skipped = 0;
+    for (let i = 0; i < parsed.templates.length; i++) {
+      let item;
+      try { item = normalize(parsed.templates[i], i); } catch (_) { item = null; }
+      if (!item) { skipped++; continue; }
+      let index = items.findIndex(function(existing){ return existing.id === item.id; });
+      if (index < 0) {
+        const key = item.toolId + '|' + item.name.toLowerCase();
+        index = items.findIndex(function(existing){ return existing.toolId + '|' + existing.name.toLowerCase() === key; });
+      }
+      if (index >= 0) {
+        const old = items[index];
+        items[index] = Object.assign({}, item, {
+          id: old.id,
+          createdAt: old.createdAt || item.createdAt
+        });
+        usedIds.add(old.id);
+        updated++;
+        continue;
+      }
+      if (items.length >= MAX_TEMPLATES) { skipped++; continue; }
+      let id = item.id;
+      if (!id || usedIds.has(id)) {
+        do { id = newId(); } while (usedIds.has(id));
+      }
+      items.unshift(Object.assign({}, item, {id}));
+      usedIds.add(id);
+      added++;
+    }
+    if (!added && !updated) return {ok:false, error:'В файле не найдено корректных шаблонов.', added, updated, skipped};
+    if (!persist(items)) return {ok:false, error:'Не удалось сохранить импортированные шаблоны: локальное хранилище недоступно или переполнено.', added, updated, skipped};
+    return {ok:true, added, updated, skipped, total:items.length};
+  }
+  function importJson(text){
+    return importPayload(text);
+  }
+
+  return {KEY, MAX_TEMPLATES, EXPORT_VERSION, normalize, load, list, get, create, update, remove, persist, exportData, exportJson, parsePayload, importPayload, importJson};
 });

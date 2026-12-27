@@ -87,6 +87,73 @@ const T = require('../src/templates.js');
   assert.equal(T.list().length, 0);
 }
 
+/* Экспорт и импорт JSON: схема, объединение без дублей и ошибки формата. */
+{
+  localStorage.removeItem(T.KEY);
+  const a = T.create({ name: 'Автомат C16 — розетки', toolId: 'mcb', values: { I: 14 } });
+  const b = T.create({ name: 'Двигатель 7.5', toolId: 'motor', values: { P: 7500 } });
+  assert.equal(a.ok && b.ok, true);
+  const exported = T.exportData();
+  assert.equal(exported.schemaVersion, T.EXPORT_VERSION);
+  assert.equal(exported.app, 'ElectroAssist');
+  assert.equal(exported.templates.length, 2);
+  assert.ok(exported.exportedAt);
+  const json = T.exportJson();
+  assert.match(json, /"schemaVersion": 1/);
+  assert.equal(JSON.parse(json).templates.length, 2);
+
+  /* Импорт с тем же инструментом/названием обновляет запись, новый добавляет. */
+  const beforeId = T.list().find(x => x.name.includes('C16')).id;
+  const imported = T.importJson(JSON.stringify({
+    schemaVersion: 1,
+    templates: [
+      { id: 'other-id', name: 'Автомат C16 — розетки', toolId: 'old_tool', toolTitle: 'Подбор автомата', values: { I: 25 }, normProfile: 'pue' },
+      { name: 'Насос', toolId: 'power', values: { P: 3000 } },
+      { name: '', toolId: 'broken' }
+    ]
+  }));
+  assert.equal(imported.ok, true);
+  assert.equal(imported.updated, 1, 'совпадение по инструменту и названию обновляет шаблон');
+  assert.equal(imported.added, 1, 'новый шаблон добавляется');
+  assert.equal(imported.skipped, 1, 'некорректная запись пропускается');
+  const after = T.list();
+  assert.equal(after.length, 3);
+  const updated = after.find(x => x.name === 'Автомат C16 — розетки');
+  assert.equal(updated.id, beforeId, 'id существующего шаблона сохраняется');
+  assert.equal(updated.toolId, 'mcb', 'алиас инструмента нормализуется');
+  assert.deepEqual(updated.values, { I: 25 });
+  assert.equal(updated.normProfile, 'pue');
+  assert.ok(after.some(x => x.name === 'Насос' && x.toolId === 'power'));
+
+  /* Повторный импорт того же файла не создаёт дублей. */
+  const repeated = T.importJson(json);
+  assert.equal(repeated.ok, true);
+  assert.equal(T.list().length, 3);
+
+  /* Старый формат — просто массив шаблонов — тоже принимается. */
+  const legacy = T.importJson(JSON.stringify([{ name: 'Старый формат', toolId: 'motor', values: { P: 1000 } }]));
+  assert.equal(legacy.ok, true);
+  assert.equal(legacy.added, 1);
+  assert.ok(T.list().some(x => x.name === 'Старый формат'));
+
+  /* Ошибки формата и версии не ломают существующие шаблоны. */
+  const countBefore = T.list().length;
+  assert.equal(T.parsePayload('{bad').ok, false);
+  assert.match(T.parsePayload('{bad').error, /JSON/);
+  assert.equal(T.importJson(JSON.stringify({ schemaVersion: 99, templates: [] })).ok, false);
+  assert.equal(T.importJson(JSON.stringify({ schemaVersion: 1, templates: [] })).ok, false);
+  assert.equal(T.importJson(JSON.stringify({ foo: 'bar' })).ok, false);
+  assert.equal(T.list().length, countBefore, 'неудачный импорт не меняет список');
+
+  /* Ошибка записи хранилища при импорте возвращает ошибку. */
+  const originalSet = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error('QuotaExceeded'); };
+  const failedImport = T.importJson(JSON.stringify({ schemaVersion: 1, templates: [{ name: 'Новый', toolId: 'mcb', values: { I: 10 } }] }));
+  localStorage.setItem = originalSet;
+  assert.equal(failedImport.ok, false);
+  assert.match(failedImport.error, /хранилище/i);
+}
+
 /* UI: одна кнопка «Шаблоны» сразу после поиска; диалог и сохранение только в расчёте. */
 {
   const html = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
@@ -108,6 +175,13 @@ const T = require('../src/templates.js');
   assert.match(ui, /openTool\(tool\.id,snap\.v,\{restore:true,snapshot:snap,returnSnapshot:currentSnap,clearReturnStack:!currentSnap,templateNotice:notice\}\)/);
   assert.match(ui, /Загружен шаблон/);
   assert.match(ui, /clearReturnStack/, 'при открытии шаблона из другого окна стек возврата не тянет старый расчёт');
+  assert.match(ui, /id="tplExport"/);
+  assert.match(ui, /id="tplImport"/);
+  assert.match(ui, /id="tplImportFile"[^>]*accept="\.json,application\/json"/);
+  assert.match(ui, /exportJson\(\)/);
+  assert.match(ui, /importJson\(text\)/);
+  assert.match(ui, /Импортировано: \$\{res\.added\} · Обновлено: \$\{res\.updated\} · Пропущено: \$\{res\.skipped\}/);
+  assert.match(html, /\.tpl-io\{display:flex/);
 }
 
 console.log('Шаблоны исходных данных: создание, обновление, удаление, алиасы и кнопка в шапке — PASS');
