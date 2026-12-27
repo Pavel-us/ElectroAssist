@@ -59,7 +59,7 @@ assert.ok(html.includes('<script src="tool-links.js" defer></script>'), 'tool-li
 assert.ok(ui.includes('function transferNoticeFor(meta)') && ui.includes('cur.transferNotice=transferNoticeFor(meta)'), 'openTool carries transfer notice metadata');
 assert.ok(ui.includes('function transferLinksHtml(t,v,rows)') && ui.includes('data-transfer-to="${normEsc(x.to)}"'), 'result renders active related-calculation buttons');
 assert.ok(ui.includes('forSource(t.id,v||{},{resultRows:rows||[],tool:t})') && ui.includes('cur.lastResultRows=r'), 'result rows are passed to link rules');
-assert.ok(ui.includes('b.dataset.transferTo&&b.dataset.transferFrom') && ui.includes('openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations})'), 'clicking the link opens target with prefill, provenance, limitations and notice');
+assert.ok(ui.includes('b.dataset.transferTo&&b.dataset.transferFrom') && ui.includes('openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations,chain})') && ui.includes('cloneTransferChain(cur.transferChain)'), 'clicking the link opens target with prefill, provenance, limitations, chain and notice');
 assert.ok(html.includes('.transfer-notice{') && html.includes('.result-transfer{'), 'transfer notice and link block have styles');
 
 // Return navigation: the transfer chain keeps snapshots of the source calc.

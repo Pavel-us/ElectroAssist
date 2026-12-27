@@ -5,6 +5,7 @@
  * - статус пусковой проверки и граница проверки согласованы;
  * - I2/условие перегрузки зависит от типа аппарата, 1,25 не универсален. */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -238,4 +239,69 @@ const row = (rows, label) => {
   assert.equal(mcb.fn(core2.vals(mcb, { Icu: -1 }))[0][0], 'Ошибка ввода');
 }
 
-console.log('Логика mcb, loop, паспорт аппарата и происхождение Iк/t/k: PASS');
+/* 10. Сводное заключение по цепочке кабель → автомат → петля. */
+{
+  setProfile('pue');
+  const sizing = core2.T.find(tool => tool.id === 'cable_sizing_full');
+  const loop = core2.T.find(tool => tool.id === 'loop');
+  const cableValues = core2.vals(sizing, { I: 32, U: 400, ph: '3', L: 40, du: 3, cos: 0.9, xkm: 0.075, mat: 'cu', install: '', normMethod: 'pue-ground-three-core', cores: 3, loaded: 3, insulation: 'PVC', ambientC: 30, soilRho: 2.5, group: 1, parallel: 1, kt: 1, kg: 1, kother: 1, Ik: 6, t: 0.2, k: 'auto', pueSoilRho: 120, groundSpacing: 100, pueGroupLayout: 'multilayer', pueMinUse: 'none', objectType: 'cable' });
+  const cableRows = sizing.fn(cableValues);
+  const mcbValues = core2.vals(mcb, { I: 32, kp: 1, Iz: 126, sens: 1, S: 25, mat: 'cu' });
+  const mcbRows = mcb.fn(mcbValues);
+  const loopValues = core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE' });
+  const loopRows = loop.fn(loopValues);
+  const summary = blocks.chainSummary([
+    { id: 'cable_sizing_full', title: 'Кабель', rows: cableRows, values: cableValues },
+    { id: 'mcb', title: 'Автомат', rows: mcbRows, values: mcbValues },
+    { id: 'loop', title: 'Петля', rows: loopRows, values: loopValues }
+  ]);
+  assert.ok(summary, 'сводка по цепочке сформирована');
+  assert.equal(summary.status, 'warn');
+  assert.match(summary.label, /Цепь требует подтверждения/);
+  const item = key => summary.items.find(x => x.key === key);
+  assert.equal(item('cable_ampacity').status, 'ok');
+  assert.equal(item('cable_thermal').status, 'ok');
+  assert.equal(item('cable_provenance').status, 'unverified');
+  assert.equal(item('mcb_coordination').status, 'ok');
+  assert.equal(item('mcb_passport').status, 'unverified');
+  assert.equal(item('mcb_icu').status, 'unverified');
+  assert.equal(item('loop_condition').status, 'ok');
+  assert.equal(item('loop_time').status, 'unverified');
+  assert.equal(item('selectivity').status, 'unverified');
+
+  const badSummary = blocks.chainSummary([
+    { id: 'cable_sizing_full', title: 'Кабель', rows: cableRows, values: cableValues },
+    { id: 'mcb', title: 'Автомат', rows: mcbRows, values: mcbValues },
+    { id: 'loop', title: 'Петля', rows: loop.fn(core2.vals(loop, { U: 230, Z: 5, In: 32, n: 3, kz: 1, loopType: 'L-PE' })), values: { loopType: 'L-PE' } }
+  ]);
+  assert.equal(badSummary.status, 'bad');
+  assert.equal(badSummary.items.find(x => x.key === 'loop_condition').status, 'bad');
+}
+
+/* 11. UI показывает сводку по цепочке и сохраняет её в истории переходов. */
+{
+  const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
+  assert.match(ui, /chainSummary\(entries\)/);
+  assert.match(ui, /Сводное заключение по цепочке/);
+  assert.match(ui, /cloneTransferChain\(cur\.transferChain\)/);
+  assert.match(html, /\.chain-summary\{/);
+  assert.match(html, /\.chain-item\.bad em\{color:var\(--er\)\}/);
+}
+
+/* 12. Паспортные данные аппарата передаются из mcb в loop. */
+{
+  setProfile('pue');
+  const links = require(path.join(ROOT, 'src', 'tool-links.js'));
+  const mcbValues = core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', installedCurve: 'Z', deviceMaker: 'ABB', deviceModel: 'S200', Icu: 10, IkMax: 6 });
+  const rows = mcb.fn(mcbValues);
+  const link = links.forSource('mcb', mcbValues, { resultRows: rows }).find(x => x.to === 'loop');
+  assert.ok(link);
+  assert.equal(link.prefill.deviceMaker, 'ABB');
+  assert.equal(link.prefill.deviceModel, 'S200');
+  assert.equal(link.prefill.Icu, 10);
+  assert.equal(link.prefill.IkMax, 6);
+  assert.match(link.note, /Перенесены паспортные данные проверяемого аппарата/);
+}
+
+console.log('Логика mcb, loop, паспорт аппарата, происхождение Iк/t/k и сводка цепи: PASS');

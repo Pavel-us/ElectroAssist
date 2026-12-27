@@ -218,6 +218,7 @@
   }
 
   function mcbToLoop(values, context){
+    const v = values || {};
     const rows = Array.isArray(context && context.resultRows) ? context.resultRows : [];
     const In = rowNumber(rows, /^Номинал автомата$/);
     if (In === null || In <= 0) return null;
@@ -226,9 +227,13 @@
     const curveN = {B: 5, C: 10, D: 20, K: 14, Z: 3}[curve] || null;
     const out = {In};
     if (curveN !== null) out.n = curveN;
+    for (const key of ['deviceMaker', 'deviceModel', 'deviceNote', 'Icu', 'IkMax']) {
+      if (v[key] !== undefined && v[key] !== null && v[key] !== '') out[key] = v[key];
+    }
+    const hasPassport = ['deviceMaker', 'deviceModel', 'deviceNote', 'Icu', 'IkMax'].some(key => out[key] !== undefined);
     return {
       label: 'Проверить петлю фаза–ноль',
-      note: `Перенесены номинал автомата In = ${fmt(In, 2)} А${curveN !== null ? ` и верхняя граница кривой ${curve} (${curveN}·Iном)` : ''}. Выберите тип проверяемой петли (L–PE/L–PEN для защиты) и введите измеренное сопротивление петли Z — по нему будет проверено условие мгновенного отключения. Ток КЗ в петле относится к рассматриваемой точке и не равен току КЗ у защиты для термической проверки кабеля.`,
+      note: `Перенесены номинал автомата In = ${fmt(In, 2)} А${curveN !== null ? ` и верхняя граница кривой ${curve} (${curveN}·Iном)` : ''}.${hasPassport ? ' Перенесены паспортные данные проверяемого аппарата.' : ''} Выберите тип проверяемой петли (L–PE/L–PEN для защиты) и введите измеренное сопротивление петли Z — по нему будет проверено условие мгновенного отключения. Ток КЗ в петле относится к рассматриваемой точке и не равен току КЗ у защиты для термической проверки кабеля.`,
       values: out
     };
   }

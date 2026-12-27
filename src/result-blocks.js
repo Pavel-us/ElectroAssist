@@ -3470,8 +3470,91 @@
     });
   }
 
+
+  function chainSummary(entries){
+    const list = Array.isArray(entries) ? entries.filter(item => item && typeof item.id === 'string' && Array.isArray(item.rows)) : [];
+    if (list.length < 2) return null;
+    const byId = {};
+    for (const item of list) byId[item.id] = item;
+    const getRow = (id, code, labelRe) => {
+      const entry = byId[id];
+      if (!entry) return null;
+      let found = entry.rows.find(row => { const meta = rowMeta(row); return meta && meta.code === code; }) || null;
+      if (!found && labelRe) found = entry.rows.find(row => labelRe.test(String(row[0] || ''))) || null;
+      return found;
+    };
+    const rowStatus = row => !row ? 'unverified' : row[3] === 'bad' ? 'bad' : row[3] === 'warn' ? 'unverified' : 'ok';
+    const items = [];
+    const add = (key, label, status, detail) => items.push({ key, label, status: status === 'warn' ? 'unverified' : status, detail: detail || '' });
+
+    if (byId.cable_sizing_full) {
+      const values = byId.cable_sizing_full.values || {};
+      const allowed = getRow('cable_sizing_full', 'cable.sizing.allowed_current');
+      const section = getRow('cable_sizing_full', 'cable.sizing.selected_section');
+      const load = Number(values.I), iz = allowed ? Number(allowed[1]) : NaN;
+      if (allowed && Number.isFinite(iz) && Number.isFinite(load) && load > 0) {
+        const ok = iz + 1e-9 >= load;
+        add('cable_ampacity', 'Кабель: длительно допустимый ток', ok ? 'ok' : 'bad', `Iдоп = ${fmt(iz, 2)} А ${ok ? '≥' : '<'} I = ${fmt(load, 2)} А${section ? `, S = ${fmt(section[1], 2)} ${section[2] || 'мм²'}` : ''}`);
+      } else add('cable_ampacity', 'Кабель: длительно допустимый ток', 'unverified', 'нет данных о допустимом токе');
+      const drop = getRow('cable_sizing_full', 'cable.sizing.voltage_drop');
+      add('cable_drop', 'Кабель: падение напряжения', drop ? (drop[3] === 'bad' ? 'bad' : drop[3] === 'warn' ? 'unverified' : 'ok') : 'unverified', drop ? `ΔU = ${fmt(drop[1], 2)} %` : 'расчёт падения не найден');
+      const thermal = getRow('cable_sizing_full', 'cable.sizing.thermal_check');
+      add('cable_thermal', 'Кабель: термическая стойкость по I²t', rowStatus(thermal), thermal ? String(thermal[1] || '') : 'термическая проверка не найдена');
+      const provenance = getRow('cable_sizing_full', 'cable.sizing.provenance');
+      add('cable_provenance', 'Кабель: происхождение Iк/t/k', rowStatus(provenance), provenance && provenance[3] !== 'warn' ? 'источники Iк/t/k указаны' : 'происхождение Iк/t/k не подтверждено');
+    } else add('cable_stage', 'Кабель: проверка', 'unverified', 'расчёт кабеля не входил в цепочку');
+
+    if (byId.mcb) {
+      const coordination = getRow('mcb', 'protection.mcb.cable_protection');
+      add('mcb_coordination', 'Автомат: согласование с кабелем', rowStatus(coordination), coordination ? String(coordination[1] || '') : 'проверка не найдена');
+      const start = getRow('mcb', 'protection.mcb.start_check');
+      add('mcb_start', 'Автомат: проверка пуска', rowStatus(start), start ? String(start[1] || '').slice(0, 180) : 'проверка пуска не найдена');
+      const overload = getRow('mcb', 'protection.mcb.overload_note');
+      add('mcb_overload', 'Автомат: проверка перегрузки', rowStatus(overload), overload ? (overload[3] === 'ok' ? 'условие перегрузки выполняется' : 'проверка перегрузки требует подтверждения') : 'проверка перегрузки не найдена');
+      const device = getRow('mcb', 'protection.mcb.device_identity');
+      if (device) add('mcb_passport', 'Автомат: паспорт и проверяемая кривая', rowStatus(device), String(device[1] || ''));
+      else {
+        const curve = getRow('mcb', 'protection.mcb.curve');
+        add('mcb_passport', 'Автомат: паспорт и проверяемая кривая', 'unverified', `паспорт и проверяемая кривая не заданы — кривая подобрана программой${curve ? ` (${curve[1]})` : ''}`);
+      }
+      const icu = getRow('mcb', 'protection.mcb.icu_check');
+      if (icu) add('mcb_icu', 'Автомат: отключающая способность Icu', rowStatus(icu), String(icu[1] || ''));
+      else {
+        const partial = getRow('mcb', 'protection.mcb.icu_partial');
+        add('mcb_icu', 'Автомат: отключающая способность Icu', 'unverified', partial ? String(partial[1] || '') : 'нужны Icu и максимальный ожидаемый ток КЗ');
+      }
+      add('selectivity', 'Селективность с вышестоящей защитой', 'unverified', 'не проверена: нужны характеристики вышестоящего и нижестоящего аппаратов');
+      add('mcb_i2t', 'Фактическое I²t аппарата', 'unverified', 'не проверено: нужно паспортное I²t и сопоставление с (k·S)² кабеля');
+    } else add('mcb_stage', 'Автомат: проверка', 'unverified', 'расчёт автомата не входил в цепочку');
+
+    if (byId.loop) {
+      const type = getRow('loop', 'protection.loop.type');
+      if (type) {
+        const value = String(type[1] || '');
+        add('loop_type', 'Петля: тип проверяемой цепи', value === 'L-N' ? 'unverified' : 'ok', value === 'L-N' ? 'L–N не заменяет L–PE/L–PEN для защиты от косвенного прикосновения' : `проверяется петля ${value}`);
+      }
+      const condition = getRow('loop', 'protection.loop.condition');
+      const fault = getRow('loop', 'protection.loop.fault_current');
+      const threshold = getRow('loop', 'protection.loop.threshold');
+      const conditionDetail = [fault ? `Iкз = ${fmt(fault[1], 2)} А` : '', threshold ? `порог = ${fmt(threshold[1], 2)} А` : '', condition ? String(condition[1] || '') : ''].filter(Boolean).join(', ');
+      add('loop_condition', 'Петля: мгновенное отключение', condition ? (condition[3] === 'bad' ? 'bad' : 'ok') : 'unverified', conditionDetail || 'условие не найдено');
+      const time = getRow('loop', 'protection.loop.time_check');
+      const timeStatus = rowStatus(time);
+      add('loop_time', 'Петля: время отключения', timeStatus, timeStatus === 'ok' ? 'подтверждённое время укладывается в норматив' : timeStatus === 'bad' ? 'подтверждённое время превышает норматив' : 'время отключения по паспортной кривой не подтверждено');
+      const zSource = getRow('loop', 'protection.loop.provenance');
+      add('loop_z_source', 'Петля: происхождение Z', rowStatus(zSource), zSource && zSource[3] !== 'warn' ? String(zSource[1] || '') : 'происхождение Z не подтверждено');
+    } else add('loop_stage', 'Петля и отключение при КЗ', 'unverified', 'проверка петли не входила в цепочку');
+
+    const failed = items.filter(item => item.status === 'bad').length;
+    const unverified = items.filter(item => item.status === 'unverified').length;
+    const confirmed = items.filter(item => item.status === 'ok').length;
+    const status = failed ? 'bad' : unverified ? 'warn' : 'ok';
+    const label = status === 'bad' ? 'Цепь не проходит проверку' : status === 'warn' ? 'Цепь требует подтверждения' : 'Проверенные критерии цепи выполнены';
+    return { status, label, items, confirmed, unverified, failed, counts: `Подтверждено: ${confirmed} · Требует подтверждения: ${unverified} · Ошибок: ${failed}` };
+  }
+
   return {
-    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, rowPriority, dedupeRows, limitationRows: resultLimitationRows, limitationText, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
+    render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, rowPriority, dedupeRows, limitationRows: resultLimitationRows, limitationText, chainSummary, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
     isCloseSection, rankRecords, pickRecords, openResultDialog,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
