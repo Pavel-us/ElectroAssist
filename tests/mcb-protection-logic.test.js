@@ -122,4 +122,32 @@ const row = (rows, label) => {
   assert.equal(blocks.resultStatus(protectRows).status, 'warn', 'неподтверждённый I2 не делает результат аварийным');
 }
 
-console.log('Логика mcb: проверка пуска по амперам, кривая Z и выбор стандарта I2 — PASS');
+/* 6. Компактная основная форма: стандарт аппарата вынесен в расширенные поля. */
+{
+  assert.deepEqual(mcb.adv, ['std']);
+  assert.deepEqual(protect.adv, ['std']);
+  assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);
+}
+
+/* 7. Петля различает L–PE / L–N / L–PEN; L–N не выдаёт себя за защитную петлю. */
+{
+  setProfile('pue');
+  const loop = core2.T.find(tool => tool.id === 'loop');
+  const pe = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE' }));
+  assert.equal(row(pe, 'Тип проверяемой петли')[1], 'L-PE');
+  assert.equal(row(pe, 'Ток короткого замыкания')[1], 460);
+  assert.equal(row(pe, 'Порог мгновенного расцепления с запасом')[1], 96);
+  assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено только условие мгновенного отключения/);
+
+  const ln = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-N' }));
+  const lnType = row(ln, 'Тип проверяемой петли');
+  assert.equal(lnType[1], 'L-N');
+  const lnScopeRow = row(ln, 'Граница проверки');
+  assert.match(String(lnScopeRow[1]), /не заменяет проверку петли L–PE\/L–PEN/);
+  assert.match(String(lnScopeRow[4].limitationText), /L–PE\/L–PEN/);
+
+  const bad = loop.fn(core2.vals(loop, { loopType: 'bad' }));
+  assert.equal(bad[0][0], 'Ошибка ввода');
+}
+
+console.log('Логика mcb и loop: пуск, кривая Z, I2 и тип петли — PASS');
