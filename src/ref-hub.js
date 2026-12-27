@@ -692,7 +692,7 @@
       '.ref-hub-head-main{min-width:0;flex:1 1 auto}',
       '.ref-hub-head h2{margin:0;font-size:20px;line-height:1.25}',
       '.ref-hub-lead{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mu)}',
-      '.ref-back-btn{flex:0 0 auto;max-width:min(100%,290px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}',
+      '.ref-back-btn{display:inline-flex;align-items:center;flex:0 0 auto;max-width:min(100%,290px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}',
       '.ref-hub-search-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}',
       '#refHubSearch{flex:1 1 260px;min-width:0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}',
       '.ref-hub-clear{flex:0 0 auto}',

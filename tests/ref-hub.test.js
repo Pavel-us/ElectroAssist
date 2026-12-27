@@ -148,6 +148,8 @@ assert.equal(H.leftListHtml('совершеннонеизвестныйзапр�
   const nested = H.articleHtml('mcbref', {backLabel: '← К справочникам', toolBackLabel: '← К расчёту «Подбор автомата»'});
   assert.match(nested, /data-ref-back-tool/);
   assert.match(nested, /← К расчёту «Подбор автомата»/);
+  assert.match(nested, /class="back ref-back-btn" data-ref-back/);
+  assert.match(H.articleHtml('mcbref', {}), /class="back ref-back-btn" data-ref-back/);
   assert.match(H.articleHtml('missing', {}), /Справочник не найден/);
 }
 
@@ -280,7 +282,11 @@ function input(value) {
   assert.ok(ui.includes('window.EAUi=') && ui.includes('restoreToolSnapshot'), 'calculator exposes snapshot restore for references');
   assert.match(ui, /returnSnapshot\)toolReturnStack=\[returnSnapshot\]/, 'openTool keeps the originating calculation when opened from a reference');
   assert.match(ui, /const returnSnapshot=meta&&meta\.returnSnapshot/, 'openTool accepts returnSnapshot metadata');
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'ref-hub.js'), 'utf8'), /data-ref-back-tool/);
+  const hubSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ref-hub.js'), 'utf8');
+  assert.match(hubSource, /data-ref-back-tool/);
+  assert.match(hubSource, /\.ref-back-btn\{display:inline-flex/, 'reference back button is visible on desktop (global .back hides buttons)');
+  const refStyle = fs.readFileSync(path.join(__dirname, '..', 'src', 'ref.js'), 'utf8');
+  assert.match(refStyle, /\.ref-head \.back\{display:inline-block\}/, 'fallback reference back button is visible on desktop');
   assert.ok(ref.includes("window.EARefHub.openArticle") && ref.includes('renderRefFallback'), 'reference renderer delegates to the hub with a fallback');
   for (const removed of ['pue-reader.js', 'pteep-reader.js', 'standards-reader.js', 'pue-index.js', 'pteep-index.js', 'standards-index.js']) assert.ok(!html.includes(removed), 'public index.html does not load ' + removed);
 }
