@@ -18,7 +18,7 @@ const extra = global.EAExtraTablesData.tables;
 const standards = global.EANormativeStandards;
 const mainIds = Object.keys(main).sort();
 const extraIds = Object.keys(extra).sort();
-assert.equal(mainIds.length, 64, 'основной реестр содержит 64 числовые таблицы');
+assert.equal(mainIds.length, 72, 'основной реестр содержит 72 числовые таблицы');
 assert.equal(extraIds.length, 32, 'extra-фасад содержит 32 таблицы не-ПУЭ профилей');
 assert.equal(Object.keys(main).filter(id => Object.prototype.hasOwnProperty.call(extra, id)).length, 0, 'ID таблиц не пересекаются между фасадами');
 const numericCount = table => {
@@ -42,4 +42,8 @@ assert.equal(CIT.tableByAlias('pue', 'overloadShort').rows.find(row => String(ro
 assert.equal(CIT.tableByAlias('pue', 'soilResistivity').rows[0][1], 1.05, 'citations soilResistivity читает каноническую таблицу');
 assert.equal(CIT.tableByAlias('pue', 'groundGrouping').rows.length, 3, 'citations groundGrouping читает каноническую таблицу');
 assert.deepEqual(CIT.tableByAlias('pue', 'roundBars').rows.find(row => String(row[0]) === '6').slice(1), [155, 155, 120, 120], 'круглые шины доступны по citation alias');
-console.log('Гигиена нормативных таблиц: 64 канонические таблицы, 0 пересечений и пустых заглушек — PASS');
+assert.equal(main['IEC-C.52.2'].rows.find(row => row[0] === 'Медь: 10 мм²')[1], 63, 'Annex C.52.2 перенесена из IEC 60364-5-52:2009');
+assert.equal(main['IEC-G.52.1'].rows[1][1], 6, 'Annex G.52.1 перенесена из IEC 60364-5-52:2009');
+assert.equal(main['IEC-60947-7-1-T1'].rows.length, 22, 'таблица 1 IEC 60947-7-1 перенесена');
+assert.equal(main['IEC-60947-7-1-T4'].rows.find(row => row[0] === 300)[1], 520, 'таблица 4 IEC 60947-7-1 перенесена');
+console.log('Гигиена нормативных таблиц: 72 канонические таблицы, 0 пересечений и пустых заглушек — PASS');

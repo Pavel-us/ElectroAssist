@@ -41,7 +41,7 @@ assert.deepEqual(global.EANormativeTables.tables, legacy.tables, 'совмест
 const mod = global.EANormativeStandards;
 assert.ok(mod && mod.schemaVersion === 1, 'EANormativeStandards загружается');
 assert.deepEqual(Object.keys(mod.profiles).sort(), ['aszns', 'bs7671', 'hd60364', 'iec', 'iec60204', 'iec61439', 'is', 'nf', 'pue', 'vde'], 'профили обнаружены автосборкой');
-assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-21616-91', 'gost-28836-90', 'gost-29322-2014', 'gost-29329-92', 'gost-32144', 'gost-34819-2021', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60034-25', 'gost-iec-60062', 'gost-iec-60898-1', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-53245-2008', 'gost-r-59789', 'gost-r-8-585-2001', 'gost-r-iec-60949', 'gost-r-iec-62305-4', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60584-1', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
+assert.deepEqual(Object.keys(mod.standards).sort(), ['as-nzs-3008-1-1', 'bs-7671', 'gost-183-74', 'gost-21616-91', 'gost-28836-90', 'gost-29322-2014', 'gost-29329-92', 'gost-32144', 'gost-34819-2021', 'gost-6651', 'gost-8-453-82', 'gost-8-631', 'gost-iec-60034-1', 'gost-iec-60034-2-2', 'gost-iec-60034-25', 'gost-iec-60062', 'gost-iec-60898-1', 'gost-iec-60947-2', 'gost-iec-60947-4-1', 'gost-iec-61643', 'gost-iec-61800-3', 'gost-oiml-r76-1', 'gost-r-50571-4-44', 'gost-r-50571-5-54', 'gost-r-53245-2008', 'gost-r-59789', 'gost-r-8-585-2001', 'gost-r-iec-60949', 'gost-r-iec-62305-4', 'hd-60364-5-52', 'iec-60034-1', 'iec-60034-2-2', 'iec-60204-1', 'iec-60364-4-41', 'iec-60364-4-43', 'iec-60364-5-52', 'iec-60364-5-54', 'iec-60584-1', 'iec-60751', 'iec-60909-0', 'iec-60947-2', 'iec-60947-4-1', 'iec-60947-7-1', 'iec-61439-1', 'is-3961', 'nf-c-15-100', 'pue-7', 'vde-0100-430'], 'стандарты обнаружены автосборкой');
 for (const standard of Object.values(mod.standards)) {
   assert.ok(mod.profiles[standard.profile], standard.id + ': профиль существует');
   assert.ok(standard.tablesData && typeof standard.tablesData === 'object', standard.id + ': таблицы представлены объектом');
@@ -134,6 +134,10 @@ assert.equal(mod.tableIndex['IEC-K-PE-OUT'], 'iec-60364-5-54');
 assert.equal(mod.tableIndex['IEC-K-PE-IN'], 'iec-60364-5-54');
 assert.equal(mod.tableIndex['IEC-PE-SECTION'], 'iec-60364-5-54');
 assert.equal(mod.tableIndex['IEC-NEUTRAL'], 'iec-60364-5-52');
+assert.equal(mod.tableIndex['IEC-C.52.2'], 'iec-60364-5-52', 'приложение C IEC 60364-5-52 перенесено в стандарт');
+assert.equal(mod.tableIndex['IEC-G.52.1'], 'iec-60364-5-52', 'приложение G IEC 60364-5-52 перенесено в стандарт');
+assert.equal(mod.tableIndex['IEC-60947-7-1-T1'], 'iec-60947-7-1', 'таблицы IEC 60947-7-1 перенесены в отдельный стандарт');
+assert.equal(mod.standards['iec-60947-7-1'].profile, 'iec');
 assert.ok(pue.rulesData['protective-conductor'], 'правила PE/заземлителей ПУЭ хранятся в pue-7');
 assert.equal(pue.rulesData['protective-conductor'].rules.tableIds.out, 'PUE-1.7.6');
 assert.equal(pue.rulesData['protective-conductor'].rules.earthElectrode.materials.copper.items.rope[1], 'сечение 35 мм², диаметр проволоки 1,8 мм');

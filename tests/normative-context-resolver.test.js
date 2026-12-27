@@ -146,7 +146,7 @@ assert.equal(N.pueTableIdFor('al', { installMethod: 'pue-ground-three-core' }), 
 /* Semantic queries to standards: rules, PE coefficients, minimum sections, earth electrodes. */
 assert.equal(N.standardFor('pue').id, 'pue-7');
 assert.equal(N.standardFor('iec').id, 'iec-60364-5-52', 'основной стандарт IEC по-прежнему 60364-5-52');
-assert.equal(N.standardsForProfile('iec').length, 11, 'IEC-профиль видит все подключённые стандарты');
+assert.equal(N.standardsForProfile('iec').length, 12, 'IEC-профиль видит все подключённые стандарты');
 assert.equal(N.standardRule('iec', 'iec60751-accuracy').standardId, 'iec-60751');
 assert.equal(N.standardRule('iec', 'motor-temp-rise').standardId, 'iec-60034-1');
 assert.equal(N.standardRule('pue', 'protective-conductor').rules.tableIds.out, 'PUE-1.7.6');
