@@ -228,8 +228,10 @@
     const out = {In};
     if (curveN !== null) out.n = curveN;
     for (const key of ['deviceMaker', 'deviceModel', 'deviceNote', 'Icu', 'IkMax']) {
-      if (v[key] !== undefined && v[key] !== null && v[key] !== '') out[key] = v[key];
+      const value = v[key];
+      if (value !== undefined && value !== null && value !== '' && !(typeof value === 'number' && Number.isNaN(value))) out[key] = value;
     }
+    if (v.breakType === 'icn') out.breakType = 'icn';
     const hasPassport = ['deviceMaker', 'deviceModel', 'deviceNote', 'Icu', 'IkMax'].some(key => out[key] !== undefined);
     return {
       label: 'Проверить петлю фаза–ноль',

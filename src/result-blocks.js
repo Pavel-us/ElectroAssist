@@ -3511,17 +3511,17 @@
       add('mcb_start', 'Автомат: проверка пуска', rowStatus(start), start ? String(start[1] || '').slice(0, 180) : 'проверка пуска не найдена');
       const overload = getRow('mcb', 'protection.mcb.overload_note');
       add('mcb_overload', 'Автомат: проверка перегрузки', rowStatus(overload), overload ? (overload[3] === 'ok' ? 'условие перегрузки выполняется' : 'проверка перегрузки требует подтверждения') : 'проверка перегрузки не найдена');
-      const device = getRow('mcb', 'protection.mcb.device_identity');
+      const device = getRow('mcb', 'protection.mcb.device_identity') || getRow('loop', 'protection.loop.device_identity');
       if (device) add('mcb_passport', 'Автомат: паспорт и проверяемая кривая', rowStatus(device), String(device[1] || ''));
       else {
         const curve = getRow('mcb', 'protection.mcb.curve');
         add('mcb_passport', 'Автомат: паспорт и проверяемая кривая', 'unverified', `паспорт и проверяемая кривая не заданы — кривая подобрана программой${curve ? ` (${curve[1]})` : ''}`);
       }
-      const icu = getRow('mcb', 'protection.mcb.icu_check');
-      if (icu) add('mcb_icu', 'Автомат: отключающая способность Icu', rowStatus(icu), String(icu[1] || ''));
+      const icu = getRow('mcb', 'protection.mcb.icu_check') || getRow('loop', 'protection.loop.icu_check');
+      if (icu) add('mcb_icu', 'Автомат: отключающая способность Icu/Icn', rowStatus(icu), String(icu[1] || ''));
       else {
-        const partial = getRow('mcb', 'protection.mcb.icu_partial');
-        add('mcb_icu', 'Автомат: отключающая способность Icu', 'unverified', partial ? String(partial[1] || '') : 'нужны Icu и максимальный ожидаемый ток КЗ');
+        const partial = getRow('mcb', 'protection.mcb.icu_partial') || getRow('loop', 'protection.loop.icu_partial');
+        add('mcb_icu', 'Автомат: отключающая способность Icu/Icn', 'unverified', partial ? String(partial[1] || '') : 'нужны Icu/Icn и максимальный ожидаемый ток КЗ');
       }
       add('selectivity', 'Селективность с вышестоящей защитой', 'unverified', 'не проверена: нужны характеристики вышестоящего и нижестоящего аппаратов');
       add('mcb_i2t', 'Фактическое I²t аппарата', 'unverified', 'не проверено: нужно паспортное I²t и сопоставление с (k·S)² кабеля');

@@ -132,7 +132,7 @@ const row = (rows, label) => {
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'std'), true, 'после нажатия «Расширенные поля» adv-поля становятся активными');
   assert.equal(core2.fieldStaticActive(mcb, core2.vals(mcb), 'deviceMaker'), true);
   mcb.advOpen = previous;
-  assert.deepEqual(mcb.adv, ['std','installedCurve','deviceMaker','deviceModel','deviceNote','Icu','IkMax']);
+  assert.deepEqual(mcb.adv, ['std','installedCurve','deviceMaker','deviceModel','deviceNote','breakType','Icu','IkMax']);
   assert.deepEqual(protect.adv, ['std']);
   assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);
 }
@@ -145,7 +145,7 @@ const row = (rows, label) => {
   assert.equal(row(pe, 'Тип проверяемой петли')[1], 'L-PE');
   assert.equal(row(pe, 'Ток КЗ в рассматриваемой точке (по введённому Z)')[1], 460);
   assert.equal(row(pe, 'Порог мгновенного расцепления с запасом')[1], 96);
-  assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено условие мгновенного отключения по введённому Z/);
+  assert.match(String(row(pe, 'Граница проверки')[1]), /Проверено: условие мгновенного отключения по введённому Z/);
 
   const ln = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-N' }));
   const lnType = row(ln, 'Тип проверяемой петли');
@@ -177,6 +177,44 @@ const row = (rows, label) => {
   const measured = loop.fn(core2.vals(loop, { Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', zSource: 'measurement', zNote: 'Прибор MZC-304, розетка у щита, 27.12.2026' }));
   assert.equal(measured.find(r => r[0] === 'Происхождение сопротивления петли')[3], 'ok');
   assert.match(String(measured.find(r => r[0] === 'Происхождение сопротивления петли')[1]), /измерение — Прибор MZC-304/);
+
+  const calcShort = loop.fn(core2.vals(loop, { Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', zSource: 'calculation', zNote: '1' }));
+  const calcShortProv = calcShort.find(r => r[0] === 'Происхождение сопротивления петли');
+  assert.equal(calcShortProv[3], 'warn');
+  assert.match(String(calcShortProv[1]), /укажите исходные данные: длины и сечения/);
+  assert.match(String(calcShort.find(r => r[0] === 'Граница проверки')[1]), /происхождение Z/);
+  const calcFull = loop.fn(core2.vals(loop, { Z: 0.5, In: 32, n: 3, kz: 1, loopType: 'L-PE', zSource: 'calculation', zNote: 'Расчёт по проекту', zCalcBasis: 'L=40 м, S=25 мм², медь, соединения 3, TN-C-S' }));
+  assert.equal(calcFull.find(r => r[0] === 'Происхождение сопротивления петли')[3], 'ok');
+  assert.match(String(calcFull.find(r => r[0] === 'Происхождение сопротивления петли')[1]), /исходные данные: L=40 м, S=25 мм²/);
+
+  /* Icu/Icn: 35 < 45 — несоответствие, общий статус bad. */
+  const icuFail = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 16, n: 10, kz: 1.1, loopType: 'L-PEN', tReq: 0.3, tTrip: 0.2, zSource: 'calculation', zCalcBasis: 'L=40 м, S=25 мм², медь, TN-C-S', deviceNote: '123', breakType: 'icu', Icu: 35, IkMax: 45 }));
+  assert.equal(blocks.resultStatus(icuFail).status, 'bad');
+  const icuRow = icuFail.find(r => r[0] === 'Отключающая способность Icu');
+  assert.equal(icuRow[3], 'bad');
+  assert.match(String(icuRow[1]), /Icu \(IEC 60947-2\) = 35 кА < максимального ожидаемого Iкз = 45 кА/);
+  assert.match(String(icuRow[1]), /не соответствует ожидаемому току КЗ/);
+  assert.match(String(icuRow[1]), /подтверждённой изготовителем координации/);
+  const icuScope = icuFail.find(r => r[0] === 'Граница проверки');
+  assert.match(String(icuScope[1]), /Несоответствие:/);
+  assert.match(String(icuScope[4].limitationText), /отключающая способность не соответствует/);
+  const icn = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 16, n: 10, kz: 1.1, loopType: 'L-PE', breakType: 'icn', Icu: 6, IkMax: 6 }));
+  assert.ok(icn.some(r => r[0] === 'Отключающая способность Icn' && /ГОСТ IEC 60898-1/.test(String(r[1]))));
+  const icuPass = loop.fn(core2.vals(loop, { U: 230, Z: 0.5, In: 16, n: 10, kz: 1.1, loopType: 'L-PE', Icu: 10, IkMax: 6 }));
+  assert.equal(icuPass.find(r => r[0] === 'Отключающая способность Icu')[3], 'ok');
+  assert.ok(!icuPass.find(r => r[0] === 'Граница проверки')[4].limitationText.includes('отключающая способность'));
+  assert.ok(!/не проверены.*отключающая способность/i.test(String(icuPass.find(r => r[0] === 'Граница проверки')[1])));
+}
+
+/* 7b. Пустые необязательные текстовые поля не превращаются в NaN. */
+{
+  setProfile('pue');
+  const loop = core2.T.find(tool => tool.id === 'loop');
+  const rows = loop.fn(core2.vals(loop, {}));
+  assert.ok(!/NaN/.test(JSON.stringify(rows)), 'в результате loop нет NaN');
+  const emptyText = core2.vals(loop, {});
+  assert.equal(emptyText.deviceMaker, '');
+  assert.equal(emptyText.zNote, '');
 }
 
 /* 8. Происхождение Iк/t/k в cable_sizing_full и разделение точек КЗ. */
@@ -229,7 +267,6 @@ const row = (rows, label) => {
   assert.equal(deviceRow[3], 'ok');
   assert.match(String(deviceRow[1]), /ABB S200/);
   assert.match(String(deviceRow[1]), /проверяемая кривая Z/);
-  assert.match(String(deviceRow[1]), /Icu = 10 кА/);
   const icuOk = row(passport, 'Отключающая способность Icu');
   assert.equal(icuOk[3], 'ok');
   assert.match(String(icuOk[1]), /10 кА ≥ максимального ожидаемого Iкз = 6 кА/);
