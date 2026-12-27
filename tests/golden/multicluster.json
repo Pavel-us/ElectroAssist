@@ -1577,13 +1577,14 @@
       "section": "prot",
       "profile": "pue",
       "structural": {
-        "status": "ok",
+        "status": "warn",
         "errors": 0,
-        "warnings": 0,
-        "notes": 4,
+        "warnings": 1,
+        "notes": 3,
         "kinds": {
           "result": 18,
-          "note": 4
+          "note": 3,
+          "limitation": 1
         },
         "codes": [
           "legacy.spd_select.1p6qaef",
@@ -1606,10 +1607,12 @@
           "legacy.spd_select.1ggay6n",
           "legacy.spd_select.pir7bk",
           "legacy.spd_select.1lgr1e1",
-          "legacy.spd_select.10mdg09",
+          "spd.select.scope",
           "legacy.spd_select.119jxy9"
         ],
-        "limitations": []
+        "limitations": [
+          "предварительный подбор УЗИП: нужны расчёт риска, координация каскадов и данные изготовителя"
+        ]
       },
       "rows": [
         [

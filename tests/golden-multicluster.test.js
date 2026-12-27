@@ -193,7 +193,7 @@ const match = (actual, re, message) => assert.match(String(actual), re, message)
   match(value(rows, /^In ≥ требуемого/), /Выполняется/);
   match(value(rows, /^Isccr ≥ ожидаемого/), /Выполняется/);
   const status = blocks.resultStatus(rows);
-  assert.deepEqual([status.status, status.errors, status.warnings, status.notes], ['ok', 0, 0, 4]);
+  assert.deepEqual([status.status, status.errors, status.warnings, status.notes], ['warn', 0, 1, 3]);
 }
 {
   const rows = runCase('earth_electrode');
