@@ -124,7 +124,7 @@ const row = (rows, label) => {
 
 /* 6. Компактная основная форма: стандарт аппарата вынесен в расширенные поля. */
 {
-  assert.deepEqual(mcb.adv, ['std']);
+  assert.deepEqual(mcb.adv, ['std','installedCurve','deviceMaker','deviceModel','deviceNote','Icu','IkMax']);
   assert.deepEqual(protect.adv, ['std']);
   assert.deepEqual(core2.T.find(tool => tool.id === 'cablebybreaker').adv, ['std']);
 }
@@ -199,4 +199,43 @@ const row = (rows, label) => {
   assert.equal(badProv[0][0], 'Ошибка ввода');
 }
 
-console.log('Логика mcb, loop и происхождение Iк/t/k: PASS');
+/* 9. Расширенная проверка существующего аппарата: фиксированная кривая, паспорт и Icu. */
+{
+  setProfile('pue');
+  const fixedB = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, sens: 1, S: 25, mat: 'cu', installedCurve: 'B' }));
+  assert.equal(row(fixedB, 'Кривая')[1], 'B', 'заданная кривая B не подменяется Z по признаку sens');
+  const fixedReason = String(row(fixedB, 'Причина выбора номинала и кривой')[1]);
+  assert.match(fixedReason, /Проверяется заданная кривая B/);
+  assert.doesNotMatch(fixedReason, /Принята кривая Z/);
+
+  const fixedZConflict = mcb.fn(core2.vals(mcb, { I: 32, kp: 6, Iz: 126, sens: 0, S: 25, mat: 'cu', installedCurve: 'Z' }));
+  assert.equal(blocks.resultStatus(fixedZConflict).status, 'bad');
+  assert.match(String(row(fixedZConflict, 'Кривая')[1]), /Z — несовместима с пусковым током/);
+
+  const passport = mcb.fn(core2.vals(mcb, {
+    I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', installedCurve: 'Z',
+    deviceMaker: 'ABB', deviceModel: 'S200', deviceNote: 'Паспорт, маркировка Z32',
+    Icu: 10, IkMax: 6
+  }));
+  const deviceRow = row(passport, 'Проверяемый аппарат');
+  assert.equal(deviceRow[3], 'ok');
+  assert.match(String(deviceRow[1]), /ABB S200/);
+  assert.match(String(deviceRow[1]), /проверяемая кривая Z/);
+  assert.match(String(deviceRow[1]), /Icu = 10 кА/);
+  const icuOk = row(passport, 'Отключающая способность Icu');
+  assert.equal(icuOk[3], 'ok');
+  assert.match(String(icuOk[1]), /10 кА ≥ максимального ожидаемого Iкз = 6 кА/);
+  const passportScope = row(passport, 'Граница проверки');
+  assert.ok(!passportScope[4].structuredLimitations.some(item => item.code === 'protection.mcb.icu_check'), 'проверенный Icu исключён из непроверенных критериев');
+
+  const icuBad = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', Icu: 3, IkMax: 6 }));
+  assert.equal(row(icuBad, 'Отключающая способность Icu')[3], 'bad');
+  const partial = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', Icu: 10 }));
+  assert.equal(row(partial, 'Отключающая способность Icu')[3], 'warn');
+  assert.match(String(row(partial, 'Отключающая способность Icu')[1]), /не указан максимальный ожидаемый ток КЗ/);
+
+  assert.equal(mcb.fn(core2.vals(mcb, { installedCurve: 'bad' }))[0][0], 'Ошибка ввода');
+  assert.equal(mcb.fn(core2.vals(mcb, { Icu: -1 }))[0][0], 'Ошибка ввода');
+}
+
+console.log('Логика mcb, loop, паспорт аппарата и происхождение Iк/t/k: PASS');
