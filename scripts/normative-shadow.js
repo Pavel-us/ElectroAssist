@@ -64,6 +64,21 @@ function snapshot() {
   return { schemaVersion: 1, examples, profiles };
 }
 
+/* Числа сравниваются с относительным допуском 1e-9: V8 в Node 20 и 24 может
+ * давать различие в последнем бите на трансцендентных/дробных цепочках.
+ * Реальные числовые регрессии на несколько порядков больше этого допуска. */
+function sameNumber(a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number') return a === b;
+  if (Object.is(a, b) || a === b) return true;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+  return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+}
+function sameValue(a, b) {
+  return typeof a === 'number' || typeof b === 'number' ? sameNumber(a, b) : a === b;
+}
+function sameNumericRow(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a[0] === b[0] && sameValue(a[1], b[1]);
+}
 function compare(baseline, current) {
   const diffs = [];
   if (!Array.isArray(baseline.examples) || baseline.examples.length !== current.examples.length) {
@@ -71,7 +86,7 @@ function compare(baseline, current) {
   } else {
     for (let i = 0; i < baseline.examples.length; i++) {
       const a = baseline.examples[i], b = current.examples[i];
-      if (!a || !b || a[0] !== b[0] || a[1] !== b[1] || a[2] !== b[2]) {
+      if (!a || !b || a[0] !== b[0] || !sameValue(a[1], b[1]) || a[2] !== b[2]) {
         diffs.push(`examples[${i}] ${a && a[0]}: ${JSON.stringify(a && a[1])} -> ${JSON.stringify(b && b[1])}`);
       }
     }
@@ -82,14 +97,14 @@ function compare(baseline, current) {
     const ids = new Set([...Object.keys(expectedTools), ...Object.keys(actualTools)]);
     for (const id of ids) {
       const aRows = expectedTools[id] || [], bRows = actualTools[id] || [];
-      if (JSON.stringify(aRows) === JSON.stringify(bRows)) continue;
+      if (aRows.length === bRows.length && aRows.every((row, i) => sameNumericRow(row, bRows[i]))) continue;
       if (aRows.length !== bRows.length) {
         diffs.push(`${profile}/${id}: число числовых строк ${aRows.length} -> ${bRows.length}`);
         continue;
       }
       for (let i = 0; i < aRows.length; i++) {
-        if (JSON.stringify(aRows[i]) !== JSON.stringify(bRows[i])) {
-          diffs.push(`${profile}/${id}: ${aRows[i][0]} ${JSON.stringify(aRows[i][1])} -> ${JSON.stringify(bRows[i][1])}`);
+        if (!sameNumericRow(aRows[i], bRows[i])) {
+          diffs.push(`${profile}/${id}: ${aRows[i] && aRows[i][0]} ${JSON.stringify(aRows[i] && aRows[i][1])} -> ${JSON.stringify(bRows[i] && bRows[i][1])}`);
           break;
         }
       }
