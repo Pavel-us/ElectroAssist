@@ -52,7 +52,7 @@ const {collectStats, checkDocs} = require('../scripts/project-stats.js');
     const roadmap = fs.readFileSync(path.join(temp, 'docs/ROADMAP.md'), 'utf8');
     assert.match(roadmap, /Рабочая версия приложения: \*\*9\.8\.7\*\*/);
     assert.match(roadmap, /Релиз \*\*9\.8\.7\*\* — публичная версия; релизы 1\.2\.0, 1\.1\.0 и 1\.0\.0 сохранены в истории\./);
-    assert.match(fs.readFileSync(path.join(temp, 'README.md'), 'utf8'), /\*\*Версия 9\.8\.7\.\*\*/);
+    assert.match(fs.readFileSync(path.join(temp, 'README.md'), 'utf8'), /по состоянию на версию 9\.8\.7\./);
 
     const cargoAfter = fs.readFileSync(path.join(temp, 'src-tauri/Cargo.lock'), 'utf8');
     const dependencyVersionsAfter = cargoAfter.match(/version = "1\.1\.0"/g) || [];

@@ -158,7 +158,6 @@ function checkProject(root) {
 
   const docPatterns = [
     ['README.md', /по состоянию на версию (\d+\.\d+\.\d+)/],
-    ['README.md', /\*\*Версия (\d+\.\d+\.\d+)\.\*\*/],
     ['docs/ROADMAP.md', /Рабочая версия приложения: \*\*(\d+\.\d+\.\d+)\*\*/],
     ['docs/ROADMAP.md', /^- Релиз \*\*(\d+\.\d+\.\d+)\*\* — публичная версия/m],
     ['docs/UNIT_SYSTEM.md', /Актуальная версия приложения — `(\d+\.\d+\.\d+)`/],
@@ -284,11 +283,8 @@ function setVersion(root, next) {
     return replaceExact(text, from, to, 'src-tauri/Cargo.lock');
   });
 
-  update('README.md', text => {
-    let out = replaceExact(text, `по состоянию на версию ${old}`, `по состоянию на версию ${next}`, 'README.md');
-    out = replaceExact(out, `**Версия ${old}.**`, `**Версия ${next}.**`, 'README.md');
-    return out;
-  });
+  update('README.md', text =>
+    replaceExact(text, `по состоянию на версию ${old}`, `по состоянию на версию ${next}`, 'README.md'));
 
   update('docs/ROADMAP.md', text => {
     let out = replaceExact(
