@@ -1,6 +1,6 @@
-// Базовая линия разработки проекта: 1.2.0 (2026)
+// Базовая линия разработки проекта: 1.2.1 (2026)
 window.APP_CONFIG={
-  version:'1.2.0',year:2026,repo:'Pavel-us/ElectroAssist',
+  version:'1.2.1',year:2026,repo:'Pavel-us/ElectroAssist',
   links:{
     site:'https://pavel-us.github.io/ElectroAssist/',
     releases:'https://github.com/Pavel-us/ElectroAssist/releases',

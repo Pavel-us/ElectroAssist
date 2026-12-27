@@ -36,9 +36,10 @@ const {collectStats, checkDocs} = require('../scripts/project-stats.js');
     }
     const cargoBefore = fs.readFileSync(path.join(temp, 'src-tauri/Cargo.lock'), 'utf8');
     const dependencyVersionsBefore = cargoBefore.match(/version = "1\.1\.0"/g) || [];
+    const appVersion = JSON.parse(fs.readFileSync(path.join(temp, 'package.json'), 'utf8')).version;
 
     const result = setVersion(temp, '9.8.7');
-    assert.equal(result.from, '1.2.0');
+    assert.equal(result.from, appVersion);
     assert.equal(result.to, '9.8.7');
     assert.equal(checkProject(temp).ok, true);
 
@@ -51,7 +52,8 @@ const {collectStats, checkDocs} = require('../scripts/project-stats.js');
     assert.match(fs.readFileSync(path.join(temp, 'src/journal.js'), 'utf8'), /cfg\.version\|\|'9\.8\.7'/);
     const roadmap = fs.readFileSync(path.join(temp, 'docs/ROADMAP.md'), 'utf8');
     assert.match(roadmap, /Рабочая версия приложения: \*\*9\.8\.7\*\*/);
-    assert.match(roadmap, /Релиз \*\*9\.8\.7\*\* — публичная версия; релизы 1\.2\.0, 1\.1\.0 и 1\.0\.0 сохранены в истории\./);
+    assert.ok(roadmap.includes(`Релиз **9.8.7** — публичная версия; релизы ${appVersion}, `),
+      'previous version is prepended to release history');
     assert.match(fs.readFileSync(path.join(temp, 'README.md'), 'utf8'), /по состоянию на версию 9\.8\.7\./);
 
     const cargoAfter = fs.readFileSync(path.join(temp, 'src-tauri/Cargo.lock'), 'utf8');
