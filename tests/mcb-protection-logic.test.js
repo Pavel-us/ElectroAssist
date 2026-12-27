@@ -1,0 +1,125 @@
+'use strict';
+/* Регрессии логики защиты автомата:
+ * - кривая Z не выбирается безусловно по признаку sens;
+ * - пусковой ток Iпуск = kp·I сравнивается с границами в амперах;
+ * - статус пусковой проверки и граница проверки согласованы;
+ * - I2/условие перегрузки зависит от типа аппарата, 1,25 не универсален. */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const store = new Map();
+global.localStorage = {
+  getItem: k => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: k => store.delete(k)
+};
+global.window = global;
+for (const file of ['iec-ampacity-db', 'iec-installation-catalog', 'pue-normative-data', 'normative-extra-data', 'normative-extra', 'normative-links']) {
+  require(path.join(ROOT, 'src', file + '.js'));
+}
+const core = require(path.join(ROOT, 'src', 'core.js'));
+require(path.join(ROOT, 'src', 'normative.js'));
+const core2 = require(path.join(ROOT, 'src', 'core2.js'));
+const blocks = require(path.join(ROOT, 'src', 'result-blocks.js'));
+const N = global.EANormative;
+const mcb = core2.T.find(tool => tool.id === 'mcb');
+const protect = core2.T.find(tool => tool.id === 'cable_protect');
+const setProfile = profile => N.save({
+  profile, mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '',
+  maxVoltageDrop: '', tripMultiplier: '', region: '', notes: ''
+});
+const row = (rows, label) => {
+  const found = rows.find(r => r[0] === label);
+  assert.ok(found, `строка «${label}» существует`);
+  return found;
+};
+
+/* 1. Z32 + kp=6 + I=32: Iпуск = 192 А > верхней границы Z32 3·32 = 96 А. */
+{
+  setProfile('pue');
+  const rows = mcb.fn(core2.vals(mcb, { I: 32, kp: 6, Iz: 126, sens: 1, S: 25, mat: 'cu' }));
+  const status = blocks.resultStatus(rows);
+  assert.equal(status.status, 'bad', 'конфликт Z32 с пуском даёт ошибку');
+  assert.equal(status.errors, 1, 'ошибка одна — в проверке пуска');
+  assert.match(String(row(rows, 'Кривая')[1]), /Z — несовместима с пусковым током/);
+  assert.equal(row(rows, 'Кривая')[3], 'warn');
+  assert.equal(row(rows, 'Пусковой ток')[1], 192);
+  const start = row(rows, 'Проверка пуска');
+  assert.equal(start[3], 'bad');
+  assert.match(String(start[1]), /Iпуск = kp·I = 6·32 = 192 А/);
+  assert.match(String(start[1]), /выше верхней границы 3·Iном = 96 А/);
+  assert.doesNotMatch(String(start[1]), /ложное срабатывание при пуске не ожидается/);
+  const reason = String(row(rows, 'Причина выбора номинала и кривой')[1]);
+  assert.match(reason, /Кривая Z .*несовместима с пусковым током/);
+  const scope = String(row(rows, 'Граница проверки')[1]);
+  assert.match(scope, /пусковая совместимость кривой НЕ выполнена или не подтверждена/);
+  assert.doesNotMatch(scope, /отсутствие ложного срабатывания при пуске/);
+  assert.match(scope, /1\) отключение при КЗ по петле фаза–ноль/);
+  assert.match(scope, /2\) отключающая способность Icu/);
+  assert.match(scope, /3\) селективность/);
+  assert.match(scope, /4\) термическая стойкость/);
+}
+
+/* 2. Z32 + kp=1: Iпуск = 32 А, 1,2·Iпуск = 38,4 А ≤ 64 А — пуск совместим. */
+{
+  setProfile('pue');
+  const rows = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, sens: 1, S: 25, mat: 'cu' }));
+  assert.equal(row(rows, 'Кривая')[1], 'Z');
+  assert.equal(row(rows, 'Кривая')[3], '');
+  const start = row(rows, 'Проверка пуска');
+  assert.equal(start[3], 'ok');
+  assert.match(String(start[1]), /1,2·Iпуск = 38,4 А ≤ нижней границы 2·Iном = 64 А/);
+  assert.match(String(start[1]), /ложное срабатывание при пуске не ожидается/);
+  const scope = String(row(rows, 'Граница проверки')[1]);
+  assert.match(scope, /Проверены номинал, согласование по перегрузке и отсутствие ложного срабатывания при пуске/);
+}
+
+/* 3. Пуск внутри зоны мгновенного расцепления: без кривой/длительности — не подтверждено. */
+{
+  setProfile('pue');
+  const rows = mcb.fn(core2.vals(mcb, { I: 18, kp: 3, Iz: 50, sens: 1, S: 6, mat: 'cu' }));
+  const start = row(rows, 'Проверка пуска');
+  assert.equal(start[3], 'warn');
+  assert.match(String(start[1]), /пуск попадает в зону мгновенного расцепления/);
+  assert.match(String(start[1]), /отсутствие ложного срабатывания не подтверждено/);
+  assert.match(String(row(rows, 'Граница проверки')[1]), /пусковая совместимость кривой не подтверждена/);
+  assert.equal(blocks.resultStatus(rows).status, 'warn');
+}
+
+/* 4. Проверка перегрузки: явный стандарт/тип аппарата определяет I2/условие. */
+{
+  setProfile('pue');
+  const iec = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', std: 'iec60898' }));
+  assert.match(String(row(iec, 'Примечание по защите от перегрузки')[1]), /ГОСТ IEC 60898-1 I2 = 1,45·In = 46,4 А/);
+
+  const mfr = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', std: 'iec60947-2' }));
+  const mfrOverload = row(mfr, 'Примечание по защите от перегрузки');
+  assert.equal(mfrOverload[3], 'warn');
+  assert.match(String(mfrOverload[1]), /I2 задаётся документацией изготовителя/);
+  assert.match(String(mfrOverload[1]), /проверка защиты от перегрузки не считается выполненной/);
+
+  const pue = mcb.fn(core2.vals(mcb, { I: 32, kp: 1, Iz: 126, S: 25, mat: 'cu', std: 'pue-thermal' }));
+  const pueText = String(row(pue, 'Примечание по защите от перегрузки')[1]);
+  assert.match(pueText, /Проверка по п\. 3\.1\.11 для аппарата с обратнозависимой от тока характеристикой/);
+  assert.match(pueText, /не универсальный I2 для всех автоматических выключателей/);
+
+  const bad = mcb.fn(core2.vals(mcb, { I: 32, S: 25, mat: 'cu', std: 'unknown' }));
+  assert.equal(bad[0][0], 'Ошибка ввода');
+  assert.match(String(bad[0][4].code), /invalid_standard|invalid_option/);
+}
+
+/* 5. cable_protect и cablebybreaker используют тот же выбор стандарта. */
+{
+  setProfile('pue');
+  const protectRows = protect.fn(core2.vals(protect, {
+    Ib: 32, In: 32, Iz: 126, S: 25, mat: 'cu', insul: 'pvc', install: 'air', cores: 3,
+    Isc: 6000, Icu: 10, Ik: 6000, t: 0.1, k: 115, std: 'iec60947-2'
+  }));
+  const overload = row(protectRows, 'Проверка перегрузки по IEC 60947-2 (I2 по паспорту)');
+  assert.equal(overload[3], 'warn');
+  assert.match(String(overload[1]), /I2 задаётся документацией изготовителя/);
+  assert.equal(blocks.resultStatus(protectRows).status, 'warn', 'неподтверждённый I2 не делает результат аварийным');
+}
+
+console.log('Логика mcb: проверка пуска по амперам, кривая Z и выбор стандарта I2 — PASS');
