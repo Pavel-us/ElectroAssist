@@ -217,6 +217,50 @@ const row = (rows, label) => {
   assert.equal(emptyText.zNote, '');
 }
 
+/* 7c. Коэффициент запаса kz: допустим только 1…5, направление коэффициента видно из формулы. */
+{
+  setProfile('pue');
+  const loop = core2.T.find(tool => tool.id === 'loop');
+  const kzField = loop.f.find(x => x[0] === 'kz');
+  assert.equal(kzField[1], 'Коэффициент запаса к верхней границе (≥ 1)');
+  const def = loop.fn(core2.vals(loop, {}));
+  assert.equal(row(def, 'Порог мгновенного расцепления с запасом')[1], 176);
+  assert.ok(Math.abs(row(def, 'Максимально допустимое сопротивление петли')[1] - 230 / 176) < 1e-9);
+  const formula = row(def, 'Формула порога мгновенного расцепления');
+  assert.equal(formula[3], '', 'пояснение формулы не повышает статус');
+  assert.equal(formula[4].kind, 'result');
+  assert.equal(formula[4].code, 'protection.loop.threshold_formula');
+  assert.match(String(formula[1]), /^Iпор = kz · n · Iн = 1,1 · 10 · 16 = 176 А;/);
+  assert.match(String(formula[1]), /kz ≥ 1 повышает верхнюю границу/);
+
+  const weak = loop.fn(core2.vals(loop, { U: 230, Z: 0.08, In: 16, n: 10, kz: 0.9, loopType: 'L-PEN' }));
+  assert.equal(weak[0][0], 'Ошибка ввода');
+  assert.match(String(weak[0][1]), /Коэффициент запаса должен быть в диапазоне 1…5/);
+  assert.match(String(weak[0][1]), /значение меньше 1 ослабляет проверку/);
+  for (const badKz of [0.5, 0, -1, 6, Infinity, NaN]) {
+    const rows = loop.fn(core2.vals(loop, { U: 230, Z: 0.08, In: 16, n: 10, kz: badKz, loopType: 'L-PEN' }));
+    assert.equal(rows[0][0], 'Ошибка ввода', `kz=${badKz} отклоняется`);
+  }
+  const good = loop.fn(core2.vals(loop, { U: 230, Z: 0.08, In: 16, n: 10, kz: 1.1, loopType: 'L-PEN' }));
+  assert.equal(row(good, 'Порог мгновенного расцепления с запасом')[1], 176);
+  assert.equal(row(good, 'Условие Iкз ≥ порога')[1], 'выполняется');
+  assert.ok(Math.abs(row(good, 'Максимально допустимое сопротивление петли')[1] - 230 / 176) < 1e-9);
+  const edge = loop.fn(core2.vals(loop, { U: 230, Z: 0.08, In: 16, n: 10, kz: 1, loopType: 'L-PEN' }));
+  assert.equal(row(edge, 'Порог мгновенного расцепления с запасом')[1], 160);
+  for (const [field, value, re] of [
+    ['U', -230, /Фазное напряжение должно быть положительным/],
+    ['Z', -0.08, /Сопротивление петли должно быть положительным/],
+    ['In', -16, /Номинал автомата должен быть положительным/]
+  ]) {
+    const rows = loop.fn(core2.vals(loop, { U: 230, Z: 0.08, In: 16, n: 10, kz: 1.1, loopType: 'L-PEN', [field]: value }));
+    assert.equal(rows[0][0], 'Ошибка ввода', `${field}=${value} отклоняется`);
+    assert.match(String(rows[0][1]), re);
+  }
+  const blocksSource = fs.readFileSync(path.join(ROOT, 'src', 'result-blocks.js'), 'utf8');
+  assert.match(blocksSource, /kz >= 1 && kz <= 5/, 'блок кривых MCB скрывает пороги при kz вне диапазона');
+  assert.match(blocksSource, /kz \(≥ 1\) верхняя граница дополнительно умножается/);
+}
+
 /* 8. Происхождение Iк/t/k в cable_sizing_full и разделение точек КЗ. */
 {
   setProfile('pue');

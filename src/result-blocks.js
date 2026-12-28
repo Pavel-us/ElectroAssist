@@ -2651,13 +2651,16 @@
         if (!curves.length) { body.innerHTML = '<div class="rb-empty">Справочных кривых MCB нет.</div>'; return; }
         const st = m.dataStatus || 'requires_verification';
         if (t.id === 'loop') {
-          const In = num(v.In), kz = Number.isFinite(num(v.kz)) ? num(v.kz) : 1;
+          const In = num(v.In), kzRaw = num(v.kz), kz = Number.isFinite(kzRaw) ? kzRaw : 1;
+          if (!(In > 0) || !(kz >= 1 && kz <= 5) || !(num(v.Z) > 0) || !(num(v.U) > 0)) {
+            body.innerHTML = '<div class="rb-empty">Проверьте исходные данные: для кривых MCB нужны U, Z и In больше нуля, а коэффициент запаса kz — от 1 до 5.</div>';
+            return;
+          }
           const Ik = num(v.U) / num(v.Z);
-          if (!(In > 0)) return;
           const summary = `In = ${fmt(In, 2)} А · kz = ${fmt(kz, 2)} · Iкз ≈ ${fmt(Ik, 1)} А`;
           const rows = curves.map(c => ({c, min: c.min * kz * In, max: c.max * kz * In})).sort((a, b) => a.max - b.max);
           const close = rows.filter(x => x.max <= Ik);
-          const note = `<p class="rb-note"><b>Пороги по кривым MCB:</b> ${esc(summary)}. Порог min/max = множитель кривой × In; с запасом kz умножается дополнительно. Условие мгновенного отключения — Iкз не меньше верхней границы с запасом. Кривые — справочный типоряд (${esc(statusText(st))}); сверяйте времятоковую характеристику конкретного автомата.</p>`;
+          const note = `<p class="rb-note"><b>Пороги по кривым MCB:</b> ${esc(summary)}. Порог min/max = множитель кривой × In; с запасом kz (≥ 1) верхняя граница дополнительно умножается: Iпор = kz · n · In. Условие мгновенного отключения — Iкз не меньше верхней границы с запасом. Кривые — справочный типоряд (${esc(statusText(st))}); сверяйте времятоковую характеристику конкретного автомата.</p>`;
           paintListBlock(body, {
             title: 'Кривые MCB: пороги для In и kz', summary,
             subtitle: `${summary} · кривые MCB (${statusText(st)})`,
