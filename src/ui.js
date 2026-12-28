@@ -2029,8 +2029,9 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
 if(window.EATransformerCatalogPanel)window.EATransformerCatalogPanel.mount(t)
 if(window.EAVfdCatalogPanel)window.EAVfdCatalogPanel.mount(t)
 if(window.EAVfdAccessoriesPanel)window.EAVfdAccessoriesPanel.mount(t)}
+function parseNumericField(raw){const text=String(raw??'').trim();if(!text)return null;return N(text)}
 function calc(){const t=cur,v={...t.v};
- for(const[k,,d,u,op]of t.f){const e=$('#panel [data-k="'+k+'"]');if(!e)continue;let raw=typeof d==='boolean'?e.value==='true':op==='t'?e.value:(Array.isArray(op)&&typeof op[0][0]==='string'?e.value:N(e.value));if(typeof d!=='boolean'&&!Array.isArray(op)&&typeof raw==='number'&&u&&!(t.id==='rtd'&&['R','Rl'].includes(k))){const sel=(t.units||{})[k]||u,fac=unitFactor(u,sel);raw=raw*(fac[1]||1)+(fac[2]||0)}v[k]=raw}
+ for(const[k,,d,u,op]of t.f){const e=$('#panel [data-k="'+k+'"]');if(!e)continue;let raw=typeof d==='boolean'?e.value==='true':op==='t'?e.value:(Array.isArray(op)&&typeof op[0][0]==='string'?e.value:parseNumericField(e.value));if(typeof d!=='boolean'&&!Array.isArray(op)&&typeof raw==='number'&&u&&!(t.id==='rtd'&&['R','Rl'].includes(k))){const sel=(t.units||{})[k]||u,fac=unitFactor(u,sel);raw=raw*(fac[1]||1)+(fac[2]||0)}v[k]=raw}
  if(t.id==='resistance_temperature_correction'){
   const uncertainty={};for(const input of document.querySelectorAll('[data-temperature-uncertainty]')){const value=Number(input.value),key=input.dataset.temperatureUncertainty;if(!Number.isFinite(value)||value<0||(key==='coverageFactor'&&value<=0)){uncertainty.invalid=true;break}uncertainty[key]=value}
   const iterations=Number($('#temperatureUncertaintyIterations')?.value??100000),seed=Number($('#temperatureUncertaintySeed')?.value??1),coverageProbability=Number($('#temperatureCoverageProbability')?.value??.95);

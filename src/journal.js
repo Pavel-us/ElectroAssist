@@ -40,7 +40,7 @@ function formatInput(a){return `${a.label}${a.unit?' ('+a.unit+')':''}: ${a.valu
 function activeInputItems(t){
  const v=(t&&t.v)||{},API=window.EAFieldApplicability;
  const defs=API&&typeof API.activeFields==='function'?API.activeFields(t,v):(t&&Array.isArray(t.f)?t.f:[]).filter(([k])=>typeof fieldVisible==='function'?fieldVisible(t,k):true);
- return defs.filter(([k])=>v[k]!==undefined&&v[k]!==null&&v[k]!=='').map(([k,l,,u])=>{
+ return defs.filter(([k])=>v[k]!==undefined&&v[k]!==null&&v[k]!==''&&!(typeof v[k]==='number'&&!Number.isFinite(v[k]))).map(([k,l,,u])=>{
   const label=API&&typeof API.labelFor==='function'?API.labelFor(t,k):(l||k);
   const value=API&&typeof API.displayValue==='function'?API.displayValue(t,v,k):v[k];
   return {key:k,label,unit:u||'',value};

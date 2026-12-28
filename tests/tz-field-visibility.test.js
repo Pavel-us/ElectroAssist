@@ -72,7 +72,17 @@ const CASES = [
   { id: 'lvlvol', selector: 'sh', mode: 'vc', hidden: ['a', 'b'] },
   { id: 'lvlvol', selector: 'sh', mode: 'hc', hidden: ['b'] },
   { id: 'lvlvol', selector: 'sh', mode: 'rc', hidden: ['D'] },
-  { id: 'lvlvol', selector: 'sh', mode: 'sp', hidden: ['a', 'b'] }
+  { id: 'lvlvol', selector: 'sh', mode: 'sp', hidden: ['a', 'b'] },
+  { id: 'rtd', selector: 'm', mode: 'rt', hidden: ['T'] },
+  { id: 'rtd', selector: 'm', mode: 'tr', hidden: ['R'] },
+  { id: 'tc', selector: 'm', mode: 'mt', hidden: ['T'] },
+  { id: 'tc', selector: 'm', mode: 'tm', hidden: ['E'] },
+  { id: 'ntc', selector: 'm', mode: 'rt', hidden: ['T'] },
+  { id: 'ntc', selector: 'm', mode: 'tr', hidden: ['R'] },
+  { id: 'lvlrange', selector: 'm', mode: 'lm', hidden: ['I'] },
+  { id: 'lvlrange', selector: 'm', mode: 'ml', hidden: ['L'] },
+  { id: 'hydro', selector: 'm', mode: 'ph', hidden: ['p'] },
+  { id: 'hydro', selector: 'm', mode: 'hp', hidden: ['h'] }
 ];
 
 for (const testCase of CASES){
