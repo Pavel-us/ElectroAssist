@@ -372,14 +372,150 @@ fn validate_external_url(url: &str) -> Result<&str, String> {
     Ok(value)
 }
 
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn open_external_desktop(app: &tauri::AppHandle, url: &str) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+fn filter_appdir_paths(value: &str, appdir: &str) -> Option<String> {
+    let kept: Vec<&str> = value
+        .split(':')
+        .filter(|entry| !entry.is_empty() && !entry.starts_with(appdir))
+        .collect();
+    if kept.is_empty() {
+        None
+    } else {
+        Some(kept.join(":"))
+    }
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+fn appimage_clean_env(cmd: &mut std::process::Command) {
+    /* AppRun в AppImage добавляет пути смонтированного AppDir в окружение.
+     * Системный лаунчер и браузер не должны наследовать библиотеки приложения,
+     * иначе запуск из AppImage может не найти или уронить браузер. */
+    let appdir = std::env::var_os("APPDIR");
+    if appdir.is_none() && std::env::var_os("APPIMAGE").is_none() {
+        return;
+    }
+    cmd.env_remove("LD_LIBRARY_PATH");
+    cmd.env_remove("LD_PRELOAD");
+    cmd.env_remove("GTK_THEME");
+    cmd.env_remove("APPIMAGE_GTK_THEME");
+    let Some(dir) = appdir.as_deref().and_then(|value| value.to_str()) else {
+        return;
+    };
+    for var in [
+        "PATH",
+        "XDG_DATA_DIRS",
+        "XDG_CONFIG_DIRS",
+        "GIO_EXTRA_MODULES",
+        "GIO_MODULE_DIR",
+        "GI_TYPELIB_PATH",
+        "GSETTINGS_SCHEMA_DIR",
+        "GTK_DATA_PREFIX",
+        "GTK_EXE_PREFIX",
+        "GTK_PATH",
+        "GTK_IM_MODULE_FILE",
+        "GDK_PIXBUF_MODULE_FILE",
+        "QT_PLUGIN_PATH",
+        "QT_QPA_PLATFORM_PLUGIN_PATH",
+        "GST_PLUGIN_SYSTEM_PATH",
+        "GST_PLUGIN_SYSTEM_PATH_1_0",
+        "PERLLIB",
+        "PYTHONHOME",
+        "PYTHONPATH",
+    ] {
+        if let Some(value) = std::env::var_os(var) {
+            let text = value.to_string_lossy();
+            match filter_appdir_paths(&text, dir.trim_end_matches('/')) {
+                Some(cleaned) => {
+                    cmd.env(var, cleaned);
+                }
+                None => {
+                    cmd.env_remove(var);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+fn launch_external_linux(url: &str) -> Result<(), String> {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    const LAUNCHERS: &[(&str, &[&str])] = &[
+        ("xdg-open", &[]),
+        ("gio", &["open"]),
+        ("gnome-open", &[]),
+        ("kde-open6", &[]),
+        ("kde-open5", &[]),
+        ("kde-open", &[]),
+        ("sensible-browser", &[]),
+    ];
+    let mut first_failure: Option<String> = None;
+    let mut last_spawn_error: Option<String> = None;
+    for &(program, args) in LAUNCHERS {
+        let mut cmd = Command::new(program);
+        cmd.args(args)
+            .arg(url)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        appimage_clean_env(&mut cmd);
+        let mut child = match cmd.spawn() {
+            Ok(child) => child,
+            Err(error) => {
+                last_spawn_error = Some(format!("{}: {}", program, error));
+                continue;
+            }
+        };
+        let started = Instant::now();
+        loop {
+            match child.try_wait() {
+                Ok(Some(status)) if status.success() => return Ok(()),
+                Ok(Some(status)) => {
+                    first_failure.get_or_insert_with(|| {
+                        format!("{}: завершился со статусом {}", program, status)
+                    });
+                    break;
+                }
+                Ok(None) if started.elapsed() >= Duration::from_millis(300) => {
+                    std::thread::spawn(move || {
+                        let _ = child.wait();
+                    });
+                    return Ok(());
+                }
+                Ok(None) => std::thread::sleep(Duration::from_millis(10)),
+                Err(error) => {
+                    first_failure.get_or_insert_with(|| format!("{}: {}", program, error));
+                    break;
+                }
+            }
+        }
+    }
+    Err(format!(
+        "Не удалось открыть браузер: {}",
+        first_failure
+            .or(last_spawn_error)
+            .unwrap_or_else(|| "подходящий системный лаунчер не найден".to_string())
+    ))
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+fn open_external_desktop(_app: &tauri::AppHandle, url: &str) -> Result<(), String> {
+    launch_external_linux(url)
+}
+
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
     let valid = validate_external_url(&url)?;
-    app.opener()
-        .open_url(valid, None::<&str>)
-        .map_err(|e| format!("Не удалось открыть браузер: {}", e))
+    open_external_desktop(&app, valid)
 }
 
 #[cfg(target_os = "android")]
@@ -476,6 +612,19 @@ mod tests {
         assert!(validate_external_url("https://example.com/a b").is_err());
         let long = format!("https://example.com/{}", "a".repeat(2100));
         assert!(validate_external_url(&long).is_err());
+    }
+
+    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+    #[test]
+    fn appimage_env_keeps_only_host_paths() {
+        assert_eq!(
+            filter_appdir_paths("/tmp/.mount/ea/usr/lib:/usr/lib", "/tmp/.mount/ea").as_deref(),
+            Some("/usr/lib")
+        );
+        assert_eq!(
+            filter_appdir_paths("/tmp/.mount/ea/usr/lib", "/tmp/.mount/ea"),
+            None
+        );
     }
 
     #[test]

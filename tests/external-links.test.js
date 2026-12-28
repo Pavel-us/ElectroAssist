@@ -18,6 +18,16 @@ assert.match(rust, /tauri_plugin_opener::init\(\)/);
 assert.match(rust, /\.opener\(\)\s*\.open_url\(/);
 assert.match(rust, /#\[cfg\(target_os = "android"\)\]\n#\[tauri::command\]\nfn open_external_url\(/, 'Android build keeps an explicit fallback instead of the desktop-only opener plugin');
 assert.match(rust, /#\[cfg\(not\(target_os = "android"\)\)\]\n\s*let builder = builder\n\s*\.plugin\(tauri_plugin_opener::init\(\)\)/);
+assert.match(rust, /fn launch_external_linux\(/, 'Linux uses its own launcher chain');
+assert.match(rust, /fn appimage_clean_env\(/, 'Linux launcher strips AppImage environment for host tools');
+assert.match(rust, /cmd\.env_remove\("LD_LIBRARY_PATH"\)/);
+assert.match(rust, /cmd\.env_remove\("LD_PRELOAD"\)/);
+for (const variable of ['GTK_THEME', 'GTK_DATA_PREFIX', 'GDK_PIXBUF_MODULE_FILE', 'GIO_MODULE_DIR', 'GSETTINGS_SCHEMA_DIR']) {
+  assert.ok(rust.includes(`"${variable}"`), `AppImage environment strips ${variable}`);
+}
+for (const program of ['xdg-open', 'gio', 'gnome-open', 'kde-open5', 'kde-open', 'sensible-browser']) {
+  assert.ok(rust.includes(`"${program}"`), `Linux launcher supports ${program}`);
+}
 assert.match(rust, /Разрешены только ссылки http:\/\/ и https:\/\//);
 
 /* Поведение штатного кода: клик по ссылке в Tauri вызывает invoke, а
