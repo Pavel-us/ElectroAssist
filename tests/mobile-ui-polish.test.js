@@ -27,6 +27,9 @@ assert.ok(ref.includes(".ref table.ref-table-cards td::before{content:attr(data-
 assert.ok(blocks.includes('.rb-dialog-list>.rb-scroll{display:none}') && blocks.includes('.rb-dialog-list>.rb-mobile-cards{display:grid'), 'inline result tables also switch to cards on mobile');
 assert.ok(read('index.html').includes('.tool-head .tool-actions{display:contents}'), 'desktop tool header keeps flat flex layout');
 assert.ok(read('ui.js').includes('<div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help"'), 'tool header groups help, flag and journal actions');
+assert.ok(read('index.html').includes('.result-label{flex:1 1 0;min-width:0;overflow-wrap:anywhere;word-break:break-word}'), 'long result labels wrap inside their column on mobile');
+assert.ok(read('index.html').includes('.result-value strong{display:block;max-width:100%;min-width:0;font-weight:700;overflow-wrap:anywhere;word-break:break-word}'), 'long result values stay inside the value column');
+assert.ok(read('index.html').includes('@media(max-width:560px){.row{gap:8px}.result-value,.row>b{max-width:52%}}'), 'mobile result columns reserve space for labels');
 assert.ok(read('index.html').includes('.tool-head{display:grid;grid-template-columns:auto minmax(0,1fr)') && read('index.html').includes('.tool-head .tool-actions{grid-column:1/-1;grid-row:2;display:flex'), 'mobile tool header gives the title its own row and moves actions below');
 
 console.log('Мобильный интерфейс: окно списков, фильтры, карточки и справочные таблицы — PASS');
