@@ -61,6 +61,9 @@ assert.ok(ui.includes('function transferLinksHtml(t,v,rows)') && ui.includes('da
 assert.ok(ui.includes('forSource(t.id,v||{},{resultRows:rows||[],tool:t})') && ui.includes('cur.lastResultRows=r'), 'result rows are passed to link rules');
 assert.ok(ui.includes('b.dataset.transferTo&&b.dataset.transferFrom') && ui.includes('openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations,chain})') && ui.includes('cloneTransferChain(cur.transferChain)'), 'clicking the link opens target with prefill, provenance, limitations, chain and notice');
 assert.ok(html.includes('.transfer-notice{') && html.includes('.result-transfer{'), 'transfer notice and link block have styles');
+assert.ok(ui.includes('function phaseTransitionHtml(t,v)') && ui.includes('id="phaseTransitionHost"') && ui.includes('refreshPhaseTransition(t,v)'), 'power offers a visible transition to phasebalance near the inputs');
+assert.ok(ui.includes("t.id!=='power'") && ui.includes("x.to==='phasebalance'") && ui.includes('Несимметричная нагрузка?'), 'the phase transition hint is specific to the three-phase power calculation');
+assert.ok(html.includes('.phase-transition{') && html.includes('.phase-transition .transfer-link{'), 'phase transition hint has styles');
 
 // Return navigation: the transfer chain keeps snapshots of the source calc.
 assert.ok(ui.includes('let toolReturnStack=[]') && ui.includes('function snapshotToolState(t)') && ui.includes('function restoreToolState(t,snapshot)'), 'tool navigation keeps a return stack with state snapshots');
