@@ -43,7 +43,7 @@ const row = (rows, label) => {
   assert.equal(row(rows, 'Согласование Iнагр ≤ Iном ≤ Iдоп')[3], 'ok');
 
   const source = String(row(rows, 'Источник допустимого тока')[1]);
-  assert.match(source, /ПУЭ, гл\. 1\.3, табл\. 1\.3\.6, графа 4 — трёхжильный кабель в воздухе — медь/);
+  assert.match(source, /ПУЭ, гл\. 1\.3, табл\. 1\.3\.6 — «трёхжильный кабель в воздухе» \(токовая графа 4\) — медь/);
   assert.match(source, /ПВХ — прямое соответствие таблице/);
   assert.match(source, /65 °C/);
 
@@ -81,6 +81,7 @@ const row = (rows, label) => {
   assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /поправка на температуру среды задана вручную: kт = 0,8/);
   assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /Iдоп = табличный × kт; на ΔU не влияет/);
   assert.match(String(row(rows, 'Причина выбора сечения')[1]), /ручной коэффициент на температуру среды kт = 0,8/);
+  assert.match(String(row(rows, 'Причина выбора сечения')[1]), /1,5 мм²: Iдоп = 19 × 0,8 = 15,2 А < Iном = 16 А \(автомат\)/, 'reason explains why the smaller section was rejected');
   assert.ok(!/температура среды/.test(String(row(rows, 'Границы быстрого расчёта')[1])), 'applied temperature correction is not listed as unaccounted');
   assert.match(String(row(rows, 'Границы быстрого расчёта')[1]), /Поправка на температуру среды учтена вручную и только для длительно допустимого тока/);
   const note = row(rows, 'Поправка на температуру среды');
@@ -111,7 +112,7 @@ const row = (rows, label) => {
   setProfile('pue');
   const rows = quick.fn(core2.vals(quick, { P: 3.5, U: 220, ph: 1, cos: 1, L: 60, mat: 'cu', insul: 'pvc' }));
   assert.equal(row(rows, 'Сечение')[1], 4);
-  assert.match(String(row(rows, 'Источник допустимого тока')[1]), /табл\. 1\.3\.6, графа 2 — двухжильный кабель в воздухе/);
+  assert.match(String(row(rows, 'Источник допустимого тока')[1]), /табл\. 1\.3\.6 — «двухжильный кабель в воздухе» \(токовая графа 2\)/);
   assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /многожильный кабель, 2 нагруженные жилы/);
   assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /1 фаза\/DC → двухжильный/);
 }

@@ -90,7 +90,7 @@ setPue();
 
   const methodRow = row(rows, /^Выбранный способ прокладки по нормативу$/);
   assert.ok(methodRow, 'selected normative method row exists');
-  assert.equal(methodRow[1], 'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе', 'normative method is human-readable');
+  assert.equal(methodRow[1], 'Табл. 1.3.6/1.3.7 — «трёхжильный кабель в воздухе» (токовая графа 4)', 'normative method is human-readable');
   assert.ok(!JSON.stringify(rows).includes('pue-air-three-core'), 'raw slug is not shown in results');
 
   /* Non-default X is echoed and used in the ΔU calculation. */
@@ -267,7 +267,7 @@ setPue();
   for (const key of mustInclude) assert.ok(keys.includes(key), 'applicable field includes ' + key);
   const mustHide = ['install', 'method', 'variant', 'currentType', 'cableRatedVoltage', 'mineralSheathTempC', 'mineralBareExposedTouch', 'groupLayout', 'groupSpacing', 'trayCount', 'cablesPerTray', 'trayType', 'cableArrangement', 'thirdHarmonicPct', 'soilRho', 'kt', 'kg', 'pueSoilRho', 'groundSpacing', 'pueGroupLayout', 'utilization', 'parallelCurrentSharingConfirmed'];
   for (const key of mustHide) assert.ok(!keys.includes(key), 'irrelevant field is filtered out: ' + key);
-  assert.equal(core2.fieldDisplayValue(tool, state, 'normMethod'), 'Табл. 1.3.6/1.3.7, графа 4 — трёхжильный кабель в воздухе', 'protocol display value is human-readable');
+  assert.equal(core2.fieldDisplayValue(tool, state, 'normMethod'), 'Табл. 1.3.6/1.3.7 — «трёхжильный кабель в воздухе» (токовая графа 4)', 'protocol display value is human-readable');
   assert.match(String(core2.fieldDisplayValue(tool, state, 'k')), /авто \(143/, 'auto k is displayed with its resolved value');
   assert.equal(core2.fieldApplicable(tool, state, 'install'), false, 'generic installation field is hidden beside the normative selector');
 

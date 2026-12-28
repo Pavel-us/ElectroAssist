@@ -660,10 +660,11 @@ const T=[
   const profileLabel=normCtx&&normCtx.profile&&(normCtx.profile.short||normCtx.profile.label)?String(normCtx.profile.short||normCtx.profile.label):(profile||'—');
   const dropLimitBasis=normDrop!==null?`пользовательский предел выбранного профиля «${profileLabel}»`:'значение по умолчанию для быстрого расчёта; это не универсальная норма для всех линий — уточните допустимое ΔU по проекту и условиям линии';
   const r=[ROW.result('Ток',I,'А','','cable.quick.current')];
-  let chosen=null,minThermal=null,rejected=[];
+  let chosen=null,minThermal=null,rejected=[],ampacityRejected=[];
   for(const s of SQ){
     const baseD=tb[s],d=baseD*kt,a=AU.find(x=>x>=I);
-    if(!baseD||d<I||!a||a>d)continue;
+    if(!baseD)continue;
+    if(d<I||!a||a>d){ampacityRejected.push({s,baseD,d,a});continue;}
     const du=(ph===3?r3:2)*I*rho*v.L/s*cs/v.U*100,du20=(ph===3?r3:2)*I*rho20*v.L/s*cs/v.U*100,candidate={s,a,d,du,du20};
     if(!minThermal)minThermal=candidate;
     if(du>dropLimit){rejected.push(candidate);continue}
@@ -676,6 +677,15 @@ const T=[
   const ktReason=ktIsManual?`; учтён ручной коэффициент на температуру среды kт = ${fm(kt,3)}: Iдоп = табличный × kт, ΔU рассчитано без этой поправки`:'';
   const modelText=`ΔU = ${ph===3?'√3':'2'}·I·ρ(${fm(Tins,0)} °C)·L/S·cosφ / U · 100 %; учтена только активная составляющая сопротивления при ${tempLabel}; реактивное сопротивление не учитывается.`;
   if(chosen){
+    const ampacityRejectedText=ampacityRejected.slice(-3).map(c=>{
+      const baseText=ktIsManual?`${fm(c.baseD,2)} × ${fm(kt,2)} = ${fm(c.d,2)}`:`${fm(c.d,2)}`;
+      const fails=[];
+      if(c.d+1e-9<I)fails.push(`Iдоп = ${baseText} А < Iнагр = ${fm(I,2)} А`);
+      if(!c.a)fails.push('нет подходящего автомата');
+      else if(c.a>c.d+1e-9)fails.push(`Iдоп = ${baseText} А < Iном = ${fm(c.a,2)} А (автомат)`);
+      return `${fm(c.s,2)} мм²: ${fails.join(', ')}`;
+    }).join('; ');
+    const reasonSuffix=`${ampacityRejectedText?`; меньшие сечения не прошли по току/автомату: ${ampacityRejectedText}`:''}${ktReason}`;
     const reason=rejected.length
       ?`По длительно допустимому току и току автомата минимально проходит ${fm(minThermal.s,2)} мм² (Iдоп = ${fm(minThermal.d,2)} А ≥ ${fm(minThermal.a,2)} А, ${marginText(minThermal.d,minThermal.a,'min')} — ближайший автомат ≥ ${fm(I,2)} А); проверка охватывает только условие Iном ≤ Iдоп. Меньшие сечения отклонены по падению напряжения при ${tempLabel}: ${rejected.map(c=>`${fm(c.s,2)} мм² — ${fm(c.du,2)} % > ${fm(dropLimit,2)} %`).join('; ')}. Принято ${fm(chosen.s,2)} мм²: ${fm(chosen.du,2)} % ≤ ${fm(dropLimit,2)} % (принятый предел; ${marginText(chosen.du,dropLimit,'max')}; Iдоп = ${fm(chosen.d,2)} А ≥ ${fm(chosen.a,2)} А)`
       :`Принято ${fm(chosen.s,2)} мм²: определяющий критерий — длительно допустимый ток и защита автоматом ${fm(chosen.a,2)} А (Iдоп = ${fm(chosen.d,2)} А ≥ ${fm(chosen.a,2)} А, ${marginText(chosen.d,chosen.a,'min')}); падение напряжения ${fm(chosen.du,2)} % при ${tempLabel} ≤ ${fm(dropLimit,2)} % (принятый предел; ${marginText(chosen.du,dropLimit,'max')})`;
@@ -689,7 +699,7 @@ const T=[
       ...(Math.abs(Tins-20)>1e-9?[ROW.result('Падение напряжения при 20 °C',chosen.du20,'%','','cable.quick.voltage_drop_20')]:[]),
       ROW.note('Принятый предел падения напряжения',`${fm(dropLimit,2)} % — ${dropLimitBasis}`,'','cable.quick.voltage_drop_limit',{},''),
       ROW.note('Модель падения напряжения',modelText,'','cable.quick.voltage_drop_model',{},''),
-      ROW.note('Причина выбора сечения',reason+ktReason,'','cable.quick.selection_reason',{},rejected.length?'warn':'ok'),
+      ROW.note('Причина выбора сечения',reason+reasonSuffix,'','cable.quick.selection_reason',{},rejected.length?'warn':'ok'),
       ROW.source('Источник допустимого тока',(ampInfo?ampInfo.sourceLabel:(typeof window!=='undefined'&&window.EANormative&&window.EANormative.ampacitySourceLabel?window.EANormative.ampacitySourceLabel(ampContext):'Используется ориентировочная оценка')),'','cable.source.ampacity_table',{},(ampInfo?ampInfo.origin:(typeof window!=='undefined'&&window.EANormative&&window.EANormative.ampacityOrigin?window.EANormative.ampacityOrigin(v.mat,ampContext):'estimate'))==='estimate'||(ampInfo&&ampInfo.origin==='unsupported')?'warn':'ok'),
       ROW.note('Принятые условия допустимого тока',conditionsText,'','cable.quick.ampacity_conditions',{},''),
       ...(ktIsManual?[kt>1?ROW.limitation('Поправка на температуру среды',`kт = ${fm(kt,3)} — задана пользователем и больше 1: увеличивает табличный Iдоп. Проверьте основание коэффициента по применимой таблице/проекту; на расчёт ΔU поправка не влияет.`,'','cable.quick.temperature_correction',{limitationText:'коэффициент на температуру больше 1 увеличивает табличный допустимый ток — проверьте основание по таблице/проекту'}):ROW.note('Поправка на температуру среды',`kт = ${fm(kt,3)} — задана пользователем; Iдоп = Iдоп таблицы × kт. Источник коэффициента проверьте по применимой таблице/проекту; на расчёт ΔU поправка не влияет.`,'','cable.quick.temperature_correction',{},'')]:[]),
@@ -698,7 +708,7 @@ const T=[
   }
   return [...r,ROW.result('Сечение','нет в таблице, подберите вручную','','bad','cable.quick.section'),ROW.note('Причина','Для доступной таблицы не найдено сечение, одновременно проходящее по длительно допустимому току, току автомата и падению напряжения','','cable.quick.selection_reason',{},'bad')];
 },
- th:'I = P/(√3·U·cosφ) для 3 фаз, I = P/(U·cosφ) для 1 фазы. Быстрый расчёт — предварительная оценка для одиночной линии в воздухе: для 3 фаз принимается трёхжильный кабель с 3 нагруженными жилами, для 1 фазы/DC — двухжильный с 2 нагруженными жилами, без группировки. Ручной поправочный коэффициент на температуру среды kт (по умолчанию 1) умножает только табличный длительно допустимый ток: Iдоп = Iдоп.табл × kт; на расчёт ΔU он не влияет. Потеря напряжения считается по активному сопротивлению при рабочей температуре жилы по типу изоляции (ПВХ 70 °C, сшитый полиэтилен 90 °C); реактивное сопротивление не учитывается. Для проверки существующей линии с фактическим способом прокладки, группировкой и током КЗ используйте комплексный подбор кабеля. При профиле ПУЭ применяются таблицы {{pue.cableCu.number}}/{{pue.cableAl.number}} (5 граф: 1/2/3 жилы, воздух/земля) для указанных в них конструкций кабелей; для остальных профилей без проверенной таблицы расчёт остаётся ориентировочным. Предел падения напряжения — пользовательский критерий, если задан; иначе используется 5 % как значение по умолчанию для предварительной оценки, а не универсальная норма.',
+ th:'I = P/(√3·U·cosφ) для 3 фаз, I = P/(U·cosφ) для 1 фазы. Быстрый расчёт — предварительная оценка для одиночной линии в воздухе: для 3 фаз принимается трёхжильный кабель с 3 нагруженными жилами, для 1 фазы/DC — двухжильный с 2 нагруженными жилами, без группировки. Ручной поправочный коэффициент на температуру среды kт (по умолчанию 1) умножает только табличный длительно допустимый ток: Iдоп = Iдоп.табл × kт; на расчёт ΔU он не влияет. Потеря напряжения считается по активному сопротивлению при рабочей температуре жилы по типу изоляции (ПВХ 70 °C, сшитый полиэтилен 90 °C); реактивное сопротивление не учитывается. Для проверки существующей линии с фактическим способом прокладки, группировкой и током КЗ используйте комплексный подбор кабеля. При профиле ПУЭ применяются таблицы {{pue.cableCu.number}}/{{pue.cableAl.number}} (5 токовых граф: 1/2/3 жилы, воздух/земля) для указанных в них конструкций кабелей; для остальных профилей без проверенной таблицы расчёт остаётся ориентировочным. Предел падения напряжения — пользовательский критерий, если задан; иначе используется 5 % как значение по умолчанию для предварительной оценки, а не универсальная норма.',
  t:[[{},0,11.4,.02],[{P:5,U:220,ph:1},0,22.73,.02]]},
 {id:'motor',s:'mot',n:'Двигатель по шильдику',y:'мотор асинхронный ток момент скольжение обороты',
  f:[['P','Мощность на валу',15,'кВт'],['U','Напряжение',400,'В'],['cos','cosφ',.88,''],['eta','КПД',.91,''],['n','Обороты',1470,'об/мин'],['f','Частота сети',50,'Гц']],
