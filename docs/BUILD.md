@@ -53,7 +53,24 @@ npm run tauri -- android init --ci
 npm run tauri -- android build --ci --debug --apk --target aarch64
 ```
 
-GitHub Actions публикует ARM64 debug APK для тестирования. Такой APK не предназначен для Google Play: для публикации в магазине нужны постоянный Android keystore и release-подпись.
+Команда с `--debug` предназначена для локальной отладочной сборки. Релизный APK собирает GitHub Actions в job `android`: после `android init` он патчит `src-tauri/gen/android/app/build.gradle.kts` скриптом `scripts/patch-android-signing.js`, кодирует keystore из GitHub Secrets во временный файл, собирает `--apk --target aarch64` без `--debug`, проверяет подпись через `apksigner verify` и публикует `ElectroAssist-Android-arm64-release.apk`.
+
+Для release-подписи в GitHub Secrets должны быть заданы:
+
+- `ANDROID_KEYSTORE_BASE64` — keystore в base64;
+- `ANDROID_KEYSTORE_PASSWORD`;
+- `ANDROID_KEY_ALIAS`;
+- `ANDROID_KEY_PASSWORD`.
+
+Keystore создаётся один раз и хранится вне репозитория:
+
+```bash
+keytool -genkeypair -v -keystore electroassist-release.jks \
+  -alias electroassist -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 electroassist-release.jks > keystore.b64
+```
+
+Потеря keystore или пароля не позволит обновлять уже установленный APK с тем же `applicationId`. AAB для Google Play пока не собирается; в релизе публикуется подписанный APK для прямой установки.
 
 ## Релизы
 
@@ -65,7 +82,7 @@ git push origin main
 git push origin vX.Y.Z
 ```
 
-Workflow собирает Windows-установщики и portable ZIP, Linux-пакеты (AppImage, deb, rpm) и Android test APK, создаёт черновик релиза. Черновик нужно проверить и опубликовать на странице Releases.
+Workflow собирает Windows-установщики и portable ZIP, Linux-пакеты (AppImage, deb, rpm) и подписанный Android release APK, создаёт черновик релиза. Черновик нужно проверить и опубликовать на странице Releases.
 
 Перед тегом версия поднимается централизованно:
 

@@ -47,7 +47,7 @@ ElectroAssist — офлайн-инструмент для расчётов, п�
 
 ### Границы применимости
 
-Результаты расчётов носят справочный характер: сверяйте их с действующей редакцией нормативов, проектом и инструкциями изготовителей. Программа не заменяет проект, измерения, нормативные документы и проверку квалифицированным специалистом. Активного обмена с оборудованием нет: материалы по Modbus и интерфейсам приведены справочно, без активного подключения к устройствам. Android-сборка — тестовый debug APK с ограниченным функционалом. Подробнее: [docs/NORMATIVE_STATUS.md](docs/NORMATIVE_STATUS.md).
+Результаты расчётов носят справочный характер: сверяйте их с действующей редакцией нормативов, проектом и инструкциями изготовителей. Программа не заменяет проект, измерения, нормативные документы и проверку квалифицированным специалистом. Активного обмена с оборудованием нет: материалы по Modbus и интерфейсам приведены справочно, без активного подключения к устройствам. Android-сборка — подписанный ARM64 release APK; часть функций может быть ограничена по сравнению с desktop. Подробнее: [docs/NORMATIVE_STATUS.md](docs/NORMATIVE_STATUS.md).
 
 ## Кому и для каких задач
 
@@ -155,7 +155,7 @@ ElectroAssist — офлайн-инструмент для расчётов, п�
 | Браузер | [pavel-us.github.io/ElectroAssist](https://pavel-us.github.io/ElectroAssist/) |
 | Windows | MSI, NSIS или portable ZIP из [Releases](https://github.com/Pavel-us/ElectroAssist/releases). Установщики не подписаны. Для portable нужен WebView2 Runtime |
 | Linux | AppImage, deb или rpm из [Releases](https://github.com/Pavel-us/ElectroAssist/releases) |
-| Android | ARM64 debug APK из [Releases](https://github.com/Pavel-us/ElectroAssist/releases), только для тестирования |
+| Android | Подписанный ARM64 release APK из [Releases](https://github.com/Pavel-us/ElectroAssist/releases) |
 
 При первом запуске на Windows может сработать SmartScreen из-за отсутствия платной цифровой подписи — нажмите **«Подробнее → Выполнить в любом случае»**.
 
