@@ -70,6 +70,42 @@ const row = (rows, label) => {
   assert.equal(blocks.limitationRows(rows).length, 0);
 }
 
+/* Ручной коэффициент на температуру среды умножает только табличный Iдоп. */
+{
+  setProfile('pue');
+  const rows = quick.fn(core2.vals(quick, { P: 7.5, U: 380, ph: 3, cos: 1, L: 30, mat: 'cu', insul: 'pvc', kt: 0.8 }));
+  assert.equal(row(rows, 'Сечение')[1], 2.5, 'понижающий коэффициент увеличивает сечение');
+  assert.equal(row(rows, 'Автомат')[1], 16);
+  assert.equal(row(rows, 'Минимальное сечение по длительно допустимому току и току автомата')[1], 2.5);
+  assert.equal(row(rows, 'Согласование Iнагр ≤ Iном ≤ Iдоп')[1], '11,4 ≤ 16 ≤ 20 А — выполняется');
+  assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /поправка на температуру среды задана вручную: kт = 0,8/);
+  assert.match(String(row(rows, 'Принятые условия допустимого тока')[1]), /Iдоп = табличный × kт; на ΔU не влияет/);
+  assert.match(String(row(rows, 'Причина выбора сечения')[1]), /ручной коэффициент на температуру среды kт = 0,8/);
+  assert.ok(!/температура среды/.test(String(row(rows, 'Границы быстрого расчёта')[1])), 'applied temperature correction is not listed as unaccounted');
+  assert.match(String(row(rows, 'Границы быстрого расчёта')[1]), /Поправка на температуру среды учтена вручную и только для длительно допустимого тока/);
+  const note = row(rows, 'Поправка на температуру среды');
+  assert.equal(note[4].code, 'cable.quick.temperature_correction');
+  assert.match(String(note[1]), /kт = 0,8 — задана пользователем/);
+  assert.equal(note[3], '');
+  const dropBase = { P: 7.5, U: 380, ph: 3, cos: 1, L: 80, mat: 'cu', insul: 'pvc' };
+  const dropWithoutKt = quick.fn(core2.vals(quick, dropBase));
+  const dropWithKt = quick.fn(core2.vals(quick, { ...dropBase, kt: 0.8 }));
+  assert.equal(row(dropWithoutKt, 'Сечение')[1], 2.5);
+  assert.equal(row(dropWithKt, 'Сечение')[1], 2.5);
+  assert.equal(row(dropWithKt, 'Падение напряжения при 65 °C (ПВХ)')[1], row(dropWithoutKt, 'Падение напряжения при 65 °C (ПВХ)')[1], 'ΔU does not change with kt for the same section');
+
+  const high = quick.fn(core2.vals(quick, { P: 7.5, U: 380, ph: 3, cos: 1, L: 30, mat: 'cu', insul: 'pvc', kt: 1.2 }));
+  assert.equal(row(high, 'Согласование Iнагр ≤ Iном ≤ Iдоп')[1], '11,4 ≤ 16 ≤ 22,8 А — выполняется');
+  assert.equal(blocks.rowKind(row(high, 'Поправка на температуру среды')), 'limitation', 'kt > 1 is shown as a limitation');
+  assert.equal(blocks.resultStatus(high).warnings, 1);
+  assert.match(String(blocks.limitationText(row(high, 'Поправка на температуру среды'))), /больше 1 увеличивает табличный допустимый ток/);
+
+  const invalid = quick.fn(core2.vals(quick, { kt: 0.05 }));
+  assert.equal(invalid[0][0], 'Ошибка ввода');
+  assert.match(String(invalid[0][1]), /от 0,1 до 2/);
+  assert.equal(blocks.resultStatus(invalid).status, 'bad');
+}
+
 /* 1 фаза: та же логика выбирает графу 2 (двухжильный кабель, 2 жилы). */
 {
   setProfile('pue');

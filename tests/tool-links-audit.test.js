@@ -120,6 +120,13 @@ assert.deepEqual([...seenEmpty], [...allowedEmpty], 'пустой prefill доп
   assert.equal(link.prefill.install, undefined, 'способ прокладки не подменяется догадкой');
   assert.ok(link.attention.includes('install') && link.attention.includes('du'));
   assert.match(link.note, /одиночный кабель в воздухе/);
+  assert.equal(link.prefill.kother, undefined, 'default kt = 1 is not sent as an extra coefficient');
+
+  const corrected = links.forSource('quick', core2.vals(quick, { kt: 0.8 }), { resultRows: rows }).find(item => item.to === 'cable_sizing_full');
+  assert.ok(corrected, 'переход quick → cable_sizing_full с ручной поправкой сформирован');
+  assert.equal(corrected.prefill.kother, 0.8, 'manual temperature factor is transferred as kother');
+  assert.ok(corrected.attention.includes('kother'), 'transferred manual factor requires confirmation');
+  assert.match(corrected.note, /Ручная поправка на температуру kт = 0,8 перенесена/);
 }
 
 /* 6. Переход mcb → loop переносит номинал и верхнюю границу кривой. */

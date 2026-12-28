@@ -171,11 +171,19 @@
     const ins = mappedInsulation(v.insul);
     if (ins) out.insulation = ins === 'xlpe' ? 'XLPE' : ins === 'pvc' ? 'PVC' : ins.toUpperCase();
     if (ph === 0) out.currentType = 'dc';
+    const kt = Number(v.kt);
+    const manualKt = Number.isFinite(kt) && kt > 0 && Math.abs(kt - 1) > 1e-9 ? kt : null;
+    if (manualKt !== null) out.kother = manualKt;
+    const attention = ['install', 'normMethod', 'du'];
+    if (manualKt !== null) attention.push('kother');
+    const ktNote = manualKt !== null
+      ? ` Ручная поправка на температуру kт = ${fmt(manualKt, 3)} перенесена в «Прочий коэффициент пользователя» (kother); сверьте её с фактической температурой и применимой таблицей, чтобы не применить поправку дважды.`
+      : '';
     return {
       label: 'Уточнить в комплексном подборе кабеля',
-      note: `Перенесены расчётный ток I = ${fmt(I, 2)} А, напряжение U = ${fmt(U, 2)} В, длина L = ${fmt(L, 2)} м, cosφ и материал/изоляция. Быстрый расчёт предполагает одиночный кабель в воздухе без группировки; здесь задайте фактический способ прокладки, число нагруженных жил, поправки, ток КЗ и требуемое ΔU.`,
+      note: `Перенесены расчётный ток I = ${fmt(I, 2)} А, напряжение U = ${fmt(U, 2)} В, длина L = ${fmt(L, 2)} м, cosφ и материал/изоляция. Быстрый расчёт предполагает одиночный кабель в воздухе без группировки; здесь задайте фактический способ прокладки, число нагруженных жил, поправки, ток КЗ и требуемое ΔU.${ktNote}`,
       values: out,
-      attention: ['install', 'normMethod', 'du']
+      attention
     };
   }
   function cableSizingToProtect(values, context){
