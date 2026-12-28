@@ -9,6 +9,7 @@ const vm = require('node:vm');
 const ROOT = path.resolve(__dirname, '..');
 const pilot = fs.readFileSync(path.join(ROOT, 'src', 'pilot.js'), 'utf8');
 const rust = fs.readFileSync(path.join(ROOT, 'src-tauri', 'src', 'lib.rs'), 'utf8');
+const cargo = fs.readFileSync(path.join(ROOT, 'src-tauri', 'Cargo.toml'), 'utf8');
 
 /* Rust-команда и платформенные обработчики. */
 assert.match(rust, /fn validate_external_url\(/);
@@ -16,8 +17,12 @@ assert.match(rust, /fn open_external_url\(/);
 assert.match(rust, /open_external_url,/);
 assert.match(rust, /tauri_plugin_opener::init\(\)/);
 assert.match(rust, /\.opener\(\)\s*\.open_url\(/);
-assert.match(rust, /#\[cfg\(target_os = "android"\)\]\n#\[tauri::command\]\nfn open_external_url\(/, 'Android build keeps an explicit fallback instead of the desktop-only opener plugin');
-assert.match(rust, /#\[cfg\(not\(target_os = "android"\)\)\]\n\s*let builder = builder\n\s*\.plugin\(tauri_plugin_opener::init\(\)\)/);
+assert.match(rust, /#\[cfg\(any\(target_os = "windows", target_os = "macos", target_os = "android"\)\)\]\nfn open_external_desktop\(/, 'opener handles external links on desktop and Android');
+assert.match(rust, /#\[tauri::command\]\nfn open_external_url\(app: tauri::AppHandle, url: String\)/, 'single open_external_url command works on all platforms');
+assert.ok(!rust.includes('Открытие внешних ссылок в Android-сборке недоступно'), 'Android no longer rejects external links');
+assert.match(rust, /\.plugin\(tauri_plugin_opener::init\(\)\)/, 'opener plugin is registered on all platforms');
+const dependencyBlock = cargo.split('[target.')[0];
+assert.ok(/tauri-plugin-opener = "2"/.test(dependencyBlock), 'opener plugin is built for Android too');
 assert.match(rust, /fn launch_external_linux\(/, 'Linux uses its own launcher chain');
 assert.match(rust, /fn appimage_clean_env\(/, 'Linux launcher strips AppImage environment for host tools');
 assert.match(rust, /cmd\.env_remove\("LD_LIBRARY_PATH"\)/);

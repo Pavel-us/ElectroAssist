@@ -372,7 +372,7 @@ fn validate_external_url(url: &str) -> Result<&str, String> {
     Ok(value)
 }
 
-#[cfg(any(target_os = "windows", target_os = "macos"))]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "android"))]
 fn open_external_desktop(app: &tauri::AppHandle, url: &str) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
     app.opener()
@@ -511,17 +511,10 @@ fn open_external_desktop(_app: &tauri::AppHandle, url: &str) -> Result<(), Strin
     launch_external_linux(url)
 }
 
-#[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     let valid = validate_external_url(&url)?;
     open_external_desktop(&app, valid)
-}
-
-#[cfg(target_os = "android")]
-#[tauri::command]
-fn open_external_url(_url: String) -> Result<(), String> {
-    Err("Открытие внешних ссылок в Android-сборке недоступно".to_string())
 }
 
 #[derive(Serialize)]
@@ -745,13 +738,14 @@ async fn install_update() -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let conn = open_catalog().expect("не удалось открыть встроенную базу кабельного каталога");
-    let builder = tauri::Builder::default().manage(CatalogState {
-        conn: Mutex::new(conn),
-        snapshot: Mutex::new(None),
-    });
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .manage(CatalogState {
+            conn: Mutex::new(conn),
+            snapshot: Mutex::new(None),
+        });
     #[cfg(not(target_os = "android"))]
     let builder = builder
-        .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
