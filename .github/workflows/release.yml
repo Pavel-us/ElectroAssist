@@ -168,7 +168,7 @@ jobs:
       - name: Проверить подпись и подготовить APK
         run: |
           set -euo pipefail
-          apk="$(find src-tauri/gen/android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          apk="$(find src-tauri/gen/android/app/build/outputs/apk -type f -path '*/release/*.apk' -print -quit)"
           test -n "$apk"
           apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           test -x "$apksigner"

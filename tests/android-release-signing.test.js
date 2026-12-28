@@ -23,6 +23,7 @@ assert.ok(workflow.includes('npm run tauri -- android build --ci --apk --target 
 assert.ok(!workflow.includes('--debug --apk'), 'workflow no longer builds a debug APK');
 assert.ok(!workflow.includes('Android-arm64-debug.apk'), 'debug APK artifact name is removed');
 assert.ok(workflow.includes('apksigner') && workflow.includes('verify --verbose --print-certs'), 'workflow verifies APK signature');
+assert.ok(workflow.includes("find src-tauri/gen/android/app/build/outputs/apk -type f -path '*/release/*.apk'"), 'workflow finds the release APK in the Tauri universal output directory');
 assert.ok(workflow.includes("grep -qi 'CN=Android Debug'"), 'workflow rejects debug-signed APK');
 assert.ok(workflow.includes('dist/ElectroAssist-Android-arm64-release.apk'), 'workflow publishes signed release APK');
 assert.ok(workflow.includes('if: always()') && workflow.includes('rm -f "${RUNNER_TEMP}/electroassist-release.jks"'), 'temporary keystore is removed');
