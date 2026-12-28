@@ -16,7 +16,9 @@ const base = links.forSource('power', vals(power, {}));
 assert.equal(base.length, 1);
 assert.equal(base[0].to, 'phasebalance');
 assert.equal(base[0].label, 'Проверить перекос фаз');
-assert.ok(Math.abs(base[0].prefill.Uph - 400 / Math.sqrt(3)) < 1e-9);
+assert.equal(base[0].prefill.Uph, 230.94, 'фазное напряжение округляется до сотых');
+assert.deepEqual([base[0].prefill.U1, base[0].prefill.U2, base[0].prefill.U3], [230.94, 230.94, 230.94]);
+assert.ok(!String(base[0].prefill.U1).includes('940107'), 'в поля не попадает длинная дробная часть');
 assert.deepEqual([base[0].prefill.I1, base[0].prefill.I2, base[0].prefill.I3], [20, 20, 20]);
 assert.deepEqual([base[0].prefill.cos1, base[0].prefill.cos2, base[0].prefill.cos3], [0.8, 0.8, 0.8]);
 assert.match(base[0].note, /равные токи L1–L3 = 20 А/);
@@ -32,7 +34,7 @@ assert.match(many[0].note, /N = 3/);
 const phaseVoltage = links.forSource('power', vals(power, { Ukind: 'phase', U: 230 }));
 assert.ok(Math.abs(phaseVoltage[0].prefill.Uph - 230) < 1e-9);
 const inverse = links.forSource('power', vals(power, { mode: 'p', P: 10, U: 400, cos: 0.8 }));
-assert.ok(Math.abs(inverse[0].prefill.I1 - 12.5 * 1000 / (Math.sqrt(3) * 400)) < 1e-9);
+assert.ok(Math.abs(inverse[0].prefill.I1 - 12.5 * 1000 / (Math.sqrt(3) * 400)) < 0.01, 'расчётный ток округлён до сотых');
 assert.match(inverse[0].note, /ток рассчитан по активной мощности P и cosφ/);
 
 // Link is offered only for valid 3-phase AC calculations.

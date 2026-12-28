@@ -38,6 +38,10 @@
   }
   function validPositive(value){ const n = Number(value); return Number.isFinite(n) && n > 0 ? n : null; }
   function validNonNegative(value){ const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : null; }
+  function roundTo(value, digits){
+    const n = Number(value);
+    return Number.isFinite(n) ? Number(n.toFixed(digits)) : value;
+  }
   function resultLimitationItems(rows){
     const out = [], seen = new Set();
     const add = (code, text) => {
@@ -136,8 +140,8 @@
       const S = P / cos;
       unitCurrent = uk === 'line' ? S * 1000 / (Math.sqrt(3) * U) : S * 1000 / (3 * U);
     } else return null;
-    const totalCurrent = unitCurrent * N;
-    const Uph = uk === 'line' ? U / Math.sqrt(3) : U;
+    const totalCurrent = roundTo(unitCurrent * N, 2);
+    const Uph = roundTo(uk === 'line' ? U / Math.sqrt(3) : U, 2);
     const currentNote = mode === 'p' ? 'ток рассчитан по активной мощности P и cosφ' : (N > 1 ? `ток умножен на количество потребителей N = ${N}` : 'ток взят из расчёта мощности');
     return {
       label: 'Проверить перекос фаз',
