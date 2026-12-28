@@ -29,7 +29,7 @@ async function checkUpdates(manual){
 async function installUpdate(b){
  if(!canUpdate||updateBusy)return;
  updateBusy=true;
- const st=$('#updateStatus');if(st)st.textContent='Загрузка и установка обновления…';
+ const st=$('#updateStatus');if(st)st.textContent='Загрузка обновления, установка и перезапуск…';
  if(b){b.disabled=true;b.textContent='Обновление…'}
  try{await window.__TAURI__.core.invoke('install_update')}
  catch(e){updateBusy=false;if(b){b.disabled=false;b.textContent='Обновить'}const curSt=$('#updateStatus');if(curSt)curSt.textContent='Не удалось установить обновление: '+(e&&e.message?e.message:'')}

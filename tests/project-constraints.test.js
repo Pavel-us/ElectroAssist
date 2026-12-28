@@ -56,7 +56,7 @@ const decodedPub = Buffer.from(tauri.plugins.updater.pubkey, 'base64').toString(
 assert(decodedPub.startsWith('untrusted comment: minisign public key'), 'Updater config must contain only the public key');
 assert(Array.isArray(tauri.plugins.updater.endpoints) && tauri.plugins.updater.endpoints.includes('https://github.com/Pavel-us/ElectroAssist/releases/latest/download/latest.json'), 'Updater endpoint must point to the latest release manifest');
 assert(/tauri-plugin-updater/.test(cargo), 'Desktop build must include the Tauri updater plugin');
-assert(/app\.updater\(\)/.test(backend) && /download_and_install/.test(backend), 'Backend must check and install updates through the updater plugin');
+assert(/app\.updater\(\)/.test(backend) && /update\s*\.\s*download\(/.test(backend), 'Backend must check and download verified updates through the updater plugin');
 assert(/TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/.test(workflow), 'Release workflow must use the signing key from GitHub Secrets');
 assert(/includeUpdaterJson:\s*true/.test(workflow) && /updaterJsonPreferNsis:\s*true/.test(workflow), 'Release workflow must publish latest.json preferring NSIS on Windows');
 assert(!/untrusted comment: rsign encrypted secret key/.test(read('src-tauri/tauri.conf.json')), 'Private signing key must never be stored in the repository');

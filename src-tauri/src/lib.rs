@@ -551,6 +551,155 @@ async fn check_update() -> Result<Option<UpdateInfo>, String> {
     Ok(None)
 }
 
+/* Windows: скачиваем проверенный установщик, кладём во временный файл и
+ * запускаем скрытый PowerShell, который дождётся выхода приложения, выполнит
+ * NSIS-установку и откроет уже обновлённый exe. */
+#[cfg(any(target_os = "windows", test))]
+fn base64_encode(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
+        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
+        let value = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((value >> 18) & 63) as usize] as char);
+        out.push(TABLE[((value >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 { TABLE[((value >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[(value & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn encode_utf16le_base64(text: &str) -> String {
+    let bytes: Vec<u8> = text.encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
+    base64_encode(&bytes)
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn windows_ps_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "''"))
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn windows_update_script(parent_pid: u32, installer: &std::path::Path, target: &std::path::Path) -> String {
+    let installer = windows_ps_quote(&installer.to_string_lossy());
+    let target = windows_ps_quote(&target.to_string_lossy());
+    format!(
+        "$ErrorActionPreference = 'SilentlyContinue'\n\
+         $parentPid = {parent_pid}\n\
+         $installer = {installer}\n\
+         $target = {target}\n\
+         $deadline = (Get-Date).AddSeconds(60)\n\
+         while ((Get-Process -Id $parentPid -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $deadline)) {{ Start-Sleep -Milliseconds 200 }}\n\
+         Start-Sleep -Milliseconds 500\n\
+         Start-Process -FilePath $installer -ArgumentList @('/P','/UPDATE') -Wait\n\
+         Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue\n\
+         Start-Sleep -Milliseconds 500\n\
+         $launch = $target\n\
+         foreach ($key in @('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ElectroAssist','HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ElectroAssist')) {{\n\
+             $entry = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue\n\
+             if ($entry) {{\n\
+                 $location = $null\n\
+                 if ($entry.InstallLocation) {{ $location = $entry.InstallLocation -replace '\"','' }}\n\
+                 elseif ($entry.UninstallString) {{ $location = Split-Path -LiteralPath ($entry.UninstallString -replace '\"','') -Parent }}\n\
+                 if ($location) {{\n\
+                     $candidate = Join-Path $location 'ElectroAssist.exe'\n\
+                     if (Test-Path -LiteralPath $candidate) {{ $launch = $candidate }}\n\
+                 }}\n\
+             }}\n\
+         }}\n\
+         if (Test-Path -LiteralPath $launch) {{ Start-Process -FilePath $launch -WorkingDirectory (Split-Path -LiteralPath $launch) }}\n"
+    )
+}
+
+#[cfg(target_os = "windows")]
+fn prepare_windows_install(bytes: &[u8], version: &str, target: &std::path::Path) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    use std::process::{Command, Stdio};
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    if !bytes.starts_with(b"MZ") {
+        return Err("Загруженный установщик Windows имеет неверный формат".to_string());
+    }
+    let safe_version: String = version
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' })
+        .collect();
+    let installer = std::env::temp_dir().join(format!(
+        "ElectroAssist-{}-{}-setup.exe",
+        safe_version,
+        std::process::id()
+    ));
+    std::fs::write(&installer, bytes)
+        .map_err(|e| format!("Не удалось сохранить установщик обновления: {}", e))?;
+    let script = windows_update_script(std::process::id(), &installer, target);
+    let encoded = encode_utf16le_base64(&script);
+    let result = Command::new("powershell.exe")
+        .args([
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-WindowStyle",
+            "Hidden",
+            "-EncodedCommand",
+            encoded.as_str(),
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn();
+    if let Err(error) = result {
+        let _ = std::fs::remove_file(&installer);
+        return Err(format!("Не удалось запустить установку обновления: {}", error));
+    }
+    Ok(())
+}
+
+/* Linux: после замены AppImage/deb/rpm отсоединённый sh ждёт выхода старого
+ * процесса, затем запускает новую версию с очищенным AppImage-окружением. */
+#[cfg(target_os = "linux")]
+const LINUX_RELAUNCH_SCRIPT: &str = r#"parent="$1"
+target="$2"
+shift 2
+while kill -0 "$parent" 2>/dev/null; do sleep 0.1; done
+sleep 0.4
+exec "$target" "$@"
+"#;
+
+#[cfg(target_os = "linux")]
+fn schedule_linux_relaunch() -> Result<(), String> {
+    use std::process::{Command, Stdio};
+    let target = match std::env::var_os("APPIMAGE") {
+        Some(path) if !path.is_empty() => std::path::PathBuf::from(path),
+        _ => std::env::current_exe().map_err(|e| format!("Не удалось определить путь приложения: {}", e))?,
+    };
+    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    let mut command = Command::new("sh");
+    command
+        .arg("-c")
+        .arg(LINUX_RELAUNCH_SCRIPT)
+        .arg("electroassist-relaunch")
+        .arg(std::process::id().to_string())
+        .arg(&target)
+        .args(&args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    appimage_clean_env(&mut command);
+    command
+        .env_remove("APPIMAGE")
+        .env_remove("APPDIR")
+        .env_remove("OWD");
+    command
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Не удалось запустить перезапуск после обновления: {}", e))
+}
+
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
 async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
@@ -561,11 +710,30 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?
         .ok_or_else(|| "Обновление не найдено".to_string())?;
-    update
-        .download_and_install(|_, _| {}, || {})
+    let bytes = update
+        .download(|_, _| {}, || {})
         .await
         .map_err(|e| e.to_string())?;
-    app.restart()
+    #[cfg(target_os = "windows")]
+    let result: Result<(), String> = {
+        let target = std::env::current_exe().map_err(|e| e.to_string())?;
+        prepare_windows_install(&bytes, &update.version, &target)?;
+        app.exit(0);
+        Ok(())
+    };
+    #[cfg(target_os = "linux")]
+    let result: Result<(), String> = {
+        update.install(&bytes).map_err(|e| e.to_string())?;
+        schedule_linux_relaunch()?;
+        app.exit(0);
+        Ok(())
+    };
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    let result: Result<(), String> = {
+        update.install(&bytes).map_err(|e| e.to_string())?;
+        app.restart()
+    };
+    result
 }
 
 #[cfg(target_os = "android")]
@@ -634,6 +802,39 @@ mod tests {
             filter_appdir_paths("/tmp/.mount/ea/usr/lib", "/tmp/.mount/ea"),
             None
         );
+    }
+
+    #[test]
+    fn update_base64_encoding_matches_known_vectors() {
+        assert_eq!(base64_encode(b""), "");
+        assert_eq!(base64_encode(b"f"), "Zg==");
+        assert_eq!(base64_encode(b"fo"), "Zm8=");
+        assert_eq!(base64_encode(b"foo"), "Zm9v");
+        assert_eq!(base64_encode(b"foobar"), "Zm9vYmFy");
+        assert_eq!(encode_utf16le_base64("A"), "QQA=");
+    }
+
+    #[test]
+    fn windows_update_script_waits_installs_and_relaunches() {
+        let script = windows_update_script(
+            4242,
+            std::path::Path::new("C:\\Temp\\O'Brien setup.exe"),
+            std::path::Path::new("C:\\Program Files\\ElectroAssist\\ElectroAssist.exe"),
+        );
+        assert!(script.contains("$parentPid = 4242"));
+        assert!(script.contains("Get-Process -Id $parentPid"));
+        assert!(script.contains("'C:\\Temp\\O''Brien setup.exe'"));
+        assert!(script.contains("-ArgumentList @('/P','/UPDATE')"));
+        assert!(!script.contains("/R"));
+        assert!(script.contains("Start-Process -FilePath $launch"));
+        assert!(script.contains("Uninstall\\ElectroAssist"));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_relaunch_script_waits_for_exit_and_execs_target() {
+        assert!(LINUX_RELAUNCH_SCRIPT.contains("while kill -0 \"$parent\""));
+        assert!(LINUX_RELAUNCH_SCRIPT.contains("exec \"$target\" \"$@\""));
     }
 
     #[test]
