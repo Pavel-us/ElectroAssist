@@ -68,7 +68,11 @@ const CASES = [
   { id: 'network_sc', selector: 'mode', mode: 'cable-r3', hidden: ['U', 'Ssc', 'R1d', 'nw', 'RQ'] },
   { id: 'spd_check', selector: 'kind', mode: 'power', hidden: ['sigUmax', 'sigUc', 'sigLpz', 'sigCat'] },
   { id: 'spd_check', selector: 'kind', mode: 'signal', hidden: ['Uc', 'Umax', 'Up', 'Uw', 'sysVoltage', 'ovCat'] },
-  { id: 'lightning_protection_screen', selector: 'method', mode: 'separation', hidden: ['h', 'offset', 'areaL', 'areaW', 'downStep'] }
+  { id: 'lightning_protection_screen', selector: 'method', mode: 'separation', hidden: ['h', 'offset', 'areaL', 'areaW', 'downStep'] },
+  { id: 'lvlvol', selector: 'sh', mode: 'vc', hidden: ['a', 'b'] },
+  { id: 'lvlvol', selector: 'sh', mode: 'hc', hidden: ['b'] },
+  { id: 'lvlvol', selector: 'sh', mode: 'rc', hidden: ['D'] },
+  { id: 'lvlvol', selector: 'sh', mode: 'sp', hidden: ['a', 'b'] }
 ];
 
 for (const testCase of CASES){

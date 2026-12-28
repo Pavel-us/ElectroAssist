@@ -32,6 +32,15 @@ const volumeUs = tank.fn({...tankBase, vu:'usgal'}).find(r => r[0] === 'Объё
 const volumeUk = tank.fn({...tankBase, vu:'ukgal'}).find(r => r[0] === 'Объём' && r[2] === 'UK gal')[1];
 assert.ok(Math.abs(volumeUs * .003785411784 - volumeM3) < 1e-9, 'US gallon conversion consistent');
 assert.ok(Math.abs(volumeUk * .00454609 - volumeM3) < 1e-9, 'UK gallon conversion consistent');
+const tankRows = tank.fn(tankBase);
+assert.equal(tankRows.filter(r => r[0] === 'Уровень в выбранной единице' && r[2] === 'м').length, 1, 'tank level unit is displayed in Russian');
+assert.equal(tankRows.filter(r => r[0] === 'Объём' && r[2] === 'м³').length, 1, 'selected tank volume is not duplicated');
+assert.ok(tankRows.some(r => r[0] === 'Объём в US gal' && r[2] === 'US gal'), 'US gallon reference row has a distinct label');
+assert.ok(tankRows.some(r => r[0] === 'Ограничение' && /днищ/.test(String(r[1])) && r[3] === 'warn'), 'tank calculation discloses ideal geometry limits');
+const tankWithHiddenNaNs = tank.fn({...tankBase, a: NaN, b: NaN});
+assert.deepEqual(tankWithHiddenNaNs.map(r => [r[0], r[1], r[2], r[3]]), tankRows.map(r => [r[0], r[1], r[2], r[3]]), 'hidden fields do not block vertical cylinder calculation');
+const tankChart = tank.chart({...tankBase, sh:'hc', D:4, a:4, H:2, mode:'i', x:12});
+assert.ok(Math.abs(tankChart.series[0].current.x - 1) < 1e-9, 'tank chart uses the same 4–20 mA range H as the calculation');
 
 // User feedback: no empty equipment identification section; TSV copy and CSV download remain separate.
 assert.ok(journal.includes("const equipmentSection=equipment?"), 'empty equipment section omitted from protocol');
