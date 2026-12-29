@@ -9,4 +9,12 @@ assert.ok(!/Технические подробности|О статусе но
 assert.match(ui,/N\.selectableProfiles\|\|N\.profiles/,'main нормативный список uses only selectable profiles');
 assert.ok(!/toolNormBlock/.test(ui),'per-calculation нормативный список удалён из панели расчёта');
 assert.match(ui, /if\(window\.EANormative\)window\.EANormative\.openSettings=openNormSettings/);
+assert.ok(ui.includes('class="wiki-help norm-help" data-wiki-guide="norms"'), 'norm settings dialog has a Wiki help button');
+assert.ok(ui.includes('norm-head-actions'), 'norm help button is integrated into the dialog header');
+const html = fs.readFileSync('src/index.html', 'utf8');
+assert.ok(html.includes('.norm-head-actions .wiki-help{'), 'norm help button is styled');
+const wiki = fs.readFileSync('src/wiki.js', 'utf8');
+assert.ok(wiki.includes('function normsGuidePage()') && wiki.includes("id==='norms'?normsGuidePage()"), 'norm help button opens the norms Wiki guide');
+assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"norms"}\''), 'Wiki home links to the norms guide');
+for (const x of ['Какие нормы использовать?','IEC — международные стандарты','ПУЭ / ГОСТ — российские нормы','ea.normative.v2','Применить выбор','Открыть таблицу в библиотеке']) assert.ok(wiki.includes(x), 'wiki norms guide missing: ' + x);
 console.log('Нормативный интерфейс: простой выбор норм и единый блок нормативной справки — PASS');

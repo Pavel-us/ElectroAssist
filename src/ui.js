@@ -81,7 +81,7 @@ function openNormSettings(){
  pue:'Российский профиль: ПУЭ и применимые ГОСТ. Учитывайте действующие редакции и область применения каждого документа.'
  };
  const profileOptions=Object.entries(profiles).map(([k,v])=>`<option value="${k}"${x.profile===k?' selected':''}>${normEsc(v.label)}</option>`).join('');
- d.innerHTML=`<form method="dialog" id="normForm"><div class="norm-head"><div><h2>Настройки расчётов</h2><p>Выберите систему норм, по которой будут выполняться расчёты.</p></div><button type="button" id="normClose" aria-label="Закрыть">✕</button></div>
+ d.innerHTML=`<form method="dialog" id="normForm"><div class="norm-head"><div><h2>Настройки расчётов</h2><p>Выберите систему норм, по которой будут выполняться расчёты.</p></div><div class="norm-head-actions"><button type="button" class="wiki-help norm-help" data-wiki-guide="norms" aria-label="Справка по нормам и профилям" title="Как выбрать систему норм">?</button><button type="button" id="normClose" aria-label="Закрыть">✕</button></div></div>
  <section class="norm-simple"><label class="norm-main-label" for="normProfile">Какие нормы использовать?</label><select name="profile" id="normProfile" class="norm-profile-select">${profileOptions}</select><p id="normProfileDescription" class="norm-friendly-help">${normEsc(profileDescriptions[x.profile]||'Выберите подходящую систему норм.')}</p>
  <div class="norm-friendly-note"><b>Важно</b><span>Программа использует доступные данные. Если проверенной таблицы для выбранной нормы нет, она предупредит об этом — выбирать редакцию или искать документы вручную не требуется.</span></div>
  <div class="norm-simple-actions"><button type="button" class="p" id="normApply">Применить выбор</button></div></section></form>`;
@@ -2678,7 +2678,7 @@ function bindCompareClose(d){
 }
 function openCompareDialog(){
  const CMP=window.EACompare,d=ensureCompareDialog();
- const closeBtn='<button type="button" class="compare-close" data-compare-close aria-label="Закрыть">✕</button>';
+ const closeBtn='<div class="compare-head-actions"><button type="button" class="wiki-help compare-help" data-wiki-guide="compare" aria-label="Справка по сравнению расчётов" title="Как сравнивать закреплённые расчёты">?</button><button type="button" class="compare-close" data-compare-close aria-label="Закрыть">✕</button></div>';
  if(!CMP){d.innerHTML=`<div class="compare-shell"><div class="compare-head"><div><h2>Сравнение закреплённых расчётов</h2><p>Модуль сравнения не загружен.</p></div>${closeBtn}</div></div>`;bindCompareClose(d);if(!d.open)d.showModal();return;}
  if(!PINS.length){
   d.innerHTML=`<div class="compare-shell"><div class="compare-head"><div><h2>Сравнение закреплённых расчётов</h2><p>Пока ничего не закреплено.</p></div>${closeBtn}</div><div class="compare-body"><p class="compare-empty">Откройте расчёт и нажмите «Закрепить» в шапке результата. Закрепите два расчёта с разными исходными данными — здесь появится таблица отличий.</p></div></div>`;

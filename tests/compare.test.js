@@ -122,5 +122,9 @@ assert.match(html, /<button id="cmp" title="Сравнение закреплё�
 assert.match(html, /\.compare-dialog\{width:min\(1100px,97vw\)/, 'comparison dialog styles exist');
 assert.match(html, /\.compare-table tr\.changed\{/, 'changed rows are highlighted');
 assert.match(html, /@media\(max-width:700px\)\{\.compare-dialog\{/, 'comparison dialog adapts to mobile');
+assert.ok(ui.includes('class="wiki-help compare-help" data-wiki-guide="compare"'), 'compare dialog has a Wiki help button');
+assert.ok(ui.includes('compare-head-actions') && html.includes('.compare-head-actions .wiki-help{'), 'compare help button is integrated into the dialog header');
+const wiki = fs.readFileSync(path.join(src, 'wiki.js'), 'utf8');
+assert.ok(wiki.includes('function compareGuidePage()') && wiki.includes("id==='compare'?compareGuidePage()"), 'compare help button opens the comparison Wiki guide');
 
 console.log('Сравнение закреплённых расчётов: снимок, различия A/B и интерфейс — PASS');
