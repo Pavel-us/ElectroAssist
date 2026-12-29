@@ -426,7 +426,7 @@
   function addGroup(){
     const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
-      setMessage('Для формата ' + scheme.format + (scheme.format === 'A4' && scheme.frame === 'full' ? ' с полной надписью' : '') + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3' + (scheme.frame === 'full' ? ' или компактную надпись.' : '.') : '.'), true);
+      setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3 для большего числа.' : '.'), true);
       return;
     }
     const index = scheme.groups.length;

@@ -181,7 +181,7 @@
 
   function maxGroups(format, frame){
     if (format === 'A3') return MAX_GROUPS;
-    return frame === 'full' ? 9 : 18;
+    return 9;
   }
   function nextDesignation(groups, prefix){
     const used = new Set();
@@ -260,9 +260,8 @@
     const errors = [];
     const limit = maxGroups(s.format, s.frame);
     if (s.groups.length > limit) {
-      errors.push('Для формата ' + s.format + (s.format === 'A4' && s.frame === 'full' ? ' с полной основной надписью' : '') +
-        ' допускается не более ' + limit + ' отходящих групп' +
-        (s.format === 'A4' ? '; выберите A3' + (s.frame === 'full' ? ' или компактную надпись.' : '.') : '.'));
+      errors.push('Для формата ' + s.format + ' допускается не более ' + limit + ' отходящих групп' +
+        (s.format === 'A4' ? '; выберите A3 для большего числа.' : '.'));
     }
     const seen = new Map();
     [s.input.breaker.designation].concat(s.groups.map(function(g){ return g.designation; })).forEach(function(d){
@@ -468,8 +467,14 @@
   /* УГО автоматического выключателя по ГОСТ 2.755-87 (табл. 3, п. 2):
    * неподвижный контакт с крестиком «функция выключателя», подвижный контакт
    * с «ступенькой» автоматического срабатывания. Все линии одной толщины. */
-  function breakerSymbol(x, yTop){
+  function breakerSymbol(x, yTop, poles){
     const parts = [];
+    const count = Math.max(1, Math.min(4, Number(poles) || 1));
+    /* Засечки числа полюсов на верхнем проводнике (1P…4P) по ГОСТ 2.755-87. */
+    for (let i = 0; i < count; i++) {
+      const ty = yTop - 1.8 - i * 1.7;
+      parts.push(line(x - 2.0, ty + 1.5, x + 2.0, ty - 1.5, LINE_W, 'data-pole-tick="1"'));
+    }
     parts.push(line(x, yTop, x, yTop + 2.8, LINE_W));
     parts.push(line(x - 1.0, yTop + 0.4, x + 1.0, yTop + 2.2, LINE_W));
     parts.push(line(x + 1.0, yTop + 0.4, x - 1.0, yTop + 2.2, LINE_W));
@@ -649,12 +654,7 @@
 
     /* Ввод. */
     parts.push(line(xL, inputTop, xL, qfTop, LINE_W));
-    const tickCount = poles;
-    for (let i = 0; i < tickCount; i++) {
-      const ty = qfTop - 2.0 - i * 2.0;
-      parts.push(line(xL - 2, ty + 1.5, xL + 2, ty - 1.5, LINE_W));
-    }
-    parts.push(breakerSymbol(xL, qfTop));
+    parts.push(breakerSymbol(xL, qfTop, poles));
     parts.push(text(xL + 4.7, qfTop + 2.8, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
     parts.push(text(xL + 4.7, qfTop + 6.6, poles + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
@@ -702,8 +702,8 @@
         rowGroups.forEach(function(g){
           const ci = rowGroups.indexOf(g);
           const x = areaStart + (ci + 0.5) * slotW;
-          const gy = lastRowBusY + 7.5;
-          const endY = gy + BREAKER_H + 5.2;
+          const gy = lastRowBusY + 14;
+          const endY = gy + BREAKER_H + 16;
           const offsetN = showN ? -3.2 : null;
           const offsetPE = showPE ? (showN ? -6.2 : -3.2) : null;
           const xNGroup = showN ? x + offsetN : null;
@@ -715,12 +715,7 @@
           /* Фаза: ответвление от шины L1/L2/L3 через автомат. */
           parts.push(dot(x, yL));
           parts.push(vLineWithHops(x, yL, gy, lowerHops, LINE_W));
-          const ticks = groupPoles(g);
-          for (let k = 0; k < ticks; k++) {
-            const ty = lastRowBusY + 2.2 + k * 1.7;
-            parts.push(line(x - 2, ty + 1.4, x + 2, ty - 1.4, LINE_W));
-          }
-          parts.push(breakerSymbol(x, gy));
+          parts.push(breakerSymbol(x, gy, groupPoles(g)));
           parts.push(line(x, gy + BREAKER_H, x, endY, LINE_W));
           parts.push(path('M ' + f(x - 1.5) + ' ' + f(endY - 2.4) + ' L ' + f(x) + ' ' + f(endY) + ' L ' + f(x + 1.5) + ' ' + f(endY - 2.4), LINE_W));
           if (showN) {
@@ -740,9 +735,9 @@
           const rating = (g.curve || '') + (g.rating || '');
           parts.push(text(labelX, gy + 5.9, groupPoles(g) + 'P' + (rating ? ' · ' + rating : ''), { size: 2.5, anchor: 'start' }));
 
-          let ty = endY + 3.8;
+          let ty = endY + 4.2;
           const maxWidth = Math.max(12, slotW - 2);
-          const compactLabel = rowH < 50;
+          const compactLabel = rowH < 72;
           const cableSize = compactLabel ? 1.9 : 2.5, cableLh = cableSize * 1.18;
           const loadSize = compactLabel ? 2.0 : 2.5, loadLh = loadSize * 1.18;
           let cableText = g.cable || '';

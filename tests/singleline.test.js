@@ -29,7 +29,7 @@ assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
 assert.equal(def.groups[0].powerKw, '0.80');
 assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 400/230 В');
 assert.equal(SL.inputPoles(def), 3);
-assert.equal(SL.maxGroups('A4', 'compact'), 18);
+assert.equal(SL.maxGroups('A4', 'compact'), 9);
 assert.equal(SL.maxGroups('A4', 'full'), 9);
 assert.equal(SL.maxGroups('A3', 'full'), 24);
 assert.equal(SL.maxGroups('A3', 'compact'), 24);
@@ -102,8 +102,8 @@ assert.ok(dupErrors.some(x => x.includes('Мощность группы 2')));
 assert.ok(dupErrors.some(x => x.includes('cosφ группы 2')));
 assert.ok(dupErrors.some(x => x.includes('Длина кабеля группы 2')));
 assert.deepEqual(SL.validate({ format: 'A4', frame: 'compact', groups: [{ designation: 'QF2', rating: '16,5', powerKw: '0,8', cosφ: '0.95' }] }), [], 'decimal comma is accepted');
-const overA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 19 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
-assert.ok(overA4.some(x => x.includes('A4') && x.includes('18')), 'A4 compact capacity is 18 groups');
+const overA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.ok(overA4.some(x => x.includes('A4') && x.includes('9')), 'A4 capacity is 9 groups');
 const overFull = SL.validate({ format: 'A4', frame: 'full', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
 assert.ok(overFull.some(x => x.includes('A4') && x.includes('9')), 'A4 full title block capacity is 9 groups');
 assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
@@ -202,15 +202,17 @@ const emptySvg = SL.renderSvg({ format: 'A4', groups: [] });
 assert.ok(emptySvg.includes('Добавьте отходящие группы') && emptySvg.includes('Группы не заданы'), 'empty groups show hints and empty table');
 assert.ok(emptySvg.includes('>P, кВт<') && emptySvg.includes('>I, А<'), 'consumer table is present even with no groups');
 const crowded = SL.defaultScheme();
-for (let i = 3; i < 18; i++) crowded.groups.push({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' });
+for (let i = 3; i < 9; i++) crowded.groups.push({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' });
 const crowdedSvg = SL.renderSvg(crowded);
-assert.ok(crowdedSvg.includes('QF19'), 'A4 compact renders 18 groups');
-assert.ok(crowdedSvg.includes('rotate(-90'), 'narrow consumer table uses vertical text');
+assert.ok(crowdedSvg.includes('QF10'), 'A4 renders 9 groups');
 assert.ok(!crowdedSvg.includes('NaN'), 'crowded layout has valid coordinates');
 const a3Svg = SL.renderSvg(Object.assign({}, crowded, { format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) }));
 assert.ok(a3Svg.includes('QF25') && !a3Svg.includes('NaN'), 'A3 renders 24 groups');
-const a3Crowd = { format: 'A3', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) };
-assert.ok(SL.renderSvg(a3Crowd).includes('QF25'), 'A3 24 groups are rendered');
+assert.ok(a3Svg.includes('rotate(-90'), 'narrow consumer table uses vertical text');
+/* Длинные вертикальные линии от шин до автомата и от автомата до подписи. */
+const firstBreakerAt = svg.indexOf('data-pole-tick="1"');
+assert.ok(firstBreakerAt > 0, 'pole count ticks exist');
+assert.ok((svg.match(/data-pole-tick="1"/g) || []).length >= 4, 'each breaker has pole ticks');
 
 const fontSvg = SL.renderSvg(def, {
   fontFamily: "'EA Scheme Custom', sans-serif",
@@ -268,7 +270,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 18', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
