@@ -27,10 +27,10 @@ assert.equal(def.groups.length, 3);
 assert.deepEqual(def.groups.map(g => g.phase), ['L1', 'L2', 'L3']);
 assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
 assert.equal(def.groups[0].powerKw, '0.80');
-assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 400/230 В');
+assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 230/400 В');
 assert.equal(SL.inputPoles(def), 3);
 assert.equal(SL.maxGroups('A4', 'compact'), 9);
-assert.equal(SL.maxGroups('A4', 'full'), 9);
+assert.equal(SL.maxGroups('A4', 'full'), 0);
 assert.equal(SL.maxGroups('A3', 'full'), 24);
 assert.equal(SL.maxGroups('A3', 'compact'), 24);
 assert.deepEqual(SL.validate(def), []);
@@ -42,9 +42,9 @@ assert.equal(one.input.voltage, '230', 'single phase gets 230 V by default');
 assert.equal(one.input.cable, 'ВВГнг(А)-LS 3×6');
 assert.equal(SL.inputDescriptor(one), '1NPE~ 50 Гц 230 В');
 assert.equal(SL.inputPoles(one), 1);
-assert.equal(SL.inputDescriptor({ input: { phases: 3, voltage: '380', frequency: '50' } }), '3NPE~ 50 Гц 380/220 В');
+assert.equal(SL.inputDescriptor({ input: { phases: 3, voltage: '380', frequency: '50' } }), '3NPE~ 50 Гц 220/380 В');
 const noPE = SL.normalize({ input: { phases: 3, showPE: false } });
-assert.equal(SL.inputDescriptor(noPE), '3N~ 50 Гц 400/230 В');
+assert.equal(SL.inputDescriptor(noPE), '3N~ 50 Гц 230/400 В');
 assert.equal(SL.inputDescriptor({ input: { phases: 3, showN: false, showPE: false } }), '3~ 50 Гц 400 В');
 assert.equal(SL.inputDescriptor({ input: { phases: 1, showPE: false } }), '1N~ 50 Гц 230 В');
 assert.equal(SL.normalize({ groups: [{ designation: ' X1 ', rating: ' 16 ', cable: ' 3×2,5  ' }] }).groups[0].designation, 'X1');
@@ -104,8 +104,8 @@ assert.ok(dupErrors.some(x => x.includes('Длина кабеля группы 2
 assert.deepEqual(SL.validate({ format: 'A4', frame: 'compact', groups: [{ designation: 'QF2', rating: '16,5', powerKw: '0,8', cosφ: '0.95' }] }), [], 'decimal comma is accepted');
 const overA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
 assert.ok(overA4.some(x => x.includes('A4') && x.includes('9')), 'A4 capacity is 9 groups');
-const overFull = SL.validate({ format: 'A4', frame: 'full', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
-assert.ok(overFull.some(x => x.includes('A4') && x.includes('9')), 'A4 full title block capacity is 9 groups');
+const fullA4 = SL.validate({ format: 'A4', frame: 'full', groups: [{ designation: 'QF2', rating: '10' }] });
+assert.ok(fullA4.some(x => x.includes('Полная основная надпись') && x.includes('A3') && x.includes('компактную')), 'full title block is not allowed on A4 with the consumer table');
 assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
 
 /* 5. JSON: экспорт, импорт и ошибки. */
@@ -143,30 +143,39 @@ assert.ok(svg.includes('ЭА-01') && svg.includes('Щит распределит
 assert.ok(svg.includes('Щит &lt;тест&gt; &amp; проверка'), 'compact title block keeps escaped title');
 assert.ok(svg.includes('Изм.') && svg.includes('№ докум.') && svg.includes('Лист'), 'compact title block has change table and sheet');
 assert.ok(!svg.includes('Масштаб') && !svg.includes('ООО &quot;Ромашка&quot;'), 'compact title block omits full-form fields');
-assert.ok(svg.includes('Ввод 3NPE~ 50 Гц 400/230 В'), 'input current type and voltage are shown');
+assert.ok(svg.includes('Ввод 3NPE~ 50 Гц 230/400 В'), 'input current type and voltage are shown in phase/line order');
 assert.ok(svg.includes('От ТП-1') && svg.includes('ВВГнг 5×10'), 'input source and cable are shown');
 assert.ok(svg.includes('QF1') && svg.includes('3P · C25'), 'input breaker designation, poles and rating');
-assert.ok(svg.includes('L1 L2 L3') && svg.includes('>N<') && svg.includes('>PE<'), 'L1/L2/L3, N and PE busbars are labeled');
-assert.ok(svg.includes('QF2') && svg.includes('1P · C16') && svg.includes('L1'), 'single-phase group is rendered');
-assert.ok(svg.includes('QF4') && svg.includes('3P · C16') && svg.includes('L1-L3'), 'three-phase group is rendered as 3P');
+assert.ok(svg.includes('>L1<') && svg.includes('>L2<') && svg.includes('>L3<') && svg.includes('>N<') && svg.includes('>PE<'), 'separate L1/L2/L3, N and PE busbars are labeled');
+assert.ok(!svg.includes('L1 L2 L3'), 'phase buses are not merged into one line');
+assert.ok(svg.includes('QF2') && svg.includes('1P · C16') && svg.includes('L11'), 'single-phase group and outgoing circuit label are rendered');
+assert.ok(svg.includes('QF4') && svg.includes('3P · C16') && svg.includes('L1-L3') && svg.includes('L13/L23/L33'), 'three-phase group is rendered as 3P with three outgoing circuit labels');
 assert.ok(svg.includes('ВВГнг 3×2,5 · L=15 м · В лотке'), 'cable label includes length and laying');
 assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), 'SVG has no invalid coordinates or labels');
 /* Основная надпись компактная 185×15 в правом нижнем углу. */
 assert.ok(svg.includes('<rect x="107" y="190" width="185" height="15"'), 'compact title block is 185×15 at bottom right');
 /* Таблица потребителей внизу листа. */
-for (const t of ['№ по плану', 'Аппарат', 'Фаза', 'Потребитель', 'P, кВт', 'I, А']) assert.ok(svg.includes('>' + t + '<'), 'consumer table row missing: ' + t);
+for (const t of ['Ввод', '№ по плану', 'Аппарат', 'Фаза', 'Потребитель', 'P, кВт', 'I, А']) assert.ok(svg.includes('>' + t + '<'), 'consumer table row missing: ' + t);
+assert.ok(svg.includes('Ввод QF1') && svg.includes('ВА47-29'), 'table input row includes QF1 and its type');
+const tableRect = svg.match(/<rect x="25" y="([0-9.]+)" width="267" height="([0-9.]+)"/);
+assert.ok(tableRect, 'consumer table rectangle exists');
+assert.ok(Math.abs((190 - (Number(tableRect[1]) + Number(tableRect[2]))) - 12) < 0.05, 'gap between consumer table and title block is 12 mm');
 assert.ok(svg.includes('Розетки') && svg.includes('ВА47-29') && svg.includes('Диф. автомат') && svg.includes('Вентиляция'), 'consumer table contains group data');
 assert.ok(svg.includes('0,80') && svg.includes('1,50') === false && svg.includes('3,66'), 'consumer table shows power and computed current');
 /* Толщины: линии 0,4; шины 0,8; без разнобоя внутри УГО. */
 assert.ok(svg.includes('stroke-width="0.4"') && svg.includes('stroke-width="0.8"'));
 assert.ok(!svg.includes('stroke-width="1.2"') && !svg.includes('stroke-width="0.55"') && !svg.includes('stroke-width="0.5"'));
-/* Точки ответвлений: по три на группу (фаза, N, PE), без точек на выводах автоматов. */
-assert.equal((svg.match(/r="0\.65" fill="#000"/g) || []).length, 9, 'three junction dots per group are drawn');
-/* Мостики пересечений: фаза пересекает N и PE, N пересекает PE. */
-assert.equal((svg.match(/A 1\.2 1\.2 0 0 1/g) || []).length, 9, 'bus crossing hops are drawn');
-/* УГО автоматов: крестик на неподвижном контакте и ступенька на подвижном. */
-assert.equal((svg.match(/data-breaker-contact="1"/g) || []).length, 4, 'each breaker has a stepped moving contact');
-assert.equal((svg.match(/data-breaker-step="1"/g) || []).length, 4, 'the rectangular step is closed by the moving-contact line');
+/* Точки ответвлений: каждая группа подключена к своей фазной шине, N и PE. */
+assert.equal((svg.match(/r="0\.65" fill="#000"/g) || []).length, 11, 'junction dots are drawn on each connected bus');
+/* Мостики пересечений на шинах и вводных линиях. */
+assert.ok((svg.match(/A 1\.2 1\.2 0 0 1/g) || []).length >= 19, 'bus crossing hops are drawn');
+/* УГО автоматов: 3 полюса QF1 + 2 однофазных + 3 полюса трёхфазной группы. */
+assert.equal((svg.match(/data-breaker-contact="1"/g) || []).length, 8, 'each breaker pole has a stepped moving contact');
+assert.equal((svg.match(/data-breaker-step="1"/g) || []).length, 8, 'the rectangular step is closed by the moving-contact line');
+assert.equal((svg.match(/data-pole-link="1"/g) || []).length, 2, 'multi-pole breakers have a mechanical link');
+assert.ok(svg.includes('→') && svg.includes('L1 → L11'), 'circuit designations differ before and after the breaker');
+assert.ok(svg.includes('ВА47-29') && svg.includes('QF1'), 'input breaker type is shown');
+assert.ok(svg.includes('data-pole-tick="1"'), 'pole ticks are drawn on breaker symbols');
 
 /* Паспорт щита появляется только по флажку. */
 assert.ok(!svg.includes('Паспорт щита'));
@@ -178,18 +187,18 @@ assert.ok(pSvg.includes('Iр = 4,8 А'), 'panel current matches Pр, U and cosφ
 /* N/PE по выбору. */
 const noPeScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { showPE: false }) }));
 const noPeSvg = SL.renderSvg(noPeScheme);
-assert.ok(noPeSvg.includes('Ввод 3N~ 50 Гц 400/230 В') && noPeSvg.includes('>N<') && !noPeSvg.includes('>PE<'), 'PE can be hidden');
-assert.equal((noPeSvg.match(/r="0\.65" fill="#000"/g) || []).length, 6, 'two junction dots per group when PE is hidden');
+assert.ok(noPeSvg.includes('Ввод 3N~ 50 Гц 230/400 В') && noPeSvg.includes('>N<') && !noPeSvg.includes('>PE<'), 'PE can be hidden');
+assert.equal((noPeSvg.match(/r="0\.65" fill="#000"/g) || []).length, 8, 'junction dots match the remaining buses when PE is hidden');
 const noBarsScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { showN: false, showPE: false }) }));
 const noBarsSvg = SL.renderSvg(noBarsScheme);
 assert.ok(noBarsSvg.includes('Ввод 3~ 50 Гц 400 В') && !noBarsSvg.includes('>N<') && !noBarsSvg.includes('>PE<'), 'N and PE can be hidden together');
-assert.equal((noBarsSvg.match(/r="0\.65" fill="#000"/g) || []).length, 3, 'one junction dot per group without N/PE');
+assert.equal((noBarsSvg.match(/r="0\.65" fill="#000"/g) || []).length, 5, 'junction dots match phase-only groups');
 
 /* Однофазный ввод. */
 const oneSvg = SL.renderSvg(SL.normalize({ input: { phases: 1, voltage: '230' }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', phases: 3, cable: 'ВВГнг 3×1,5', load: 'Свет' }] }));
 assert.ok(oneSvg.includes('Ввод 1NPE~ 50 Гц 230 В') && oneSvg.includes('1P · C16'), 'single-phase input and group are 1P');
 assert.ok(oneSvg.includes('>L<') && oneSvg.includes('>N<') && oneSvg.includes('>PE<'), 'single-phase bus is L with N and PE');
-assert.ok(!oneSvg.includes('L1 L2 L3'), 'single-phase scheme has no three-phase bus label');
+assert.ok(!oneSvg.includes('>L2<') && !oneSvg.includes('>L3<'), 'single-phase scheme has no L2/L3 busbars');
 
 /* Полная надпись (форма 1) и A3. */
 const fullSvg = SL.renderSvg(SL.normalize(Object.assign({}, scheme, { frame: 'full', format: 'A3' })));

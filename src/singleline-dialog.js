@@ -424,6 +424,10 @@
   }
 
   function addGroup(){
+    if (scheme.format === 'A4' && scheme.frame === 'full') {
+      setMessage('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.', true);
+      return;
+    }
     const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
       setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3 для большего числа.' : '.'), true);
@@ -457,6 +461,10 @@
       if (!root.confirm('Удалить ' + label + '?')) return;
       scheme.groups.splice(index, 1);
     } else if (action === 'duplicate') {
+      if (scheme.format === 'A4' && scheme.frame === 'full') {
+        setMessage('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.', true);
+        return;
+      }
       const limit = SL().maxGroups(scheme.format, scheme.frame);
       if (scheme.groups.length >= limit) { setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп.', true); return; }
       const copy = JSON.parse(JSON.stringify(scheme.groups[index]));
