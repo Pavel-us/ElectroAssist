@@ -26,11 +26,17 @@ assert.ok(wiki.includes('rj50-10p10c')&&wiki.includes('10p10c'), 'Wiki pinouts g
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"pinouts"}\''), 'Wiki home links to the pinouts guide');
 assert.ok(wiki.includes('Распиновки разъёмов')&&wiki.includes('pinHit'), 'Wiki navigation exposes pinouts guide');
 assert.ok(wiki.includes('function libraryGuidePage()')&&wiki.includes("id==='library'")&&wiki.includes('Библиотека и плагины'), 'Wiki has a library and plugins guide');
+assert.ok(wiki.includes('function templatesGuidePage()')&&wiki.includes("id==='templates'")&&wiki.includes('Шаблоны исходных данных'), 'Wiki has a templates guide');
+for(const x of ['ea.templates.v1','Экспорт JSON','Импорт JSON','Сохранить шаблон','Переименовать','до 500','до 2 МБ'])assert.ok(wiki.includes(x),'wiki templates guide missing: '+x);
+assert.ok(wiki.includes('function compareGuidePage()')&&wiki.includes("id==='compare'")&&wiki.includes('Сравнение расчётов'), 'Wiki has a compare guide');
+for(const x of ['Закрепить','Закреплено ✓','Только отличия','B − A','Поменять A ↔ B','ea.pinnedCalculations.v1','до 20'])assert.ok(wiki.includes(x),'wiki compare guide missing: '+x);
+assert.ok(wiki.includes('Плагины и библиотека'), 'Wiki library guide is labeled for plugins and library');
 for(const x of ['Импортировать плагин','Настройки → Плагины','Открыть таблицу в библиотеке','.eaplug.json','Без плагина'])assert.ok(wiki.includes(x),'wiki library guide missing: '+x);
 assert.ok(wiki.includes('function updatesGuidePage()')&&wiki.includes("id==='updates'")&&wiki.includes('Обновления и версии'), 'Wiki has an updates guide');
 for(const x of ['Проверить обновления','Скачать APK','Desktop: Windows и Linux','Android','Веб-версия','Portable-сборку'])assert.ok(wiki.includes(x),'wiki updates guide missing: '+x);
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"library"}\'')&&wiki.includes('data-wiki-page=\'{"type":"guide","id":"updates"}\''), 'Wiki home links to library and updates guides');
-assert.ok(wiki.includes("id==='library'?libraryGuidePage():id==='updates'?updatesGuidePage()"), 'Wiki routes new guide pages');
+assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"templates"}\'')&&wiki.includes('data-wiki-page=\'{"type":"guide","id":"compare"}\''), 'Wiki home links to templates and compare guides');
+assert.ok(wiki.includes("id==='library'?libraryGuidePage():id==='updates'?updatesGuidePage():id==='templates'?templatesGuidePage():id==='compare'?compareGuidePage()"), 'Wiki routes all new guide pages');
 assert.ok(wiki.includes('Проверить перекос фаз') && wiki.includes('kz ≥ 1'), 'Wiki reflects phase transition and loop safety factor');
 assert.ok(html.includes('.wiki-pinout-card .ea-pinout'), 'Wiki pinout cards are styled');
 assert.ok(html.includes('.wiki-schematic-card')&&html.includes('.wiki-content .ea-schematic svg'), 'Wiki schematic cards and SVGs are styled');
