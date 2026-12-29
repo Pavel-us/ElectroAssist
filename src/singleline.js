@@ -480,6 +480,7 @@
     parts.push(line(x - 1.35, yTop + 1.65, x + 1.35, yTop + 4.35, LINE_W));
     parts.push(line(x + 1.35, yTop + 1.65, x - 1.35, yTop + 4.35, LINE_W));
     /* Подвижный контакт слева: наклонная линия с прямоугольной ступенькой. */
+    parts.push(line(x - 2.55, yTop + 5.95, x - 1.16, yTop + 8.15, LINE_W, 'data-breaker-step="1"'));
     parts.push(path('M ' + f(x - 3.4) + ' ' + f(yTop + 4.6) +
       ' L ' + f(x - 2.55) + ' ' + f(yTop + 5.95) +
       ' L ' + f(x - 3.48) + ' ' + f(yTop + 6.54) +

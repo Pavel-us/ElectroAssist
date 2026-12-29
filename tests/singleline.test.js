@@ -166,6 +166,7 @@ assert.equal((svg.match(/r="0\.65" fill="#000"/g) || []).length, 9, 'three junct
 assert.equal((svg.match(/A 1\.2 1\.2 0 0 1/g) || []).length, 9, 'bus crossing hops are drawn');
 /* УГО автоматов: крестик на неподвижном контакте и ступенька на подвижном. */
 assert.equal((svg.match(/data-breaker-contact="1"/g) || []).length, 4, 'each breaker has a stepped moving contact');
+assert.equal((svg.match(/data-breaker-step="1"/g) || []).length, 4, 'the rectangular step is closed by the moving-contact line');
 
 /* Паспорт щита появляется только по флажку. */
 assert.ok(!svg.includes('Паспорт щита'));
