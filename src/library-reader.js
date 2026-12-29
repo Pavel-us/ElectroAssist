@@ -240,9 +240,26 @@
     return openLibrary({pluginId: resolved.pluginId, documentId: resolved.documentId, sectionId: resolved.sectionId});
   }
   function close(){ const d = typeof document !== 'undefined' ? document.getElementById(DIALOG_ID) : null; if (d && d.open) d.close(); }
+  function linkHtml(ref, label){
+    const api = pluginApi();
+    const resolved = api && typeof api.resolveReference === 'function' ? api.resolveReference(ref) : null;
+    if (!resolved) return '';
+    return `<button type="button" class="ea-lib-open-link" data-ea-lib-open data-lib-plugin="${esc(resolved.pluginId)}" data-lib-document="${esc(resolved.documentId)}" data-lib-section="${esc(resolved.sectionId || '')}">${esc(label || 'Открыть в библиотеке')}</button>`;
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', event => {
+      const target = event.target && event.target.closest ? event.target.closest('[data-ea-lib-open]') : null;
+      if (!target) return;
+      event.preventDefault();
+      const pluginId = target.getAttribute('data-lib-plugin') || '';
+      const documentId = target.getAttribute('data-lib-document') || '';
+      const sectionId = target.getAttribute('data-lib-section') || '';
+      if (pluginId && documentId) openLibrary({pluginId, documentId, sectionId});
+    });
+  }
 
   return {
     DIALOG_ID, hasContent, entries, searchLibrary, renderDocumentHtml, anchorId,
-    openLibrary, openReference, close, _searchLibrary: searchLibrary, _renderBlock: renderBlock
+    openLibrary, openReference, close, linkHtml, _searchLibrary: searchLibrary, _renderBlock: renderBlock
   };
 });

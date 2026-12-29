@@ -134,10 +134,15 @@ function extraRows(id,v,res){
 function renderTable(t){const hasRowHead=t.rows.some(r=>Array.isArray(r)&&r.length>t.columns.length);const th=`<tr>${hasRowHead?'<th></th>':''}${t.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`;const tr=t.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');return `<table class="norm-link-table"><thead>${th}</thead><tbody>${tr}</tbody></table>`}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function crossNotes(L){const items=L.filter(l=>l.kind==='table'&&CROSS[l.id]).map(l=>`<li>табл. ${esc(l.table.table)}: ${esc(CROSS[l.id].text)}</li>`);return items.length?`<p><b>Сверка с независимым источником:</b></p><ul>${items.join('')}</ul>`:''}
+function libraryTableLink(standard,table){
+ const R=root.EALibraryReader;if(!R||typeof R.linkHtml!=='function')return '';
+ const value=String(standard||'').trim(),prefix=value.split(',')[0].trim();
+ return R.linkHtml({aliases:Array.from(new Set([prefix,value].filter(Boolean))),table},'Открыть таблицу в библиотеке');
+}
 function renderBody(tool){
  const L=linksFor(tool);if(!L.length)return '';
- const parts=L.map(l=>{if(l.kind==='ampacity-list')return `<p><b>${esc(l.label)}</b> (значения встроены в «Способ прокладки по выбранному нормативу»):</p><ul>${l.items.map(i=>`<li>${esc(i.title)}</li>`).join('')}</ul>`;
-  return `<p><b>${esc(l.label)}</b> — ${esc(l.table.standard)}, табл. ${esc(l.table.table)}: ${esc(l.table.title)}</p>${renderTable(l.table)}`}).join('');
+ const parts=L.map(l=>{if(l.kind==='ampacity-list')return `<p><b>${esc(l.label)}</b> (значения встроены в «Способ прокладки по выбранному нормативу»):</p><ul>${l.items.map(i=>`<li>${esc(i.title)} ${libraryTableLink('ПУЭ',String(i.id||'').replace(/^PUE-/,''))}</li>`).join('')}</ul>`;
+  return `<p><b>${esc(l.label)}</b> — ${esc(l.table.standard)}, табл. ${esc(l.table.table)}: ${esc(l.table.title)} ${libraryTableLink(l.table.standard,l.table.table)}</p>${renderTable(l.table)}`}).join('');
  return parts+crossNotes(L);
 }
 function renderHtml(tool){

@@ -422,6 +422,16 @@
       standards: pue ? [] : (data.standards || []).map(q => ({standard: q.standard || '', missing: !!q.missing})).filter(q => q.standard)
     };
   }
+  function standardAliases(standard){
+    const value = String(standard || '').trim();
+    if (!value) return [];
+    const prefix = value.split(',')[0].trim();
+    return Array.from(new Set([prefix, value].filter(Boolean)));
+  }
+  function libraryLinkFor(ref, label){
+    const reader = root.EALibraryReader;
+    return reader && typeof reader.linkHtml === 'function' ? reader.linkHtml(ref, label) : '';
+  }
   function normativeBlock(t, v){
     const data = normativeFor(t, v);
     if (!data) return null;
@@ -454,7 +464,7 @@
     }
     if (data.standards.length) {
       body += '<p class="rb-norm-sub">Нормативные документы</p><ul class="rb-norm-list">' + data.standards.map(q =>
-        `<li><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.url ? ' <a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">Официальный источник/издатель</a>' : ''}</li>`
+        `<li><b>${esc(q.standard || '')}</b>${q.scope ? ' — ' + esc(q.scope) : ''}${q.clauses ? '. <span>' + esc(q.clauses) + '</span>' : ''}${q.embedded ? '<br><small>' + esc(q.embedded) + '</small>' : ''}${q.url ? ' <a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">Официальный источник/издатель</a>' : ''}${libraryLinkFor({aliases: standardAliases(q.standard)}, 'Открыть в библиотеке')}</li>`
       ).join('') + '</ul>';
     }
     if (data.profileId === 'iec' && root.EAIecReferenceView && typeof root.EAIecReferenceView.panelHtml === 'function') {

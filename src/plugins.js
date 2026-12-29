@@ -134,6 +134,8 @@
       if (sectionIds.has(sid)) { errors.push(`${sp}.id: повтор раздела «${sid}»`); continue; }
       sectionIds.add(sid);
       const sectionTitle = text(raw.title, 300);
+      const clauses = Array.isArray(raw.clauses) ? raw.clauses.slice(0, 100).map(item => text(item, 100)).filter(Boolean) : [];
+      const tables = Array.isArray(raw.tables) ? raw.tables.slice(0, 100).map(item => text(item, 100)).filter(Boolean) : [];
       const blocks = [];
       const rawBlocks = Array.isArray(raw.blocks) ? raw.blocks : [];
       if (rawBlocks.length > MAX_BLOCKS_PER_SECTION) { errors.push(`${sp}.blocks: слишком много блоков`); continue; }
@@ -142,7 +144,7 @@
         const valid = validateBlock(rawBlocks[j], `${sp}.blocks[${j}]`, errors);
         if (valid) blocks.push(valid);
       }
-      sections.push({id: sid, title: sectionTitle, blocks});
+      sections.push({id: sid, title: sectionTitle, clauses, tables, blocks});
     }
     if (!sections.length) return null;
     const tags = Array.isArray(doc.tags) ? doc.tags.slice(0, 20).map(item => text(item, 40)).filter(Boolean) : [];
@@ -287,28 +289,49 @@
     const entries = libraryEntries();
     return entries.find(entry => (!pluginId || entry.pluginId === pluginId) && entry.document.id === documentId) || null;
   }
+  function normRef(value){
+    return String(value == null ? '' : value).toLocaleLowerCase('ru').replace(/ё/g, 'е')
+      .replace(/[«»"'`]/g, '')
+      .replace(/^\s*(?:п\.?|пункт|табл\.?|таблица|разд\.?|раздел|гл\.?|глава)\s*/, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function docMatches(doc, aliases){
+    if (!aliases.length) return false;
+    const names = [doc.id, doc.title].concat(Array.isArray(doc.aliases) ? doc.aliases : []).map(normRef).filter(Boolean);
+    return aliases.some(alias => {
+      const q = normRef(alias);
+      if (!q) return false;
+      return names.some(name => name === q || (q.length >= 4 && (name.startsWith(q + ' ') || name.startsWith(q + '.') || name.startsWith(q + ','))) || (q.length >= 6 && name.startsWith(q)));
+    });
+  }
   function resolveReference(ref){
     const q = ref || {};
     const documentId = q.documentId ? String(q.documentId) : '';
-    const alias = q.alias ? String(q.alias).trim() : '';
+    const aliases = [];
+    if (q.alias) aliases.push(String(q.alias));
+    if (Array.isArray(q.aliases)) aliases.push(...q.aliases.map(item => String(item || '')));
     const entries = libraryEntries();
     let entry = null;
     if (q.pluginId) entry = entries.find(item => item.pluginId === q.pluginId && (!documentId || item.document.id === documentId)) || null;
     if (!entry && documentId) entry = entries.find(item => item.document.id === documentId) || null;
-    if (!entry && alias) entry = entries.find(item => (item.document.id === alias) || (Array.isArray(item.document.aliases) && item.document.aliases.includes(alias))) || null;
+    if (!entry && aliases.length) entry = entries.find(item => docMatches(item.document, aliases)) || null;
     if (!entry) return null;
-    const anchor = q.anchor ? String(q.anchor).replace(/^#/, '') : '';
-    let sectionId = '';
-    if (anchor) {
-      const section = entry.document.sections.find(item => item.id === anchor);
-      if (!section) return null;
-      sectionId = section.id;
-    } else if (q.sectionId) {
-      const section = entry.document.sections.find(item => item.id === String(q.sectionId));
-      if (!section) return null;
-      sectionId = section.id;
+    const anchor = q.anchor ? String(q.anchor).replace(/^#/, '') : (q.sectionId ? String(q.sectionId) : '');
+    const table = q.table ? String(q.table) : '';
+    const clause = q.clause ? String(q.clause) : '';
+    const sections = Array.isArray(entry.document.sections) ? entry.document.sections : [];
+    let section = null;
+    if (anchor) section = sections.find(item => item.id === anchor) || null;
+    if (!section && table) {
+      const t = normRef(table);
+      section = sections.find(item => (Array.isArray(item.tables) && item.tables.some(x => normRef(x) === t)) || normRef(item.id) === t || normRef(item.id) === 'table ' + t || normRef(item.id) === 'таблица ' + t) || null;
     }
-    return {pluginId: entry.pluginId, documentId: entry.document.id, key: entry.key, sectionId};
+    if (!section && clause) {
+      const c = normRef(clause);
+      section = sections.find(item => (Array.isArray(item.clauses) && item.clauses.some(x => normRef(x) === c)) || normRef(item.id) === c || normRef(item.id) === 'clause ' + c || normRef(item.id) === 'пункт ' + c) || null;
+    }
+    if ((anchor || table || clause) && !section) return null;
+    return {pluginId: entry.pluginId, documentId: entry.document.id, key: entry.key, sectionId: section ? section.id : ''};
   }
   const api = {
     STORAGE_KEY, SCHEMA, MAX_FILE_BYTES, SUPPORTED_CAPABILITIES, BLOCK_TYPES,

@@ -49,6 +49,17 @@ const byAlias = plugins.resolveReference({alias: 'ЩР-1', anchor: 'scheme'});
 assert.deepEqual(byAlias, {pluginId: 'demo-library', documentId: 'demo-panel', key: 'demo-library/demo-panel', sectionId: 'scheme'});
 assert.equal(plugins.resolveReference({documentId: 'demo-panel', anchor: 'missing'}), null);
 assert.equal(plugins.resolveReference({alias: 'Нет такого'}), null);
+assert.deepEqual(plugins.resolveReference({alias: 'ПУЭ', table: '1.3.6'}), {pluginId: 'demo-library', documentId: 'demo-panel', key: 'demo-library/demo-panel', sectionId: 'spec'});
+assert.deepEqual(plugins.resolveReference({alias: 'ПУЭ', clause: '1.7.79'}), {pluginId: 'demo-library', documentId: 'demo-panel', key: 'demo-library/demo-panel', sectionId: 'spec'});
+assert.equal(plugins.resolveReference({alias: 'ПУЭ'}).sectionId, '', 'ссылка на документ без якоря открывает его целиком');
+assert.equal(plugins.resolveReference({alias: 'ПУЭ', table: '9.9.9'}), null);
+const link = reader.linkHtml({aliases: ['ПУЭ'], table: '1.3.6'}, 'Открыть таблицу');
+assert.match(link, /^<button type="button" class="ea-lib-open-link"/);
+assert.match(link, /data-lib-plugin="demo-library"/);
+assert.match(link, /data-lib-document="demo-panel"/);
+assert.match(link, /data-lib-section="spec"/);
+assert.match(link, />Открыть таблицу<\/button>$/);
+assert.equal(reader.linkHtml({aliases: ['ПУЭ'], table: '9.9.9'}), '', 'без совпадения кнопка не показывается');
 assert.equal(plugins.findLibraryEntry('demo-library', 'demo-panel').document.title, 'Демонстрационный щит ЩР-1');
 
 /* 3. Безопасный рендер: структура, таблицы, изображения и экранирование. */
