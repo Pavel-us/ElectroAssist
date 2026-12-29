@@ -597,6 +597,13 @@ const arrowTip = svg.match(/<path d="M 95\.5 91\.6 L 97 94 L 98\.5 91\.6"/);
 assert.ok(arrowTip, 'phase arrow path exists');
 for (const label of [nText, peText, cText]) assert.ok(Number(label[2]) <= 91.6 - 0.5, 'wire label baseline is above the arrowhead top');
 assert.ok(nText[0].includes('text-anchor="end"') && peText[0].includes('text-anchor="end"'), 'wire labels are anchored to the left');
+const wireTextObjects = svgTexts(svg).filter(t => t.attrs['data-wire-label']);
+const wireOffsets = wireTextObjects.map(t => {
+  const linesRight = svgSegments(svg).filter(seg => Math.abs(seg.x1 - seg.x2) < 0.01 &&
+    seg.x1 >= t.x - 0.01 && Math.min(seg.y1, seg.y2) < t.y + 0.6 && Math.max(seg.y1, seg.y2) > t.y - 1.8);
+  return Number(Math.min(...linesRight.map(seg => seg.x1 - t.x)).toFixed(3));
+});
+assert.ok(wireOffsets.length > 0 && Math.max(...wireOffsets) - Math.min(...wireOffsets) < 0.01, 'PE, N and circuit labels share the same offset from their vertical lines');
 /* Вывод 2 автомата подписан ниже ступеньки, чтобы не наезжать на соседний полюс. */
 const pin1 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="1">1<\/text>/);
 const pin2 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="2">2<\/text>/);

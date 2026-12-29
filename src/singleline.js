@@ -1041,7 +1041,7 @@
         if (is3) parts.push(mechLink(phaseOffsets.map(function(dx){ return x + dx; }), gy, gy + 7.0));
 
         const offsetN = showN ? (is3 ? -11.1 : -6.4) : null;
-        const offsetPE = showPE ? (showN ? (is3 ? -14.3 : -10.4) : (is3 ? -11.1 : -6.4)) : null;
+        const offsetPE = showPE ? (showN ? (is3 ? -14.3 : -11.4) : (is3 ? -11.1 : -6.4)) : null;
         if (showN) {
           const xNg = x + offsetN;
           const defN = levelDefs.filter(function(d){ return d.kind === 'N'; })[0];
@@ -1050,7 +1050,7 @@
           parts.push(dot(xNg, yN));
           parts.push(vLineWithHops(xNg, yN, endY, hopsN, LINE_W));
           parts.push(arrow(xNg, endY));
-          if (!is3) parts.push(text(xNg - 1.3, endY - 4.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
+          if (!is3) parts.push(text(xNg - 1.6, endY - 4.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
         }
         if (showPE) {
           const xPg = x + offsetPE;
