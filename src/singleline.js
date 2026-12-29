@@ -100,7 +100,7 @@
         showN: true,
         showPE: true,
         breaker: { designation: 'QF1', type: 'ВА47-29', standard: 'ГОСТ IEC 60898-1-2020', rating: '25', curve: 'C' },
-        rcd: { show: false, designation: 'QD1', type: 'УЗО', standard: 'ТУ изготовителя', rating: '40', leakage: '30' }
+        rcd: { show: false, designation: 'QD1', type: 'УЗО', standard: 'ГОСТ IEC 61008-1-2020', rating: '40', leakage: '30' }
       },
       groups: [defaultGroup(0, 3), defaultGroup(1, 3), defaultGroup(2, 3)]
     };
@@ -252,7 +252,8 @@
   function defaultStandard(type){
     const t = clean(type, 120).toLowerCase();
     if (!t || t === '—') return 'ТУ изготовителя';
-    if (/диф|авдт|узо/.test(t)) return 'ТУ изготовителя';
+    if (/диф|авдт/.test(t)) return 'ГОСТ IEC 61009-1-2020';
+    if (/узо|вдт/.test(t)) return 'ГОСТ IEC 61008-1-2020';
     if (/^ва\s*\d|автомат|автоматическ/.test(t)) return 'ГОСТ IEC 60898-1-2020';
     return 'ТУ изготовителя';
   }
@@ -266,7 +267,7 @@
     const parts = [base];
     if (item && item.rating) parts.push(clean(item.rating, 12) + ' А');
     if (item && item.curve) parts.push(clean(item.curve, 8));
-    if (item && item.leakage) parts.push(clean(item.leakage, 12) + ' мА');
+    if (item && item.leakage) parts.push('IΔn ' + clean(item.leakage, 12) + ' мА');
     const standard = clean(item && item.standard, 120);
     if (standard) parts.push('(' + standard + ')');
     return parts.join(' ').replace(/\s+/g, ' ').trim();
@@ -639,8 +640,8 @@
       for (let i = 1; i < rel.length - 1; i++) {
         const local = rel[i] % period;
         /* Внутренний контакт должен попадать в тело штриха с запасом,
-         * а не на границу штриха/промежутка. */
-        if (local < 0.25 || local > dash - 0.25) { ok = false; break; }
+         * а не на границу штриха/промежутка (0,1 мм > допуск линтера 0,05). */
+        if (local < 0.1 || local > dash - 0.1) { ok = false; break; }
       }
       if (!ok) continue;
       const score = Math.abs(dash - 2.2);
@@ -700,8 +701,13 @@
       rowY += h;
     });
     const br = s.input.breaker;
-    const inText = (s.input.source || '—') + ' · Ввод ' + br.designation + ' · ' + (br.type || '—') + ' · ' + inputPoles(s) + 'P' +
+    let inText = (s.input.source || '—') + ' · Ввод ' + br.designation + ' · ' + (br.type || '—') + ' · ' + inputPoles(s) + 'P' +
       (br.rating ? ' · ' + br.rating + ' А' : '') + (br.curve ? ' · ' + br.curve : '') + ' · ' + (s.input.cable || '—');
+    if (s.input.rcd.show) {
+      const rcd = s.input.rcd;
+      inText += ' · ' + rcd.designation + ' ' + (rcd.type || 'УЗО') + ' ' + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '') +
+        (rcd.rating ? ' ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' IΔn ' + rcd.leakage + ' мА' : '');
+    }
     const inLines = wrapText(inText, tableW - labelW - 4, 2.3, 1);
     parts.push(text(x0 + labelW + 2, topY + inputH / 2 + 0.85, inLines[0] || inText, { size: 2.3, anchor: 'start' }));
     if (!lay.n) {
@@ -905,6 +911,7 @@
     const parts = frameParts(W, H);
 
     const compact = s.frame !== 'full';
+    const rcdShow = !!s.input.rcd.show;
     const titleH = compact ? 15 : 55;
     const tbY = H - 5 - titleH;
     /* Схема всегда однолистовая: перечень элементов — отдельный документ ПЭ3. */
@@ -925,6 +932,11 @@
       'Кабельные линии — кабельный журнал по ГОСТ 21.613-2014.'
     ];
     if (s.elementsSheet) noteLines.push('Перечень элементов — ' + elementListCode(s) + ' (отдельный документ, A4).');
+    if (rcdShow) {
+      noteLines.push(/диф/i.test(s.input.rcd.type)
+        ? 'QFD — дифференциальный автомат; овал — трансформатор дифференциального тока.'
+        : 'QD — устройство защитного отключения; овал — трансформатор дифференциального тока.');
+    }
     noteLines.forEach(function(lineText, idx){
       parts.push(text(noteX, tableBottom + 4.8 + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
     });
@@ -933,11 +945,10 @@
     const busStartX = 45;
     const areaStart = 60, areaEnd = right;
     const inputTop = 8, qfTop = 23;
-    const rcdShow = !!s.input.rcd.show;
     const rcdTop = qfTop + BREAKER_H + 6;
     const RCD_OVAL_RY = 2.2;
-    const rcdOvalCy = rcdTop + BREAKER_H + 6.0;
-    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 7 : 40;
+    const rcdOvalCy = rcdTop + BREAKER_H + 7.8;
+    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.0 : 40;
     const busGap = 5.0;
     const groups = s.groups;
     const showN = s.input.showN, showPE = s.input.showPE;
@@ -947,9 +958,9 @@
       levelDefs.push({ kind: s.input.phases === 3 ? PHASES[i] : 'L', x: x, level: i, startY: (rcdShow ? rcdTop : qfTop) + BREAKER_H });
     });
     let nextLevel = s.input.phases;
-    const xPE = showPE ? 22.5 : null;
-    const xN = showN ? (showPE ? 26.0 : 22.5) : null;
-    if (showN) { levelDefs.push({ kind: 'N', x: xN, level: nextLevel, startY: inputTop }); nextLevel += 1; }
+    const xPE = showPE ? (rcdShow && showN ? 22.0 : 22.5) : null;
+    const xN = showN ? (rcdShow ? 27.0 : (showPE ? 26.0 : 22.5)) : null;
+    if (showN) { levelDefs.push({ kind: 'N', x: xN, level: nextLevel, startY: rcdShow ? rcdTop + BREAKER_H : inputTop }); nextLevel += 1; }
     if (showPE) { levelDefs.push({ kind: 'PE', x: xPE, level: nextLevel, startY: inputTop }); nextLevel += 1; }
     const busLevels = nextLevel;
 
@@ -990,10 +1001,13 @@
         parts.push(breakerSymbol(x, rcdTop, 1, true));
       }
     });
-    if (s.input.phases === 3) {
-      parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
-      if (rcdShow) parts.push(mechLink(phaseXs, rcdTop, rcdTop + 7.0));
+    const rcdPoleXs = phaseXs.concat(showN ? [xN] : []).sort(function(a, b){ return a - b; });
+    if (rcdShow && showN) {
+      parts.push(line(xN, inputTop, xN, rcdTop, LINE_W));
+      parts.push(breakerSymbol(xN, rcdTop, 1, true));
     }
+    if (s.input.phases === 3) parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
+    if (rcdShow) parts.push(mechLink(rcdPoleXs, rcdTop, rcdTop + 7.0));
     parts.push(text(qfLabelX, qfTop + 2.6, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     parts.push(text(qfLabelX, qfTop + 6.2, s.input.breaker.type || '—', { size: 2.5, anchor: 'start' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
@@ -1003,9 +1017,8 @@
       /* УЗО/дифавтомат: обозначение выключателя по ГОСТ 2.755 дополняется
        * овалом дифференциального трансформатора тока вокруг фазных
        * проводников и N (если нейтраль показана); PE в овал не входит. */
-      const ovalXs = phaseXs.concat(showN && xN !== null ? [xN] : []);
-      const minOvalX = Math.min.apply(null, ovalXs);
-      const maxOvalX = Math.max.apply(null, ovalXs);
+      const minOvalX = Math.min.apply(null, rcdPoleXs);
+      const maxOvalX = Math.max.apply(null, rcdPoleXs);
       const leftX = Math.max(21.2, minOvalX - 2.3);
       const rightX = maxOvalX + 2.3;
       const ovalCx = (leftX + rightX) / 2;
@@ -1014,7 +1027,7 @@
       parts.push(text(qfLabelX, rcdTop + 2.6, rcd.designation, { size: 3.5, anchor: 'start', weight: '700' }));
       parts.push(text(qfLabelX, rcdTop + 6.2, rcd.type || 'УЗО', { size: 2.5, anchor: 'start' }));
       const rcdPolesLabel = inputPoles(s) + 'P' + (showN ? '+N' : '');
-      const rcdRating = rcdPolesLabel + (rcd.rating ? ' · ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' · ' + rcd.leakage + ' мА' : '');
+      const rcdRating = rcdPolesLabel + (rcd.rating ? ' · ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' · IΔn ' + rcd.leakage + ' мА' : '');
       parts.push(text(qfLabelX, rcdTop + 9.8, rcdRating, { size: 2.5, anchor: 'start' }));
     }
 

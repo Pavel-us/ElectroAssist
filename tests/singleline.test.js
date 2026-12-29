@@ -372,12 +372,12 @@ assert.equal(def.input.rcd.designation, 'QD1');
 assert.equal(def.input.rcd.type, 'УЗО');
 assert.equal(def.input.rcd.rating, '40');
 assert.equal(def.input.rcd.leakage, '30');
-assert.equal(def.input.rcd.standard, 'ТУ изготовителя');
+assert.equal(def.input.rcd.standard, 'ГОСТ IEC 61008-1-2020');
 assert.equal(SL.defaultRcdDesignation('УЗО'), 'QD1');
 assert.equal(SL.defaultRcdDesignation('Диф. автомат'), 'QFD1');
 assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'Диф. автомат' } } }).input.rcd.designation, 'QFD1', 'differential automaton gets QFD1 default designation');
 assert.equal(def.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
-assert.equal(SL.defaultStandard('Диф. автомат'), 'ТУ изготовителя');
+assert.equal(SL.defaultStandard('Диф. автомат'), 'ГОСТ IEC 61009-1-2020');
 assert.equal(SL.defaultStandard(''), 'ТУ изготовителя');
 assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'ТУ изготовителя');
 assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
@@ -668,22 +668,29 @@ assert.ok(!oneSvg.includes('>L2<') && !oneSvg.includes('>L3<'), 'single-phase sc
 
 /* УЗО / дифавтомат после ввода: необязательный аппарат на фазных проводниках. */
 const rcdInput = {
-  show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ТУ изготовителя'
+  show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020'
 };
 const rcdScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: rcdInput }) }));
 const rcdSvg = SL.renderSvg(rcdScheme);
-assert.ok(rcdSvg.includes('>QD1<') && rcdSvg.includes('>УЗО<') && rcdSvg.includes('3P+N · 40 А · 30 мА'), 'RCD is drawn after input with rating and leakage');
+assert.ok(rcdSvg.includes('>QD1<') && rcdSvg.includes('>УЗО<') && rcdSvg.includes('3P+N · 40 А · IΔn 30 мА'), 'RCD is drawn after input with rating and leakage');
 assert.equal((rcdSvg.match(/data-pole-link="1"/g) || []).length, 3, 'RCD gets its own mechanical link on three phase poles');
 assert.equal((rcdSvg.match(/data-rcd-oval="1"/g) || []).length, 1, 'RCD/differential device has the differential-current oval');
+assert.equal((rcdSvg.match(/data-breaker-contact="1"/g) || []).length, 12, 'RCD switches N as a fourth pole alongside three phases');
+const rcdLink = [...rcdSvg.matchAll(/<line\b([^>]*data-pole-link="1"[^>]*)\/>/g)].map(m => attrsOf(m[1])).find(l => Number(l.x1) < 24.5);
+assert.ok(rcdLink && Number(rcdLink.x2) > 41, 'RCD mechanical link spans the N pole and all phase poles');
+assert.ok(rcdSvg.includes('QD — устройство защитного отключения') && rcdSvg.includes('овал — трансформатор дифференциального тока'), 'scheme explains QD code and oval legend');
+assert.ok(rcdSvg.includes('QD1 УЗО 3P+N 40 А IΔn 30 мА'), 'consumer table input row includes RCD designation, rating and leakage');
 assert.ok(rcdSvg.indexOf('>QD1<') > 0 && rcdSvg.includes('Ввод'), 'RCD is shown below input');
 const rcdRows = SL.elementRows(rcdScheme);
 assert.deepEqual(rcdRows.map(r => r.pos), ['QD1', 'QF1', 'QF2', 'QF3', 'QF4'], 'PE3 includes the optional RCD row in position order');
-assert.equal(rcdRows.find(r => r.pos === 'QD1').name, 'УЗО 40 А 30 мА (ТУ изготовителя)');
+assert.equal(rcdRows.find(r => r.pos === 'QD1').name, 'УЗО 40 А IΔn 30 мА (ГОСТ IEC 61008-1-2020)');
 assert.equal(rcdRows.find(r => r.pos === 'QD1').note, 'После ввода, 3P+N');
-const diffScheme = SL.normalize(Object.assign({}, rcdScheme, { input: Object.assign({}, rcdScheme.input, { rcd: Object.assign({}, rcdInput, { designation: 'QFD1', type: 'Диф. автомат' }) }) }));
+const diffRcd = Object.assign({}, rcdInput, { designation: 'QFD1', type: 'Диф. автомат', standard: 'ГОСТ IEC 61009-1-2020' });
+const diffScheme = SL.normalize(Object.assign({}, rcdScheme, { input: Object.assign({}, rcdScheme.input, { rcd: diffRcd }) }));
 const diffRows = SL.elementRows(diffScheme);
-assert.equal(diffRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 40 А 30 мА (ТУ изготовителя)', 'differential breaker uses the same optional block');
-assert.ok(SL.renderSvg(diffScheme).includes('>Диф. автомат<'));
+assert.equal(diffRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 40 А IΔn 30 мА (ГОСТ IEC 61009-1-2020)', 'differential breaker uses the same optional block');
+const diffSvg = SL.renderSvg(diffScheme);
+assert.ok(diffSvg.includes('>Диф. автомат<') && diffSvg.includes('QFD — дифференциальный автомат') && diffSvg.includes('QFD1 Диф. автомат 3P+N 40 А IΔn 30 мА'), 'differential breaker is shown on scheme, legend and input table row');
 const rcdDup = SL.normalize({ input: { rcd: { show: true, designation: 'QF1' } }, groups: [] });
 assert.ok(SL.validate(rcdDup).some(e => e.includes('Повторяются обозначения') && e.includes('QF1')), 'duplicate RCD designation is rejected');
 const rcdBad = SL.normalize({ input: { rcd: { show: true, rating: 'abc', leakage: 'x' } }, groups: [] });
@@ -719,7 +726,9 @@ assert.ok(rows.some(r => r.pos === 'QF1' && r.note === 'Ввод, 3P'), 'element
 assert.deepEqual(rows.map(r => r.pos), ['QF1', 'QF2', 'QF3', 'QF4'], 'element list is sorted top-down by position designation');
 assert.ok(rows.every(r => !r.pos.startsWith('+') && !/^L\d/.test(r.pos) && r.pos !== 'N' && r.pos !== 'PE'), 'busbars are circuit designations, not element positions');
 assert.equal(rows.find(r => r.pos === 'QF1').name, 'Автоматический выключатель ВА47-29 25 А C (ГОСТ IEC 60898-1-2020)');
-assert.ok(rows.find(r => r.pos === 'QF3').name.includes('(ТУ изготовителя)'), 'unknown apparatus type falls back to manufacturer TU');
+assert.ok(rows.find(r => r.pos === 'QF3').name.includes('(ГОСТ IEC 61009-1-2020)'), 'differential breaker gets profile standard document');
+const unknownRows = SL.elementRows(SL.normalize({ groups: [{ designation: 'QF9', type: 'Выключатель нагрузки', rating: '16' }] }));
+assert.ok(unknownRows.find(r => r.pos === 'QF9').name.includes('(ТУ изготовителя)'), 'unknown apparatus type falls back to manufacturer TU');
 assert.equal(SL.normalize({ input: { breaker: { type: 'Диф. автомат', standard: 'ГОСТ IEC 61009-1-2020' } } }).input.breaker.standard, 'ГОСТ IEC 61009-1-2020', 'standard document can be overridden');
 const listSvg = SL.renderElementListSvg(scheme);
 for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(listSvg.includes('>' + h + '<'), 'element list header missing: ' + h);
@@ -734,8 +743,8 @@ assert.ok(!listSvg.includes('NaN') && !listSvg.includes('undefined'));
 assert.equal(SL.elementListCode({ code: '' }), 'ПЭ3', 'empty code still gives PE3 designation');
 assert.equal(SL.elementListCode({ code: 'ЭА.001' }), 'ЭА.001 ПЭ3', 'PE3 designation includes main document code');
 assert.equal(SL.defaultStandard('ВА47-29'), 'ГОСТ IEC 60898-1-2020');
-assert.equal(SL.defaultStandard('АВДТ32'), 'ТУ изготовителя');
-assert.equal(SL.defaultStandard('УЗО'), 'ТУ изготовителя');
+assert.equal(SL.defaultStandard('АВДТ32'), 'ГОСТ IEC 61009-1-2020');
+assert.equal(SL.defaultStandard('УЗО'), 'ГОСТ IEC 61008-1-2020');
 const numericRows = SL.elementRows(SL.normalize({ groups: [{ designation: 'QF10' }, { designation: 'QF2' }, { designation: 'QF3' }] }));
 assert.deepEqual(numericRows.map(r => r.pos), ['QF1', 'QF2', 'QF3', 'QF10'], 'PE3 groups rows alphabetically and numerically (5.7.6)');
 const letterRows = SL.elementRows(SL.normalize({ groups: [{ designation: 'XT2' }, { designation: 'A10' }, { designation: 'A2' }, { designation: 'QF10' }, { designation: 'B1' }] }));
@@ -814,9 +823,9 @@ const crowded9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(
 const mixed9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 2) }));
 const all3p9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 1) }));
 const a3MixedRaw = SL.normalize(Object.assign({}, scheme, { format: 'A3', frame: 'full', groups: makeGroups(24, 4) }));
-const rcdTestRaw = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ТУ изготовителя' } }) }));
-const rcdCrowded9Raw = SL.normalize(Object.assign({}, crowded9Raw, { input: Object.assign({}, crowded9Raw.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '40', leakage: '30', standard: 'ТУ изготовителя' } }) }));
-const rcdOnePhaseRaw = SL.normalize(Object.assign({}, onePhaseRaw, { input: Object.assign({}, onePhaseRaw.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '25', leakage: '30', standard: 'ТУ изготовителя' } }) }));
+const rcdTestRaw = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } }) }));
+const rcdCrowded9Raw = SL.normalize(Object.assign({}, crowded9Raw, { input: Object.assign({}, crowded9Raw.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61009-1-2020' } }) }));
+const rcdOnePhaseRaw = SL.normalize(Object.assign({}, onePhaseRaw, { input: Object.assign({}, onePhaseRaw.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '25', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } }) }));
 const geomCases = [
   ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
   ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw],
