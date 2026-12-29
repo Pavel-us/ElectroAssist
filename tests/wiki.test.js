@@ -37,8 +37,10 @@ for(const x of ['Проверить обновления','Скачать APK','
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"library"}\'')&&wiki.includes('data-wiki-page=\'{"type":"guide","id":"updates"}\''), 'Wiki home links to library and updates guides');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"templates"}\'')&&wiki.includes('data-wiki-page=\'{"type":"guide","id":"compare"}\''), 'Wiki home links to templates and compare guides');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"norms"}\''), 'Wiki home links to the norms guide');
+assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
+assert.ok(wiki.includes('function schemesGuidePage()')&&wiki.includes("id==='schemes'")&&wiki.includes('Однолинейные схемы щитов'), 'Wiki has a schemes guide');
 assert.ok(wiki.includes('function normsGuidePage()')&&wiki.includes("id==='norms'")&&wiki.includes('Нормы и нормативные профили'), 'Wiki has a norms guide');
-assert.ok(wiki.includes("id==='library'?libraryGuidePage():id==='updates'?updatesGuidePage():id==='templates'?templatesGuidePage():id==='compare'?compareGuidePage():id==='norms'?normsGuidePage()"), 'Wiki routes all new guide pages');
+assert.ok(wiki.includes("id==='library'?libraryGuidePage():id==='updates'?updatesGuidePage():id==='templates'?templatesGuidePage():id==='compare'?compareGuidePage():id==='norms'?normsGuidePage():id==='schemes'?schemesGuidePage()"), 'Wiki routes all new guide pages');
 assert.ok(wiki.includes('Проверить перекос фаз') && wiki.includes('kz ≥ 1'), 'Wiki reflects phase transition and loop safety factor');
 assert.ok(html.includes('.wiki-pinout-card .ea-pinout'), 'Wiki pinout cards are styled');
 assert.ok(html.includes('.wiki-schematic-card')&&html.includes('.wiki-content .ea-schematic svg'), 'Wiki schematic cards and SVGs are styled');

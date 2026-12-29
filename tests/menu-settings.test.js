@@ -145,7 +145,7 @@ assert.equal(M.filtersHidden(), false, 'cleanup leaves filters visible');
 assert.equal(M.restoreInfo(), null, 'cleanup leaves no backup');
 
 /* 4d. Кнопки шапки настраиваются отдельно; справка и настройки не скрываются. */
-assert.equal(M.headerButtons().length, 7, 'header settings cover seven optional buttons');
+assert.equal(M.headerButtons().length, 8, 'header settings cover eight optional buttons');
 assert.ok(M.headerButtons().every(item => item.visible), 'all optional header buttons are visible by default');
 assert.equal(M.isHeaderButtonVisible('jl'), true);
 assert.equal(M.setHeaderButtonHidden('jl', true), true);
@@ -192,6 +192,7 @@ assert.match(ui, /menuSettings\(\)\.filtersHidden\(\)/, 'catalog filter bar resp
 assert.match(ui, /data-header-button=/ , 'settings dialog renders header button checkboxes');
 assert.match(ui, /headerButtonsAll/, 'settings dialog offers showing all header buttons');
 assert.match(ui, /function refreshHeaderVisibility\(\)/, 'header visibility is applied from settings');
+assert.ok(M.headerButtons().some(item => item.id === 'sch' && item.label === 'Схемы'), 'schemes header button is configurable');
 assert.match(ui, /isHeaderButtonVisible\('lib'\)/, 'library button also respects header hide setting');
 assert.match(ui, /refreshHeaderVisibility\(\);/, 'header visibility is applied at startup');
 assert.ok(html.includes('#hpanel button[hidden]{display:none!important}'), 'hidden header buttons do not render');

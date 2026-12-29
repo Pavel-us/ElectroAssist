@@ -260,7 +260,7 @@ function setMenuNodeFromCheckbox(M,inp){
 }
 function refreshHeaderVisibility(){
  const M=menuSettings();
- for(const id of ['tpl','proto','jl','cmp','favnav','norm']){
+ for(const id of ['tpl','proto','sch','jl','cmp','favnav','norm']){
   const btn=document.getElementById(id);if(!btn)continue;
   const visible=!M||typeof M.isHeaderButtonVisible!=='function'||M.isHeaderButtonVisible(id);
   btn.hidden=!visible;
@@ -2529,6 +2529,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='tpl'){openTemplatesDialog()}
  else if(b.id==='templateNoticeClose'){if(cur){cur.templateNotice=null;cur.templateLoadedName='';render()}}
  else if(b.id==='norm'||b.id==='normInline'){openNormSettings()}
+ else if(b.id==='sch'){if(window.EASingleLineUI)window.EASingleLineUI.open()}
  else if(b.id==='proto'){if(window.EAProtocols){if(window.EAProtocols.closeAll)window.EAProtocols.closeAll();window.EAProtocols.openLibrary({})}}
  else if(b.id==='lib'){if(window.EALibraryReader)window.EALibraryReader.openLibrary()}
  else if(b.id==='favnav'){favoritesOnly=!favoritesOnly;$('#q').value='';lastQuery='';searchSnapshot=null;$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list();$('#app').classList.remove('open')}

@@ -20,6 +20,7 @@
   const HEADER_BUTTONS = [
     {id: 'tpl', label: 'Шаблоны'},
     {id: 'proto', label: 'Протоколы'},
+    {id: 'sch', label: 'Схемы'},
     {id: 'jl', label: 'Журнал'},
     {id: 'cmp', label: 'Сравнить'},
     {id: 'favnav', label: 'Избранное'},

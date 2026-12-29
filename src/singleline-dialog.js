@@ -1,0 +1,485 @@
+/* Интерфейс генератора однолинейных схем: форма, предпросмотр, JSON,
+ * SVG/PNG, печать и локальная загрузка GOST-шрифта пользователем. */
+(function(root){
+  'use strict';
+  const DRAFT_KEY = 'ea.singleline.draft.v1';
+  const FONT_KEY = 'ea.singleline.font.v1';
+  const CUSTOM_FONT_FAMILY = 'EA Scheme Custom';
+  const MAX_FONT_BYTES = 1536 * 1024;
+  let scheme = null;
+  let font = null;
+  let message = '';
+  let messageError = false;
+
+  function SL(){
+    return root.EASingleLine;
+  }
+  function esc(value){
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+  function dialogEl(){
+    return root.document ? root.document.getElementById('schemeDialog') : null;
+  }
+  function storage(){
+    try { return root.localStorage || null; } catch (_) { return null; }
+  }
+  function saveDraft(){
+    try {
+      const s = storage();
+      if (s && scheme) s.setItem(DRAFT_KEY, JSON.stringify(scheme));
+    } catch (_) {}
+  }
+  function loadDraft(){
+    try {
+      const s = storage();
+      const raw = s && s.getItem(DRAFT_KEY);
+      if (raw) return SL().normalize(JSON.parse(raw));
+    } catch (_) {}
+    return SL().defaultScheme();
+  }
+  function loadFontRecord(){
+    try {
+      const s = storage();
+      const raw = s && s.getItem(FONT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.base64 !== 'string' || !parsed.base64 || typeof parsed.fileName !== 'string') return null;
+      return parsed;
+    } catch (_) { return null; }
+  }
+  function fontFormat(mime){
+    if (mime === 'font/woff2') return 'woff2';
+    if (mime === 'font/woff') return 'woff';
+    if (mime === 'font/otf') return 'opentype';
+    return 'truetype';
+  }
+  function fontFaceCss(){
+    if (!font) return '';
+    return "@font-face{font-family:'" + CUSTOM_FONT_FAMILY + "';src:url(data:" + font.mime + ';base64,' + font.base64 + ") format('" + fontFormat(font.mime) + "');font-weight:400;font-style:normal;}";
+  }
+  function fontFamily(){
+    return (font ? "'" + CUSTOM_FONT_FAMILY + "', " : '') + "'EA Sans', Arial, sans-serif";
+  }
+  function applyFontFace(record){
+    if (!record || typeof root.FontFace !== 'function' || !root.document || !root.document.fonts) return Promise.resolve(false);
+    try {
+      const face = new root.FontFace(CUSTOM_FONT_FAMILY, 'url(data:' + record.mime + ';base64,' + record.base64 + ')');
+      return face.load().then(function(loaded){
+        root.document.fonts.add(loaded);
+        return true;
+      }).catch(function(){ return false; });
+    } catch (_) { return Promise.resolve(false); }
+  }
+  function ensureDialog(){
+    let d = dialogEl();
+    if (d) return d;
+    d = root.document.createElement('dialog');
+    d.id = 'schemeDialog';
+    d.className = 'scheme-dialog';
+    root.document.body.appendChild(d);
+    d.addEventListener('click', function(e){
+      if (e.target === d) { d.close(); return; }
+      const b = e.target.closest && e.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
+      const action = b.getAttribute('data-scheme-action');
+      if (action === 'add') addGroup();
+      else if (action === 'export-json') exportJsonFile();
+      else if (action === 'export-svg') exportSvgFile();
+      else if (action === 'export-png') exportPngFile();
+      else if (action === 'print') printScheme();
+      else if (action === 'font-load') { const f = d.querySelector('#schemeFontFile'); if (f) { f.value = ''; f.click(); } }
+      else if (action === 'font-remove') removeFont();
+      else if (action === 'import-json') { const f = d.querySelector('#schemeImportFile'); if (f) { f.value = ''; f.click(); } }
+      else if (b.hasAttribute('data-group-action')) handleGroupAction(b, b.getAttribute('data-group-action'));
+    });
+    d.addEventListener('input', function(e){
+      const target = e.target;
+      if (!target || !scheme) return;
+      if (target.matches && target.matches('[data-scheme-field]')) {
+        handleFieldInput(target);
+      } else if (target.matches && target.matches('[data-group-field]')) {
+        const card = target.closest('.scheme-group');
+        if (!card) return;
+        const idx = Number(card.getAttribute('data-group-index'));
+        const group = scheme.groups[idx];
+        if (!group) return;
+        group[target.getAttribute('data-group-field')] = target.value;
+        refreshPreview();
+        saveDraft();
+      }
+    });
+    d.addEventListener('change', function(e){
+      const target = e.target;
+      if (!target) return;
+      if (target.id === 'schemeImportFile') { const file = target.files && target.files[0]; if (file) importSchemeFile(file); return; }
+      if (target.id === 'schemeFontFile') { const file = target.files && target.files[0]; if (file) importFontFile(file); return; }
+      if (target.matches && target.matches('[data-scheme-field]')) {
+        handleFieldInput(target);
+      }
+    });
+    return d;
+  }
+
+  function handleFieldInput(target){
+    if (!scheme) return;
+    const path = target.getAttribute('data-scheme-field');
+    if (!path) return;
+    let value = target.value;
+    if (path === 'input.phases') {
+      const phases = Number(value) === 1 ? 1 : 3;
+      const oldVoltage = scheme.input.voltage;
+      scheme.input.phases = phases;
+      if (oldVoltage === '400' || oldVoltage === '230' || !oldVoltage) {
+        scheme.input.voltage = phases === 1 ? '230' : '400';
+        const v = dEl('#schemeInputVoltage');
+        if (v) v.value = scheme.input.voltage;
+      }
+    } else {
+      setPath(scheme, path, value);
+    }
+    refreshPreview();
+    saveDraft();
+  }
+  function dEl(selector){
+    const d = dialogEl();
+    return d ? d.querySelector(selector) : null;
+  }
+  function setPath(obj, path, value){
+    const parts = path.split('.');
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+  function getPath(obj, path){
+    return path.split('.').reduce(function(acc, key){ return acc && acc[key] !== undefined ? acc[key] : ''; }, obj);
+  }
+
+  function groupsHtml(){
+    if (!scheme) return '';
+    if (!scheme.groups.length) return '<p class="scheme-groups-empty">Групп пока нет. Нажмите «+ Группа», чтобы добавить отходящую линию.</p>';
+    return scheme.groups.map(function(g, i){
+      return '<div class="scheme-group" data-group-index="' + i + '">' +
+        '<div class="scheme-group-head"><b>Группа ' + (i + 1) + '</b>' +
+        '<div class="scheme-group-tools">' +
+          '<button type="button" data-group-action="up" title="Выше" aria-label="Переместить группу выше"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-group-action="down" title="Ниже" aria-label="Переместить группу ниже"' + (i === scheme.groups.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" data-group-action="duplicate" title="Дублировать">⧉</button>' +
+          '<button type="button" data-group-action="remove" title="Удалить">✕</button>' +
+        '</div></div>' +
+        '<div class="scheme-grid-3">' +
+          '<label>Аппарат<input data-group-field="designation" maxlength="20" value="' + esc(g.designation) + '"></label>' +
+          '<label>Номинал, А<input data-group-field="rating" inputmode="decimal" maxlength="12" value="' + esc(g.rating) + '"></label>' +
+          '<label>Хар-ка<input data-group-field="curve" maxlength="8" value="' + esc(g.curve) + '"></label>' +
+        '</div>' +
+        '<label>Кабель<input data-group-field="cable" maxlength="120" placeholder="Например, ВВГнг(А)-LS 3×2,5" value="' + esc(g.cable) + '"></label>' +
+        '<label>Нагрузка<input data-group-field="load" maxlength="120" placeholder="Например, розетки кухни" value="' + esc(g.load) + '"></label>' +
+        '<label>Примечание<input data-group-field="note" maxlength="120" value="' + esc(g.note) + '"></label>' +
+      '</div>';
+    }).join('');
+  }
+
+  function formHtml(){
+    const s = scheme;
+    return '<div class="scheme-form">' +
+      '<div class="scheme-form-scroll">' +
+        '<section class="scheme-section"><h3>Документ</h3>' +
+          '<label>Наименование схемы<input data-scheme-field="title" maxlength="160" value="' + esc(s.title) + '"></label>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Обозначение<input data-scheme-field="code" maxlength="60" value="' + esc(s.code) + '"></label>' +
+            '<label>Формат<select data-scheme-field="format"><option value="A4"' + (s.format === 'A4' ? ' selected' : '') + '>A4 — 297×210</option><option value="A3"' + (s.format === 'A3' ? ' selected' : '') + '>A3 — 420×297</option></select></label>' +
+          '</div>' +
+          '<label>Организация<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
+          '<div class="scheme-grid-3">' +
+            '<label>Лит.<input data-scheme-field="litera" maxlength="10" value="' + esc(s.litera) + '"></label>' +
+            '<label>Масса<input data-scheme-field="mass" maxlength="20" value="' + esc(s.mass) + '"></label>' +
+            '<label>Масштаб<input data-scheme-field="scale" maxlength="20" value="' + esc(s.scale) + '"></label>' +
+          '</div>' +
+        '</section>' +
+        '<section class="scheme-section"><h3>Ввод</h3>' +
+          '<div class="scheme-grid-3">' +
+            '<label>Фазы<select data-scheme-field="input.phases"><option value="3"' + (s.input.phases === 3 ? ' selected' : '') + '>3 фазы</option><option value="1"' + (s.input.phases === 1 ? ' selected' : '') + '>1 фаза</option></select></label>' +
+            '<label>Напряжение, В<input id="schemeInputVoltage" data-scheme-field="input.voltage" maxlength="12" inputmode="decimal" value="' + esc(s.input.voltage) + '"></label>' +
+            '<label>Аппарат<input data-scheme-field="input.breaker.designation" maxlength="20" value="' + esc(s.input.breaker.designation) + '"></label>' +
+          '</div>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Номинал, А<input data-scheme-field="input.breaker.rating" maxlength="12" inputmode="decimal" value="' + esc(s.input.breaker.rating) + '"></label>' +
+            '<label>Характеристика<input data-scheme-field="input.breaker.curve" maxlength="8" value="' + esc(s.input.breaker.curve) + '"></label>' +
+          '</div>' +
+        '</section>' +
+        '<section class="scheme-section"><div class="scheme-section-head"><h3>Отходящие группы <span id="schemeGroupCount" class="scheme-count"></span></h3><button type="button" class="p" data-scheme-action="add">+ Группа</button></div>' +
+          '<div id="schemeGroups" class="scheme-groups">' + groupsHtml() + '</div>' +
+        '</section>' +
+        '<section class="scheme-section"><h3>Шрифт схемы</h3>' +
+          '<p class="scheme-hint">' + (font ? 'Загружен локально: <b>' + esc(font.fileName) + '</b>. Файл не входит в сборку и не отправляется в сеть.' : 'Используется системный шрифт. Можно загрузить TTF/OTF/WOFF шрифт по ГОСТ — он сохранится только на этом устройстве.') + '</p>' +
+          '<div class="scheme-font-actions">' +
+            '<button type="button" data-scheme-action="font-load">' + (font ? 'Заменить шрифт' : 'Загрузить шрифт') + '</button>' +
+            (font ? '<button type="button" data-scheme-action="font-remove">Удалить шрифт</button>' : '') +
+            '<input type="file" id="schemeFontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+    '</div>' +
+    '<section class="scheme-preview">' +
+      '<div class="scheme-toolbar">' +
+        '<div class="scheme-toolbar-group">' +
+          '<button type="button" data-scheme-action="import-json">Открыть JSON</button>' +
+          '<button type="button" data-scheme-action="export-json">Сохранить JSON</button>' +
+          '<button type="button" data-scheme-action="export-svg">SVG</button>' +
+          '<button type="button" data-scheme-action="export-png">PNG</button>' +
+          '<button type="button" class="p" data-scheme-action="print">Печать / PDF</button>' +
+          '<input type="file" id="schemeImportFile" accept=".json,application/json" hidden>' +
+        '</div>' +
+        '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
+      '</div>' +
+      '<div class="scheme-sheet-wrap"><div id="schemePreview" class="scheme-sheet"></div></div>' +
+    '</section>';
+  }
+
+  function renderDialog(){
+    const d = ensureDialog();
+    const current = formHtml();
+    const scrolling = d.querySelector('.scheme-form-scroll');
+    const scrollTop = scrolling ? scrolling.scrollTop : 0;
+    d.innerHTML = '<div class="scheme-shell">' +
+      '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема, рамка и основная надпись сформируются автоматически.</p></div>' +
+      '<div class="scheme-head-actions"><button type="button" class="wiki-help" data-wiki-guide="schemes" aria-label="Справка по однолинейным схемам" title="Как работает генератор схем">?</button><button type="button" class="scheme-close" data-scheme-close aria-label="Закрыть">✕</button></div></div>' +
+      '<div class="scheme-body">' + current + '</div></div>';
+    const nextScroll = d.querySelector('.scheme-form-scroll');
+    if (nextScroll) nextScroll.scrollTop = scrollTop;
+    refreshPreview();
+    updateGroupCount();
+    renderMessage();
+  }
+  function updateGroupCount(){
+    const el = dEl('#schemeGroupCount');
+    if (el) el.textContent = scheme.groups.length ? '(' + scheme.groups.length + ')' : '';
+  }
+  function renderMessage(){
+    const el = dEl('#schemeMessage');
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'scheme-message' + (messageError ? ' bad' : '');
+  }
+  function setMessage(text, isError){
+    message = text || '';
+    messageError = !!isError;
+    renderMessage();
+  }
+  function refreshPreview(){
+    const host = dEl('#schemePreview');
+    if (!host || !scheme) return;
+    try {
+      host.innerHTML = SL().renderSvg(scheme, { fontFamily: fontFamily() });
+      const errors = SL().validate(scheme);
+      if (errors.length) setMessage('Проверьте схему: ' + errors.join(' '), true);
+      else if (message && message.indexOf('Проверьте схему:') === 0) setMessage('', false);
+    } catch (error) {
+      host.innerHTML = '<p class="scheme-groups-empty">Не удалось построить схему: ' + esc(error && error.message ? error.message : String(error)) + '</p>';
+    }
+  }
+  function refreshGroups(){
+    const host = dEl('#schemeGroups');
+    if (host) host.innerHTML = groupsHtml();
+    updateGroupCount();
+    refreshPreview();
+    saveDraft();
+  }
+
+  function addGroup(){
+    if (scheme.groups.length >= SL().MAX_GROUPS) {
+      setMessage('Достигнут максимум ' + SL().MAX_GROUPS + ' отходящих групп на одном листе.', true);
+      return;
+    }
+    const index = scheme.groups.length;
+    const g = SL().defaultGroup(index);
+    g.designation = SL().nextDesignation(scheme.groups, 'QF');
+    g.cable = '';
+    g.load = 'Группа ' + (index + 1);
+    g.note = '';
+    scheme.groups.push(g);
+    setMessage('', false);
+    refreshGroups();
+    const cards = dialogEl().querySelectorAll('.scheme-group');
+    if (cards.length) cards[cards.length - 1].scrollIntoView({ block: 'nearest' });
+  }
+  function handleGroupAction(button, action){
+    const card = button.closest('.scheme-group');
+    if (!card) return;
+    const index = Number(card.getAttribute('data-group-index'));
+    if (!scheme.groups[index]) return;
+    if (action === 'remove') {
+      const label = scheme.groups[index].designation || 'группу';
+      if (!root.confirm('Удалить ' + label + '?')) return;
+      scheme.groups.splice(index, 1);
+    } else if (action === 'duplicate') {
+      if (scheme.groups.length >= SL().MAX_GROUPS) { setMessage('Достигнут максимум ' + SL().MAX_GROUPS + ' отходящих групп.', true); return; }
+      const copy = JSON.parse(JSON.stringify(scheme.groups[index]));
+      copy.id = 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      copy.designation = SL().nextDesignation(scheme.groups, 'QF');
+      scheme.groups.splice(index + 1, 0, copy);
+    } else if (action === 'up' && index > 0) {
+      const tmp = scheme.groups[index - 1]; scheme.groups[index - 1] = scheme.groups[index]; scheme.groups[index] = tmp;
+    } else if (action === 'down' && index < scheme.groups.length - 1) {
+      const tmp = scheme.groups[index + 1]; scheme.groups[index + 1] = scheme.groups[index]; scheme.groups[index] = tmp;
+    }
+    setMessage('', false);
+    refreshGroups();
+  }
+
+  function downloadBlob(name, blob){
+    const url = root.URL.createObjectURL(blob);
+    const a = root.document.createElement('a');
+    a.href = url; a.download = name;
+    root.document.body.appendChild(a); a.click(); a.remove();
+    root.setTimeout(function(){ root.URL.revokeObjectURL(url); }, 1500);
+  }
+  function stamp(){
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function exportJsonFile(){
+    try {
+      downloadBlob('electroassist-scheme-' + stamp() + '.json', new root.Blob([SL().exportJson(scheme)], { type: 'application/json;charset=utf-8' }));
+      const errors = SL().validate(scheme);
+      setMessage(errors.length ? 'JSON сохранён, но есть замечания: ' + errors.join(' ') : 'Файл схемы JSON сохранён.', errors.length > 0);
+    } catch (error) { setMessage('Не удалось сохранить JSON: ' + (error.message || error), true); }
+  }
+  function importSchemeFile(file){
+    if (file.size > SL().MAX_FILE_BYTES) { setMessage('Файл схемы слишком большой (максимум 2 МБ).', true); return; }
+    file.text().then(function(text){
+      const res = SL().importJson(text);
+      if (!res.ok) { setMessage(res.error || 'Не удалось открыть файл схемы.', true); return; }
+      scheme = res.scheme;
+      saveDraft();
+      renderDialog();
+      setMessage(res.errors && res.errors.length ? 'Схема открыта, но есть замечания: ' + res.errors.join(' ') : 'Схема открыта из файла.', !!(res.errors && res.errors.length));
+    }).catch(function(error){ setMessage('Не удалось прочитать файл: ' + (error.message || error), true); });
+  }
+  function svgForExport(){
+    return SL().renderSvg(scheme, { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() });
+  }
+  function exportSvgFile(){
+    try {
+      downloadBlob('electroassist-scheme-' + stamp() + '.svg', new root.Blob([svgForExport()], { type: 'image/svg+xml;charset=utf-8' }));
+      setMessage('Файл SVG сохранён.', false);
+    } catch (error) { setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); }
+  }
+  function exportPngFile(){
+    const svg = svgForExport();
+    const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
+    const scale = 6;
+    const blob = new root.Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = root.URL.createObjectURL(blob);
+    const img = new root.Image();
+    img.onload = function(){
+      try {
+        const canvas = root.document.createElement('canvas');
+        canvas.width = Math.round(fmt.w * scale);
+        canvas.height = Math.round(fmt.h * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function(png){
+          if (!png) { setMessage('Не удалось сформировать PNG.', true); return; }
+          downloadBlob('electroassist-scheme-' + stamp() + '.png', png);
+          setMessage('Файл PNG сохранён.', false);
+        }, 'image/png');
+      } catch (error) { setMessage('Не удалось сформировать PNG: ' + (error.message || error), true); }
+      root.URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      root.URL.revokeObjectURL(url);
+      setMessage('Не удалось подготовить изображение для PNG.', true);
+    };
+    img.src = url;
+  }
+  function printScheme(){
+    try {
+      const svg = svgForExport();
+      const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
+      const frame = root.document.createElement('iframe');
+      frame.style.position = 'fixed';
+      frame.style.right = '0';
+      frame.style.bottom = '0';
+      frame.style.width = '0';
+      frame.style.height = '0';
+      frame.style.border = '0';
+      frame.setAttribute('aria-hidden', 'true');
+      const html = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(scheme.title || 'Схема') + '</title>' +
+        '<style>@page{size:' + fmt.label + ' landscape;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}</style>' +
+        '</head><body>' + svg + '</body></html>';
+      frame.onload = function(){
+        root.setTimeout(function(){
+          try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) {}
+          root.setTimeout(function(){ frame.remove(); }, 30000);
+        }, 80);
+      };
+      frame.srcdoc = html;
+      root.document.body.appendChild(frame);
+      setMessage('Открыто окно печати. Для PDF выберите «Сохранить как PDF».', false);
+    } catch (error) { setMessage('Не удалось открыть печать: ' + (error.message || error), true); }
+  }
+
+  function importFontFile(file){
+    const name = String(file.name || '').toLowerCase();
+    const ext = name.slice(name.lastIndexOf('.') + 1);
+    if (!['ttf', 'otf', 'woff', 'woff2'].includes(ext)) { setMessage('Поддерживаются шрифты TTF, OTF, WOFF и WOFF2.', true); return; }
+    if (file.size > MAX_FONT_BYTES) { setMessage('Файл шрифта слишком большой (максимум 1,5 МБ).', true); return; }
+    const mime = ext === 'otf' ? 'font/otf' : ext === 'woff' ? 'font/woff' : ext === 'woff2' ? 'font/woff2' : 'font/ttf';
+    const reader = new root.FileReader();
+    reader.onload = function(){
+      try {
+        const dataUrl = String(reader.result || '');
+        const comma = dataUrl.indexOf(',');
+        if (comma < 0) throw new Error('Не удалось прочитать файл шрифта.');
+        const base64 = dataUrl.slice(comma + 1);
+        const record = { fileName: file.name, mime: mime, base64: base64 };
+        const s = storage();
+        if (s) s.setItem(FONT_KEY, JSON.stringify(record));
+        applyFontFace(record).then(function(ok){
+          if (!ok) { setMessage('Шрифт сохранён, но не загружен: браузер не поддерживает FontFace или файл повреждён.', true); return; }
+          font = record;
+          renderDialog();
+          setMessage('Шрифт «' + file.name + '» загружен и сохранён только на этом устройстве.', false);
+        });
+      } catch (error) { setMessage('Не удалось сохранить шрифт: ' + (error.message || error), true); }
+    };
+    reader.onerror = function(){ setMessage('Не удалось прочитать файл шрифта.', true); };
+    reader.readAsDataURL(file);
+  }
+  function removeFont(){
+    font = null;
+    try { const s = storage(); if (s) s.removeItem(FONT_KEY); } catch (_) {}
+    renderDialog();
+    setMessage('Загруженный шрифт удалён; используется системный шрифт.', false);
+  }
+
+  function open(){
+    if (!SL()) { root.alert('Модуль однолинейных схем не загружен. Обновите страницу.'); return; }
+    const d = ensureDialog();
+    scheme = loadDraft();
+    font = null;
+    message = '';
+    messageError = false;
+    const record = loadFontRecord();
+    const start = record ? applyFontFace(record).then(function(ok){ if (ok) font = record; }) : Promise.resolve();
+    start.then(function(){
+      renderDialog();
+      if (!d.open) d.showModal();
+    });
+  }
+
+  root.EASingleLineUI = {
+    open: open,
+    DRAFT_KEY: DRAFT_KEY,
+    FONT_KEY: FONT_KEY
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
