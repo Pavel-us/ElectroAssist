@@ -57,6 +57,7 @@
       planNo: String(index + 1),
       designation: 'QF' + (index + 2),
       type: 'ВА47-29',
+      standard: 'ГОСТ IEC 60898-1-2020',
       rating: index === 0 ? '16' : '10',
       curve: 'C',
       phases: 1,
@@ -98,7 +99,7 @@
         cable: 'ВВГнг(А)-LS 5×6',
         showN: true,
         showPE: true,
-        breaker: { designation: 'QF1', type: 'ВА47-29', rating: '25', curve: 'C' }
+        breaker: { designation: 'QF1', type: 'ВА47-29', standard: 'ГОСТ IEC 60898-1-2020', rating: '25', curve: 'C' }
       },
       groups: [defaultGroup(0, 3), defaultGroup(1, 3), defaultGroup(2, 3)]
     };
@@ -123,11 +124,13 @@
       const gPhases = phases === 1 ? 1 : (Number(g.phases) === 3 ? 3 : 1);
       const rawPhase = clean(g.phase, 8);
       const phase = gPhases === 3 ? 'L1-L3' : (phases === 1 ? 'L1' : (PHASES.indexOf(rawPhase) >= 0 ? rawPhase : autoPhase(phases, index)));
+      const gType = initial(g, 'type', 'ВА47-29') || '—';
       return {
         id: id,
         planNo: initial(g, 'planNo', String(index + 1)),
         designation: clean(g.designation, 20) || ('QF' + (index + 2)),
-        type: initial(g, 'type', 'ВА47-29') || '—',
+        type: gType,
+        standard: initial(g, 'standard', defaultStandard(gType)) || defaultStandard(gType),
         rating: clean(g.rating, 12),
         curve: clean(g.curve, 8) || 'C',
         phases: gPhases,
@@ -144,6 +147,7 @@
     });
     const frequency = clean(inputRaw.frequency, 12) || '50';
     const voltage = clean(inputRaw.voltage, 12) || (phases === 1 ? '230' : '400');
+    const brType = initial(breakerRaw, 'type', 'ВА47-29') || '—';
     return {
       schemaVersion: SCHEMA_VERSION,
       format: src.format === 'A3' ? 'A3' : 'A4',
@@ -172,7 +176,8 @@
         showPE: showPE,
         breaker: {
           designation: clean(breakerRaw.designation, 20) || 'QF1',
-          type: initial(breakerRaw, 'type', 'ВА47-29') || '—',
+          type: brType,
+          standard: initial(breakerRaw, 'standard', defaultStandard(brType)) || defaultStandard(brType),
           rating: clean(breakerRaw.rating, 12),
           curve: clean(breakerRaw.curve, 8) || 'C'
         }
@@ -232,6 +237,35 @@
   }
   function inputPoles(raw){ return normalize(raw).input.phases === 3 ? 3 : 1; }
   function groupPoles(group){ return Number(group && group.phases) === 3 ? 3 : 1; }
+  function defaultStandard(type){
+    const t = clean(type, 120).toLowerCase();
+    if (!t || t === '—') return 'ТУ изготовителя';
+    if (/диф|авдт|узо/.test(t)) return 'ТУ изготовителя';
+    if (/^ва\s*\d|автомат|автоматическ/.test(t)) return 'ГОСТ IEC 60898-1-2020';
+    return 'ТУ изготовителя';
+  }
+  function apparatusName(item){
+    const type = clean(item && item.type, 120);
+    const base = (!type || type === '—') ? 'Автоматический выключатель' :
+      (/автомат|выключател|узо/i.test(type) ? type : 'Автоматический выключатель ' + type);
+    const parts = [base];
+    if (item && item.rating) parts.push(clean(item.rating, 12) + ' А');
+    if (item && item.curve) parts.push(clean(item.curve, 8));
+    const standard = clean(item && item.standard, 120);
+    if (standard) parts.push('(' + standard + ')');
+    return parts.join(' ').replace(/\s+/g, ' ').trim();
+  }
+  function elementListCode(raw){
+    const s = normalize(raw);
+    return (s.code ? s.code + ' ' : '') + 'ПЭ3';
+  }
+  function productName(title){
+    const full = clean(title, 160);
+    /* Отдельное предложение «. Схема …» — название документа, а не изделия;
+     * внутри фразы вроде «Щитовая схема управления» слово не отрезаем. */
+    const cut = full.replace(/\s*[.,;]\s*Схема(?=\s|[.,;]|$)[\s\S]*$/, '').trim();
+    return cut || full;
+  }
 
   function groupPower(g){ return parseNumber(g && g.powerKw); }
   function groupCurrent(raw, g){
@@ -356,6 +390,31 @@
     parts.push(line(x, cur, x, y2, width || LINE_W));
     return parts.join('');
   }
+  function textCoord(part){
+    const mx = part.match(/\bx="([-0-9.]+)"/), my = part.match(/\by="([-0-9.]+)"/);
+    return mx && my ? { x: Number(mx[1]), y: Number(my[1]) } : null;
+  }
+  /* Текстовые объекты выносятся после графики и упорядочиваются по строкам
+   * сверху вниз и слева направо: один <text> на подпись, читаемый порядок
+   * в текстовом слое PDF. Разбираем уже собранную строку, чтобы захватить
+   * тексты внутри составных фрагментов (основная надпись, таблица, УГО). */
+  function orderSvgParts(parts){
+    const source = parts.join('');
+    const re = /<text\b[^>]*>[\s\S]*?<\/text>/g;
+    const texts = [];
+    let match;
+    while ((match = re.exec(source))) texts.push(match[0]);
+    const graphics = source.replace(re, '');
+    texts.sort(function(a, b){
+      const ka = textCoord(a), kb = textCoord(b);
+      if (!ka || !kb) return 0;
+      const bandA = Math.round(ka.y / 0.6), bandB = Math.round(kb.y / 0.6);
+      if (bandA !== bandB) return bandA - bandB;
+      if (Math.abs(ka.x - kb.x) > 0.01) return ka.x - kb.x;
+      return ka.y - kb.y;
+    });
+    return graphics + texts.join('');
+  }
   function text(x, y, value, opt){
     const o = opt || {};
     const attrs = 'x="' + f(x) + '" y="' + f(y) + '" font-size="' + f(o.size || 2.5) + '" text-anchor="' + (o.anchor || 'middle') + '" fill="' + (o.fill || '#000') + '"';
@@ -407,6 +466,7 @@
   /* Основная надпись: компактная форма 2а (185×15) или полная форма 1 (185×55). */
   function drawTitleBlock(s, x0, y0, options){
     const o = options || {};
+    const displayCode = o.code !== undefined ? o.code : (s.code || '—');
     const parts = [];
     if (o.compact) {
       const w = 185, h = 15;
@@ -419,15 +479,23 @@
       const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
       let hx = x0;
       for (let i = 0; i < headers.length; i++) {
-        parts.push(text(hx + colW[i] / 2, y0 + 13.6, headers[i], { size: 2.0 }));
+        parts.push(text(hx + colW[i] / 2, y0 + 13.1, headers[i], { size: 2.0 }));
         hx += colW[i];
       }
       const rx = x0 + 65;
       parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
       parts.push(line(x0 + 175, y0, x0 + 175, y0 + h, TITLE_W));
-      parts.push(text(rx + 55, y0 + 6.5, s.code || '—', { size: 4.5, weight: '700' }));
-      const titleLines = wrapText(o.title || s.title, 102, 2.2, 1);
-      if (titleLines.length) parts.push(text(rx + 55, y0 + 12.2, titleLines[0], { size: 2.2 }));
+      if (o.subtitle) {
+        parts.push(text(rx + 55, y0 + 5.3, displayCode, { size: 4.0, weight: '700' }));
+        const titleLines = wrapText(o.title || s.title, 102, 1.7, 1);
+        if (titleLines.length) parts.push(text(rx + 55, y0 + 9.0, titleLines[0], { size: 1.7 }));
+        const subLines = wrapText(o.subtitle, 102, 2.2, 1);
+        if (subLines.length) parts.push(text(rx + 55, y0 + 12.6, subLines[0], { size: 2.2, weight: '600' }));
+      } else {
+        parts.push(text(rx + 55, y0 + 6.5, displayCode, { size: 4.5, weight: '700' }));
+        const titleLines = wrapText(o.title || s.title, 102, 2.2, 1);
+        if (titleLines.length) parts.push(text(rx + 55, y0 + 12.2, titleLines[0], { size: 2.2 }));
+      }
       parts.push(text(x0 + 180, y0 + 3.6, 'Лист', { size: 1.7 }));
       parts.push(text(x0 + 180, y0 + 12.4, String(o.sheet || 1), { size: 4.5 }));
       return parts.join('');
@@ -447,7 +515,7 @@
     const rx = x0 + 65;
     parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
     parts.push(line(rx, y0 + 15, x0 + w, y0 + 15, TITLE_LINE_W));
-    parts.push(text(rx + 60, y0 + 10.4, s.code || '—', { size: 5, weight: '700' }));
+    parts.push(text(rx + 60, y0 + 10.4, displayCode, { size: 5, weight: '700' }));
     parts.push(line(rx, y0 + 35, x0 + w, y0 + 35, TITLE_LINE_W));
     parts.push(line(x0 + 135, y0 + 15, x0 + 135, y0 + 35, TITLE_LINE_W));
     parts.push(line(x0 + 145, y0 + 15, x0 + 145, y0 + 35, TITLE_LINE_W));
@@ -491,11 +559,13 @@
       parts.push(line(x - 2.0, ty + 1.5, x + 2.0, ty - 1.5, LINE_W, 'data-pole-tick="1"'));
     }
     /* Обозначения выводов аппарата 1 и 2 — справа от линии вывода,
-     * чтобы не наезжать на подвижный контакт и ступеньку слева. */
-    parts.push(text(x + 0.75, yTop + 1.1, '1', { size: 1.6, anchor: 'start', extra: 'data-pin="1"' }));
-    /* Вывод 2 — справа от исходящей линии ниже ступеньки, иначе у многополюсных
-     * аппаратов соседний полюс перекрывает цифру. */
-    parts.push(text(x + 0.75, yTop + 11.2, '2', { size: 1.6, anchor: 'start', extra: 'data-pin="2"' }));
+     * чтобы не наезжать на подвижный контакт и ступеньку слева; отступ
+     * подобран под зазор не менее 1 мм до штрихов УГО и соседних полюсов. */
+    parts.push(text(x + 1.95, yTop - 0.25, '1', { size: 1.6, anchor: 'start', extra: 'data-pin="1"' }));
+    /* Вывод 2 — справа от исходящей линии ниже ступеньки: у многополюсных
+     * аппаратов отводим цифру вниз, чтобы она не сближалась с подвижным
+     * контактом соседнего полюса. */
+    parts.push(text(x + 1.6, yTop + 12.0, '2', { size: 1.6, anchor: 'start', extra: 'data-pin="2"' }));
     /* Неподвижный контакт с крестиком внизу. */
     parts.push(line(x, yTop, x, yTop + 3.0, LINE_W));
     parts.push(line(x - 1.35, yTop + 1.65, x + 1.35, yTop + 4.35, LINE_W));
@@ -511,6 +581,48 @@
     return parts.join('');
   }
   const BREAKER_H = 10.0;
+  /* Точка пересечения штриха механической связи с наклонным подвижным контактом
+   * (линия ступеньки от x-2.55,yTop+5.95 до x-1.16,yTop+8.15). */
+  function breakerMovingContactX(x, yTop, yLink){
+    const hingeX = x - 2.55, hingeY = yTop + 5.95;
+    const tanAlpha = 1.39 / 2.2;
+    return hingeX + (yLink - hingeY) * tanAlpha;
+  }
+  /* Штриховая связь от первого до последнего подвижного контакта: длина и шаг
+   * подобраны так, чтобы все контакты полюсов попадали на штрихи, а концы
+   * совпадали с крайними контактами. */
+  function mechLink(xs, yTop, yLink){
+    if (!xs || xs.length < 2) return '';
+    const contactXs = xs.map(function(x){ return breakerMovingContactX(x, yTop, yLink); }).sort(function(a, b){ return a - b; });
+    const xa = contactXs[0], xb = contactXs[contactXs.length - 1];
+    const L = xb - xa;
+    if (!(L > 0)) return '';
+    const gap = 0.7;
+    const rel = contactXs.map(function(x){ return x - xa; });
+    let best = null;
+    for (let n = 2; n <= Math.max(2, Math.floor(L / 0.9)); n++) {
+      const dash = (L - (n - 1) * gap) / n;
+      if (dash < 0.8) continue;
+      const period = dash + gap;
+      let ok = true;
+      for (let i = 1; i < rel.length - 1; i++) {
+        const local = rel[i] % period;
+        /* Внутренний контакт должен попадать в тело штриха с запасом,
+         * а не на границу штриха/промежутка. */
+        if (local < 0.25 || local > dash - 0.25) { ok = false; break; }
+      }
+      if (!ok) continue;
+      const score = Math.abs(dash - 2.2);
+      if (!best || score < best.score) best = { dash: dash, score: score };
+    }
+    if (!best) {
+      let n = Math.max(2, Math.round((L + gap) / (2.2 + gap)));
+      let dash = (L - (n - 1) * gap) / n;
+      while (dash < 0.8 && n > 2) { n -= 1; dash = (L - (n - 1) * gap) / n; }
+      best = { dash: dash };
+    }
+    return line(xa, yLink, xb, yLink, LINE_W, 'stroke-dasharray="' + f(best.dash) + ' ' + f(gap) + '" data-pole-link="1"');
+  }
 
   function frameParts(W, H){
     const parts = [];
@@ -531,7 +643,8 @@
     const colW = n ? (tableW - labelW) / n : (tableW - labelW);
     const narrow = n > 0 && colW < 24;
     /* Ввод + строки: № по плану, Аппарат, Фаза, Потребитель, P, I. */
-    const heights = [4.8, 5.6, 7.8, 4.8, narrow ? 20.5 : 9.6, 4.8, 4.8];
+    /* Высоты строк кратны модулю 2,4 мм (минимум 4,8 мм). */
+    const heights = [4.8, 4.8, 9.6, 4.8, narrow ? 21.6 : 9.6, 4.8, 4.8];
     const total = heights.reduce(function(a, b){ return a + b; }, 0);
     return { n: n, x0: x0, tableW: tableW, labelW: labelW, colW: colW, narrow: narrow, heights: heights, total: total };
   }
@@ -573,12 +686,12 @@
       const devH = lay.heights[2];
       const maxW = Math.max(6, colW - 1.2);
       const dLines = wrapText(g.designation, maxW, 2.3, 1);
-      parts.push(text(cx, ry + 2.7, dLines[0] || g.designation, { size: 2.3, weight: '700' }));
+      parts.push(text(cx, ry + 3.3, dLines[0] || g.designation, { size: 2.3, weight: '700' }));
       const tLines = wrapText(g.type || '—', maxW, 1.7, 1);
-      parts.push(text(cx, ry + 4.9, tLines[0] || '—', { size: 1.7 }));
+      parts.push(text(cx, ry + 5.4, tLines[0] || '—', { size: 1.7 }));
       const rText = (g.curve || '') + (g.rating || '') + (g.rating ? ' А' : '');
       const rLines = wrapText(rText || '—', maxW, 1.75, 1);
-      parts.push(text(cx, ry + 7.0, rLines[0] || '—', { size: 1.75 }));
+      parts.push(text(cx, ry + 7.5, rLines[0] || '—', { size: 1.75 }));
       ry += devH;
       const phaseText = phaseLabel(s, g) + ' → ' + circuitLabel(s, g, i);
       const phaseLines = wrapText(phaseText, maxW, 2.0, 1);
@@ -609,68 +722,138 @@
     const br = s.input.breaker;
     rows.push({
       pos: br.designation,
-      name: ('Автоматический выключатель ' + (br.type || '') + ' ' + (br.rating ? br.rating + ' А' : '') + ' ' + (br.curve || '')).replace(/\s+/g, ' ').trim(),
+      name: apparatusName(br),
       qty: '1',
       note: 'Ввод, ' + inputPoles(s) + 'P'
     });
     s.groups.forEach(function(g, i){
-      const name = ('Автоматический выключатель ' + (g.type || '') + ' ' + (g.rating ? g.rating + ' А' : '') + ' ' + (g.curve || '') + (Number(g.phases) === 3 ? ', 3P' : '')).replace(/\s+/g, ' ').trim();
-      const note = phaseLabel(s, g) + ' → ' + circuitLabel(s, g, i) + '; ' + (g.load || '—') + '; ' + fmtNumber(groupPower(g)) + ' кВт; ' + fmtNumber(groupCurrent(s, g)) + ' А';
-      rows.push({ pos: g.designation, name: name, qty: '1', note: note });
+      rows.push({
+        pos: g.designation,
+        name: apparatusName(g),
+        qty: '1',
+        note: phaseLabel(s, g) + ' → ' + circuitLabel(s, g, i) + '; ' + (g.load || '—') + '; ' + fmtNumber(groupPower(g)) + ' кВт; ' + fmtNumber(groupCurrent(s, g)) + ' А'
+      });
     });
-    const buses = s.input.phases === 3 ? [['+L1', 'Шина L1'], ['+L2', 'Шина L2'], ['+L3', 'Шина L3']] : [['+L', 'Шина L']];
-    if (s.input.showN) buses.push(['+N', 'Шина N']);
-    if (s.input.showPE) buses.push(['+PE', 'Шина PE']);
-    buses.forEach(function(b){ rows.push({ pos: b[0], name: b[1], qty: '1', note: 'Шина' }); });
     return rows.sort(function(a, b){ return String(a.pos).localeCompare(String(b.pos), 'ru', { numeric: true }); });
   }
 
-  function renderElementListSvg(raw, options){
+  const LIST_TOP = 12;
+  const LIST_HEADER_H = 8;
+  const LIST_ROW_H = 8;
+  const LIST_TITLE_H = 15;
+  const LIST_COL_W = [20, 110, 10, 45];
+
+  function elementListLayout(raw){
     const s = normalize(raw);
+    const W = FORMATS.A4.w, H = FORMATS.A4.h;
+    const tbY = H - 5 - LIST_TITLE_H;
+    const x0 = W - 5 - 185;
+    const bottomLimit = tbY - 12;
+    const maxRows = Math.max(1, Math.floor((bottomLimit - LIST_TOP - LIST_HEADER_H) / LIST_ROW_H));
+    const rows = elementRows(s);
+    return {
+      s: s, W: W, H: H, tbY: tbY, x0: x0,
+      maxRows: maxRows, rows: rows,
+      pageCount: Math.max(1, Math.ceil(rows.length / maxRows))
+    };
+  }
+  function elementListPageCount(raw){ return elementListLayout(raw).pageCount; }
+
+  function listCellBaselines(lines, size, rowTop, rowH){
+    if (lines.length <= 1) return [rowTop + rowH / 2 + size * 0.26];
+    const lineH = size * 1.12;
+    const first = rowTop + rowH / 2 + size * 0.26 - lineH * (lines.length - 1) / 2;
+    return lines.map(function(_, i){ return first + i * lineH; });
+  }
+
+  /* Перечень элементов — отдельный документ ПЭ3 (ГОСТ 2.701-2008 п. 5.7.1,
+   * 5.7.4): формат A4, таблица 185 мм с графами 20/110/10/45 и строкой 8 мм,
+   * выровнена по правому краю с основной надписью; при переполнении —
+   * продолжение на следующем листе A4 с повтором головки. */
+  function renderElementListPage(raw, pageIndex, options){
     const opts = options || {};
-    const fmt = FORMATS[s.format] || FORMATS.A4;
-    const W = fmt.w, H = fmt.h;
+    const lay = elementListLayout(raw);
+    const s = lay.s;
+    const page = Math.max(0, Math.min(lay.pageCount - 1, Number(pageIndex) || 0));
+    const W = lay.W, H = lay.H, x0 = lay.x0;
     const fontFamily = opts.fontFamily || "'EA Sans', Arial, sans-serif";
     const fontCss = opts.fontFaceCss ? '<defs><style>' + opts.fontFaceCss + '</style></defs>' : '';
     const parts = frameParts(W, H);
-    const compact = s.frame !== 'full';
-    const titleH = compact ? 15 : 55;
-    const tbY = H - 5 - titleH;
-    parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: compact, sheet: 2, totalSheets: 2, title: 'Перечень элементов' }));
+    parts.push(drawTitleBlock(s, x0, lay.tbY, {
+      compact: true,
+      code: elementListCode(s),
+      title: productName(s.title),
+      subtitle: 'Перечень элементов',
+      sheet: page + 1
+    }));
 
-    const x0 = 25, tableW = W - 30;
-    const y0 = 18, headerH = 6, rowH = 5.0;
-    const rows = elementRows(s);
-    const bottomLimit = tbY - 12;
-    const maxRows = Math.max(0, Math.floor((bottomLimit - y0 - headerH) / rowH));
-    const shown = rows.slice(0, maxRows);
-    const colPos = Math.max(26, Math.round(tableW * 0.11));
-    const colName = Math.round(tableW * 0.47);
-    const colQty = Math.max(16, Math.round(tableW * 0.07));
-    const colNote = tableW - colPos - colName - colQty;
-    const xs = [x0, x0 + colPos, x0 + colPos + colName, x0 + colPos + colName + colQty, x0 + tableW];
-    const tableH = headerH + shown.length * rowH;
-    parts.push(rect(x0, y0, tableW, tableH, TITLE_W));
-    parts.push(line(x0, y0 + headerH, x0 + tableW, y0 + headerH, TITLE_W));
-    for (let i = 1; i < 4; i++) parts.push(line(xs[i], y0, xs[i], y0 + tableH, TITLE_LINE_W));
-    for (let r = 1; r <= shown.length; r++) parts.push(line(x0, y0 + headerH + r * rowH, x0 + tableW, y0 + headerH + r * rowH, TITLE_LINE_W));
+    const start = page * lay.maxRows;
+    const shown = lay.rows.slice(start, start + lay.maxRows);
+    const xs = [x0];
+    LIST_COL_W.forEach(function(w){ xs.push(xs[xs.length - 1] + w); });
+    const tableH = LIST_HEADER_H + shown.length * LIST_ROW_H;
+    const top = LIST_TOP;
+    parts.push(rect(x0, top, 185, tableH, TITLE_W));
+    parts.push(line(x0, top + LIST_HEADER_H, x0 + 185, top + LIST_HEADER_H, TITLE_W));
+    for (let i = 1; i < 4; i++) parts.push(line(xs[i], top, xs[i], top + tableH, TITLE_LINE_W));
+    for (let r = 1; r <= shown.length; r++) parts.push(line(x0, top + LIST_HEADER_H + r * LIST_ROW_H, x0 + 185, top + LIST_HEADER_H + r * LIST_ROW_H, TITLE_LINE_W));
+
     const headers = ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание'];
-    const centers = [(xs[0] + xs[1]) / 2, xs[1] + 2, (xs[2] + xs[3]) / 2, xs[3] + 2];
-    const anchors = ['middle', 'start', 'middle', 'start'];
-    headers.forEach(function(h, i){ parts.push(text(centers[i], y0 + 4.2, h, { size: 2.4, anchor: anchors[i], weight: '600' })); });
-    shown.forEach(function(row, i){
-      const ty = y0 + headerH + i * rowH + 3.6;
-      parts.push(text(centers[0], ty, row.pos, { size: 2.3, anchor: 'middle' }));
-      const nameLines = wrapText(row.name, colName - 4, 2.2, 1);
-      parts.push(text(centers[1], ty, nameLines[0] || row.name, { size: 2.2, anchor: 'start' }));
-      parts.push(text(centers[2], ty, row.qty, { size: 2.3, anchor: 'middle' }));
-      const noteLines = wrapText(row.note, colNote - 4, 2.1, 1);
-      parts.push(text(centers[3], ty, noteLines[0] || row.note, { size: 2.1, anchor: 'start' }));
+    headers.forEach(function(h, i){
+      const colW = LIST_COL_W[i];
+      const lines = wrapText(h, colW - 2.4, 2.0, 1);
+      const ys = listCellBaselines(lines, 2.0, top, LIST_HEADER_H);
+      lines.forEach(function(lineText, li){
+        parts.push(text((xs[i] + xs[i + 1]) / 2, ys[li], lineText, { size: 2.0, anchor: 'middle', weight: '600' }));
+      });
     });
-    if (rows.length > shown.length) {
-      parts.push(text(x0 + tableW, y0 + tableH + 4, 'Не поместилось строк: ' + (rows.length - shown.length), { size: 2.5, anchor: 'end' }));
+    shown.forEach(function(row, i){
+      const rowTop = top + LIST_HEADER_H + i * LIST_ROW_H;
+      const specs = [
+        { value: row.pos, size: 2.6, anchor: 'middle', max: 1, col: 0 },
+        { value: row.name, size: 2.5, anchor: 'start', max: 2, col: 1 },
+        { value: row.qty, size: 2.6, anchor: 'middle', max: 1, col: 2 },
+        { value: row.note, size: 2.3, anchor: 'start', max: 2, col: 3 }
+      ];
+      specs.forEach(function(sp){
+        const colW = LIST_COL_W[sp.col];
+        const pad = sp.anchor === 'middle' ? 1.2 : 2.0;
+        const lines = wrapText(sp.value, colW - pad * 2, sp.size, sp.max);
+        const ys = listCellBaselines(lines, sp.size, rowTop, LIST_ROW_H);
+        const tx = sp.anchor === 'middle' ? (xs[sp.col] + xs[sp.col + 1]) / 2 : xs[sp.col] + pad;
+        lines.forEach(function(lineText, li){
+          parts.push(text(tx, ys[li], lineText, { size: sp.size, anchor: sp.anchor }));
+        });
+      });
+    });
+
+    if (page === lay.pageCount - 1) {
+      const noteX = 25;
+      const noteLines = [
+        'L1, L2, L3, N, PE — обозначения участков цепей по ГОСТ 2.709-89;',
+        'в перечень элементов не входят.',
+        'Кабельные линии (марки, сечения, длины) — в кабельном журнале',
+        'по ГОСТ 21.613-2014.'
+      ];
+      let ny = 15;
+      noteLines.forEach(function(lineText, idx){
+        parts.push(text(noteX, ny, lineText, { size: 2.1, anchor: 'start', extra: 'data-list-note="1"' }));
+        ny += 3.0;
+        if (idx === 1) ny += 1.8;
+      });
     }
-    return svgOpen(W, H, 'Перечень элементов — ' + s.title, fontFamily, fontCss) + parts.join('') + '</svg>';
+    return svgOpen(W, H, 'Перечень элементов — ' + s.title, fontFamily, fontCss) + orderSvgParts(parts) + '</svg>';
+  }
+  function renderElementListSvg(raw, options){
+    const opts = options || {};
+    return renderElementListPage(raw, opts.page || 0, opts);
+  }
+  function renderElementListPages(raw, options){
+    const opts = options || {};
+    const count = elementListPageCount(raw);
+    const pages = [];
+    for (let i = 0; i < count; i++) pages.push(renderElementListPage(raw, i, opts));
+    return pages;
   }
 
   function renderSvg(raw, options){
@@ -685,8 +868,8 @@
     const compact = s.frame !== 'full';
     const titleH = compact ? 15 : 55;
     const tbY = H - 5 - titleH;
-    const totalSheets = s.elementsSheet ? 2 : 1;
-    parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: compact, sheet: 1, totalSheets: totalSheets }));
+    /* Схема всегда однолистовая: перечень элементов — отдельный документ ПЭ3. */
+    parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: compact, sheet: 1, totalSheets: 1 }));
 
     /* Таблица потребителей внизу листа; отступ до основной надписи — 12 мм. */
     const lay = tableLayout(s, W);
@@ -694,6 +877,18 @@
     const tableTop = tableBottom - lay.total;
     parts.push(drawConsumerTable(s, tableTop, lay));
     const bottomLimit = tableTop - 4;
+
+    /* Примечания на поле схемы: обозначения участков цепей, кабельные линии и ссылка на ПЭ3. */
+    const noteX = 25;
+    const noteLines = [
+      'Примечание. L1, L2, L3, N, PE — обозначения участков цепей',
+      'по ГОСТ 2.709-89.',
+      'Кабельные линии — кабельный журнал по ГОСТ 21.613-2014.'
+    ];
+    if (s.elementsSheet) noteLines.push('Перечень элементов — ' + elementListCode(s) + ' (отдельный документ, A4).');
+    noteLines.forEach(function(lineText, idx){
+      parts.push(text(noteX, tableBottom + 4.8 + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
+    });
 
     const right = W - 15;
     const busStartX = 45;
@@ -703,7 +898,7 @@
     const busGap = 5.0;
     const groups = s.groups;
     const showN = s.input.showN, showPE = s.input.showPE;
-    const phaseXs = s.input.phases === 3 ? [31, 35, 39] : [31];
+    const phaseXs = s.input.phases === 3 ? [31, 37, 43] : [31];
     const levelDefs = [];
     phaseXs.forEach(function(x, i){
       levelDefs.push({ kind: s.input.phases === 3 ? PHASES[i] : 'L', x: x, level: i, startY: qfTop + BREAKER_H });
@@ -746,9 +941,7 @@
       parts.push(line(x, inputTop, x, qfTop, LINE_W));
       parts.push(breakerSymbol(x, qfTop, 1, true));
     });
-    if (s.input.phases === 3) {
-      parts.push(line(phaseXs[0] - 1.4, qfTop + 7.0, phaseXs[phaseXs.length - 1] + 1.4, qfTop + 7.0, LINE_W, 'stroke-dasharray="3 1" data-pole-link="1"'));
-    }
+    if (s.input.phases === 3) parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
     parts.push(text(qfLabelX, qfTop + 2.6, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     parts.push(text(qfLabelX, qfTop + 6.2, s.input.breaker.type || '—', { size: 2.5, anchor: 'start' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
@@ -785,6 +978,9 @@
       return path('M ' + f(x - 1.5) + ' ' + f(y - 2.4) + ' L ' + f(x) + ' ' + f(y) + ' L ' + f(x + 1.5) + ' ' + f(y - 2.4), LINE_W);
     }
 
+    const denseGroups = slotW > 0 && slotW < 27;
+    const group3pHalfSpan = 5.0;
+    const tight3P = slotW > 0 && slotW < 30 && (showN || showPE);
     for (let r = 0; r < rowCount; r++) {
       const rowBase = rowBases[r];
       const rowGroups = rows ? groups.slice(r * cols, r * cols + cols) : [];
@@ -811,7 +1007,7 @@
         const index = r * cols + colIndex;
         const x = areaStart + (colIndex + 0.5) * slotW;
         const is3 = s.input.phases === 3 && Number(g.phases) === 3;
-        const phaseOffsets = is3 ? [-4.0, 0, 4.0] : [0];
+        const phaseOffsets = is3 ? [-group3pHalfSpan, 0, group3pHalfSpan] : [0];
         const groupKinds = is3 ? ['L1', 'L2', 'L3'] : [s.input.phases === 3 ? (PHASES.indexOf(g.phase) >= 0 ? g.phase : 'L1') : 'L'];
         const lastBusY = rowBase + (busLevels - 1) * busGap;
         const gy = lastBusY + 11;
@@ -832,14 +1028,12 @@
            * и выше наконечника стрелки, чтобы не пересекаться с соседними линиями. */
           const digits = String(g.planNo || '').replace(/\D/g, '') || String(index + 1);
           const phLab = is3 ? kind + digits : circuitLabel(s, g, index);
-          parts.push(text(xp - 0.9, endY - (is3 ? 3.4 : 3.6), phLab, { size: is3 ? 1.5 : 2.0, anchor: 'end', extra: 'data-wire-label="circuit"' }));
+          parts.push(text(xp - 1.6, endY - 4.6, phLab, { size: is3 ? 1.5 : 2.0, anchor: 'end', extra: 'data-wire-label="circuit"' }));
         });
-        if (is3) {
-          parts.push(line(x - 4.0 - 1.4, gy + 7.0, x + 4.0 + 1.4, gy + 7.0, LINE_W, 'stroke-dasharray="3 1" data-pole-link="1"'));
-        }
+        if (is3) parts.push(mechLink(phaseOffsets.map(function(dx){ return x + dx; }), gy, gy + 7.0));
 
-        const offsetN = showN ? (is3 ? -8.2 : -4.8) : null;
-        const offsetPE = showPE ? (showN ? (is3 ? -11.4 : -8.2) : (is3 ? -8.2 : -4.8)) : null;
+        const offsetN = showN ? (is3 ? -11.1 : -6.4) : null;
+        const offsetPE = showPE ? (showN ? (is3 ? -14.3 : -10.2) : (is3 ? -11.1 : -6.4)) : null;
         if (showN) {
           const xNg = x + offsetN;
           const defN = levelDefs.filter(function(d){ return d.kind === 'N'; })[0];
@@ -848,7 +1042,7 @@
           parts.push(dot(xNg, yN));
           parts.push(vLineWithHops(xNg, yN, endY, hopsN, LINE_W));
           parts.push(arrow(xNg, endY));
-          if (!is3) parts.push(text(xNg - 0.9, endY - 3.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
+          if (!is3) parts.push(text(xNg - 1.6, endY - 4.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
         }
         if (showPE) {
           const xPg = x + offsetPE;
@@ -857,14 +1051,39 @@
           parts.push(dot(xPg, yP));
           parts.push(line(xPg, yP, xPg, endY, LINE_W));
           parts.push(arrow(xPg, endY));
-          if (!is3) parts.push(text(xPg - 0.9, endY - 3.6, 'PE', { size: 1.8, anchor: 'end', extra: 'data-wire-label="PE"' }));
+          if (!is3) parts.push(text(xPg - 1.6, endY - 4.6, 'PE', { size: 1.8, anchor: 'end', extra: 'data-wire-label="PE"' }));
         }
 
-        const labelX = x + (is3 ? 9.0 : 4.7);
-        parts.push(text(labelX, gy - 1.5, phaseLabel(s, g), { size: 2.5, anchor: 'start', weight: '600' }));
-        parts.push(text(labelX, gy + 2.7, g.designation, { size: 3.5, anchor: 'start', weight: '700' }));
+        /* Обозначение фазы — слева от вертикальной линии цепи (ГОСТ 2.709-89 п. 5.13)
+         * и выше засечек полюсов, чтобы не пересекать УГО автомата. */
+        if (is3) {
+          parts.push(text(x - group3pHalfSpan - 1.8, gy - 5.6, phaseLabel(s, g), { size: 1.9, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
+        } else {
+          parts.push(text(x - 1.8, gy - 5.6, phaseLabel(s, g), { size: 2.3, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
+        }
         const rating = (g.curve || '') + (g.rating || '');
-        parts.push(text(labelX, gy + 5.9, groupPoles(g) + 'P' + (rating ? ' · ' + rating : ''), { size: 2.5, anchor: 'start' }));
+        let labelX, desigSize, ratingSize, ratingText;
+        let desigY = gy + 2.7, ratingY = gy + 5.9;
+        if (is3 && tight3P) {
+          /* Плотная трёхфазная группа: справа от L3 остаётся узкий коридор
+           * до линий N/PE соседней группы. Ниже креста неподвижного контакта
+           * (yTop+4.35) место шире, поэтому подпись прижата к L3 и опущена. */
+          labelX = x + group3pHalfSpan + 0.5;
+          const nextLeft = x + slotW - (showN && showPE ? 14.3 : 11.1);
+          const avail = Math.max(1.5, nextLeft - 1.2 - labelX);
+          desigSize = Math.min(2.2, avail / Math.max(1, String(g.designation).length * 0.39));
+          ratingText = groupPoles(g) + 'P' + (rating ? '·' + rating : '');
+          ratingSize = Math.min(1.8, avail / Math.max(1, ratingText.length * 0.32));
+          desigY = gy + 7.0;
+          ratingY = gy + 9.2;
+        } else {
+          labelX = x + (is3 ? (denseGroups ? 8.4 : 9.0) : (denseGroups ? 4.0 : 4.7));
+          desigSize = denseGroups ? 2.8 : 3.5;
+          ratingSize = denseGroups ? (is3 ? 2.05 : 2.1) : 2.5;
+          ratingText = groupPoles(g) + 'P' + (rating ? ' · ' + rating : '');
+        }
+        parts.push(text(labelX, desigY, g.designation, { size: desigSize, anchor: 'start', weight: '700' }));
+        parts.push(text(labelX, ratingY, ratingText, { size: ratingSize, anchor: 'start' }));
 
         let ty = endY + 4.2;
         const maxWidth = Math.max(12, slotW - 2);
@@ -891,7 +1110,7 @@
       });
     }
 
-    return svgOpen(W, H, s.title, fontFamily, fontCss) + parts.join('') + '</svg>';
+    return svgOpen(W, H, s.title, fontFamily, fontCss) + orderSvgParts(parts) + '</svg>';
   }
 
   return {
@@ -910,6 +1129,10 @@
     inputDescriptor: inputDescriptor,
     inputPoles: inputPoles,
     groupPoles: groupPoles,
+    defaultStandard: defaultStandard,
+    apparatusName: apparatusName,
+    elementListCode: elementListCode,
+    productName: productName,
     phaseLabel: phaseLabel,
     groupPower: groupPower,
     groupCurrent: groupCurrent,
@@ -920,6 +1143,8 @@
     importJson: importJson,
     renderSvg: renderSvg,
     renderElementListSvg: renderElementListSvg,
+    renderElementListPages: renderElementListPages,
+    elementListPageCount: elementListPageCount,
     wrapText: wrapText
   };
 });

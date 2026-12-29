@@ -8,6 +8,334 @@ const SL = require('../src/singleline.js');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 
+/* Геометрия SVG для проверок зазоров. Ширины глифов взяты из встроенного
+ * шрифта ГОСТ 2.304-81 Type A (доли кегля). */
+const CHAR_EM = {
+  '0': 0.4082, '1': 0.2725, '2': 0.4082, '3': 0.3633, '4': 0.4082,
+  '5': 0.3633, '6': 0.4082, '7': 0.4082, '8': 0.4541, '9': 0.4082,
+  'A': 0.4541, 'B': 0.4082, 'C': 0.3633, 'D': 0.4082, 'E': 0.3633,
+  'F': 0.3633, 'G': 0.4082, 'H': 0.4082, 'I': 0.1358, 'J': 0.3174,
+  'K': 0.4082, 'L': 0.3174, 'M': 0.5, 'N': 0.4082, 'O': 0.4082,
+  'P': 0.4082, 'Q': 0.4219, 'R': 0.4082, 'S': 0.4082, 'T': 0.4082,
+  'U': 0.4082, 'V': 0.4541, 'W': 0.6357, 'X': 0.4541, 'Y': 0.4541,
+  'Z': 0.4082, '-': 0.3174, '·': 0.0625, '.': 0.1358, '(': 0.1817,
+  ')': 0.1817, '—': 0.5, ' ': 0.2725
+};
+function textWidth(value, size){
+  let sum = 0;
+  for (const ch of String(value)) sum += (CHAR_EM[ch] !== undefined ? CHAR_EM[ch] : 0.46);
+  return sum * size;
+}
+function decodeSvgText(value){
+  return String(value).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function attrsOf(source){
+  const out = {};
+  for (const m of String(source).matchAll(/([\w:-]+)="([^"]*)"/g)) out[m[1]] = decodeSvgText(m[2]);
+  return out;
+}
+function parsePathSegments(d, sw){
+  const tokens = String(d).match(/[MLAZmlaz]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || [];
+  const segs = [];
+  let i = 0, cmd = null, cx = 0, cy = 0;
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) { cmd = tokens[i++]; if (/[Zz]/.test(cmd)) continue; }
+    if (cmd === 'M' || cmd === 'L') {
+      const x = Number(tokens[i++]), y = Number(tokens[i++]);
+      if (cmd === 'L') segs.push({ x1: cx, y1: cy, x2: x, y2: y, sw: sw, kind: 'path' });
+      cx = x; cy = y;
+      if (cmd === 'M') cmd = 'L';
+    } else if (cmd === 'A') {
+      const x = Number(tokens[i + 5]), y = Number(tokens[i + 6]);
+      i += 7;
+      segs.push({ x1: cx, y1: cy, x2: x, y2: y, sw: sw, kind: 'arc' });
+      cx = x; cy = y;
+    } else if (cmd === 'm' || cmd === 'l') {
+      const dx = Number(tokens[i++]), dy = Number(tokens[i++]);
+      const x = cx + dx, y = cy + dy;
+      if (cmd === 'l') segs.push({ x1: cx, y1: cy, x2: x, y2: y, sw: sw, kind: 'path' });
+      cx = x; cy = y;
+      if (cmd === 'm') cmd = 'l';
+    } else {
+      i++;
+    }
+  }
+  return segs;
+}
+function svgTexts(svg){
+  const out = [];
+  for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+    const at = attrsOf(m[1]);
+    const x = Number(at.x), y = Number(at.y), size = Number(at['font-size'] || 2.5);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const value = decodeSvgText(m[2].replace(/<[^>]+>/g, ''));
+    const width = textWidth(value, size);
+    const anchor = at['text-anchor'] || 'middle';
+    const left = anchor === 'middle' ? x - width / 2 : (anchor === 'end' ? x - width : x);
+    const top = y - 0.805 * size, bottom = y + 0.23 * size;
+    let bbox;
+    const rot = String(at.transform || '').match(/rotate\(-90\s+([-0-9.]+)\s+([-0-9.]+)\)/);
+    if (rot) {
+      /* vText: локальный baseline сдвинут на 0,35 кегля, поворот -90° вокруг (cx, cy). */
+      const cx = Number(rot[1]), cy = Number(rot[2]);
+      bbox = [cx + top - cy, cy - (left + width - cx), cx + bottom - cy, cy - (left - cx)];
+    } else if (/rotate\(/.test(at.transform || '')) {
+      bbox = null;
+    } else {
+      bbox = [left, top, left + width, bottom];
+    }
+    out.push({ value: value, x: x, y: y, size: size, attrs: at, bbox: bbox, raw: m[0] });
+  }
+  return out;
+}
+function svgSegments(svg){
+  const segs = [];
+  for (const m of svg.matchAll(/<line\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    if (at.x1 === undefined || at.x2 === undefined) continue;
+    if (!at.stroke || at.stroke === 'none') continue;
+    segs.push({ x1: Number(at.x1), y1: Number(at.y1), x2: Number(at.x2), y2: Number(at.y2), sw: Number(at['stroke-width'] || 0.4), kind: 'line' });
+  }
+  for (const m of svg.matchAll(/<rect\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    if (!at.stroke || at.stroke === 'none') continue;
+    const x = Number(at.x), y = Number(at.y), w = Number(at.width), h = Number(at.height);
+    if (![x, y, w, h].every(Number.isFinite)) continue;
+    const sw = Number(at['stroke-width'] || 0.4);
+    for (const [x1, y1, x2, y2] of [[x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]]) {
+      segs.push({ x1: x1, y1: y1, x2: x2, y2: y2, sw: sw, kind: 'rect' });
+    }
+  }
+  for (const m of svg.matchAll(/<circle\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    const cx = Number(at.cx), cy = Number(at.cy), r = Number(at.r);
+    if (![cx, cy, r].every(Number.isFinite) || r <= 0) continue;
+    const sw = at.stroke && at.stroke !== 'none' ? Number(at['stroke-width'] || 0.4) : 0;
+    /* Залитые точки (ответвления) ограничиваем описанным квадратом: для проверки
+     * пересечения с текстом это консервативнее самой окружности. */
+    for (const [x1, y1, x2, y2] of [[cx - r, cy - r, cx + r, cy - r], [cx + r, cy - r, cx + r, cy + r], [cx + r, cy + r, cx - r, cy + r], [cx - r, cy + r, cx - r, cy - r]]) {
+      segs.push({ x1: x1, y1: y1, x2: x2, y2: y2, sw: sw, kind: 'circle' });
+    }
+  }
+  for (const m of svg.matchAll(/<path\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    if (!at.d || !at.stroke || at.stroke === 'none') continue;
+    const sw = Number(at['stroke-width'] || 0.4);
+    for (const seg of parsePathSegments(at.d, sw)) segs.push(seg);
+  }
+  return segs;
+}
+function pointSegDist(px, py, x1, y1, x2, y2){
+  const dx = x2 - x1, dy = y2 - y1;
+  if (dx === 0 && dy === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+function segsIntersect(ax, ay, bx, by, cx, cy, dx, dy){
+  const o = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  const o1 = o(ax, ay, bx, by, cx, cy), o2 = o(ax, ay, bx, by, dx, dy);
+  const o3 = o(cx, cy, dx, dy, ax, ay), o4 = o(cx, cy, dx, dy, bx, by);
+  if (((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))) return true;
+  const onSeg = (px, py, qx, qy, rx, ry) => Math.min(px, qx) - 1e-9 <= rx && rx <= Math.max(px, qx) + 1e-9 && Math.min(py, qy) - 1e-9 <= ry && ry <= Math.max(py, qy) + 1e-9;
+  if (Math.abs(o1) < 1e-9 && onSeg(ax, ay, bx, by, cx, cy)) return true;
+  if (Math.abs(o2) < 1e-9 && onSeg(ax, ay, bx, by, dx, dy)) return true;
+  if (Math.abs(o3) < 1e-9 && onSeg(cx, cy, dx, dy, ax, ay)) return true;
+  if (Math.abs(o4) < 1e-9 && onSeg(cx, cy, dx, dy, bx, by)) return true;
+  return false;
+}
+function segRectDist(rect, seg){
+  const rx0 = rect[0], ry0 = rect[1], rx1 = rect[2], ry1 = rect[3];
+  const x1 = seg.x1, y1 = seg.y1, x2 = seg.x2, y2 = seg.y2;
+  const inside = (x, y) => rx0 <= x && x <= rx1 && ry0 <= y && y <= ry1;
+  if (inside(x1, y1) || inside(x2, y2)) return 0;
+  const edges = [
+    [rx0, ry0, rx1, ry0], [rx1, ry0, rx1, ry1],
+    [rx1, ry1, rx0, ry1], [rx0, ry1, rx0, ry0]
+  ];
+  for (const e of edges) if (segsIntersect(x1, y1, x2, y2, e[0], e[1], e[2], e[3])) return 0;
+  let best = Infinity;
+  for (const e of edges) {
+    for (const p of [[x1, y1], [x2, y2]]) best = Math.min(best, pointSegDist(p[0], p[1], e[0], e[1], e[2], e[3]));
+    for (const p of [[e[0], e[1]], [e[2], e[3]]]) best = Math.min(best, pointSegDist(p[0], p[1], x1, y1, x2, y2));
+  }
+  return best;
+}
+function minTextClearance(svg, predicate){
+  const texts = svgTexts(svg).filter(t => t.bbox && predicate(t));
+  const segs = svgSegments(svg);
+  let min = Infinity, detail = null;
+  for (const t of texts) {
+    for (const seg of segs) {
+      const d = segRectDist(t.bbox, seg) - seg.sw / 2;
+      if (d < min) { min = d; detail = { text: t.value, bbox: t.bbox, seg: seg }; }
+    }
+  }
+  return { min: min, detail: detail, count: texts.length };
+}
+
+function svgRects(svg){
+  const out = [];
+  for (const m of svg.matchAll(/<rect\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    if (at.x === undefined || at.y === undefined || at.width === undefined || at.height === undefined) continue;
+    out.push({ x: Number(at.x), y: Number(at.y), w: Number(at.width), h: Number(at.height), attrs: at });
+  }
+  return out;
+}
+function textStrokeOverlapCount(svg){
+  const texts = svgTexts(svg).filter(t => t.bbox);
+  const segs = svgSegments(svg);
+  let count = 0;
+  for (const t of texts) {
+    for (const seg of segs) {
+      if (segRectDist(t.bbox, seg) - seg.sw / 2 <= 1e-6) { count++; break; }
+    }
+  }
+  return count;
+}
+function textOverlapCount(svg){
+  const texts = svgTexts(svg).filter(t => t.bbox);
+  let count = 0;
+  for (let i = 0; i < texts.length; i++) {
+    const a = texts[i].bbox;
+    for (let j = i + 1; j < texts.length; j++) {
+      const b = texts[j].bbox;
+      const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+      const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+      if (ox > 0.02 && oy > 0.02) count++;
+    }
+  }
+  return count;
+}
+function minParallelWireGap(svg){
+  const W = Number((svg.match(/viewBox="0 0 ([0-9.]+)/) || [])[1]);
+  const table = svgRects(svg).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  const limit = table ? table.y - 4 : 1e9;
+  const xs = [];
+  for (const seg of svgSegments(svg)) {
+    if (Math.abs(seg.x1 - seg.x2) > 0.01) continue;
+    if (Math.abs(seg.y2 - seg.y1) < 8) continue;
+    const lo = Math.min(seg.y1, seg.y2), hi = Math.max(seg.y1, seg.y2);
+    if (lo < 6 || hi > limit) continue;
+    if (seg.x1 <= 20.5 || seg.x1 >= W - 5.5) continue;
+    xs.push(Math.round(seg.x1 * 100) / 100);
+  }
+  const uniq = [...new Set(xs)].sort((a, b) => a - b);
+  let min = Infinity, pair = null;
+  for (let i = 1; i < uniq.length; i++) {
+    const d = uniq[i] - uniq[i - 1];
+    if (d < min) { min = d; pair = [uniq[i - 1], uniq[i]]; }
+  }
+  return { min: min, pair: pair, xs: uniq };
+}
+function breakerUgoBoxes(svg){
+  const rows = new Map();
+  for (const m of svg.matchAll(/<path\b([^>]*data-breaker-contact="1"[^>]*)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    const segs = parsePathSegments(at.d, 0.4);
+    const last = segs[segs.length - 1];
+    const yTop = last.y2 - 10;
+    const key = yTop.toFixed(1);
+    if (!rows.has(key)) rows.set(key, []);
+    rows.get(key).push(last.x2);
+  }
+  const boxes = [];
+  for (const [key, xs] of rows) {
+    const sorted = xs.slice().sort((a, b) => a - b);
+    let cluster = [sorted[0]];
+    const flush = () => {
+      if (!cluster.length) return;
+      const minX = Math.min(...cluster), maxX = Math.max(...cluster);
+      /* Справа засечка 1P выступает на +2 мм; крестик — на +1,35 мм. */
+      boxes.push({ x0: minX - 3.48, y0: Number(key), x1: maxX + (cluster.length === 1 ? 2.0 : 1.35), y1: Number(key) + 10 });
+    };
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] - sorted[i - 1] <= 7) cluster.push(sorted[i]);
+      else { flush(); cluster = [sorted[i]]; }
+    }
+    flush();
+  }
+  return boxes;
+}
+/* Соседние УГО — разные аппараты: полюса одного многополюсного аппарата
+ * объединены механической связью и считаются одним УГО. */
+function minAdjacentUgoGap(svg){
+  const boxes = breakerUgoBoxes(svg);
+  let min = Infinity, pair = null;
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const dx = Math.max(0, a.x0 - b.x1, b.x0 - a.x1);
+      const dy = Math.max(0, a.y0 - b.y1, b.y0 - a.y1);
+      const d = Math.hypot(dx, dy) - 0.4;
+      if (d < min) { min = d; pair = [a, b]; }
+    }
+  }
+  return { min: min, pair: pair, count: boxes.length };
+}
+function assertSvgTextOrder(svg, label){
+  const firstText = svg.search(/<text\b/);
+  assert.ok(firstText > 0, label + ': text objects exist');
+  assert.ok(!/<(?:line|rect|path|circle|polyline|polygon|ellipse)\b/.test(svg.slice(firstText)), label + ': all graphics precede text objects');
+  const texts = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(m => {
+    const at = attrsOf(m[1]);
+    return { x: Number(at.x), y: Number(at.y), value: decodeSvgText(m[2].replace(/<[^>]+>/g, '')) };
+  });
+  const cmp = (a, b) => {
+    const ba = Math.round(a.y / 0.6), bb = Math.round(b.y / 0.6);
+    if (ba !== bb) return ba - bb;
+    if (Math.abs(a.x - b.x) > 0.01) return a.x - b.x;
+    return a.y - b.y;
+  };
+  for (let i = 1; i < texts.length; i++) {
+    assert.ok(cmp(texts[i - 1], texts[i]) <= 0, label + ': text traversal is row-major');
+  }
+  return texts;
+}
+function assertConsumerTableGrid(svg, label, W){
+  const table = svgRects(svg).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  assert.ok(table, label + ': consumer table exists');
+  const ys = [table.y];
+  for (const m of svg.matchAll(/<line\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    const x1 = Number(at.x1), y1 = Number(at.y1), x2 = Number(at.x2), y2 = Number(at.y2);
+    if (Math.abs(y1 - y2) < 0.01 && Math.abs(x1 - 25) < 0.01 && Math.abs(x2 - (25 + W - 30)) < 0.01 && y1 > table.y + 0.01 && y1 < table.y + table.h - 0.01) ys.push(y1);
+  }
+  ys.push(table.y + table.h);
+  ys.sort((a, b) => a - b);
+  const heights = ys.slice(1).map((y, i) => Number((y - ys[i]).toFixed(3)));
+  assert.equal(heights.length, 7, label + ': consumer table has seven rows');
+  for (const h of heights) {
+    assert.ok(h >= 4.8 - 1e-6, label + ': consumer table row is at least 4.8 mm high');
+    assert.ok(Math.abs(h / 2.4 - Math.round(h / 2.4)) < 1e-3, label + ': consumer table row height is a multiple of 2.4 mm');
+  }
+  return heights;
+}
+function assertListGeometry(svg, label, expectedRows){
+  const table = svgRects(svg).find(r => Math.abs(r.x - 107) < 0.01 && Math.abs(r.y - 12) < 0.01 && Math.abs(r.w - 185) < 0.01);
+  assert.ok(table, label + ': list table is 185 mm wide at x=107');
+  const tb = svgRects(svg).find(r => Math.abs(r.x - 107) < 0.01 && Math.abs(r.y - 190) < 0.01 && Math.abs(r.w - 185) < 0.01 && Math.abs(r.h - 15) < 0.01);
+  assert.ok(tb, label + ': form 2a title block is at x=107 y=190 185×15');
+  const lines = [...svg.matchAll(/<line\b([^>]*?)\/?>/g)].map(m => attrsOf(m[1])).map(a => ({
+    x1: Number(a.x1), y1: Number(a.y1), x2: Number(a.x2), y2: Number(a.y2)
+  })).filter(a => Number.isFinite(a.x1));
+  const vx = [...new Set(lines.filter(l => Math.abs(l.x1 - l.x2) < 0.01 && Math.abs(l.y1 - 12) < 0.01 && l.y2 > 12).map(l => l.x1))].sort((a, b) => a - b);
+  assert.deepEqual(vx.map(v => Number(v.toFixed(2))), [127, 237, 247], label + ': column dividers at 20/110/10/45 mm');
+  const xs = [107, ...vx, 292];
+  assert.deepEqual(xs.slice(1).map((x, i) => Number((x - xs[i]).toFixed(2))), [20, 110, 10, 45], label + ': PE3 column widths');
+  const hys = lines.filter(l => Math.abs(l.y1 - l.y2) < 0.01 && Math.abs(l.x1 - 107) < 0.01 && Math.abs(l.x2 - 292) < 0.01 && l.y1 >= 12 && l.y1 <= table.y + table.h + 0.01).map(l => l.y1).sort((a, b) => a - b);
+  assert.ok(hys.length >= 2, label + ': table has header and row rules');
+  const diffs = hys.slice(1).map((y, i) => Number((y - hys[i]).toFixed(2)));
+  assert.ok(diffs.every(d => d >= 8 - 1e-6), label + ': all table rows are at least 8 mm high');
+  const bodyDiffs = diffs.slice(1);
+  assert.ok(bodyDiffs.every(d => Math.abs(d - 8) < 0.01), label + ': data rows are 8 mm high');
+  assert.ok(Math.abs((hys[0] - 12) - 8) < 0.01, label + ': header row is 8 mm high');
+  assert.equal(expectedRows, Math.round((table.h - 8) / 8), label + ': row count matches table height');
+  const gap = tb.y - (table.y + table.h);
+  assert.ok(gap >= 12 - 1e-6, label + ': at least 12 mm between table and title block');
+  return { table: table, tb: tb, gap: gap };
+}
+
 /* 1. Модель и значения по умолчанию. */
 const def = SL.defaultScheme();
 assert.equal(def.schemaVersion, 3);
@@ -24,6 +352,14 @@ assert.equal(def.input.showN, true);
 assert.equal(def.input.showPE, true);
 assert.equal(def.input.breaker.designation, 'QF1');
 assert.equal(def.input.breaker.type, 'ВА47-29');
+assert.equal(def.input.breaker.standard, 'ГОСТ IEC 60898-1-2020');
+assert.equal(def.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
+assert.equal(SL.defaultStandard('Диф. автомат'), 'ТУ изготовителя');
+assert.equal(SL.defaultStandard(''), 'ТУ изготовителя');
+assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'ТУ изготовителя');
+assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
+assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
+assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
 assert.equal(def.groups.length, 3);
 assert.deepEqual(def.groups.map(g => g.phase), ['L1', 'L2', 'L3']);
 assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
@@ -78,6 +414,8 @@ assert.equal(legacy.input.showPE, true);
 assert.equal(legacy.input.source, 'От ВРУ-1');
 assert.equal(legacy.input.cable, 'ВВГнг(А)-LS 5×6');
 assert.equal(legacy.input.breaker.type, 'ВА47-29');
+assert.equal(legacy.input.breaker.standard, 'ГОСТ IEC 60898-1-2020');
+assert.equal(legacy.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(legacy.groups[0].type, 'ВА47-29');
 assert.equal(legacy.groups[0].phase, 'L1');
 assert.equal(legacy.groups[0].planNo, '1');
@@ -163,6 +501,7 @@ const tableRect = svg.match(/<rect x="25" y="([0-9.]+)" width="267" height="([0-
 assert.ok(tableRect, 'consumer table rectangle exists');
 assert.ok(Math.abs((190 - (Number(tableRect[1]) + Number(tableRect[2]))) - 12) < 0.05, 'gap between consumer table and title block is 12 mm');
 assert.ok(svg.includes('Розетки') && svg.includes('ВА47-29') && svg.includes('Диф. автомат') && svg.includes('Вентиляция'), 'consumer table contains group data');
+assert.ok(svg.includes('data-scheme-note="1"') && svg.includes('ГОСТ 2.709-89') && svg.includes('ГОСТ 21.613-2014') && svg.includes('ЭА-01 ПЭ3'), 'scheme field explains circuit designations, cable journal and PE3 document link');
 assert.ok(svg.includes('0,80') && svg.includes('1,50') === false && svg.includes('3,66'), 'consumer table shows power and computed current');
 /* Толщины: линии 0,4; шины 0,8; без разнобоя внутри УГО. */
 assert.ok(svg.includes('stroke-width="0.4"') && svg.includes('stroke-width="0.8"'));
@@ -180,7 +519,48 @@ assert.ok(svg.includes('ВА47-29') && svg.includes('QF1'), 'input breaker type 
 assert.equal((svg.match(/data-pole-tick="1"/g) || []).length, 2, 'pole ticks are drawn only on single-line 1P breakers');
 assert.equal((svg.match(/data-pin="1"/g) || []).length, 8, 'breaker pin 1 labels are present');
 assert.equal((svg.match(/data-pin="2"/g) || []).length, 8, 'breaker pin 2 labels are present');
-assert.equal((svg.match(/stroke-dasharray="3 1"/g) || []).length, 2, 'mechanical links use 3 mm dashes');
+/* Механическая связь: штрихи равной длины, концы совпадают с крайними
+ * подвижными контактами, каждый промежуточный контакт лежит внутри штриха. */
+const mechLinks = [...svg.matchAll(/<line\b([^>]*data-pole-link="1"[^>]*)\/>/g)].map(m => attrsOf(m[1]));
+assert.equal(mechLinks.length, 2, 'multi-pole breakers have a mechanical link');
+const poles = [...svg.matchAll(/<path\b([^>]*data-breaker-contact="1"[^>]*)\/>/g)].map(m => {
+  const at = attrsOf(m[1]);
+  const segs = parsePathSegments(at.d, 0.4);
+  const last = segs[segs.length - 1];
+  return { x: last.x2, yTop: last.y2 - 10 };
+});
+const poleGroups = new Map();
+for (const p of poles) {
+  const key = p.yTop.toFixed(2);
+  if (!poleGroups.has(key)) poleGroups.set(key, []);
+  poleGroups.get(key).push(p.x);
+}
+const multiPoleGroups = [];
+for (const [key, xs] of poleGroups) {
+  const sorted = xs.slice().sort((a, b) => a - b);
+  let cluster = [sorted[0]];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] - sorted[i - 1] <= 7) cluster.push(sorted[i]);
+    else { if (cluster.length > 1) multiPoleGroups.push({ yTop: Number(key), xs: cluster }); cluster = [sorted[i]]; }
+  }
+  if (cluster.length > 1) multiPoleGroups.push({ yTop: Number(key), xs: cluster });
+}
+assert.equal(multiPoleGroups.length, 2, 'QF1 and the 3P group have movable contacts');
+for (const { yTop, xs } of multiPoleGroups) {
+  const yLink = yTop + 7.0;
+  const contacts = xs.map(x => x - 2.55 + (yLink - (yTop + 5.95)) * 1.39 / 2.2);
+  const link = mechLinks.find(l => Math.abs(Number(l.y1) - yLink) < 0.02 && Math.abs(Number(l.y2) - yLink) < 0.02);
+  assert.ok(link, 'mechanical link exists for each multi-pole apparatus');
+  assert.ok(Math.abs(Number(link.x1) - Math.min(...contacts)) < 0.02 && Math.abs(Number(link.x2) - Math.max(...contacts)) < 0.02, 'link spans first-to-last moving contact');
+  const dashes = String(link['stroke-dasharray'] || '').trim().split(/\s+/).map(Number);
+  assert.equal(dashes.length, 2, 'link uses a single repeated dash/gap pair');
+  assert.ok(Math.abs(dashes[1] - 0.7) < 1e-6 && dashes[0] >= 0.8, 'link has equal normalized dashes of at least 0.8 mm and 0.7 mm gaps');
+  const period = dashes[0] + dashes[1];
+  for (const c of contacts.slice(1, -1)) {
+    const local = (c - Number(link.x1)) % period;
+    assert.ok(local > 0.25 && local < dashes[0] - 0.25, 'interior pole contact lands inside a dash, not on a gap');
+  }
+}
 assert.ok(!svg.includes('stroke-dasharray="1.5 1"'), 'old 1.5 mm link dashes are gone');
 /* Подписи цепей и N/PE слева от вертикальных линий и выше наконечников стрелок. */
 const nText = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-wire-label="N"[^>]*>N<\/text>/);
@@ -228,6 +608,7 @@ const fullSvg = SL.renderSvg(SL.normalize(Object.assign({}, scheme, { frame: 'fu
 assert.ok(fullSvg.includes('viewBox="0 0 420 297"') && fullSvg.includes('width="420mm"'), 'A3 sheet is supported');
 assert.ok(fullSvg.includes('<rect x="230" y="237" width="185" height="55"'), 'full title block is 185×55');
 assert.ok(fullSvg.includes('Масштаб') && fullSvg.includes('Лит.') && fullSvg.includes('Листов'), 'full title block has full-form fields');
+assert.ok(fullSvg.includes('<text x="402.5" y="287.2" font-size="5" text-anchor="middle" fill="#000">1</text>'), 'single-sheet scheme shows 1 in ЛИСТОВ even when PE3 document is enabled');
 assert.ok(fullSvg.includes('ООО &quot;Ромашка&quot;'), 'full title block includes organization');
 
 /* Пустая схема и плотная схема. */
@@ -242,18 +623,149 @@ assert.ok(!crowdedSvg.includes('NaN'), 'crowded layout has valid coordinates');
 const a3Svg = SL.renderSvg(Object.assign({}, crowded, { format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) }));
 assert.ok(a3Svg.includes('QF25') && !a3Svg.includes('NaN'), 'A3 renders 24 groups');
 assert.ok(a3Svg.includes('rotate(-90'), 'narrow consumer table uses vertical text');
-/* Перечень элементов: отдельный лист с графами 2.701-2008. */
+/* Перечень элементов: отдельный документ ПЭ3 по ГОСТ 2.701-2008 (A4, форма 2а, своё обозначение). */
 const rows = SL.elementRows(scheme);
-assert.ok(rows.some(r => r.pos === 'QF1' && r.name.includes('ВА47-29') && r.note === 'Ввод, 3P'), 'element list includes input breaker QF1 and its type');
-for (const pos of ['+L1', '+L2', '+L3', '+N', '+PE', 'QF1', 'QF2', 'QF3', 'QF4']) assert.ok(rows.some(r => r.pos === pos), 'element list missing position: ' + pos);
-assert.deepEqual(rows.map(r => r.pos), ['+L1', '+L2', '+L3', '+N', '+PE', 'QF1', 'QF2', 'QF3', 'QF4'], 'element list is sorted top-down');
+assert.ok(rows.some(r => r.pos === 'QF1' && r.note === 'Ввод, 3P'), 'element list includes input breaker QF1');
+assert.deepEqual(rows.map(r => r.pos), ['QF1', 'QF2', 'QF3', 'QF4'], 'element list is sorted top-down by position designation');
+assert.ok(rows.every(r => !r.pos.startsWith('+') && !/^L\d/.test(r.pos) && r.pos !== 'N' && r.pos !== 'PE'), 'busbars are circuit designations, not element positions');
+assert.equal(rows.find(r => r.pos === 'QF1').name, 'Автоматический выключатель ВА47-29 25 А C (ГОСТ IEC 60898-1-2020)');
+assert.ok(rows.find(r => r.pos === 'QF3').name.includes('(ТУ изготовителя)'), 'unknown apparatus type falls back to manufacturer TU');
+assert.equal(SL.normalize({ input: { breaker: { type: 'Диф. автомат', standard: 'ГОСТ IEC 61009-1-2020' } } }).input.breaker.standard, 'ГОСТ IEC 61009-1-2020', 'standard document can be overridden');
 const listSvg = SL.renderElementListSvg(scheme);
 for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(listSvg.includes('>' + h + '<'), 'element list header missing: ' + h);
-assert.ok(listSvg.includes('Автоматический выключатель ВА47-29 25 А C') && listSvg.includes('Ввод, 3P') && listSvg.includes('+PE') && listSvg.includes('Шина PE'), 'element list rows include input, groups and buses');
+assert.ok(listSvg.includes('viewBox="0 0 297 210"') && listSvg.includes('width="297mm"'), 'element list is a separate A4 document');
+assert.ok(listSvg.includes('ЭА-01 ПЭ3') && listSvg.includes('<rect x="107" y="190" width="185" height="15"'), 'element list has own PE3 designation and form 2a title block');
+assert.ok(listSvg.includes('Перечень элементов') && listSvg.includes('Щит &lt;тест&gt; &amp; проверка'), 'PE3 title block shows product name and document name');
+assert.ok(listSvg.includes('Автоматический выключатель ВА47-29 25 А C (ГОСТ IEC 60898-1-2020)') && listSvg.includes('Ввод, 3P'), 'element list includes apparatus names with standard document');
 assert.ok(listSvg.includes('L1 → L11') && listSvg.includes('Освещение'), 'element list note keeps consumer and circuit data');
-assert.ok(listSvg.includes('>2<') && listSvg.includes('Перечень элементов'), 'element list is sheet 2');
+assert.ok(!listSvg.includes('Лист 2') && !listSvg.includes('Листов') && !listSvg.includes('Шина') && !listSvg.includes('>+L1<'), 'element list is not sheet 2 and does not contain busbars');
+assert.ok(listSvg.includes('ГОСТ 2.709-89') && listSvg.includes('ГОСТ 21.613-2014'), 'element list notes explain circuit designations and cable journal');
 assert.ok(!listSvg.includes('NaN') && !listSvg.includes('undefined'));
-assert.ok(SL.renderElementListSvg(Object.assign({}, scheme, { groups: Array(24).fill(0).map((_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1','L2','L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })), format: 'A3', frame: 'full' })).includes('QF25'), 'A3 element list renders 24 groups');
+assert.equal(SL.elementListCode({ code: '' }), 'ПЭ3', 'empty code still gives PE3 designation');
+assert.equal(SL.elementListCode({ code: 'ЭА.001' }), 'ЭА.001 ПЭ3', 'PE3 designation includes main document code');
+assert.equal(SL.defaultStandard('ВА47-29'), 'ГОСТ IEC 60898-1-2020');
+assert.equal(SL.defaultStandard('АВДТ32'), 'ТУ изготовителя');
+assert.equal(SL.defaultStandard('УЗО'), 'ТУ изготовителя');
+const numericRows = SL.elementRows(SL.normalize({ groups: [{ designation: 'QF10' }, { designation: 'QF2' }, { designation: 'QF3' }] }));
+assert.deepEqual(numericRows.map(r => r.pos), ['QF1', 'QF2', 'QF3', 'QF10'], 'PE3 groups rows alphabetically and numerically (5.7.6)');
+const letterRows = SL.elementRows(SL.normalize({ groups: [{ designation: 'XT2' }, { designation: 'A10' }, { designation: 'A2' }, { designation: 'QF10' }, { designation: 'B1' }] }));
+assert.deepEqual(letterRows.map(r => r.pos), ['A2', 'A10', 'B1', 'QF1', 'QF10', 'XT2'], 'PE3 sorts by letter designation, then numerically inside the group (5.7.6)');
+
+/* Геометрия таблицы ПЭ3: 185 мм, графы 20/110/10/45, строки 8 мм, зазор до надписи ≥12 мм. */
+const listGeom = assertListGeometry(listSvg, 'PE3', rows.length);
+assert.ok(listGeom.gap >= 12);
+assert.ok(listSvg.includes('data-list-note="1"') && (listSvg.match(/data-list-note="1"/g) || []).length === 4, 'PE3 notes are split into readable lines on the last page');
+const listOrdered = assertSvgTextOrder(listSvg, 'PE3');
+assert.deepEqual(listOrdered.filter(t => ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание'].includes(t.value)).map(t => t.value), ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание'], 'each PE3 header is one text object');
+const listPosOrder = listOrdered.map(t => t.value).filter(v => rows.some(r => r.pos === v));
+assert.deepEqual(listPosOrder, rows.map(r => r.pos), 'PE3 table text objects follow element row order');
+assert.equal(textStrokeOverlapCount(listSvg), 0, 'PE3 text does not cross table lines');
+assert.equal(textOverlapCount(listSvg), 0, 'PE3 labels do not overlap each other');
+assert.ok(minTextClearance(listSvg, () => true).min >= 1.0, 'PE3 text keeps at least 1 mm from table lines');
+
+const defaultListSvg = SL.renderElementListSvg(def);
+assert.ok(defaultListSvg.includes('>Щит распределительный<') && !svgTexts(defaultListSvg).some(t => t.value.includes('Схема электрическая')), 'PE3 title block shows product name without the scheme clause');
+const emptyListPages = SL.renderElementListPages({ format: 'A4', groups: [] });
+assert.equal(emptyListPages.length, 1, 'PE3 with no outgoing groups still has the input breaker row');
+assertListGeometry(emptyListPages[0], 'PE3 empty', 1);
+assert.equal(textStrokeOverlapCount(emptyListPages[0]), 0);
+assert.equal(textOverlapCount(emptyListPages[0]), 0);
+
+/* 24 отходящие группы + QF1 = 25 строк: 19 на первом листе, 6 на втором. */
+const manyGroups = Array.from({ length: 24 }, (_, i) => ({
+  designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1,
+  phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i,
+  powerKw: '0.5', cosφ: '0.95'
+}));
+const manyScheme = Object.assign({}, scheme, { groups: manyGroups });
+assert.equal(SL.elementListPageCount(manyScheme), 2, 'PE3 paginates 25 rows across two A4 sheets');
+const listPages = SL.renderElementListPages(manyScheme);
+assert.equal(listPages.length, 2);
+assertListGeometry(listPages[0], 'PE3 page 1', 19);
+assertListGeometry(listPages[1], 'PE3 page 2', 6);
+for (const [idx, pageSvg] of listPages.entries()) {
+  assert.ok(pageSvg.includes('viewBox="0 0 297 210"') && pageSvg.includes('width="297mm"'), 'every PE3 continuation stays A4');
+  for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(pageSvg.includes('>' + h + '<'), 'PE3 header repeats on page ' + (idx + 1));
+  assert.equal(textStrokeOverlapCount(pageSvg), 0, 'PE3 continuation text does not cross lines');
+  assert.equal(textOverlapCount(pageSvg), 0, 'PE3 continuation labels do not overlap');
+  assertSvgTextOrder(pageSvg, 'PE3 page ' + (idx + 1));
+  assert.ok(pageSvg.includes('<text x="287" y="202.4" font-size="4.5" text-anchor="middle" fill="#000">' + (idx + 1) + '</text>'), 'PE3 title block shows sheet number');
+  assert.ok(pageSvg.includes('ЭА-01 ПЭ3') && pageSvg.includes('Перечень элементов'));
+  assert.ok(!pageSvg.includes('NaN') && !pageSvg.includes('undefined'));
+  const pagePositions = [...pageSvg.matchAll(/<text\b[^>]*>(QF\d+)<\/text>/g)].map(m => m[1]);
+  const expectedStart = idx === 0 ? 1 : 20;
+  const expectedCount = idx === 0 ? 19 : 6;
+  assert.deepEqual(pagePositions, Array.from({ length: expectedCount }, (_, k) => 'QF' + (expectedStart + k)), 'PE3 page ' + (idx + 1) + ' keeps row order');
+}
+assert.ok(listPages[0].includes('>QF19<') && !listPages[0].includes('>QF20<') && !listPages[0].includes('data-list-note'), 'first PE3 page ends at row 19 and has no notes');
+assert.ok(listPages[1].includes('>QF20<') && listPages[1].includes('>QF25<') && !listPages[1].includes('>QF19<'), 'second PE3 page continues from row 20');
+assert.equal((listPages[1].match(/data-list-note="1"/g) || []).length, 4, 'PE3 notes appear only on the last page');
+assert.ok(listPages[1].includes('ГОСТ 2.709-89') && listPages[1].includes('ГОСТ 21.613-2014'), 'PE3 notes retain standards wording on continuation');
+const listA3Scheme = SL.renderElementListPages(Object.assign({}, manyScheme, { format: 'A3', frame: 'full' }));
+assert.equal(listA3Scheme.length, 2);
+assert.ok(listA3Scheme.every(p => p.includes('viewBox="0 0 297 210"') && p.includes('width="297mm"')), 'PE3 stays A4 even for an A3 scheme with 24 groups');
+
+/* 6b. Автопроверки геометрии схемы: зазоры, УГО, порядок текстовых объектов. */
+function makeGroups(count, threeEvery){
+  return Array.from({ length: count }, (_, i) => {
+    const is3 = !!threeEvery && i % threeEvery === 0;
+    return Object.assign(SL.defaultGroup(i, 3), {
+      designation: 'QF' + (i + 2), planNo: String(i + 1),
+      phases: is3 ? 3 : 1, phase: is3 ? 'L1-L3' : ['L1', 'L2', 'L3'][i % 3],
+      load: 'Нагрузка ' + (i + 1), powerKw: '0.5', cable: is3 ? 'Кабель 5×1,5' : 'Кабель 3×1,5'
+    });
+  });
+}
+const onePhaseRaw = SL.normalize(Object.assign({}, scheme, {
+  input: Object.assign({}, scheme.input, { phases: 1, voltage: '230' }),
+  groups: scheme.groups.slice(0, 2).map(g => Object.assign({}, g, { phases: 1, phase: 'L1' }))
+}));
+const crowded9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 3) }));
+const mixed9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 2) }));
+const all3p9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 1) }));
+const a3MixedRaw = SL.normalize(Object.assign({}, scheme, { format: 'A3', frame: 'full', groups: makeGroups(24, 4) }));
+const geomCases = [
+  ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
+  ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw]
+];
+for (const [label, raw] of geomCases) {
+  const svgCase = SL.renderSvg(raw);
+  const norm = SL.normalize(raw);
+  const W = SL.FORMATS[norm.format].w;
+  assert.equal(textStrokeOverlapCount(svgCase), 0, label + ': no text bbox intersects lines or UGO strokes');
+  assert.equal(textOverlapCount(svgCase), 0, label + ': labels do not overlap each other');
+  const pinClear = minTextClearance(svgCase, t => t.attrs['data-pin']);
+  const wireClear = minTextClearance(svgCase, t => t.attrs['data-wire-label']);
+  const phaseClear = minTextClearance(svgCase, t => t.attrs['data-phase-label']);
+  assert.ok(pinClear.count > 0 && pinClear.min >= 1.0, label + ': pin labels clear UGO strokes by at least 1 mm');
+  assert.ok(wireClear.count > 0 && wireClear.min >= 1.0, label + ': circuit/N/PE labels clear strokes and arrows by at least 1 mm');
+  assert.ok(phaseClear.count > 0 && phaseClear.min >= 1.0, label + ': phase labels clear vertical lines by at least 1 mm');
+  const wireGap = minParallelWireGap(svgCase);
+  assert.ok(wireGap.min >= 3.0 - 1e-6, label + ': parallel wires are at least 3 mm apart (got ' + wireGap.min.toFixed(2) + ' at ' + wireGap.pair + ')');
+  const ugoGap = minAdjacentUgoGap(svgCase);
+  assert.ok(ugoGap.min >= 2.0 - 1e-6, label + ': adjacent breaker UGOs are at least 2 mm apart (got ' + ugoGap.min.toFixed(2) + ')');
+  assertConsumerTableGrid(svgCase, label, W);
+  const table = svgRects(svgCase).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  const tbH = norm.frame === 'full' ? 55 : 15;
+  const tb = svgRects(svgCase).find(r => Math.abs(r.x - (W - 5 - 185)) < 0.05 && Math.abs(r.w - 185) < 0.05 && Math.abs(r.h - tbH) < 0.05);
+  assert.ok(table && tb, label + ': consumer table and title block are present');
+  const gap = tb.y - (table.y + table.h);
+  assert.ok(gap >= 12 - 1e-6, label + ': consumer table keeps at least 12 mm to title block');
+  assert.ok(Math.abs(gap - 12) < 0.02, label + ': gap between table and title block is exactly 12 mm');
+  assertSvgTextOrder(svgCase, label);
+  const textObjs = svgTexts(svgCase);
+  for (const t of textObjs.filter(t => t.attrs['data-pin'])) assert.match(t.value, /^[12]$/, label + ': each pin is its own text object');
+  for (const t of textObjs.filter(t => t.attrs['data-wire-label'])) assert.ok(!/\s/.test(t.value) && t.value.length <= 8, label + ': each wire label is one text object');
+  assert.ok(!/<tspan\b/.test(svgCase), label + ': no merged spans inside text objects');
+  for (const m of svgCase.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
+    assert.ok(!m[1].includes('<') && !m[1].includes('\n'), label + ': every wrapped label line is a separate text object');
+  }
+  assert.ok(!svgCase.includes('NaN') && !svgCase.includes('undefined'), label + ': valid coordinates and labels');
+}
+/* Снятие галочки ПЭ3 убирает ссылку на отдельный документ, но схема остаётся однолистовой. */
+const noListScheme = SL.normalize(Object.assign({}, scheme, { elementsSheet: false, format: 'A3', frame: 'full' }));
+const noListSvg = SL.renderSvg(noListScheme);
+assert.ok(!noListSvg.includes('ЭА-01 ПЭ3') && noListSvg.includes('>1</text>'), 'disabled PE3 removes the document reference; scheme still has 1 sheet');
 
 const fontSvg = SL.renderSvg(def, {
   fontFamily: "'EA Scheme Custom', sans-serif",
@@ -298,9 +810,12 @@ assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files
 assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
 assert.ok(uiModule.includes('data-scheme-field="frame"') && uiModule.includes('data-scheme-field="panel.show"') && uiModule.includes('data-scheme-field="input.showN"') && uiModule.includes('data-scheme-field="input.showPE"'), 'frame, optional passport and N/PE switches are in form');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
-assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListSvg'), 'preview has scheme and element-list sheets');
-assert.ok(uiModule.includes('data-scheme-field="elementsSheet"'), 'element list sheet can be toggled');
-assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgForExport') && uiModule.includes('svgList'), 'print includes both sheets');
+assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
+assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
+assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
+assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
+assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
+assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');
 assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('достигнут максимум'), 'group limit accounts for format and frame');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
@@ -312,7 +827,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
