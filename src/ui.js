@@ -258,10 +258,21 @@ function setMenuNodeFromCheckbox(M,inp){
  else if(kind==='subsection')M.setSubsectionHidden(key,sub,hide);
  else M.setToolHidden(key,hide);
 }
+function refreshHeaderVisibility(){
+ const M=menuSettings();
+ for(const id of ['tpl','proto','jl','cmp','favnav','norm']){
+  const btn=document.getElementById(id);if(!btn)continue;
+  const visible=!M||typeof M.isHeaderButtonVisible!=='function'||M.isHeaderButtonVisible(id);
+  btn.hidden=!visible;
+ }
+ refreshLibraryEntry();
+}
 function refreshLibraryEntry(){
  const btn=document.getElementById('lib');if(!btn)return;
+ const M=menuSettings();
+ const allowed=!M||typeof M.isHeaderButtonVisible!=='function'||M.isHeaderButtonVisible('lib');
  const has=!!(window.EALibraryReader&&typeof window.EALibraryReader.hasContent==='function'&&window.EALibraryReader.hasContent());
- btn.hidden=!has;
+ btn.hidden=!(has&&allowed);
 }
 function pluginSettingsHtml(){
  const P=window.EAPlugins;
@@ -286,9 +297,11 @@ function openMenuSettings(){
  let d=document.getElementById('menuSettingsDialog');
  if(!d){d=document.createElement('dialog');d.id='menuSettingsDialog';d.className='menu-settings-dialog';document.body.appendChild(d)}
  const theme=M.getTheme();
- d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Тема оформления, главная страница, разделы меню и плагины.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
+ const headerButtons=typeof M.headerButtons==='function'?M.headerButtons():[];
+ d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Тема оформления, главная страница, кнопки шапки, разделы меню и плагины.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
  <section class="menu-settings-section"><h3>Тема оформления</h3><div class="theme-options" role="radiogroup" aria-label="Тема оформления">${[['system','Системная'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<label class="theme-option"><input type="radio" name="menuTheme" value="${v}"${theme===v?' checked':''}><span>${l}</span></label>`).join('')}</div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Главная страница</h3><span class="menu-hidden-count" id="recentToolsCount"></span></div><p class="menu-settings-hint">На стартовой странице в правой панели показываются последние открытые расчёты и избранное. История открытий сохраняется, поэтому увеличение количества сразу покажет и более ранние расчёты. Очистка последних не удаляет избранное и сами инструменты.</p><div class="recent-limit-row"><label for="recentLimit">Сколько последних расчётов показывать на главной</label><input type="number" id="recentLimit" min="1" max="${RECENT_HISTORY_LIMIT}" step="1" inputmode="numeric" value="${recentLimit}"></div><div class="menu-tree-actions"><button type="button" id="recentClear">Очистить последние</button></div></section>
+ <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Кнопки в шапке</h3><span class="menu-hidden-count" id="headerButtonsCount"></span></div><p class="menu-settings-hint">Отметьте кнопки, которые показывать в шапке. «О программе / справка» и «Настройки» остаются всегда; скрытые кнопки можно вернуть здесь же, данные не удаляются.</p><div id="headerButtonsList" class="header-buttons-list">${headerButtons.map(b=>`<label class="header-button-option"><input type="checkbox" data-header-button="${normEsc(b.id)}"${b.visible?' checked':''}><span>${normEsc(b.label)}</span></label>`).join('')}</div><div class="menu-tree-actions"><button type="button" id="headerButtonsAll">Показать все кнопки</button></div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Разделы меню</h3><span class="menu-hidden-count" id="menuHiddenCount"></span></div><p class="menu-settings-hint">Отметьте разделы, подразделы и инструменты, которые должны быть в меню. Скрытые инструменты по-прежнему находятся через поиск.</p><input type="search" id="menuSettingsSearch" class="menu-settings-search" placeholder="Найти раздел, подраздел или инструмент…" aria-label="Поиск по разделам и инструментам"><div class="menu-tree-actions"><button type="button" id="menuShowAll">Показать все</button><button type="button" id="menuRestoreAll" hidden>Вернуть как было</button></div><div id="menuTree" class="menu-tree"></div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Плагины</h3><span class="menu-hidden-count" id="pluginsCount"></span></div><p class="menu-settings-hint">Подключение библиотек документов и схем в формате .eaplug.json. Плагины содержат только данные и не исполняют код.</p><div class="menu-tree-actions"><button type="button" id="pluginImport">Импортировать плагин</button><input type="file" id="pluginImportFile" accept=".json,application/json" hidden></div><div id="pluginsMessage" class="plugin-message" role="status"></div><div id="pluginsList" class="plugins-list"></div></section>
  <div class="menu-settings-actions"><button type="button" class="p" id="menuSettingsDone">Готово</button></div></form>`;
@@ -321,6 +334,20 @@ function openMenuSettings(){
  d.querySelector('#menuSettingsClose').addEventListener('click',()=>d.close());
  d.querySelector('#menuSettingsDone').addEventListener('click',()=>d.close());
  d.querySelectorAll('input[name="menuTheme"]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)M.applyTheme(r.value)}));
+ const headerList=d.querySelector('#headerButtonsList');
+ const updateHeaderButtonsCount=()=>{const c=d.querySelector('#headerButtonsCount');if(c)c.textContent=typeof M.hiddenHeaderCount==='function'&&M.hiddenHeaderCount()?`Скрыто: ${M.hiddenHeaderCount()}`:''};
+ if(headerList)headerList.addEventListener('change',e=>{
+  const inp=e.target.closest&&e.target.closest('[data-header-button]');if(!inp||typeof M.setHeaderButtonHidden!=='function')return;
+  M.setHeaderButtonHidden(inp.getAttribute('data-header-button'),!inp.checked);
+  refreshHeaderVisibility();updateHeaderButtonsCount();
+ });
+ const headerAll=d.querySelector('#headerButtonsAll');
+ if(headerAll)headerAll.addEventListener('click',()=>{
+  if(typeof M.showAllHeaderButtons==='function')M.showAllHeaderButtons();
+  if(headerList)headerList.querySelectorAll('[data-header-button]').forEach(x=>{x.checked=true});
+  refreshHeaderVisibility();updateHeaderButtonsCount();
+ });
+ updateHeaderButtonsCount();
  renderPluginSettings(d);
  const pluginImportBtn=d.querySelector('#pluginImport'),pluginImportFile=d.querySelector('#pluginImportFile'),pluginsList=d.querySelector('#pluginsList');
  if(pluginImportBtn&&pluginImportFile)pluginImportBtn.addEventListener('click',()=>pluginImportFile.click());
@@ -2911,4 +2938,4 @@ updateNormButton();
 list();
 renderHome();
 syncCompareButtons();
-refreshLibraryEntry();
+refreshHeaderVisibility();

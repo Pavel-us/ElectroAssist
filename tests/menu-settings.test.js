@@ -144,6 +144,27 @@ assert.equal(M.hiddenCount(), 0, 'cleanup leaves no hidden tools');
 assert.equal(M.filtersHidden(), false, 'cleanup leaves filters visible');
 assert.equal(M.restoreInfo(), null, 'cleanup leaves no backup');
 
+/* 4d. Кнопки шапки настраиваются отдельно; справка и настройки не скрываются. */
+assert.equal(M.headerButtons().length, 7, 'header settings cover seven optional buttons');
+assert.ok(M.headerButtons().every(item => item.visible), 'all optional header buttons are visible by default');
+assert.equal(M.isHeaderButtonVisible('jl'), true);
+assert.equal(M.setHeaderButtonHidden('jl', true), true);
+assert.equal(M.isHeaderButtonVisible('jl'), false, 'journal button can be hidden');
+assert.equal(store.get(M.HEADER_KEY), JSON.stringify(['jl']), 'hidden header button is persisted');
+assert.equal(M.hiddenHeaderCount(), 1);
+assert.equal(M.setHeaderButtonHidden('ab', true), false, 'about/help button is mandatory');
+assert.equal(M.setHeaderButtonHidden('settings', true), false, 'settings button is mandatory');
+assert.equal(M.isHeaderButtonVisible('ab'), true);
+assert.equal(M.isHeaderButtonVisible('settings'), true);
+M.setHeaderButtonHidden('norm', true);
+assert.deepEqual(M.headerButtons().filter(item => !item.visible).map(item => item.id), ['jl', 'norm']);
+M.showAllHeaderButtons();
+assert.equal(M.hiddenHeaderCount(), 0, 'show all header buttons restores visibility');
+assert.equal(store.has(M.HEADER_KEY), false, 'empty header setting removes storage key');
+store.set(M.HEADER_KEY, JSON.stringify(['jl', 'unknown', 42]));
+assert.equal(M.hiddenHeaderCount(), 1, 'unknown header button IDs are ignored');
+M.showAllHeaderButtons();
+
 /* 5. Повреждённое хранилище и неизвестные ID не ломают настройки. */
 store.set(M.STORAGE_KEY, '{bad json');
 M.reload();
@@ -168,6 +189,12 @@ assert.match(ui, /data-menu-kind="tool"/, 'tree has tool level');
 assert.match(ui, /data-menu-kind="filters"/, 'desktop settings tree has a filter panel toggle');
 assert.ok(ui.includes('Панель над списком: раздел, подраздел, теги.') && ui.includes('mobileFilters'), 'filter panel toggle is hidden only in the mobile layout');
 assert.match(ui, /menuSettings\(\)\.filtersHidden\(\)/, 'catalog filter bar respects the hide setting');
+assert.match(ui, /data-header-button=/ , 'settings dialog renders header button checkboxes');
+assert.match(ui, /headerButtonsAll/, 'settings dialog offers showing all header buttons');
+assert.match(ui, /function refreshHeaderVisibility\(\)/, 'header visibility is applied from settings');
+assert.match(ui, /isHeaderButtonVisible\('lib'\)/, 'library button also respects header hide setting');
+assert.match(ui, /refreshHeaderVisibility\(\);/, 'header visibility is applied at startup');
+assert.ok(html.includes('#hpanel button[hidden]{display:none!important}'), 'hidden header buttons do not render');
 assert.match(ui, /data-menu-show-kind=/, 'hidden tool page offers a show-in-menu checkbox');
 assert.match(ui, /Показывать раздел «/, 'hidden section checkbox names the section');
 assert.match(ui, /menu-hidden-badge/, 'hidden search results are marked');

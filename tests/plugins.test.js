@@ -143,7 +143,7 @@ assert.ok(htmlSrc.indexOf('plugins.js') < htmlSrc.indexOf('ui.js') && htmlSrc.in
 assert.ok(htmlSrc.includes('<button id="lib" title="Библиотека документов" hidden>Библиотека</button>'), 'кнопка библиотеки в шапке скрыта по умолчанию');
 assert.ok(htmlSrc.includes('.ea-library-dialog{') && htmlSrc.includes('.ea-lib-layout{') && htmlSrc.includes('.plugin-row{'), 'у читалки и менеджера плагинов есть стили');
 assert.ok(ui.includes('id="pluginImport"') && ui.includes('data-plugin-toggle') && ui.includes('data-plugin-open-library') && ui.includes('renderPluginSettings'), 'в настройках есть импорт, включение и открытие плагинов');
-assert.ok(ui.includes('function refreshLibraryEntry') && ui.includes('btn.hidden=!has'), 'кнопка библиотеки показывается только при наличии документов');
+assert.ok(ui.includes('function refreshLibraryEntry') && ui.includes('btn.hidden=!(has&&allowed)'), 'кнопка библиотеки показывается только при наличии документов и разрешении настройки');
 assert.ok(ui.includes("else if(b.id==='lib')") && ui.includes('openLibrary()'), 'кнопка библиотеки открывает читалку');
 assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(pluginsSrc + readerSrc), 'плагины и читалка не используют eval/new Function');
 assert.ok(!/https?:\/\//.test(pluginsSrc + readerSrc), 'модули читалки и плагинов не содержат внешних ссылок');

@@ -422,6 +422,8 @@ body>header.menu-open #hpanel button{min-height:40px;padding:6px 8px;font-size:1
 .to-top:active,.to-top:focus-visible{opacity:1}
 @media(max-width:760px), (max-height:560px) and (max-width:1024px) and (orientation:landscape){.to-top{display:inline-flex}.app{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
+.header-buttons-list{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.header-button-option{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}.header-button-option input{width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--ac)}
+#hpanel button[hidden]{display:none!important}
 .plugin-message{font-size:12px;color:var(--mu);margin:6px 0;line-height:1.4}.plugin-message.bad{color:var(--er)}.plugin-message.ok{color:var(--ok)}
 .plugins-list{display:grid;gap:8px;margin-top:8px}
 .plugin-row{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:flex-start;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--sf)}

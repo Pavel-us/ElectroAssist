@@ -15,7 +15,17 @@
   const FILTERS_KEY = 'ea.filtersHidden.v1';
   const BACKUP_KEY = 'ea.menuShowAllBackup.v1';
   const THEME_KEY = 'ea.theme.v1';
+  const HEADER_KEY = 'ea.hiddenHeaderButtons.v1';
   const THEMES = ['system', 'light', 'dark'];
+  const HEADER_BUTTONS = [
+    {id: 'tpl', label: 'Шаблоны'},
+    {id: 'proto', label: 'Протоколы'},
+    {id: 'jl', label: 'Журнал'},
+    {id: 'cmp', label: 'Сравнить'},
+    {id: 'favnav', label: 'Избранное'},
+    {id: 'norm', label: 'Нормы'},
+    {id: 'lib', label: 'Библиотека (если подключена)'}
+  ];
   let hiddenCache = null;
 
   function storage(){
@@ -104,6 +114,41 @@
   function setSubsectionHidden(key, name, hide){
     setIdsHidden(subsectionIds(key, name), hide);
   }
+  function hiddenHeaderSet(){
+    const set = new Set();
+    try {
+      const store = storage();
+      const raw = store ? store.getItem(HEADER_KEY) : null;
+      if (!raw) return set;
+      const list = JSON.parse(raw);
+      const known = new Set(HEADER_BUTTONS.map(function(item){ return item.id; }));
+      if (Array.isArray(list)) list.forEach(function(id){ if (typeof id === 'string' && known.has(id)) set.add(id); });
+    } catch (error) {}
+    return set;
+  }
+  function saveHiddenHeader(set){
+    try {
+      const store = storage();
+      if (!store) return;
+      if (set.size) store.setItem(HEADER_KEY, JSON.stringify(Array.from(set).sort()));
+      else store.removeItem(HEADER_KEY);
+    } catch (error) {}
+  }
+  function headerButtons(){
+    const hidden = hiddenHeaderSet();
+    return HEADER_BUTTONS.map(function(item){ return {id: item.id, label: item.label, visible: !hidden.has(item.id)}; });
+  }
+  function hiddenHeaderCount(){ return hiddenHeaderSet().size; }
+  function isHeaderButtonVisible(id){ return !hiddenHeaderSet().has(String(id || '')); }
+  function setHeaderButtonHidden(id, hide){
+    const key = String(id || '');
+    if (!HEADER_BUTTONS.some(function(item){ return item.id === key; })) return false;
+    const set = hiddenHeaderSet();
+    if (hide) set.add(key); else set.delete(key);
+    saveHiddenHeader(set);
+    return set.has(key);
+  }
+  function showAllHeaderButtons(){ saveHiddenHeader(new Set()); }
   function applyFiltersHidden(hide){
     try {
       const store = storage();
@@ -274,7 +319,14 @@
     FILTERS_KEY: FILTERS_KEY,
     BACKUP_KEY: BACKUP_KEY,
     THEME_KEY: THEME_KEY,
+    HEADER_KEY: HEADER_KEY,
     THEMES: THEMES,
+    HEADER_BUTTONS: HEADER_BUTTONS,
+    headerButtons: headerButtons,
+    hiddenHeaderCount: hiddenHeaderCount,
+    isHeaderButtonVisible: isHeaderButtonVisible,
+    setHeaderButtonHidden: setHeaderButtonHidden,
+    showAllHeaderButtons: showAllHeaderButtons,
     getHiddenIds: function(){ return Array.from(loadHidden()).sort(); },
     hiddenCount: hiddenCount,
     isVisible: isVisible,
