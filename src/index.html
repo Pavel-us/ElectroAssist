@@ -422,8 +422,36 @@ body>header.menu-open #hpanel button{min-height:40px;padding:6px 8px;font-size:1
 .to-top:active,.to-top:focus-visible{opacity:1}
 @media(max-width:760px), (max-height:560px) and (max-width:1024px) and (orientation:landscape){.to-top{display:inline-flex}.app{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
+.plugin-message{font-size:12px;color:var(--mu);margin:6px 0;line-height:1.4}.plugin-message.bad{color:var(--er)}.plugin-message.ok{color:var(--ok)}
+.plugins-list{display:grid;gap:8px;margin-top:8px}
+.plugin-row{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:flex-start;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--sf)}
+.plugin-row b{font-size:13px}.plugin-row small{color:var(--mu);font-size:11px}.plugin-meta{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.4;overflow-wrap:anywhere}
+.plugin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}.plugin-actions label{display:inline-flex;align-items:center;gap:5px}.plugin-actions input{width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--ac)}
+.plugin-empty{font-size:12px;color:var(--mu);padding:8px 0}
+.ea-library-dialog{width:min(1040px,96vw);max-height:92vh;height:min(760px,92vh);padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--sf);color:var(--tx);box-shadow:0 24px 90px rgba(0,0,0,.35);overflow:hidden}
+.ea-library-dialog::backdrop{background:#101827b8;backdrop-filter:blur(3px)}
+.ea-lib-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0}
+.ea-lib-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.ea-lib-head h2{margin:0;font-size:18px}.ea-lib-sub{margin:3px 0 0;font-size:12px;color:var(--mu)}
+.ea-lib-close{min-width:36px;min-height:36px;padding:0 10px}
+.ea-lib-layout{display:grid;grid-template-columns:minmax(200px,270px) minmax(0,1fr);min-height:0}
+.ea-lib-sidebar{display:flex;flex-direction:column;gap:8px;padding:10px;border-right:1px solid var(--bd);min-height:0;overflow:auto;background:var(--bg)}
+#eaLibSearch{width:100%;min-width:0;height:38px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
+.ea-lib-list{display:grid;gap:6px}.ea-lib-group{display:grid;gap:4px}.ea-lib-group-title{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.02em}
+.ea-lib-doc-link,.ea-lib-result{display:grid;gap:2px;text-align:left;width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;font-size:12.5px;line-height:1.35;white-space:normal}
+.ea-lib-doc-link.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--sf))}
+.ea-lib-doc-link small,.ea-lib-result small{color:var(--mu);font-size:11px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+.ea-lib-content{padding:14px 18px;overflow:auto;min-width:0;min-height:0;line-height:1.5;font-size:13.5px}
+.ea-lib-doc-head h2{margin:0 0 4px;font-size:21px;line-height:1.25}.ea-lib-doc-subtitle{margin:0 0 4px;color:var(--mu);font-size:13px}.ea-lib-doc-meta{margin:0 0 12px;color:var(--mu);font-size:11.5px}
+.ea-lib-toc{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;margin:0 0 14px;background:var(--bg);font-size:12.5px}.ea-lib-toc summary{cursor:pointer;font-weight:600}.ea-lib-toc ol{margin:6px 0 0;padding-left:20px}.ea-lib-toc a{color:var(--ac);text-decoration:none}
+.ea-lib-section{padding:8px 0 10px;border-top:1px solid var(--bd);scroll-margin-top:10px}.ea-lib-section:first-child{border-top:0}.ea-lib-section h3{margin:6px 0 8px;font-size:16px;line-height:1.3}.ea-lib-section.ea-lib-target{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.ea-lib-p{margin:7px 0;white-space:pre-line;overflow-wrap:anywhere}.ea-lib-note{margin:9px 0;padding:9px 11px;border-left:3px solid var(--ac);border-radius:7px;background:color-mix(in srgb,var(--ac) 8%,var(--bg));font-size:12.5px;overflow-wrap:anywhere}.ea-lib-list{margin:7px 0;padding-left:22px}.ea-lib-list li{margin:4px 0}
+.ea-lib-table-wrap{overflow:auto;margin:9px 0;border:1px solid var(--bd);border-radius:8px}.ea-lib-table{border-collapse:collapse;width:100%;font-size:12px;min-width:360px}.ea-lib-table th,.ea-lib-table td{border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.ea-lib-table th{background:var(--bg);font-weight:700}.ea-lib-table tr:last-child td{border-bottom:0}.ea-lib-table th:last-child,.ea-lib-table td:last-child{border-right:0}
+.ea-lib-figure{margin:10px 0;text-align:center}.ea-lib-figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--bd);background:#fff}.ea-lib-figure figcaption{margin-top:5px;color:var(--mu);font-size:11.5px}
+.ea-lib-empty{color:var(--mu);font-size:12.5px;padding:10px 0}
+@media(max-width:700px){.ea-library-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ea-lib-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.ea-lib-sidebar{border-right:0;border-bottom:1px solid var(--bd);max-height:38vh}.ea-lib-content{padding:12px}}
 </style></head><body>
-<header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><img class="brand-icon" src="src-web-extra/icon-48.png" alt="" width="28" height="28"><span class="brand-name">ElectroAssist</span></button><button id="qBack" type="button" class="header-search-btn" aria-label="Закрыть поиск" title="Закрыть поиск">←</button><button id="qToggle" type="button" class="header-search-btn" aria-label="Открыть поиск" aria-controls="q" aria-expanded="false" title="Поиск"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="hmenu" type="button" aria-label="Меню" aria-haspopup="true" aria-expanded="false">⋯</button><div id="hpanel"><button id="tpl" title="Шаблоны исходных данных">Шаблоны</button><button id="proto" title="Протоколы и документы по шаблонам">Протоколы</button><button id="jl">Журнал</button><button id="cmp" title="Сравнение закреплённых расчётов">Сравнить</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button></div><button id="settings" type="button" data-menu-action="settings" title="Настройки: тема и разделы меню" aria-label="Настройки">⚙</button></header>
+<header><button type="button" id="home" class="brand" title="На главную" aria-label="ElectroAssist — на главную"><img class="brand-icon" src="src-web-extra/icon-48.png" alt="" width="28" height="28"><span class="brand-name">ElectroAssist</span></button><button id="qBack" type="button" class="header-search-btn" aria-label="Закрыть поиск" title="Закрыть поиск">←</button><button id="qToggle" type="button" class="header-search-btn" aria-label="Открыть поиск" aria-controls="q" aria-expanded="false" title="Поиск"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input id="q" placeholder="Поиск: pt100, замыкание, CRC… или «7,5 кВт 380 В»" autocomplete="off"><button id="hmenu" type="button" aria-label="Меню" aria-haspopup="true" aria-expanded="false">⋯</button><div id="hpanel"><button id="tpl" title="Шаблоны исходных данных">Шаблоны</button><button id="proto" title="Протоколы и документы по шаблонам">Протоколы</button><button id="lib" title="Библиотека документов" hidden>Библиотека</button><button id="jl">Журнал</button><button id="cmp" title="Сравнение закреплённых расчётов">Сравнить</button><button id="favnav" title="Часто используемые инструменты">★ Избранное</button><button id="norm" title="Нормативные профили и источники">Нормы</button><button id="ab" title="О программе">?</button></div><button id="settings" type="button" data-menu-action="settings" title="Настройки: тема и разделы меню" aria-label="Настройки">⚙</button></header>
 <div class="app" id="app"><div class="list" id="list"></div><div class="panel" id="panel"></div></div>
 <button id="toTop" class="to-top" type="button" aria-label="Наверх" title="Наверх" hidden>↑</button>
 
@@ -504,6 +532,8 @@ body>header.menu-open #hpanel button{min-height:40px;padding:6px 8px;font-size:1
 <script src="protocols.js" defer></script>
 <script src="compare.js" defer></script>
 <script src="schematics.js" defer></script>
+<script src="plugins.js" defer></script>
+<script src="library-reader.js" defer></script>
 <script src="ui.js" defer></script>
 
 <script src="journal.js" defer></script>

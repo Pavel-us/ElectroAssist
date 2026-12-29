@@ -258,15 +258,39 @@ function setMenuNodeFromCheckbox(M,inp){
  else if(kind==='subsection')M.setSubsectionHidden(key,sub,hide);
  else M.setToolHidden(key,hide);
 }
+function refreshLibraryEntry(){
+ const btn=document.getElementById('lib');if(!btn)return;
+ const has=!!(window.EALibraryReader&&typeof window.EALibraryReader.hasContent==='function'&&window.EALibraryReader.hasContent());
+ btn.hidden=!has;
+}
+function pluginSettingsHtml(){
+ const P=window.EAPlugins;
+ if(!P||typeof P.listPlugins!=='function')return '<p class="plugin-empty">Модуль плагинов не загружен.</p>';
+ const list=P.listPlugins();
+ if(!list.length)return '<p class="plugin-empty">Плагины не установлены. Импортируйте файл .eaplug.json.</p>';
+ return list.map(p=>{
+  const caps=Array.isArray(p.capabilities)?p.capabilities.join(', '):'';
+  const library=Array.isArray(p.capabilities)&&p.capabilities.includes('library')&&p.enabled&&p.documentsCount>0;
+  return `<div class="plugin-row" data-plugin-id="${normEsc(p.id)}"><div><b>${normEsc(p.name)}</b> <small>v${normEsc(p.version)} · ${normEsc(p.id)}</small>${p.description?`<div class="plugin-meta">${normEsc(p.description)}</div>`:''}<div class="plugin-meta">Возможности: ${normEsc(caps||'—')} · документов: ${Number(p.documentsCount)||0}${p.author?` · автор: ${normEsc(p.author)}`:''}</div></div><div class="plugin-actions"><label><input type="checkbox" data-plugin-toggle="${normEsc(p.id)}"${p.enabled?' checked':''}> включён</label>${library?`<button type="button" class="p" data-plugin-open-library="${normEsc(p.id)}">Открыть библиотеку</button>`:''}<button type="button" data-plugin-remove="${normEsc(p.id)}">Удалить</button></div></div>`;
+ }).join('');
+}
+function renderPluginSettings(d,message,isError){
+ const host=d.querySelector('#pluginsList');if(host)host.innerHTML=pluginSettingsHtml();
+ const count=d.querySelector('#pluginsCount');
+ if(count){const n=window.EAPlugins&&typeof window.EAPlugins.listPlugins==='function'?window.EAPlugins.listPlugins().length:0;count.textContent=n?`Установлено: ${n}`:'';}
+ const msg=d.querySelector('#pluginsMessage');if(msg){msg.textContent=message||'';msg.className='plugin-message'+(isError?' bad':message?' ok':'');}
+ refreshLibraryEntry();
+}
 function openMenuSettings(){
  const M=menuSettings();if(!M)return;
  let d=document.getElementById('menuSettingsDialog');
  if(!d){d=document.createElement('dialog');d.id='menuSettingsDialog';d.className='menu-settings-dialog';document.body.appendChild(d)}
  const theme=M.getTheme();
- d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Тема оформления, главная страница и разделы, которые показывать в меню.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
+ d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Тема оформления, главная страница, разделы меню и плагины.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
  <section class="menu-settings-section"><h3>Тема оформления</h3><div class="theme-options" role="radiogroup" aria-label="Тема оформления">${[['system','Системная'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<label class="theme-option"><input type="radio" name="menuTheme" value="${v}"${theme===v?' checked':''}><span>${l}</span></label>`).join('')}</div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Главная страница</h3><span class="menu-hidden-count" id="recentToolsCount"></span></div><p class="menu-settings-hint">На стартовой странице в правой панели показываются последние открытые расчёты и избранное. История открытий сохраняется, поэтому увеличение количества сразу покажет и более ранние расчёты. Очистка последних не удаляет избранное и сами инструменты.</p><div class="recent-limit-row"><label for="recentLimit">Сколько последних расчётов показывать на главной</label><input type="number" id="recentLimit" min="1" max="${RECENT_HISTORY_LIMIT}" step="1" inputmode="numeric" value="${recentLimit}"></div><div class="menu-tree-actions"><button type="button" id="recentClear">Очистить последние</button></div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Разделы меню</h3><span class="menu-hidden-count" id="menuHiddenCount"></span></div><p class="menu-settings-hint">Отметьте разделы, подразделы и инструменты, которые должны быть в меню. Скрытые инструменты по-прежнему находятся через поиск.</p><input type="search" id="menuSettingsSearch" class="menu-settings-search" placeholder="Найти раздел, подраздел или инструмент…" aria-label="Поиск по разделам и инструментам"><div class="menu-tree-actions"><button type="button" id="menuShowAll">Показать все</button><button type="button" id="menuRestoreAll" hidden>Вернуть как было</button></div><div id="menuTree" class="menu-tree"></div></section>
+ <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Плагины</h3><span class="menu-hidden-count" id="pluginsCount"></span></div><p class="menu-settings-hint">Подключение библиотек документов и схем в формате .eaplug.json. Плагины содержат только данные и не исполняют код.</p><div class="menu-tree-actions"><button type="button" id="pluginImport">Импортировать плагин</button><input type="file" id="pluginImportFile" accept=".json,application/json" hidden></div><div id="pluginsMessage" class="plugin-message" role="status"></div><div id="pluginsList" class="plugins-list"></div></section>
  <div class="menu-settings-actions"><button type="button" class="p" id="menuSettingsDone">Готово</button></div></form>`;
  if(!d.open)d.showModal();
  const treeEl=d.querySelector('#menuTree'),searchEl=d.querySelector('#menuSettingsSearch');
@@ -297,6 +321,32 @@ function openMenuSettings(){
  d.querySelector('#menuSettingsClose').addEventListener('click',()=>d.close());
  d.querySelector('#menuSettingsDone').addEventListener('click',()=>d.close());
  d.querySelectorAll('input[name="menuTheme"]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)M.applyTheme(r.value)}));
+ renderPluginSettings(d);
+ const pluginImportBtn=d.querySelector('#pluginImport'),pluginImportFile=d.querySelector('#pluginImportFile'),pluginsList=d.querySelector('#pluginsList');
+ if(pluginImportBtn&&pluginImportFile)pluginImportBtn.addEventListener('click',()=>pluginImportFile.click());
+ if(pluginImportFile)pluginImportFile.addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+   if(!window.EAPlugins){renderPluginSettings(d,'Модуль плагинов не загружен.',true);return}
+   if(file.size>window.EAPlugins.MAX_FILE_BYTES){renderPluginSettings(d,`Файл плагина слишком большой (максимум ${Math.round(window.EAPlugins.MAX_FILE_BYTES/1024/1024*10)/10} МБ).`,true);return}
+   const result=window.EAPlugins.installJson(await file.text());
+   if(!result.ok){renderPluginSettings(d,(result.errors||['Не удалось установить плагин']).join(' '),true);return}
+   renderPluginSettings(d,`Плагин «${result.plugin.name}» установлен и включён.`);
+  }catch(error){renderPluginSettings(d,'Не удалось импортировать плагин: '+(error&&error.message?error.message:String(error)),true)}
+  finally{e.target.value=''}
+ });
+ if(pluginsList)pluginsList.addEventListener('change',e=>{
+  const inp=e.target.closest&&e.target.closest('[data-plugin-toggle]');if(!inp||!window.EAPlugins)return;
+  const enabled=!!inp.checked;window.EAPlugins.setEnabled(inp.getAttribute('data-plugin-toggle'),enabled);
+  renderPluginSettings(d,enabled?'Плагин включён.':'Плагин отключён.');
+ });
+ if(pluginsList)pluginsList.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button');if(!b||!window.EAPlugins)return;
+  const removeId=b.getAttribute('data-plugin-remove');
+  if(removeId){if(!window.confirm('Удалить плагин и его локальные данные?'))return;window.EAPlugins.remove(removeId);renderPluginSettings(d,'Плагин удалён.');return}
+  const openId=b.getAttribute('data-plugin-open-library');
+  if(openId){d.close();if(window.EALibraryReader)window.EALibraryReader.openLibrary({pluginId:openId})}
+ });
  if(!d.dataset.bound){d.dataset.bound='1';d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 }
 function list(){
@@ -2453,6 +2503,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='templateNoticeClose'){if(cur){cur.templateNotice=null;cur.templateLoadedName='';render()}}
  else if(b.id==='norm'||b.id==='normInline'){openNormSettings()}
  else if(b.id==='proto'){if(window.EAProtocols){if(window.EAProtocols.closeAll)window.EAProtocols.closeAll();window.EAProtocols.openLibrary({})}}
+ else if(b.id==='lib'){if(window.EALibraryReader)window.EALibraryReader.openLibrary()}
  else if(b.id==='favnav'){favoritesOnly=!favoritesOnly;$('#q').value='';lastQuery='';searchSnapshot=null;$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list();$('#app').classList.remove('open')}
  else if(b.id==='fv'){const i=favs.indexOf(cur.id);i<0?favs.push(cur.id):favs.splice(i,1);saveFav();render();list()}
  else if(b.id==='settings'){openMenuSettings()}
@@ -2860,3 +2911,4 @@ updateNormButton();
 list();
 renderHome();
 syncCompareButtons();
+refreshLibraryEntry();
