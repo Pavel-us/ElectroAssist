@@ -10,7 +10,6 @@
   let scheme = null;
   let font = null;
   let fontMode = 'gost';
-  let previewSheet = 0;
   let message = '';
   let messageError = false;
 
@@ -114,12 +113,6 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
-      if (b.hasAttribute('data-scheme-sheet')) {
-        previewSheet = b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0;
-        updateSheetTabs();
-        refreshPreview();
-        return;
-      }
       const action = b.getAttribute('data-scheme-action');
       if (action === 'add') addGroup();
       else if (action === 'export-json') exportJsonFile();
@@ -137,14 +130,7 @@
       if (target.matches && target.matches('[data-scheme-field]')) {
         handleFieldInput(target);
       } else if (target.matches && target.matches('[data-group-field]')) {
-        const card = target.closest('.scheme-group');
-        if (!card) return;
-        const idx = Number(card.getAttribute('data-group-index'));
-        const group = scheme.groups[idx];
-        if (!group) return;
-        group[target.getAttribute('data-group-field')] = target.value;
-        refreshPreview();
-        saveDraft();
+        handleGroupField(target);
       }
     });
     d.addEventListener('change', function(e){
@@ -159,6 +145,10 @@
         refreshPreview();
         return;
       }
+      if (target.matches && target.matches('[data-group-field]')) {
+        handleGroupField(target);
+        return;
+      }
       if (target.matches && target.matches('[data-scheme-field]')) {
         handleFieldInput(target);
       }
@@ -166,11 +156,36 @@
     return d;
   }
 
+  function handleGroupField(target){
+    if (!scheme || !target) return;
+    const card = target.closest('.scheme-group');
+    if (!card) return;
+    const idx = Number(card.getAttribute('data-group-index'));
+    const group = scheme.groups[idx];
+    if (!group) return;
+    const field = target.getAttribute('data-group-field');
+    if (field === 'phases') {
+      const phases = scheme.input.phases === 3 && Number(target.value) === 3 ? 3 : 1;
+      if (group.phases === phases) return;
+      group.phases = phases;
+      group.phase = phases === 3 ? 'L1-L3' : SL().autoPhase(scheme.input.phases, idx);
+      refreshGroups();
+      return;
+    }
+    group[field] = target.value;
+    refreshPreview();
+    saveDraft();
+  }
+
+  function defaultInputCable(phases, showN, showPE){
+    const cores = (phases === 3 ? 3 : 1) + (showN ? 1 : 0) + (showPE ? 1 : 0);
+    return 'ВВГнг(А)-LS ' + cores + '×' + (cores >= 4 ? '6' : '6');
+  }
   function handleFieldInput(target){
     if (!scheme) return;
     const path = target.getAttribute('data-scheme-field');
     if (!path) return;
-    let value = target.value;
+    const value = target.type === 'checkbox' ? !!target.checked : target.value;
     if (path === 'input.phases') {
       const oldPhases = scheme.input.phases;
       const phases = Number(value) === 1 ? 1 : 3;
@@ -182,18 +197,26 @@
         if (v) v.value = scheme.input.voltage;
       }
       const oldCable = scheme.input.cable;
-      if (!oldCable || oldCable === 'ВВГнг(А)-LS 5×6' || oldCable === 'ВВГнг(А)-LS 3×6') {
-        scheme.input.cable = phases === 1 ? 'ВВГнг(А)-LS 3×6' : 'ВВГнг(А)-LS 5×6';
+      if (!oldCable || /^ВВГнг\(А\)-LS [345]×6$/.test(oldCable)) {
+        scheme.input.cable = defaultInputCable(phases, scheme.input.showN, scheme.input.showPE);
         const cf = dEl('#schemeInputCable');
         if (cf) cf.value = scheme.input.cable;
       }
       if (phases === 1) {
-        scheme.groups.forEach(function(g){ g.phase = 'L1'; });
+        scheme.groups.forEach(function(g){ g.phases = 1; g.phase = 'L1'; });
       } else if (oldPhases === 1) {
         scheme.groups.forEach(function(g, i){ g.phase = SL().autoPhase(3, i); });
       }
       const host = dEl('#schemeGroups');
       if (host) host.innerHTML = groupsHtml();
+    } else if (path === 'input.showN' || path === 'input.showPE') {
+      setPath(scheme, path, value);
+      const oldCable = scheme.input.cable;
+      if (!oldCable || /^ВВГнг\(А\)-LS [12345]×6$/.test(oldCable)) {
+        scheme.input.cable = defaultInputCable(scheme.input.phases, scheme.input.showN, scheme.input.showPE);
+        const cf = dEl('#schemeInputCable');
+        if (cf) cf.value = scheme.input.cable;
+      }
     } else {
       setPath(scheme, path, value);
     }
@@ -220,7 +243,14 @@
   function groupsHtml(){
     if (!scheme) return '';
     if (!scheme.groups.length) return '<p class="scheme-groups-empty">Групп пока нет. Нажмите «+ Группа», чтобы добавить отходящую линию.</p>';
+    const inputPhases = scheme.input.phases;
     return scheme.groups.map(function(g, i){
+      const groupPhases = inputPhases === 3 && Number(g.phases) === 3 ? 3 : 1;
+      const phaseOptions = inputPhases === 1
+        ? '<option value="L1">L</option>'
+        : (groupPhases === 3
+          ? '<option value="L1-L3">L1-L3</option>'
+          : SL().PHASES.map(function(p){ return '<option value="' + p + '"' + (g.phase === p ? ' selected' : '') + '>' + p + '</option>'; }).join(''));
       return '<div class="scheme-group" data-group-index="' + i + '">' +
         '<div class="scheme-group-head"><b>Группа ' + (i + 1) + '</b>' +
         '<div class="scheme-group-tools">' +
@@ -234,9 +264,20 @@
           '<label>Тип<input data-group-field="type" maxlength="60" placeholder="ВА47-29" value="' + esc(g.type) + '"></label>' +
           '<label>Номинал, А<input data-group-field="rating" inputmode="decimal" maxlength="12" value="' + esc(g.rating) + '"></label>' +
         '</div>' +
-        '<div class="scheme-grid-2">' +
+        '<div class="scheme-grid-3">' +
           '<label>Хар-ка<input data-group-field="curve" maxlength="8" value="' + esc(g.curve) + '"></label>' +
-          '<label>Фаза<select data-group-field="phase"' + (scheme.input.phases === 1 ? ' disabled' : '') + '>' + (scheme.input.phases === 1 ? '<option value="L1">L</option>' : SL().PHASES.map(p => '<option value="' + p + '"' + (g.phase === p ? ' selected' : '') + '>' + p + '</option>').join('')) + '</select></label>' +
+          '<label>Фазы<select data-group-field="phases"' + (inputPhases === 1 ? ' disabled' : '') + '><option value="1"' + (groupPhases === 1 ? ' selected' : '') + '>1 фаза</option><option value="3"' + (groupPhases === 3 ? ' selected' : '') + (inputPhases === 1 ? ' disabled' : '') + '>3 фазы</option></select></label>' +
+          '<label>Фаза<select data-group-field="phase"' + (inputPhases === 1 || groupPhases === 3 ? ' disabled' : '') + '>' + phaseOptions + '</select></label>' +
+        '</div>' +
+        '<div class="scheme-grid-3">' +
+          '<label>№ по плану<input data-group-field="planNo" maxlength="12" value="' + esc(g.planNo) + '"></label>' +
+          '<label>P, кВт<input data-group-field="powerKw" inputmode="decimal" maxlength="12" placeholder="0,80" value="' + esc(g.powerKw) + '"></label>' +
+          '<label>cosφ<input data-group-field="cosφ" inputmode="decimal" maxlength="8" value="' + esc(g.cosφ) + '"></label>' +
+        '</div>' +
+        '<div class="scheme-grid-3">' +
+          '<label>I, А (авто)<input data-group-field="currentA" inputmode="decimal" maxlength="12" placeholder="авто" value="' + esc(g.currentA) + '"></label>' +
+          '<label>Длина L, м<input data-group-field="cableLength" inputmode="decimal" maxlength="12" value="' + esc(g.cableLength) + '"></label>' +
+          '<label>Прокладка<input data-group-field="laying" maxlength="60" placeholder="В лотке" value="' + esc(g.laying) + '"></label>' +
         '</div>' +
         '<label>Кабель<input data-group-field="cable" maxlength="120" placeholder="Например, ВВГнг(А)-LS 3×2,5" value="' + esc(g.cable) + '"></label>' +
         '<label>Нагрузка<input data-group-field="load" maxlength="120" placeholder="Например, розетки кухни" value="' + esc(g.load) + '"></label>' +
@@ -255,7 +296,8 @@
             '<label>Обозначение<input data-scheme-field="code" maxlength="60" value="' + esc(s.code) + '"></label>' +
             '<label>Формат<select data-scheme-field="format"><option value="A4"' + (s.format === 'A4' ? ' selected' : '') + '>A4 — 297×210</option><option value="A3"' + (s.format === 'A3' ? ' selected' : '') + '>A3 — 420×297</option></select></label>' +
           '</div>' +
-          '<label>Организация<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
+          '<label>Основная надпись<select data-scheme-field="frame"><option value="compact"' + (s.frame === 'compact' ? ' selected' : '') + '>Компактная — форма 2а (185×15)</option><option value="full"' + (s.frame === 'full' ? ' selected' : '') + '>Полная — форма 1 (185×55)</option></select></label>' +
+          '<label>Организация (для полной надписи)<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
           '<div class="scheme-grid-3">' +
             '<label>Лит.<input data-scheme-field="litera" maxlength="10" value="' + esc(s.litera) + '"></label>' +
             '<label>Масса<input data-scheme-field="mass" maxlength="20" value="' + esc(s.mass) + '"></label>' +
@@ -263,11 +305,15 @@
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Ввод</h3>' +
-          '<p class="scheme-hint">Ввод выполняется пятипроводным: L1, L2, L3, N, PE (для 1 фазы — L, N, PE).</p>' +
+          '<p class="scheme-hint">Ввод 1–3 фаз. N и PE можно скрыть; род тока и шины перестроятся автоматически.</p>' +
           '<div class="scheme-grid-3">' +
             '<label>Фазы<select data-scheme-field="input.phases"><option value="3"' + (s.input.phases === 3 ? ' selected' : '') + '>3 фазы</option><option value="1"' + (s.input.phases === 1 ? ' selected' : '') + '>1 фаза</option></select></label>' +
             '<label>Напряжение, В<input id="schemeInputVoltage" data-scheme-field="input.voltage" maxlength="12" inputmode="decimal" value="' + esc(s.input.voltage) + '"></label>' +
             '<label>Частота, Гц<input data-scheme-field="input.frequency" maxlength="12" inputmode="decimal" value="' + esc(s.input.frequency) + '"></label>' +
+          '</div>' +
+          '<div class="scheme-inline-checks">' +
+            '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.showN"' + (s.input.showN ? ' checked' : '') + '> показать N</label>' +
+            '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.showPE"' + (s.input.showPE ? ' checked' : '') + '> показать PE</label>' +
           '</div>' +
           '<div class="scheme-grid-3">' +
             '<label>Аппарат<input data-scheme-field="input.breaker.designation" maxlength="20" value="' + esc(s.input.breaker.designation) + '"></label>' +
@@ -279,6 +325,18 @@
             '<label>Кабель ввода<input id="schemeInputCable" data-scheme-field="input.cable" maxlength="120" placeholder="ВВГнг(А)-LS 5×6" value="' + esc(s.input.cable) + '"></label>' +
           '</div>' +
           '<label>Откуда (источник)<input data-scheme-field="input.source" maxlength="120" placeholder="От ВРУ-1" value="' + esc(s.input.source) + '"></label>' +
+        '</section>' +
+        '<section class="scheme-section"><h3>Паспорт щита</h3>' +
+          '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
+          '<p class="scheme-hint">Необязательный блок. Pу, Pр и Iр считаются по мощностям групп, Кс и cosφ.</p>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Обозначение<input data-scheme-field="panel.designation" maxlength="40" value="' + esc(s.panel.designation) + '"></label>' +
+            '<label>Тип<input data-scheme-field="panel.type" maxlength="80" placeholder="ЩРн-36" value="' + esc(s.panel.type) + '"></label>' +
+          '</div>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Кс<input data-scheme-field="panel.demandFactor" inputmode="decimal" maxlength="8" value="' + esc(s.panel.demandFactor) + '"></label>' +
+            '<label>cosφ<input data-scheme-field="panel.cosφ" inputmode="decimal" maxlength="8" value="' + esc(s.panel.cosφ) + '"></label>' +
+          '</div>' +
         '</section>' +
         '<section class="scheme-section"><div class="scheme-section-head"><h3>Отходящие группы <span id="schemeGroupCount" class="scheme-count"></span></h3><button type="button" class="p" data-scheme-action="add">+ Группа</button></div>' +
           '<div id="schemeGroups" class="scheme-groups">' + groupsHtml() + '</div>' +
@@ -311,10 +369,6 @@
         '</div>' +
         '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
       '</div>' +
-      '<div class="scheme-sheet-tabs" role="tablist" aria-label="Листы схемы">' +
-        '<button type="button" role="tab" data-scheme-sheet="0">Лист 1 · Схема</button>' +
-        '<button type="button" role="tab" data-scheme-sheet="1">Лист 2 · Перечень элементов</button>' +
-      '</div>' +
       '<div class="scheme-sheet-wrap"><div id="schemePreview" class="scheme-sheet"></div></div>' +
     '</section>';
   }
@@ -325,7 +379,7 @@
     const scrolling = d.querySelector('.scheme-form-scroll');
     const scrollTop = scrolling ? scrolling.scrollTop : 0;
     d.innerHTML = '<div class="scheme-shell">' +
-      '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема и перечень элементов сформируются автоматически.</p></div>' +
+      '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема и таблица потребителей сформируются на одном листе.</p></div>' +
       '<div class="scheme-head-actions"><button type="button" class="wiki-help" data-wiki-guide="schemes" aria-label="Справка по однолинейным схемам" title="Как работает генератор схем">?</button><button type="button" class="scheme-close" data-scheme-close aria-label="Закрыть">✕</button></div></div>' +
       '<div class="scheme-body">' + current + '</div></div>';
     const nextScroll = d.querySelector('.scheme-form-scroll');
@@ -349,22 +403,11 @@
     messageError = !!isError;
     renderMessage();
   }
-  function updateSheetTabs(){
-    const d = dialogEl();
-    if (!d) return;
-    d.querySelectorAll('[data-scheme-sheet]').forEach(function(b){
-      const active = (b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0) === previewSheet;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-  }
   function refreshPreview(){
     const host = dEl('#schemePreview');
     if (!host || !scheme) return;
     try {
-      const opts = { fontFamily: fontFamily() };
-      host.innerHTML = previewSheet === 1 ? SL().renderElementListSvg(scheme, opts) : SL().renderSvg(scheme, opts);
-      updateSheetTabs();
+      host.innerHTML = SL().renderSvg(scheme, { fontFamily: fontFamily() });
       const errors = SL().validate(scheme);
       if (errors.length) setMessage('Проверьте схему: ' + errors.join(' '), true);
       else if (message && message.indexOf('Проверьте схему:') === 0) setMessage('', false);
@@ -381,17 +424,22 @@
   }
 
   function addGroup(){
-    const limit = SL().maxGroups(scheme.format);
+    const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
-      setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3 для большего числа.' : '.'), true);
+      setMessage('Для формата ' + scheme.format + (scheme.format === 'A4' && scheme.frame === 'full' ? ' с полной надписью' : '') + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3' + (scheme.frame === 'full' ? ' или компактную надпись.' : '.') : '.'), true);
       return;
     }
     const index = scheme.groups.length;
     const g = SL().defaultGroup(index, scheme.input.phases);
     g.designation = SL().nextDesignation(scheme.groups, 'QF');
     g.phase = SL().autoPhase(scheme.input.phases, index);
+    g.planNo = String(index + 1);
     g.cable = '';
     g.load = 'Группа ' + (index + 1);
+    g.powerKw = '';
+    g.currentA = '';
+    g.cableLength = '';
+    g.laying = '';
     g.note = '';
     scheme.groups.push(g);
     setMessage('', false);
@@ -409,7 +457,7 @@
       if (!root.confirm('Удалить ' + label + '?')) return;
       scheme.groups.splice(index, 1);
     } else if (action === 'duplicate') {
-      const limit = SL().maxGroups(scheme.format);
+      const limit = SL().maxGroups(scheme.format, scheme.frame);
       if (scheme.groups.length >= limit) { setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп.', true); return; }
       const copy = JSON.parse(JSON.stringify(scheme.groups[index]));
       copy.id = 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
@@ -454,18 +502,13 @@
       setMessage(res.errors && res.errors.length ? 'Схема открыта, но есть замечания: ' + res.errors.join(' ') : 'Схема открыта из файла.', !!(res.errors && res.errors.length));
     }).catch(function(error){ setMessage('Не удалось прочитать файл: ' + (error.message || error), true); });
   }
-  function sheetSuffix(){
-    return previewSheet === 1 ? '-list' : '';
-  }
-  function svgForExport(sheet){
-    const target = sheet === undefined ? previewSheet : sheet;
-    const opts = { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() };
-    return target === 1 ? SL().renderElementListSvg(scheme, opts) : SL().renderSvg(scheme, opts);
+  function svgForExport(){
+    return SL().renderSvg(scheme, { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() });
   }
   function exportSvgFile(){
     try {
-      downloadBlob('electroassist-scheme-' + stamp() + sheetSuffix() + '.svg', new root.Blob([svgForExport()], { type: 'image/svg+xml;charset=utf-8' }));
-      setMessage('Файл SVG ' + (previewSheet === 1 ? 'перечня элементов' : 'схемы') + ' сохранён.', false);
+      downloadBlob('electroassist-scheme-' + stamp() + '.svg', new root.Blob([svgForExport()], { type: 'image/svg+xml;charset=utf-8' }));
+      setMessage('Файл SVG сохранён.', false);
     } catch (error) { setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); }
   }
   function exportPngFile(){
@@ -486,8 +529,8 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         canvas.toBlob(function(png){
           if (!png) { setMessage('Не удалось сформировать PNG.', true); return; }
-          downloadBlob('electroassist-scheme-' + stamp() + sheetSuffix() + '.png', png);
-          setMessage('Файл PNG ' + (previewSheet === 1 ? 'перечня элементов' : 'схемы') + ' сохранён.', false);
+          downloadBlob('electroassist-scheme-' + stamp() + '.png', png);
+          setMessage('Файл PNG сохранён.', false);
         }, 'image/png');
       } catch (error) { setMessage('Не удалось сформировать PNG: ' + (error.message || error), true); }
       root.URL.revokeObjectURL(url);
@@ -500,8 +543,7 @@
   }
   function printScheme(){
     try {
-      const svgScheme = svgForExport(0);
-      const svgList = svgForExport(1);
+      const svg = svgForExport();
       const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
       const frame = root.document.createElement('iframe');
       frame.style.position = 'fixed';
@@ -512,8 +554,8 @@
       frame.style.border = '0';
       frame.setAttribute('aria-hidden', 'true');
       const html = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(scheme.title || 'Схема') + '</title>' +
-        '<style>@page{size:' + fmt.label + ' landscape;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}</style>' +
-        '</head><body><div class="sheet">' + svgScheme + '</div><div class="sheet">' + svgList + '</div></body></html>';
+        '<style>@page{size:' + fmt.label + ' landscape;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}</style>' +
+        '</head><body>' + svg + '</body></html>';
       frame.onload = function(){
         root.setTimeout(function(){
           try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) {}
@@ -522,7 +564,7 @@
       };
       frame.srcdoc = html;
       root.document.body.appendChild(frame);
-      setMessage('Открыто окно печати: лист 1 — схема, лист 2 — перечень элементов. Для PDF выберите «Сохранить как PDF».', false);
+      setMessage('Открыто окно печати. Для PDF выберите «Сохранить как PDF».', false);
     } catch (error) { setMessage('Не удалось открыть печать: ' + (error.message || error), true); }
   }
 
@@ -569,7 +611,6 @@
     const d = ensureDialog();
     scheme = loadDraft();
     font = null;
-    previewSheet = 0;
     fontMode = loadFontMode();
     message = '';
     messageError = false;

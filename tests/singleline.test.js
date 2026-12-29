@@ -1,5 +1,5 @@
 'use strict';
-/* Генератор однолинейных схем: модель, JSON, SVG, перечень элементов, UI и Wiki. */
+/* Генератор однолинейных схем: модель, JSON, SVG одного листа, таблица потребителей, паспорт, UI и Wiki. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,34 +10,52 @@ const SRC = path.join(ROOT, 'src');
 
 /* 1. Модель и значения по умолчанию. */
 const def = SL.defaultScheme();
-assert.equal(def.schemaVersion, 2);
+assert.equal(def.schemaVersion, 3);
 assert.equal(def.format, 'A4');
+assert.equal(def.frame, 'compact');
+assert.equal(def.panel.show, false, 'panel passport is optional and off by default');
 assert.equal(def.input.phases, 3);
 assert.equal(def.input.voltage, '400');
 assert.equal(def.input.frequency, '50');
 assert.equal(def.input.source, 'От ВРУ-1');
 assert.equal(def.input.cable, 'ВВГнг(А)-LS 5×6');
+assert.equal(def.input.showN, true);
+assert.equal(def.input.showPE, true);
 assert.equal(def.input.breaker.designation, 'QF1');
 assert.equal(def.input.breaker.type, 'ВА47-29');
 assert.equal(def.groups.length, 3);
 assert.deepEqual(def.groups.map(g => g.phase), ['L1', 'L2', 'L3']);
-assert.deepEqual(SL.validate(def), []);
+assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
+assert.equal(def.groups[0].powerKw, '0.80');
 assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 400/230 В');
 assert.equal(SL.inputPoles(def), 3);
-assert.equal(SL.maxGroups('A4'), 18);
-assert.equal(SL.maxGroups('A3'), 24);
+assert.equal(SL.maxGroups('A4', 'compact'), 18);
+assert.equal(SL.maxGroups('A4', 'full'), 9);
+assert.equal(SL.maxGroups('A3', 'full'), 24);
+assert.equal(SL.maxGroups('A3', 'compact'), 24);
+assert.deepEqual(SL.validate(def), []);
 
 assert.equal(SL.normalize({ format: 'A1', groups: [] }).format, 'A4', 'unknown format falls back to A4');
+assert.equal(SL.normalize({ frame: 'weird', groups: [] }).frame, 'compact');
 const one = SL.normalize({ input: { phases: 1 } });
 assert.equal(one.input.voltage, '230', 'single phase gets 230 V by default');
 assert.equal(one.input.cable, 'ВВГнг(А)-LS 3×6');
 assert.equal(SL.inputDescriptor(one), '1NPE~ 50 Гц 230 В');
 assert.equal(SL.inputPoles(one), 1);
 assert.equal(SL.inputDescriptor({ input: { phases: 3, voltage: '380', frequency: '50' } }), '3NPE~ 50 Гц 380/220 В');
+const noPE = SL.normalize({ input: { phases: 3, showPE: false } });
+assert.equal(SL.inputDescriptor(noPE), '3N~ 50 Гц 400/230 В');
+assert.equal(SL.inputDescriptor({ input: { phases: 3, showN: false, showPE: false } }), '3~ 50 Гц 400 В');
+assert.equal(SL.inputDescriptor({ input: { phases: 1, showPE: false } }), '1N~ 50 Гц 230 В');
 assert.equal(SL.normalize({ groups: [{ designation: ' X1 ', rating: ' 16 ', cable: ' 3×2,5  ' }] }).groups[0].designation, 'X1');
 assert.equal(SL.normalize({ groups: [{}, {}] }).groups.map(g => g.designation).join(','), 'QF2,QF3', 'empty designations are auto-numbered');
 assert.deepEqual(SL.normalize({ groups: [{}, {}, {}, {}] }).groups.map(g => g.phase), ['L1', 'L2', 'L3', 'L1'], 'phases balance automatically');
-assert.equal(SL.normalize({ input: { phases: 1 }, groups: [{ phase: 'L3' }] }).groups[0].phase, 'L1', 'single-phase groups are fixed to L1');
+assert.equal(SL.normalize({ input: { phases: 1 }, groups: [{ phase: 'L3', phases: 3 }] }).groups[0].phase, 'L1', 'single-phase groups are fixed to L1');
+assert.equal(SL.normalize({ input: { phases: 1 }, groups: [{ phase: 'L3', phases: 3 }] }).groups[0].phases, 1, 'single-phase input forces 1-phase groups');
+assert.equal(SL.normalize({ input: { phases: 3 }, groups: [{ phases: 3, phase: 'L2' }] }).groups[0].phase, 'L1-L3', 'three-phase group gets L1-L3');
+assert.equal(SL.phaseLabel({ input: { phases: 3 } }, { phases: 3, phase: 'L1-L3' }), 'L1-L3');
+assert.equal(SL.groupPoles({ phases: 3 }), 3);
+assert.equal(SL.groupPoles({ phases: 1 }), 1);
 const many = SL.normalize({ groups: Array.from({ length: 40 }, (_, i) => ({ load: 'G' + i })) });
 assert.equal(many.groups.length, SL.MAX_GROUPS, 'groups are capped at 24');
 assert.equal(SL.normalize({ groups: [{ id: 'same' }, { id: 'same' }] }).groups[1].id !== 'same', true, 'duplicate group IDs are repaired');
@@ -50,27 +68,49 @@ assert.equal(SL.normalize({ input: { breaker: { designation: '' } } }).input.bre
 
 /* 2. Старые схемы без новых полей получают безопасные значения. */
 const legacy = SL.normalize({ schemaVersion: 1, input: { phases: 3, voltage: '400', breaker: { designation: 'QF1', rating: '25', curve: 'C' } }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', cable: 'ВВГнг 3×2,5', load: 'Розетки' }] });
-assert.equal(legacy.schemaVersion, 2);
-assert.equal(legacy.input.source, 'От ВРУ-1', 'legacy input gets default source');
-assert.equal(legacy.input.cable, 'ВВГнг(А)-LS 5×6', 'legacy input gets default cable');
+assert.equal(legacy.schemaVersion, 3);
+assert.equal(legacy.frame, 'compact');
+assert.equal(legacy.panel.show, false);
+assert.equal(legacy.input.showN, true);
+assert.equal(legacy.input.showPE, true);
+assert.equal(legacy.input.source, 'От ВРУ-1');
+assert.equal(legacy.input.cable, 'ВВГнг(А)-LS 5×6');
 assert.equal(legacy.input.breaker.type, 'ВА47-29');
 assert.equal(legacy.groups[0].type, 'ВА47-29');
 assert.equal(legacy.groups[0].phase, 'L1');
+assert.equal(legacy.groups[0].planNo, '1');
+assert.equal(legacy.groups[0].cosφ, '0.95');
 
-/* 3. Валидация: дубли, номиналы и лимит групп для формата. */
-const dup = SL.normalize({ input: { breaker: { designation: 'QF1', rating: 'abc' } }, groups: [{ designation: 'QF1', rating: '16' }, { designation: 'QF2', rating: 'x' }] });
+/* 3. Расчёты мощности/тока и паспорт. */
+assert.equal(SL.groupPower(def.groups[0]), 0.8);
+assert.equal(Math.abs(SL.groupCurrent(def, def.groups[0]) - 3.662) < 0.01, true, 'group current is calculated from P, U and cosφ');
+const manual = SL.groupCurrent(def, { powerKw: '0.8', currentA: '5', cosφ: '0.95' });
+assert.equal(manual, 5, 'manual group current overrides calculation');
+const metrics = SL.panelMetrics(def);
+assert.equal(Math.abs(metrics.pu - 2.9) < 1e-9, true);
+assert.equal(Math.abs(metrics.pp - 2.697) < 1e-9, true);
+const three = SL.normalize({ input: { phases: 3, voltage: '400' }, groups: [{ phases: 3, powerKw: '3', cosφ: '1' }] });
+assert.equal(Math.abs(SL.groupCurrent(three, three.groups[0]) - 4.3301) < 0.01, true, 'three-phase current uses sqrt(3)');
+
+/* 4. Валидация: дубли, числа, лимиты формата/рамки. */
+const dup = SL.normalize({ input: { breaker: { designation: 'QF1', rating: 'abc' } }, groups: [{ designation: 'QF1', rating: '16' }, { designation: 'QF2', rating: 'x', powerKw: 'abc', cosφ: '2', cableLength: 'x' }] });
 const dupErrors = SL.validate(dup);
-assert.ok(dupErrors.some(x => x.includes('Повторяются обозначения') && x.includes('QF1')), 'duplicate designations are reported');
-assert.ok(dupErrors.some(x => x.includes('вводного автомата')), 'non-numeric input rating is reported');
-assert.ok(dupErrors.some(x => x.includes('группы 2')), 'non-numeric group rating is reported');
-assert.deepEqual(SL.validate({ format: 'A4', groups: [{ designation: 'QF2', rating: '16,5' }] }), [], 'decimal comma rating is accepted');
-const overA4 = SL.validate({ format: 'A4', groups: Array.from({ length: 19 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
-assert.ok(overA4.some(x => x.includes('A4') && x.includes('18')), 'A4 capacity is 18 groups');
-assert.deepEqual(SL.validate({ format: 'A3', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
+assert.ok(dupErrors.some(x => x.includes('Повторяются обозначения') && x.includes('QF1')));
+assert.ok(dupErrors.some(x => x.includes('вводного автомата')));
+assert.ok(dupErrors.some(x => x.includes('группы 2')));
+assert.ok(dupErrors.some(x => x.includes('Мощность группы 2')));
+assert.ok(dupErrors.some(x => x.includes('cosφ группы 2')));
+assert.ok(dupErrors.some(x => x.includes('Длина кабеля группы 2')));
+assert.deepEqual(SL.validate({ format: 'A4', frame: 'compact', groups: [{ designation: 'QF2', rating: '16,5', powerKw: '0,8', cosφ: '0.95' }] }), [], 'decimal comma is accepted');
+const overA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 19 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.ok(overA4.some(x => x.includes('A4') && x.includes('18')), 'A4 compact capacity is 18 groups');
+const overFull = SL.validate({ format: 'A4', frame: 'full', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.ok(overFull.some(x => x.includes('A4') && x.includes('9')), 'A4 full title block capacity is 9 groups');
+assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
 
-/* 4. JSON: экспорт, импорт и ошибки. */
+/* 5. JSON: экспорт, импорт и ошибки. */
 const json = SL.exportJson(def);
-assert.equal(JSON.parse(json).schemaVersion, 2);
+assert.equal(JSON.parse(json).schemaVersion, 3);
 const imported = SL.importJson(json);
 assert.equal(imported.ok, true);
 assert.deepEqual(imported.scheme, SL.normalize(def));
@@ -80,82 +120,97 @@ assert.equal(SL.importJson('[]').ok, false);
 assert.match(SL.importJson(JSON.stringify({ schemaVersion: 1 })).error, /групп/);
 assert.equal(SL.importJson(JSON.stringify({ schemaVersion: 99, groups: [] })).ok, false, 'future schema version is rejected');
 assert.equal(SL.importJson('x'.repeat(SL.MAX_FILE_BYTES + 1)).ok, false, 'oversized JSON is rejected');
-assert.equal(SL.importJson(JSON.stringify({ schemaVersion: 1, groups: [] })).ok, true, 'v1 JSON is still accepted and migrated');
+assert.equal(SL.importJson(JSON.stringify({ schemaVersion: 2, groups: [] })).ok, true, 'old JSON is still accepted and migrated');
 
-/* 5. SVG схемы: ввод 3NPE, шины L1/L2/L3, N, PE, фазы, УГО и точки. */
+/* 6. SVG одного листа: рамка, компактная/полная надпись, таблица, паспорт, N/PE, 1–3 фазы. */
 const scheme = SL.normalize({
-  format: 'A4',
+  format: 'A4', frame: 'compact',
   title: 'Щит <тест> & проверка',
-  code: 'ЭА-01',
-  organization: 'ООО "Ромашка"',
-  litera: 'О',
-  mass: '12',
-  scale: '1:2',
-  input: {
-    phases: 3, voltage: '400', frequency: '50', source: 'От ТП-1', cable: 'ВВГнг 5×10',
-    breaker: { designation: 'QF1', type: 'ВА47-29', rating: '25', curve: 'C' }
-  },
+  code: 'ЭА-01', organization: 'ООО "Ромашка"', litera: 'О', mass: '12', scale: '1:2',
+  panel: { show: false, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
+  input: { phases: 3, voltage: '400', frequency: '50', source: 'От ТП-1', cable: 'ВВГнг 5×10', showN: true, showPE: true, breaker: { designation: 'QF1', type: 'ВА47-29', rating: '25', curve: 'C' } },
   groups: [
-    { designation: 'QF2', type: 'ВА47-29', rating: '16', curve: 'C', phase: 'L1', cable: 'ВВГнг 3×2,5', load: 'Розетки', note: 'Кухня' },
-    { designation: 'QF3', type: 'Диф. автомат', rating: '10', curve: 'B', phase: 'L2', cable: 'ВВГнг 3×1,5', load: 'Освещение' }
+    { planNo: '1', designation: 'QF2', type: 'ВА47-29', rating: '16', curve: 'C', phases: 1, phase: 'L1', cable: 'ВВГнг 3×2,5', cableLength: '15', laying: 'В лотке', load: 'Розетки', powerKw: '0.8', cosφ: '0.95', note: 'Кухня' },
+    { planNo: '2', designation: 'QF3', type: 'Диф. автомат', rating: '10', curve: 'B', phases: 1, phase: 'L2', cable: 'ВВГнг 3×1,5', load: 'Освещение', powerKw: '0.4', cosφ: '0.95' },
+    { planNo: '3', designation: 'QF4', type: 'ВА47-29', rating: '16', curve: 'C', phases: 3, phase: 'L1-L3', cable: 'ВВГнг 5×2,5', load: 'Вентиляция', powerKw: '2.2', cosφ: '0.9' }
   ]
 });
 const svg = SL.renderSvg(scheme);
 assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
 assert.ok(svg.includes('viewBox="0 0 297 210"') && svg.includes('width="297mm"') && svg.includes('height="210mm"'));
 assert.ok(svg.includes('<rect x="20" y="5" width="272" height="200"'), 'GOST frame with 20 mm left margin exists');
-assert.ok(svg.includes('Изм.') && svg.includes('Лист') && svg.includes('Листов') && svg.includes('Масштаб'), 'title block fields exist');
-assert.ok(svg.includes('ЭА-01') && svg.includes('ООО &quot;Ромашка&quot;') && svg.includes('1:2'), 'title block values are rendered and escaped');
-assert.ok(svg.includes('Щит &lt;тест&gt; &amp; проверка'), 'title text is XML-escaped');
-assert.ok(!svg.includes('Щит <тест>'), 'raw user text is not injected into SVG');
+assert.ok(svg.includes('ЭА-01') && svg.includes('Щит распределительный') === false, 'compact title block shows code');
+assert.ok(svg.includes('Щит &lt;тест&gt; &amp; проверка'), 'compact title block keeps escaped title');
+assert.ok(svg.includes('Изм.') && svg.includes('№ докум.') && svg.includes('Лист'), 'compact title block has change table and sheet');
+assert.ok(!svg.includes('Масштаб') && !svg.includes('ООО &quot;Ромашка&quot;'), 'compact title block omits full-form fields');
 assert.ok(svg.includes('Ввод 3NPE~ 50 Гц 400/230 В'), 'input current type and voltage are shown');
 assert.ok(svg.includes('От ТП-1') && svg.includes('ВВГнг 5×10'), 'input source and cable are shown');
-assert.ok(svg.includes('QF1') && svg.includes('3P · C25'), 'input breaker shows type-independent designation, 3P and rating');
-assert.ok(svg.includes('L1 L2 L3') && svg.includes('>N<') && svg.includes('>PE<'), 'phase, N and PE busbars are labeled');
-assert.ok(svg.includes('QF2') && svg.includes('1P · C16') && svg.includes('L1') && svg.includes('ВВГнг 3×2,5') && svg.includes('Розетки'), 'first group is rendered with phase and rating');
-assert.ok(svg.includes('QF3') && svg.includes('1P · B10') && svg.includes('L2') && svg.includes('Освещение'), 'second group is rendered');
-assert.ok(svg.includes('Кухня'), 'group note fits on A4');
+assert.ok(svg.includes('QF1') && svg.includes('3P · C25'), 'input breaker designation, poles and rating');
+assert.ok(svg.includes('L1 L2 L3') && svg.includes('>N<') && svg.includes('>PE<'), 'L1/L2/L3, N and PE busbars are labeled');
+assert.ok(svg.includes('QF2') && svg.includes('1P · C16') && svg.includes('L1'), 'single-phase group is rendered');
+assert.ok(svg.includes('QF4') && svg.includes('3P · C16') && svg.includes('L1-L3'), 'three-phase group is rendered as 3P');
+assert.ok(svg.includes('ВВГнг 3×2,5 · L=15 м · В лотке'), 'cable label includes length and laying');
 assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), 'SVG has no invalid coordinates or labels');
+/* Основная надпись компактная 185×15 в правом нижнем углу. */
+assert.ok(svg.includes('<rect x="107" y="190" width="185" height="15"'), 'compact title block is 185×15 at bottom right');
+/* Таблица потребителей внизу листа. */
+for (const t of ['№ по плану', 'Аппарат', 'Фаза', 'Потребитель', 'P, кВт', 'I, А']) assert.ok(svg.includes('>' + t + '<'), 'consumer table row missing: ' + t);
+assert.ok(svg.includes('Розетки') && svg.includes('ВА47-29') && svg.includes('Диф. автомат') && svg.includes('Вентиляция'), 'consumer table contains group data');
+assert.ok(svg.includes('0,80') && svg.includes('1,50') === false && svg.includes('3,66'), 'consumer table shows power and computed current');
 /* Толщины: линии 0,4; шины 0,8; без разнобоя внутри УГО. */
-assert.ok(svg.includes('stroke-width="0.4"') && svg.includes('stroke-width="0.8"'), 'connection lines 0.4 mm and buses 0.8 mm exist');
-assert.ok(!svg.includes('stroke-width="1.2"') && !svg.includes('stroke-width="0.55"') && !svg.includes('stroke-width="0.5"'), 'no old inconsistent wire widths');
+assert.ok(svg.includes('stroke-width="0.4"') && svg.includes('stroke-width="0.8"'));
+assert.ok(!svg.includes('stroke-width="1.2"') && !svg.includes('stroke-width="0.55"') && !svg.includes('stroke-width="0.5"'));
 /* Точки ответвлений: по три на группу (фаза, N, PE), без точек на выводах автоматов. */
-assert.equal((svg.match(/r="0\.65" fill="#000"/g) || []).length, 6, 'three junction dots per group are drawn');
+assert.equal((svg.match(/r="0\.65" fill="#000"/g) || []).length, 9, 'three junction dots per group are drawn');
 /* Мостики пересечений: фаза пересекает N и PE, N пересекает PE. */
-assert.equal((svg.match(/A 1\.2 1\.2 0 0 1/g) || []).length, 6, 'bus crossing hops are drawn');
-/* УГО автомата: крестик на неподвижном контакте и ступенька на подвижном. */
-assert.equal((svg.match(/<path d="M [^"]+ L [^"]+ L [^"]+ L [^"]+"/g) || []).length, 3, 'each breaker has a stepped moving contact');
+assert.equal((svg.match(/A 1\.2 1\.2 0 0 1/g) || []).length, 9, 'bus crossing hops are drawn');
+/* УГО автоматов: крестик на неподвижном контакте и ступенька на подвижном. */
+assert.equal((svg.match(/<path d="M [^"]+ L [^"]+ L [^"]+ L [^"]+"/g) || []).length, 4, 'each breaker has a stepped moving contact');
 
-const oneSvg = SL.renderSvg(SL.normalize({ input: { phases: 1, voltage: '230' }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', cable: 'ВВГнг 3×1,5', load: 'Свет' }] }));
-assert.ok(oneSvg.includes('Ввод 1NPE~ 50 Гц 230 В') && oneSvg.includes('1P · C16'), 'single-phase input is 1NPE');
+/* Паспорт щита появляется только по флажку. */
+assert.ok(!svg.includes('Паспорт щита'));
+const withPassport = SL.normalize(Object.assign({}, scheme, { panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' } }));
+const pSvg = SL.renderSvg(withPassport);
+assert.ok(pSvg.includes('Паспорт щита: ЩР-1 (ЩРн-36)') && pSvg.includes('Pу = 3,40 кВт') && pSvg.includes('Pр = 3,16 кВт') && pSvg.includes('cosφ = 0,95'), 'optional panel passport shows calculated metrics');
+assert.ok(pSvg.includes('Iр = 4,8 А'), 'panel current matches Pр, U and cosφ');
+
+/* N/PE по выбору. */
+const noPeScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { showPE: false }) }));
+const noPeSvg = SL.renderSvg(noPeScheme);
+assert.ok(noPeSvg.includes('Ввод 3N~ 50 Гц 400/230 В') && noPeSvg.includes('>N<') && !noPeSvg.includes('>PE<'), 'PE can be hidden');
+assert.equal((noPeSvg.match(/r="0\.65" fill="#000"/g) || []).length, 6, 'two junction dots per group when PE is hidden');
+const noBarsScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { showN: false, showPE: false }) }));
+const noBarsSvg = SL.renderSvg(noBarsScheme);
+assert.ok(noBarsSvg.includes('Ввод 3~ 50 Гц 400 В') && !noBarsSvg.includes('>N<') && !noBarsSvg.includes('>PE<'), 'N and PE can be hidden together');
+assert.equal((noBarsSvg.match(/r="0\.65" fill="#000"/g) || []).length, 3, 'one junction dot per group without N/PE');
+
+/* Однофазный ввод. */
+const oneSvg = SL.renderSvg(SL.normalize({ input: { phases: 1, voltage: '230' }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', phases: 3, cable: 'ВВГнг 3×1,5', load: 'Свет' }] }));
+assert.ok(oneSvg.includes('Ввод 1NPE~ 50 Гц 230 В') && oneSvg.includes('1P · C16'), 'single-phase input and group are 1P');
 assert.ok(oneSvg.includes('>L<') && oneSvg.includes('>N<') && oneSvg.includes('>PE<'), 'single-phase bus is L with N and PE');
 assert.ok(!oneSvg.includes('L1 L2 L3'), 'single-phase scheme has no three-phase bus label');
 
-const emptySvg = SL.renderSvg({ format: 'A3', title: 'Пустая', groups: [] });
-assert.ok(emptySvg.includes('viewBox="0 0 420 297"') && emptySvg.includes('width="420mm"'), 'A3 sheet is supported');
-assert.ok(emptySvg.includes('Добавьте отходящие группы'), 'empty groups show a helpful hint');
-assert.ok(emptySvg.includes('stroke-width="0.8"'), 'empty scheme still shows buses');
+/* Полная надпись (форма 1) и A3. */
+const fullSvg = SL.renderSvg(SL.normalize(Object.assign({}, scheme, { frame: 'full', format: 'A3' })));
+assert.ok(fullSvg.includes('viewBox="0 0 420 297"') && fullSvg.includes('width="420mm"'), 'A3 sheet is supported');
+assert.ok(fullSvg.includes('<rect x="230" y="237" width="185" height="55"'), 'full title block is 185×55');
+assert.ok(fullSvg.includes('Масштаб') && fullSvg.includes('Лит.') && fullSvg.includes('Листов'), 'full title block has full-form fields');
+assert.ok(fullSvg.includes('ООО &quot;Ромашка&quot;'), 'full title block includes organization');
 
+/* Пустая схема и плотная схема. */
+const emptySvg = SL.renderSvg({ format: 'A4', groups: [] });
+assert.ok(emptySvg.includes('Добавьте отходящие группы') && emptySvg.includes('Группы не заданы'), 'empty groups show hints and empty table');
+assert.ok(emptySvg.includes('>P, кВт<') && emptySvg.includes('>I, А<'), 'consumer table is present even with no groups');
 const crowded = SL.defaultScheme();
-crowded.format = 'A3';
-for (let i = 0; i < 21; i++) crowded.groups.push({ designation: 'QF' + (i + 5), rating: '10', curve: 'C', cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i });
+for (let i = 3; i < 18; i++) crowded.groups.push({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' });
 const crowdedSvg = SL.renderSvg(crowded);
-assert.ok(crowdedSvg.includes('QF25'), 'A3 renders 24 groups');
+assert.ok(crowdedSvg.includes('QF19'), 'A4 compact renders 18 groups');
+assert.ok(crowdedSvg.includes('rotate(-90'), 'narrow consumer table uses vertical text');
 assert.ok(!crowdedSvg.includes('NaN'), 'crowded layout has valid coordinates');
-
-/* 6. Перечень элементов. */
-const rows = SL.elementRows(scheme);
-assert.equal(rows.length, 3);
-assert.deepEqual(rows.map(r => r.pos), ['QF1', 'QF2', 'QF3'], 'element rows are sorted by designation');
-assert.ok(rows[0].name.includes('Автоматический выключатель') && rows[0].name.includes('ВА47-29') && rows[0].name.includes('25 А'), 'element list includes device type and rating');
-assert.equal(rows[0].note, 'Ввод, 3P');
-assert.equal(rows[1].note, 'L1 · ВВГнг 3×2,5');
-assert.ok(rows[2].name.includes('Диф. автомат'), 'custom device type is included');
-const listSvg = SL.renderElementListSvg(scheme);
-assert.ok(listSvg.includes('Перечень элементов') && listSvg.includes('Поз. обозначение') && listSvg.includes('Наименование') && listSvg.includes('Кол.') && listSvg.includes('Примечание'), 'element list table headers exist');
-assert.ok(listSvg.includes('QF1') && listSvg.includes('ВА47-29') && listSvg.includes('Ввод, 3P') && listSvg.includes('L2 · ВВГнг 3×1,5'), 'element list content exists');
-assert.ok(listSvg.includes('>2<') && listSvg.includes('viewBox="0 0 297 210"'), 'element list is sheet 2');
-assert.ok(!listSvg.includes('NaN') && !listSvg.includes('undefined'));
+const a3Svg = SL.renderSvg(Object.assign({}, crowded, { format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) }));
+assert.ok(a3Svg.includes('QF25') && !a3Svg.includes('NaN'), 'A3 renders 24 groups');
+const a3Crowd = { format: 'A3', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) };
+assert.ok(SL.renderSvg(a3Crowd).includes('QF25'), 'A3 24 groups are rendered');
 
 const fontSvg = SL.renderSvg(def, {
   fontFamily: "'EA Scheme Custom', sans-serif",
@@ -163,18 +218,13 @@ const fontSvg = SL.renderSvg(def, {
 });
 assert.ok(fontSvg.includes("@font-face{font-family:'EA Scheme Custom'"), 'export embeds the user-loaded font CSS');
 assert.ok(fontSvg.includes("font-family=\"&apos;EA Scheme Custom&apos;, sans-serif\""), 'SVG uses the custom font family');
-const fontList = SL.renderElementListSvg(def, {
-  fontFamily: "'EA Scheme Custom', sans-serif",
-  fontFaceCss: "@font-face{font-family:'EA Scheme Custom';src:url(data:font/ttf;base64,AAAA)}"
-});
-assert.ok(fontList.includes("@font-face{font-family:'EA Scheme Custom'"), 'element list export embeds the font too');
 
 /* 7. Перенос текста. */
 assert.deepEqual(SL.wrapText('короткий текст', 100, 2, 2), ['короткий текст']);
 assert.equal(SL.wrapText('очень длинное название группы', 15, 2, 1)[0].endsWith('…'), true, 'clipped lines end with ellipsis');
 assert.equal(SL.wrapText('', 20, 2, 2).length, 0);
 
-/* 8. Интерфейс: кнопка, диалог, листы, экспорт, шрифт, настройки и Wiki. */
+/* 8. Интерфейс: кнопка, диалог, один лист, поля, экспорт, шрифт, настройки и Wiki. */
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
 const ui = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
 const uiModule = fs.readFileSync(path.join(SRC, 'singleline-dialog.js'), 'utf8');
@@ -203,23 +253,23 @@ const gostSlanted = fs.statSync(path.join(SRC, 'fonts', 'GOST2.304-81TypeA-Slant
 const gostLicense = fs.readFileSync(path.join(SRC, 'fonts', 'GOST-OFL.txt'), 'utf8');
 assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files are present');
 assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
-assert.ok(uiModule.includes('data-scheme-field="input.source"') && uiModule.includes('data-scheme-field="input.cable"') && uiModule.includes('data-scheme-field="input.frequency"') && uiModule.includes('data-scheme-field="input.breaker.type"'), 'input form includes source, cable, frequency and device type');
-assert.ok(uiModule.includes('data-group-field="phase"') && uiModule.includes('data-group-field="type"'), 'group form includes phase and device type');
-assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListSvg'), 'preview has scheme and element list sheets');
-assert.ok(uiModule.includes('svgScheme') && uiModule.includes('svgList') && uiModule.includes('class="sheet"'), 'print includes both sheets');
-assert.ok(uiModule.includes('maxGroups(scheme.format)') && uiModule.includes('достигнут максимум'), 'group limit is enforced in UI');
+assert.ok(uiModule.includes('data-scheme-field="frame"') && uiModule.includes('data-scheme-field="panel.show"') && uiModule.includes('data-scheme-field="input.showN"') && uiModule.includes('data-scheme-field="input.showPE"'), 'frame, optional passport and N/PE switches are in form');
+assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
+assert.ok(!uiModule.includes('data-scheme-sheet') && !uiModule.includes('renderElementListSvg'), 'single-sheet layout has no extra sheet tabs or element-list sheet');
+assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgForExport') && !uiModule.includes('svgList'), 'print and export use the single sheet');
+assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('достигнут максимум'), 'group limit accounts for format and frame');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
 assert.ok(css.includes('grid-template-columns:minmax(320px,390px) minmax(0,1fr)') && css.includes('@media(max-width:850px)'), 'desktop and mobile layouts exist');
 assert.ok(css.includes('.scheme-sheet svg{display:block;width:100%;height:auto'), 'preview scales the SVG to available width');
-assert.ok(css.includes('.scheme-sheet-tabs button.active'), 'sheet tabs are styled');
+assert.ok(css.includes('.scheme-check input') && css.includes('.scheme-inline-checks'), 'checkbox styles exist');
 const tauri = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
 assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows locally stored data-URL fonts for scheme preview');
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'перечень элементов', 'Сохранить JSON', 'Открыть JSON', 'Печать / PDF', 'ea.singleline.draft.v1', 'ea.singleline.font.v1', 'до 18', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'N и PE']) {
-  assert.ok(wiki.includes(text), 'Wiki schemes guide missing: ' + text);
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 18', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3']) {
+  assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
-console.log('Однолинейные схемы щитов: модель, JSON, SVG, перечень элементов, интерфейс и Wiki — PASS');
+console.log('Однолинейные схемы щитов: один лист, таблица потребителей, паспорт, N/PE, 1–3 фазы и рамка — PASS');
