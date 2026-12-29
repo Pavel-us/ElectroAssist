@@ -565,7 +565,7 @@
     /* Вывод 2 — справа от исходящей линии ниже ступеньки: у многополюсных
      * аппаратов отводим цифру вниз, чтобы она не сближалась с подвижным
      * контактом соседнего полюса. */
-    parts.push(text(x + 1.6, yTop + 12.0, '2', { size: 1.6, anchor: 'start', extra: 'data-pin="2"' }));
+    parts.push(text(x + 1.95, yTop + 12.0, '2', { size: 1.6, anchor: 'start', extra: 'data-pin="2"' }));
     /* Неподвижный контакт с крестиком внизу. */
     parts.push(line(x, yTop, x, yTop + 3.0, LINE_W));
     parts.push(line(x - 1.35, yTop + 1.65, x + 1.35, yTop + 4.35, LINE_W));
@@ -581,19 +581,27 @@
     return parts.join('');
   }
   const BREAKER_H = 10.0;
-  /* Точка пересечения штриха механической связи с наклонным подвижным контактом
-   * (линия ступеньки от x-2.55,yTop+5.95 до x-1.16,yTop+8.15). */
-  function breakerMovingContactX(x, yTop, yLink){
-    const hingeX = x - 2.55, hingeY = yTop + 5.95;
-    const tanAlpha = 1.39 / 2.2;
-    return hingeX + (yLink - hingeY) * tanAlpha;
+  const BREAKER_LINK_SLOPE = 1.39 / 2.2;
+  /* Точки пересечения связи с контуром подвижного контакта: наклонная ступень
+   * (data-breaker-step) и левая грань выступа (data-breaker-contact). Штрих
+   * должен касаться обеих линий каждого полюса. */
+  function breakerMovingContactXs(x, yTop, yLink){
+    const dy = yLink - yTop;
+    return [
+      x - 3.48 + (dy - 6.54) * BREAKER_LINK_SLOPE,
+      x - 2.55 + (dy - 5.95) * BREAKER_LINK_SLOPE
+    ];
   }
   /* Штриховая связь от первого до последнего подвижного контакта: длина и шаг
-   * подобраны так, чтобы все контакты полюсов попадали на штрихи, а концы
+   * подобраны так, чтобы все точки контактов полюсов попадали на штрихи, а концы
    * совпадали с крайними контактами. */
   function mechLink(xs, yTop, yLink){
     if (!xs || xs.length < 2) return '';
-    const contactXs = xs.map(function(x){ return breakerMovingContactX(x, yTop, yLink); }).sort(function(a, b){ return a - b; });
+    const contactXs = [];
+    xs.forEach(function(x){
+      breakerMovingContactXs(x, yTop, yLink).forEach(function(cx){ contactXs.push(cx); });
+    });
+    contactXs.sort(function(a, b){ return a - b; });
     const xa = contactXs[0], xb = contactXs[contactXs.length - 1];
     const L = xb - xa;
     if (!(L > 0)) return '';
@@ -1033,7 +1041,7 @@
         if (is3) parts.push(mechLink(phaseOffsets.map(function(dx){ return x + dx; }), gy, gy + 7.0));
 
         const offsetN = showN ? (is3 ? -11.1 : -6.4) : null;
-        const offsetPE = showPE ? (showN ? (is3 ? -14.3 : -10.2) : (is3 ? -11.1 : -6.4)) : null;
+        const offsetPE = showPE ? (showN ? (is3 ? -14.3 : -10.4) : (is3 ? -11.1 : -6.4)) : null;
         if (showN) {
           const xNg = x + offsetN;
           const defN = levelDefs.filter(function(d){ return d.kind === 'N'; })[0];
@@ -1042,7 +1050,7 @@
           parts.push(dot(xNg, yN));
           parts.push(vLineWithHops(xNg, yN, endY, hopsN, LINE_W));
           parts.push(arrow(xNg, endY));
-          if (!is3) parts.push(text(xNg - 1.6, endY - 4.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
+          if (!is3) parts.push(text(xNg - 1.3, endY - 4.6, 'N', { size: 1.8, anchor: 'end', extra: 'data-wire-label="N"' }));
         }
         if (showPE) {
           const xPg = x + offsetPE;

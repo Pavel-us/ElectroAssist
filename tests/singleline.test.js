@@ -520,17 +520,20 @@ assert.equal((svg.match(/data-pole-tick="1"/g) || []).length, 2, 'pole ticks are
 assert.equal((svg.match(/data-pin="1"/g) || []).length, 8, 'breaker pin 1 labels are present');
 assert.equal((svg.match(/data-pin="2"/g) || []).length, 8, 'breaker pin 2 labels are present');
 /* Механическая связь: штрихи равной длины, концы совпадают с крайними
- * подвижными контактами, каждый промежуточный контакт лежит внутри штриха. */
+ * точками контура подвижных контактов, каждый контакт полюса лежит на штрихе. */
 const mechLinks = [...svg.matchAll(/<line\b([^>]*data-pole-link="1"[^>]*)\/>/g)].map(m => attrsOf(m[1]));
 assert.equal(mechLinks.length, 2, 'multi-pole breakers have a mechanical link');
-const poles = [...svg.matchAll(/<path\b([^>]*data-breaker-contact="1"[^>]*)\/>/g)].map(m => {
+const contactPoles = [...svg.matchAll(/<path\b([^>]*data-breaker-contact="1"[^>]*)\/>/g)].map(m => {
   const at = attrsOf(m[1]);
   const segs = parsePathSegments(at.d, 0.4);
   const last = segs[segs.length - 1];
-  return { x: last.x2, yTop: last.y2 - 10 };
+  return { x: last.x2, yTop: last.y2 - 10, segs: segs };
 });
+const stepLines = [...svg.matchAll(/<line\b([^>]*data-breaker-step="1"[^>]*)\/>/g)].map(m => attrsOf(m[1])).map(a => ({
+  x1: Number(a.x1), y1: Number(a.y1), x2: Number(a.x2), y2: Number(a.y2)
+}));
 const poleGroups = new Map();
-for (const p of poles) {
+for (const p of contactPoles) {
   const key = p.yTop.toFixed(2);
   if (!poleGroups.has(key)) poleGroups.set(key, []);
   poleGroups.get(key).push(p.x);
@@ -546,19 +549,39 @@ for (const [key, xs] of poleGroups) {
   if (cluster.length > 1) multiPoleGroups.push({ yTop: Number(key), xs: cluster });
 }
 assert.equal(multiPoleGroups.length, 2, 'QF1 and the 3P group have movable contacts');
+function lineCrossX(l, y) {
+  if (Math.abs(l.y1 - l.y2) < 1e-9 || (l.y1 - y) * (l.y2 - y) > 0) return null;
+  return l.x1 + (l.x2 - l.x1) * (y - l.y1) / (l.y2 - l.y1);
+}
 for (const { yTop, xs } of multiPoleGroups) {
   const yLink = yTop + 7.0;
-  const contacts = xs.map(x => x - 2.55 + (yLink - (yTop + 5.95)) * 1.39 / 2.2);
+  const poles = contactPoles.filter(p => Math.abs(p.yTop - yTop) < 0.02 && xs.some(x => Math.abs(x - p.x) < 0.02));
+  const crossings = [];
+  for (const p of poles) {
+    for (const seg of p.segs) {
+      const cx = lineCrossX(seg, yLink);
+      if (cx !== null) crossings.push(cx);
+    }
+  }
+  const minPoleX = xs[0], maxPoleX = xs[xs.length - 1];
+  for (const l of stepLines) {
+    const cx = lineCrossX(l, yLink);
+    if (cx !== null && cx >= minPoleX - 4 && cx <= maxPoleX + 1) crossings.push(cx);
+  }
+  crossings.sort((a, b) => a - b);
+  assert.equal(crossings.length, xs.length * 2, 'each pole has two moving-contact crossings with the link line');
   const link = mechLinks.find(l => Math.abs(Number(l.y1) - yLink) < 0.02 && Math.abs(Number(l.y2) - yLink) < 0.02);
   assert.ok(link, 'mechanical link exists for each multi-pole apparatus');
-  assert.ok(Math.abs(Number(link.x1) - Math.min(...contacts)) < 0.02 && Math.abs(Number(link.x2) - Math.max(...contacts)) < 0.02, 'link spans first-to-last moving contact');
+  const lx1 = Number(link.x1), lx2 = Number(link.x2);
+  assert.ok(Math.abs(lx1 - crossings[0]) < 0.02 && Math.abs(lx2 - crossings[crossings.length - 1]) < 0.02, 'link spans first-to-last moving-contact crossing without overhang');
   const dashes = String(link['stroke-dasharray'] || '').trim().split(/\s+/).map(Number);
   assert.equal(dashes.length, 2, 'link uses a single repeated dash/gap pair');
   assert.ok(Math.abs(dashes[1] - 0.7) < 1e-6 && dashes[0] >= 0.8, 'link has equal normalized dashes of at least 0.8 mm and 0.7 mm gaps');
   const period = dashes[0] + dashes[1];
-  for (const c of contacts.slice(1, -1)) {
-    const local = (c - Number(link.x1)) % period;
-    assert.ok(local > 0.25 && local < dashes[0] - 0.25, 'interior pole contact lands inside a dash, not on a gap');
+  for (const c of crossings) {
+    if (Math.abs(c - lx1) < 0.02 || Math.abs(c - lx2) < 0.02) continue;
+    const local = ((c - lx1) % period + period) % period;
+    assert.ok(local > 0.25 && local < dashes[0] - 0.25, 'every interior moving-contact crossing lands inside a dash, not on a gap');
   }
 }
 assert.ok(!svg.includes('stroke-dasharray="1.5 1"'), 'old 1.5 mm link dashes are gone');
@@ -579,6 +602,14 @@ const pin1 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="1">1<\/t
 const pin2 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="2">2<\/text>/);
 assert.ok(pin1 && pin2 && Number(pin2[2]) - Number(pin1[2]) >= 10, 'pin 2 label sits below the breaker symbol');
 assert.ok(Number(pin1[1]) > 31 && Number(pin1[1]) < 33 && Number(pin2[1]) > 31 && Number(pin2[1]) < 33, 'pin labels sit to the right of the first pole line');
+const pinTexts = svgTexts(svg).filter(t => t.attrs['data-pin']);
+const pinOffsets = pinTexts.map(t => {
+  const linesAtY = svgSegments(svg).filter(seg => Math.abs(seg.x1 - seg.x2) < 0.01 &&
+    Math.min(seg.y1, seg.y2) < t.y + 0.6 && Math.max(seg.y1, seg.y2) > t.y - 1.8);
+  const nearest = Math.min(...linesAtY.map(seg => Math.abs(t.x - seg.x1)));
+  return Number(nearest.toFixed(3));
+});
+assert.ok(pinOffsets.length > 0 && Math.max(...pinOffsets) - Math.min(...pinOffsets) < 0.01, 'pin labels 1 and 2 share the same offset from their pole line');
 
 /* Паспорт щита появляется только по флажку. */
 assert.ok(!svg.includes('Паспорт щита'));
