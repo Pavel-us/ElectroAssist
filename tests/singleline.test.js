@@ -13,6 +13,7 @@ const def = SL.defaultScheme();
 assert.equal(def.schemaVersion, 3);
 assert.equal(def.format, 'A4');
 assert.equal(def.frame, 'compact');
+assert.equal(def.elementsSheet, true);
 assert.equal(def.panel.show, false, 'panel passport is optional and off by default');
 assert.equal(def.input.phases, 3);
 assert.equal(def.input.voltage, '400');
@@ -70,6 +71,7 @@ assert.equal(SL.normalize({ input: { breaker: { designation: '' } } }).input.bre
 const legacy = SL.normalize({ schemaVersion: 1, input: { phases: 3, voltage: '400', breaker: { designation: 'QF1', rating: '25', curve: 'C' } }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', cable: 'ВВГнг 3×2,5', load: 'Розетки' }] });
 assert.equal(legacy.schemaVersion, 3);
 assert.equal(legacy.frame, 'compact');
+assert.equal(legacy.elementsSheet, true);
 assert.equal(legacy.panel.show, false);
 assert.equal(legacy.input.showN, true);
 assert.equal(legacy.input.showPE, true);
@@ -175,7 +177,28 @@ assert.equal((svg.match(/data-breaker-step="1"/g) || []).length, 8, 'the rectang
 assert.equal((svg.match(/data-pole-link="1"/g) || []).length, 2, 'multi-pole breakers have a mechanical link');
 assert.ok(svg.includes('→') && svg.includes('L1 → L11'), 'circuit designations differ before and after the breaker');
 assert.ok(svg.includes('ВА47-29') && svg.includes('QF1'), 'input breaker type is shown');
-assert.ok(svg.includes('data-pole-tick="1"'), 'pole ticks are drawn on breaker symbols');
+assert.equal((svg.match(/data-pole-tick="1"/g) || []).length, 2, 'pole ticks are drawn only on single-line 1P breakers');
+assert.equal((svg.match(/data-pin="1"/g) || []).length, 8, 'breaker pin 1 labels are present');
+assert.equal((svg.match(/data-pin="2"/g) || []).length, 8, 'breaker pin 2 labels are present');
+assert.equal((svg.match(/stroke-dasharray="3 1"/g) || []).length, 2, 'mechanical links use 3 mm dashes');
+assert.ok(!svg.includes('stroke-dasharray="1.5 1"'), 'old 1.5 mm link dashes are gone');
+/* Подписи цепей и N/PE слева от вертикальных линий и выше наконечников стрелок. */
+const nText = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-wire-label="N"[^>]*>N<\/text>/);
+const peText = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-wire-label="PE"[^>]*>PE<\/text>/);
+const cText = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-wire-label="circuit"[^>]*>L11<\/text>/);
+assert.ok(nText && peText && cText, 'wire labels are marked for geometry checks');
+assert.ok(Number(nText[1]) <= 92.2 - 0.8, 'N label is left of its vertical line');
+assert.ok(Number(peText[1]) <= 88.8 - 0.8, 'PE label is left of its vertical line');
+assert.ok(Number(cText[1]) <= 97.0 - 0.8, 'circuit label is left of the vertical line');
+const arrowTip = svg.match(/<path d="M 95\.5 91\.6 L 97 94 L 98\.5 91\.6"/);
+assert.ok(arrowTip, 'phase arrow path exists');
+for (const label of [nText, peText, cText]) assert.ok(Number(label[2]) <= 91.6 - 0.5, 'wire label baseline is above the arrowhead top');
+assert.ok(nText[0].includes('text-anchor="end"') && peText[0].includes('text-anchor="end"'), 'wire labels are anchored to the left');
+/* Вывод 2 автомата подписан ниже ступеньки, чтобы не наезжать на соседний полюс. */
+const pin1 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="1">1<\/text>/);
+const pin2 = svg.match(/<text x="([0-9.]+)" y="([0-9.]+)"[^>]*data-pin="2">2<\/text>/);
+assert.ok(pin1 && pin2 && Number(pin2[2]) - Number(pin1[2]) >= 10, 'pin 2 label sits below the breaker symbol');
+assert.ok(Number(pin1[1]) > 31 && Number(pin1[1]) < 33 && Number(pin2[1]) > 31 && Number(pin2[1]) < 33, 'pin labels sit to the right of the first pole line');
 
 /* Паспорт щита появляется только по флажку. */
 assert.ok(!svg.includes('Паспорт щита'));
@@ -219,10 +242,18 @@ assert.ok(!crowdedSvg.includes('NaN'), 'crowded layout has valid coordinates');
 const a3Svg = SL.renderSvg(Object.assign({}, crowded, { format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })) }));
 assert.ok(a3Svg.includes('QF25') && !a3Svg.includes('NaN'), 'A3 renders 24 groups');
 assert.ok(a3Svg.includes('rotate(-90'), 'narrow consumer table uses vertical text');
-/* Длинные вертикальные линии от шин до автомата и от автомата до подписи. */
-const firstBreakerAt = svg.indexOf('data-pole-tick="1"');
-assert.ok(firstBreakerAt > 0, 'pole count ticks exist');
-assert.ok((svg.match(/data-pole-tick="1"/g) || []).length >= 4, 'each breaker has pole ticks');
+/* Перечень элементов: отдельный лист с графами 2.701-2008. */
+const rows = SL.elementRows(scheme);
+assert.ok(rows.some(r => r.pos === 'QF1' && r.name.includes('ВА47-29') && r.note === 'Ввод, 3P'), 'element list includes input breaker QF1 and its type');
+for (const pos of ['+L1', '+L2', '+L3', '+N', '+PE', 'QF1', 'QF2', 'QF3', 'QF4']) assert.ok(rows.some(r => r.pos === pos), 'element list missing position: ' + pos);
+assert.deepEqual(rows.map(r => r.pos), ['+L1', '+L2', '+L3', '+N', '+PE', 'QF1', 'QF2', 'QF3', 'QF4'], 'element list is sorted top-down');
+const listSvg = SL.renderElementListSvg(scheme);
+for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(listSvg.includes('>' + h + '<'), 'element list header missing: ' + h);
+assert.ok(listSvg.includes('Автоматический выключатель ВА47-29 25 А C') && listSvg.includes('Ввод, 3P') && listSvg.includes('+PE') && listSvg.includes('Шина PE'), 'element list rows include input, groups and buses');
+assert.ok(listSvg.includes('L1 → L11') && listSvg.includes('Освещение'), 'element list note keeps consumer and circuit data');
+assert.ok(listSvg.includes('>2<') && listSvg.includes('Перечень элементов'), 'element list is sheet 2');
+assert.ok(!listSvg.includes('NaN') && !listSvg.includes('undefined'));
+assert.ok(SL.renderElementListSvg(Object.assign({}, scheme, { groups: Array(24).fill(0).map((_, i) => ({ designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1, phase: ['L1','L2','L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + i, powerKw: '0.5', cosφ: '0.95' })), format: 'A3', frame: 'full' })).includes('QF25'), 'A3 element list renders 24 groups');
 
 const fontSvg = SL.renderSvg(def, {
   fontFamily: "'EA Scheme Custom', sans-serif",
@@ -267,8 +298,9 @@ assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files
 assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
 assert.ok(uiModule.includes('data-scheme-field="frame"') && uiModule.includes('data-scheme-field="panel.show"') && uiModule.includes('data-scheme-field="input.showN"') && uiModule.includes('data-scheme-field="input.showPE"'), 'frame, optional passport and N/PE switches are in form');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
-assert.ok(!uiModule.includes('data-scheme-sheet') && !uiModule.includes('renderElementListSvg'), 'single-sheet layout has no extra sheet tabs or element-list sheet');
-assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgForExport') && !uiModule.includes('svgList'), 'print and export use the single sheet');
+assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListSvg'), 'preview has scheme and element-list sheets');
+assert.ok(uiModule.includes('data-scheme-field="elementsSheet"'), 'element list sheet can be toggled');
+assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgForExport') && uiModule.includes('svgList'), 'print includes both sheets');
 assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('достигнут максимум'), 'group limit accounts for format and frame');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');

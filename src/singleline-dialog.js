@@ -10,6 +10,7 @@
   let scheme = null;
   let font = null;
   let fontMode = 'gost';
+  let previewSheet = 0;
   let message = '';
   let messageError = false;
 
@@ -113,6 +114,12 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
+      if (b.hasAttribute('data-scheme-sheet')) {
+        previewSheet = b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0;
+        updateSheetTabs();
+        refreshPreview();
+        return;
+      }
       const action = b.getAttribute('data-scheme-action');
       if (action === 'add') addGroup();
       else if (action === 'export-json') exportJsonFile();
@@ -209,6 +216,11 @@
       }
       const host = dEl('#schemeGroups');
       if (host) host.innerHTML = groupsHtml();
+    } else if (path === 'elementsSheet') {
+      scheme.elementsSheet = value;
+      if (!value) previewSheet = 0;
+      const tabs = dEl('.scheme-sheet-tabs');
+      if (tabs) tabs.hidden = !value;
     } else if (path === 'input.showN' || path === 'input.showPE') {
       setPath(scheme, path, value);
       const oldCable = scheme.input.cable;
@@ -297,6 +309,7 @@
             '<label>Формат<select data-scheme-field="format"><option value="A4"' + (s.format === 'A4' ? ' selected' : '') + '>A4 — 297×210</option><option value="A3"' + (s.format === 'A3' ? ' selected' : '') + '>A3 — 420×297</option></select></label>' +
           '</div>' +
           '<label>Основная надпись<select data-scheme-field="frame"><option value="compact"' + (s.frame === 'compact' ? ' selected' : '') + '>Компактная — форма 2а (185×15)</option><option value="full"' + (s.frame === 'full' ? ' selected' : '') + '>Полная — форма 1 (185×55)</option></select></label>' +
+          '<label class="scheme-check"><input type="checkbox" data-scheme-field="elementsSheet"' + (s.elementsSheet ? ' checked' : '') + '> добавить лист «Перечень элементов»</label>' +
           '<label>Организация (для полной надписи)<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
           '<div class="scheme-grid-3">' +
             '<label>Лит.<input data-scheme-field="litera" maxlength="10" value="' + esc(s.litera) + '"></label>' +
@@ -369,6 +382,10 @@
         '</div>' +
         '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
       '</div>' +
+      '<div class="scheme-sheet-tabs" role="tablist" aria-label="Листы схемы"' + (s.elementsSheet ? '' : ' hidden') + '>' +
+        '<button type="button" role="tab" data-scheme-sheet="0">Лист 1 · Схема и потребители</button>' +
+        '<button type="button" role="tab" data-scheme-sheet="1">Лист 2 · Перечень элементов</button>' +
+      '</div>' +
       '<div class="scheme-sheet-wrap"><div id="schemePreview" class="scheme-sheet"></div></div>' +
     '</section>';
   }
@@ -379,7 +396,7 @@
     const scrolling = d.querySelector('.scheme-form-scroll');
     const scrollTop = scrolling ? scrolling.scrollTop : 0;
     d.innerHTML = '<div class="scheme-shell">' +
-      '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема и таблица потребителей сформируются на одном листе.</p></div>' +
+      '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема и таблица потребителей на листе 1; перечень элементов можно добавить листом 2.</p></div>' +
       '<div class="scheme-head-actions"><button type="button" class="wiki-help" data-wiki-guide="schemes" aria-label="Справка по однолинейным схемам" title="Как работает генератор схем">?</button><button type="button" class="scheme-close" data-scheme-close aria-label="Закрыть">✕</button></div></div>' +
       '<div class="scheme-body">' + current + '</div></div>';
     const nextScroll = d.querySelector('.scheme-form-scroll');
@@ -403,11 +420,24 @@
     messageError = !!isError;
     renderMessage();
   }
+  function updateSheetTabs(){
+    const d = dialogEl();
+    if (!d) return;
+    const tabs = d.querySelector('.scheme-sheet-tabs');
+    if (tabs) tabs.hidden = !(scheme && scheme.elementsSheet);
+    d.querySelectorAll('[data-scheme-sheet]').forEach(function(b){
+      const active = (b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0) === previewSheet;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
   function refreshPreview(){
     const host = dEl('#schemePreview');
     if (!host || !scheme) return;
     try {
-      host.innerHTML = SL().renderSvg(scheme, { fontFamily: fontFamily() });
+      const opts = { fontFamily: fontFamily() };
+      host.innerHTML = previewSheet === 1 && scheme.elementsSheet ? SL().renderElementListSvg(scheme, opts) : SL().renderSvg(scheme, opts);
+      updateSheetTabs();
       const errors = SL().validate(scheme);
       if (errors.length) setMessage('Проверьте схему: ' + errors.join(' '), true);
       else if (message && message.indexOf('Проверьте схему:') === 0) setMessage('', false);
@@ -510,13 +540,16 @@
       setMessage(res.errors && res.errors.length ? 'Схема открыта, но есть замечания: ' + res.errors.join(' ') : 'Схема открыта из файла.', !!(res.errors && res.errors.length));
     }).catch(function(error){ setMessage('Не удалось прочитать файл: ' + (error.message || error), true); });
   }
-  function svgForExport(){
-    return SL().renderSvg(scheme, { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() });
+  function svgForExport(targetSheet){
+    const target = targetSheet === undefined ? previewSheet : targetSheet;
+    const opts = { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() };
+    return target === 1 ? SL().renderElementListSvg(scheme, opts) : SL().renderSvg(scheme, opts);
   }
+  function sheetSuffix(){ return previewSheet === 1 && scheme.elementsSheet ? '-elements' : ''; }
   function exportSvgFile(){
     try {
-      downloadBlob('electroassist-scheme-' + stamp() + '.svg', new root.Blob([svgForExport()], { type: 'image/svg+xml;charset=utf-8' }));
-      setMessage('Файл SVG сохранён.', false);
+      downloadBlob('electroassist-scheme-' + stamp() + sheetSuffix() + '.svg', new root.Blob([svgForExport()], { type: 'image/svg+xml;charset=utf-8' }));
+      setMessage('Файл SVG ' + (previewSheet === 1 ? 'перечня элементов' : 'схемы') + ' сохранён.', false);
     } catch (error) { setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); }
   }
   function exportPngFile(){
@@ -537,8 +570,8 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         canvas.toBlob(function(png){
           if (!png) { setMessage('Не удалось сформировать PNG.', true); return; }
-          downloadBlob('electroassist-scheme-' + stamp() + '.png', png);
-          setMessage('Файл PNG сохранён.', false);
+          downloadBlob('electroassist-scheme-' + stamp() + sheetSuffix() + '.png', png);
+          setMessage('Файл PNG ' + (previewSheet === 1 ? 'перечня элементов' : 'схемы') + ' сохранён.', false);
         }, 'image/png');
       } catch (error) { setMessage('Не удалось сформировать PNG: ' + (error.message || error), true); }
       root.URL.revokeObjectURL(url);
@@ -551,7 +584,8 @@
   }
   function printScheme(){
     try {
-      const svg = svgForExport();
+      const svg = svgForExport(0);
+      const svgList = scheme.elementsSheet ? svgForExport(1) : '';
       const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
       const frame = root.document.createElement('iframe');
       frame.style.position = 'fixed';
@@ -562,8 +596,8 @@
       frame.style.border = '0';
       frame.setAttribute('aria-hidden', 'true');
       const html = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(scheme.title || 'Схема') + '</title>' +
-        '<style>@page{size:' + fmt.label + ' landscape;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}</style>' +
-        '</head><body>' + svg + '</body></html>';
+        '<style>@page{size:' + fmt.label + ' landscape;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}</style>' +
+        '</head><body><div class="sheet">' + svg + '</div>' + (svgList ? '<div class="sheet">' + svgList + '</div>' : '') + '</body></html>';
       frame.onload = function(){
         root.setTimeout(function(){
           try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) {}
@@ -572,7 +606,7 @@
       };
       frame.srcdoc = html;
       root.document.body.appendChild(frame);
-      setMessage('Открыто окно печати. Для PDF выберите «Сохранить как PDF».', false);
+      setMessage(scheme.elementsSheet ? 'Открыто окно печати: лист 1 — схема и таблица, лист 2 — перечень элементов. Для PDF выберите «Сохранить как PDF».' : 'Открыто окно печати. Для PDF выберите «Сохранить как PDF».', false);
     } catch (error) { setMessage('Не удалось открыть печать: ' + (error.message || error), true); }
   }
 
@@ -619,6 +653,7 @@
     const d = ensureDialog();
     scheme = loadDraft();
     font = null;
+    previewSheet = 0;
     fontMode = loadFontMode();
     message = '';
     messageError = false;
