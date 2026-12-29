@@ -96,6 +96,20 @@ function svgSegments(svg){
     if (!at.stroke || at.stroke === 'none') continue;
     segs.push({ x1: Number(at.x1), y1: Number(at.y1), x2: Number(at.x2), y2: Number(at.y2), sw: Number(at['stroke-width'] || 0.4), kind: 'line' });
   }
+  for (const m of svg.matchAll(/<ellipse\b([^>]*?)\/?>/g)) {
+    const at = attrsOf(m[1]);
+    const cx = Number(at.cx), cy = Number(at.cy), rx = Number(at.rx), ry = Number(at.ry);
+    if (![cx, cy, rx, ry].every(Number.isFinite) || rx <= 0 || ry <= 0) continue;
+    const sw = Number(at['stroke-width'] || 0.4);
+    const points = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = i * Math.PI * 2 / 24;
+      points.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    for (let i = 1; i < points.length; i++) {
+      segs.push({ x1: points[i - 1][0], y1: points[i - 1][1], x2: points[i][0], y2: points[i][1], sw: sw, kind: 'ellipse' });
+    }
+  }
   for (const m of svg.matchAll(/<rect\b([^>]*?)\/?>/g)) {
     const at = attrsOf(m[1]);
     if (!at.stroke || at.stroke === 'none') continue;
@@ -353,6 +367,15 @@ assert.equal(def.input.showPE, true);
 assert.equal(def.input.breaker.designation, 'QF1');
 assert.equal(def.input.breaker.type, 'ВА47-29');
 assert.equal(def.input.breaker.standard, 'ГОСТ IEC 60898-1-2020');
+assert.equal(def.input.rcd.show, false, 'RCD/differential device is optional and off by default');
+assert.equal(def.input.rcd.designation, 'QD1');
+assert.equal(def.input.rcd.type, 'УЗО');
+assert.equal(def.input.rcd.rating, '40');
+assert.equal(def.input.rcd.leakage, '30');
+assert.equal(def.input.rcd.standard, 'ТУ изготовителя');
+assert.equal(SL.defaultRcdDesignation('УЗО'), 'QD1');
+assert.equal(SL.defaultRcdDesignation('Диф. автомат'), 'QFD1');
+assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'Диф. автомат' } } }).input.rcd.designation, 'QFD1', 'differential automaton gets QFD1 default designation');
 assert.equal(def.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(SL.defaultStandard('Диф. автомат'), 'ТУ изготовителя');
 assert.equal(SL.defaultStandard(''), 'ТУ изготовителя');
@@ -415,6 +438,8 @@ assert.equal(legacy.input.source, 'От ВРУ-1');
 assert.equal(legacy.input.cable, 'ВВГнг(А)-LS 5×6');
 assert.equal(legacy.input.breaker.type, 'ВА47-29');
 assert.equal(legacy.input.breaker.standard, 'ГОСТ IEC 60898-1-2020');
+assert.equal(legacy.input.rcd.show, false, 'legacy schema gets an optional disabled RCD');
+assert.equal(legacy.input.rcd.designation, 'QD1');
 assert.equal(legacy.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(legacy.groups[0].type, 'ВА47-29');
 assert.equal(legacy.groups[0].phase, 'L1');
@@ -641,6 +666,33 @@ assert.ok(oneSvg.includes('Ввод 1NPE~ 50 Гц 230 В') && oneSvg.includes('1
 assert.ok(oneSvg.includes('>L<') && oneSvg.includes('>N<') && oneSvg.includes('>PE<'), 'single-phase bus is L with N and PE');
 assert.ok(!oneSvg.includes('>L2<') && !oneSvg.includes('>L3<'), 'single-phase scheme has no L2/L3 busbars');
 
+/* УЗО / дифавтомат после ввода: необязательный аппарат на фазных проводниках. */
+const rcdInput = {
+  show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ТУ изготовителя'
+};
+const rcdScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: rcdInput }) }));
+const rcdSvg = SL.renderSvg(rcdScheme);
+assert.ok(rcdSvg.includes('>QD1<') && rcdSvg.includes('>УЗО<') && rcdSvg.includes('3P+N · 40 А · 30 мА'), 'RCD is drawn after input with rating and leakage');
+assert.equal((rcdSvg.match(/data-pole-link="1"/g) || []).length, 3, 'RCD gets its own mechanical link on three phase poles');
+assert.equal((rcdSvg.match(/data-rcd-oval="1"/g) || []).length, 1, 'RCD/differential device has the differential-current oval');
+assert.ok(rcdSvg.indexOf('>QD1<') > 0 && rcdSvg.includes('Ввод'), 'RCD is shown below input');
+const rcdRows = SL.elementRows(rcdScheme);
+assert.deepEqual(rcdRows.map(r => r.pos), ['QD1', 'QF1', 'QF2', 'QF3', 'QF4'], 'PE3 includes the optional RCD row in position order');
+assert.equal(rcdRows.find(r => r.pos === 'QD1').name, 'УЗО 40 А 30 мА (ТУ изготовителя)');
+assert.equal(rcdRows.find(r => r.pos === 'QD1').note, 'После ввода, 3P+N');
+const diffScheme = SL.normalize(Object.assign({}, rcdScheme, { input: Object.assign({}, rcdScheme.input, { rcd: Object.assign({}, rcdInput, { designation: 'QFD1', type: 'Диф. автомат' }) }) }));
+const diffRows = SL.elementRows(diffScheme);
+assert.equal(diffRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 40 А 30 мА (ТУ изготовителя)', 'differential breaker uses the same optional block');
+assert.ok(SL.renderSvg(diffScheme).includes('>Диф. автомат<'));
+const rcdDup = SL.normalize({ input: { rcd: { show: true, designation: 'QF1' } }, groups: [] });
+assert.ok(SL.validate(rcdDup).some(e => e.includes('Повторяются обозначения') && e.includes('QF1')), 'duplicate RCD designation is rejected');
+const rcdBad = SL.normalize({ input: { rcd: { show: true, rating: 'abc', leakage: 'x' } }, groups: [] });
+assert.ok(SL.validate(rcdBad).some(e => e.includes('Номинал УЗО/дифавтомата')) && SL.validate(rcdBad).some(e => e.includes('Дифференциальный ток УЗО/дифавтомата')), 'RCD rating and leakage are validated');
+const rcdListSvg = SL.renderElementListSvg(rcdScheme);
+assertListGeometry(rcdListSvg, 'PE3 with RCD', rcdRows.length);
+assert.equal(textStrokeOverlapCount(rcdListSvg), 0);
+assert.equal(textOverlapCount(rcdListSvg), 0);
+
 /* Полная надпись (форма 1) и A3. */
 const fullSvg = SL.renderSvg(SL.normalize(Object.assign({}, scheme, { frame: 'full', format: 'A3' })));
 assert.ok(fullSvg.includes('viewBox="0 0 420 297"') && fullSvg.includes('width="420mm"'), 'A3 sheet is supported');
@@ -762,9 +814,13 @@ const crowded9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(
 const mixed9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 2) }));
 const all3p9Raw = SL.normalize(Object.assign({}, scheme, { groups: makeGroups(9, 1) }));
 const a3MixedRaw = SL.normalize(Object.assign({}, scheme, { format: 'A3', frame: 'full', groups: makeGroups(24, 4) }));
+const rcdTestRaw = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ТУ изготовителя' } }) }));
+const rcdCrowded9Raw = SL.normalize(Object.assign({}, crowded9Raw, { input: Object.assign({}, crowded9Raw.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '40', leakage: '30', standard: 'ТУ изготовителя' } }) }));
+const rcdOnePhaseRaw = SL.normalize(Object.assign({}, onePhaseRaw, { input: Object.assign({}, onePhaseRaw.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '25', leakage: '30', standard: 'ТУ изготовителя' } }) }));
 const geomCases = [
   ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
-  ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw]
+  ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw],
+  ['rcd-test', rcdTestRaw], ['rcd-crowded9', rcdCrowded9Raw], ['rcd-onephase', rcdOnePhaseRaw]
 ];
 for (const [label, raw] of geomCases) {
   const svgCase = SL.renderSvg(raw);
@@ -847,6 +903,16 @@ const gostLicense = fs.readFileSync(path.join(SRC, 'fonts', 'GOST-OFL.txt'), 'ut
 assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files are present');
 assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
 assert.ok(uiModule.includes('data-scheme-field="frame"') && uiModule.includes('data-scheme-field="panel.show"') && uiModule.includes('data-scheme-field="input.showN"') && uiModule.includes('data-scheme-field="input.showPE"'), 'frame, optional passport and N/PE switches are in form');
+assert.ok(uiModule.includes('data-scheme-field="input.rcd.show"') && uiModule.includes('data-scheme-field="input.rcd.designation"') &&
+  uiModule.includes('data-scheme-field="input.rcd.type"') && uiModule.includes('data-scheme-field="input.rcd.rating"') &&
+  uiModule.includes('data-scheme-field="input.rcd.leakage"') && uiModule.includes('data-scheme-field="input.rcd.standard"'), 'optional RCD/differential device fields are in form');
+assert.ok(uiModule.includes('>УЗО</option>') && uiModule.includes('>Диф. автомат</option>'), 'RCD type can be selected as УЗО or Диф. автомат');
+const idxDoc = uiModule.indexOf('<h3>Документ</h3>');
+const idxPanel = uiModule.indexOf('<h3>Паспорт щита</h3>');
+const idxInput = uiModule.indexOf('<h3>Ввод</h3>');
+const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат после ввода</h3>');
+const idxGroups = uiModule.indexOf('<h3>Отходящие группы');
+assert.ok(idxDoc >= 0 && idxDoc < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: passport before input, RCD section after input before groups');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
 assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
@@ -865,7 +931,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

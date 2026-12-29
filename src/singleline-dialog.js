@@ -237,6 +237,20 @@
         if (stdInput) stdInput.value = scheme.input.breaker.standard;
       }
       setPath(scheme, path, value);
+    } else if (path === 'input.rcd.type') {
+      const prevDefault = SL().defaultStandard(scheme.input.rcd.type);
+      if (!scheme.input.rcd.standard || scheme.input.rcd.standard === prevDefault) {
+        scheme.input.rcd.standard = SL().defaultStandard(value);
+        const stdInput = dEl('[data-scheme-field="input.rcd.standard"]');
+        if (stdInput) stdInput.value = scheme.input.rcd.standard;
+      }
+      const prevDesignation = SL().defaultRcdDesignation(scheme.input.rcd.type);
+      if (!scheme.input.rcd.designation || scheme.input.rcd.designation === prevDesignation) {
+        scheme.input.rcd.designation = SL().defaultRcdDesignation(value);
+        const desigInput = dEl('[data-scheme-field="input.rcd.designation"]');
+        if (desigInput) desigInput.value = scheme.input.rcd.designation;
+      }
+      setPath(scheme, path, value);
     } else if (path === 'input.showN' || path === 'input.showPE') {
       setPath(scheme, path, value);
       const oldCable = scheme.input.cable;
@@ -334,6 +348,18 @@
             '<label>Масштаб<input data-scheme-field="scale" maxlength="20" value="' + esc(s.scale) + '"></label>' +
           '</div>' +
         '</section>' +
+        '<section class="scheme-section"><h3>Паспорт щита</h3>' +
+          '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
+          '<p class="scheme-hint">Необязательный блок. Pу, Pр и Iр считаются по мощностям групп, Кс и cosφ.</p>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Обозначение<input data-scheme-field="panel.designation" maxlength="40" value="' + esc(s.panel.designation) + '"></label>' +
+            '<label>Тип<input data-scheme-field="panel.type" maxlength="80" placeholder="ЩРн-36" value="' + esc(s.panel.type) + '"></label>' +
+          '</div>' +
+          '<div class="scheme-grid-2">' +
+            '<label>Кс<input data-scheme-field="panel.demandFactor" inputmode="decimal" maxlength="8" value="' + esc(s.panel.demandFactor) + '"></label>' +
+            '<label>cosφ<input data-scheme-field="panel.cosφ" inputmode="decimal" maxlength="8" value="' + esc(s.panel.cosφ) + '"></label>' +
+          '</div>' +
+        '</section>' +
         '<section class="scheme-section"><h3>Ввод</h3>' +
           '<p class="scheme-hint">Ввод 1–3 фаз. N и PE можно скрыть; род тока и шины перестроятся автоматически.</p>' +
           '<div class="scheme-grid-3">' +
@@ -357,16 +383,17 @@
           '<label>Кабель ввода<input id="schemeInputCable" data-scheme-field="input.cable" maxlength="120" placeholder="ВВГнг(А)-LS 5×6" value="' + esc(s.input.cable) + '"></label>' +
           '<label>Откуда (источник)<input data-scheme-field="input.source" maxlength="120" placeholder="От ВРУ-1" value="' + esc(s.input.source) + '"></label>' +
         '</section>' +
-        '<section class="scheme-section"><h3>Паспорт щита</h3>' +
-          '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
-          '<p class="scheme-hint">Необязательный блок. Pу, Pр и Iр считаются по мощностям групп, Кс и cosφ.</p>' +
-          '<div class="scheme-grid-2">' +
-            '<label>Обозначение<input data-scheme-field="panel.designation" maxlength="40" value="' + esc(s.panel.designation) + '"></label>' +
-            '<label>Тип<input data-scheme-field="panel.type" maxlength="80" placeholder="ЩРн-36" value="' + esc(s.panel.type) + '"></label>' +
+        '<section class="scheme-section"><h3>УЗО / дифавтомат после ввода</h3>' +
+          '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.rcd.show"' + (s.input.rcd.show ? ' checked' : '') + '> добавить УЗО или дифавтомат после ввода</label>' +
+          '<p class="scheme-hint">Необязательный аппарат в фазных проводниках после QF1, до отходящих групп. Дифференциальный ток — уставка IΔn.</p>' +
+          '<div class="scheme-grid-3">' +
+            '<label>Аппарат<input data-scheme-field="input.rcd.designation" maxlength="20" value="' + esc(s.input.rcd.designation) + '"></label>' +
+            '<label>Тип<select data-scheme-field="input.rcd.type"><option value="УЗО"' + (s.input.rcd.type === 'УЗО' ? ' selected' : '') + '>УЗО</option><option value="Диф. автомат"' + (s.input.rcd.type === 'Диф. автомат' ? ' selected' : '') + '>Диф. автомат</option></select></label>' +
+            '<label>Номинал, А<input data-scheme-field="input.rcd.rating" maxlength="12" inputmode="decimal" value="' + esc(s.input.rcd.rating) + '"></label>' +
           '</div>' +
           '<div class="scheme-grid-2">' +
-            '<label>Кс<input data-scheme-field="panel.demandFactor" inputmode="decimal" maxlength="8" value="' + esc(s.panel.demandFactor) + '"></label>' +
-            '<label>cosφ<input data-scheme-field="panel.cosφ" inputmode="decimal" maxlength="8" value="' + esc(s.panel.cosφ) + '"></label>' +
+            '<label>Диф. ток, мА<input data-scheme-field="input.rcd.leakage" maxlength="12" inputmode="decimal" value="' + esc(s.input.rcd.leakage) + '"></label>' +
+            '<label>Документ основания (ГОСТ / ТУ)<input data-scheme-field="input.rcd.standard" maxlength="120" placeholder="ТУ изготовителя" value="' + esc(s.input.rcd.standard) + '"></label>' +
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><div class="scheme-section-head"><h3>Отходящие группы <span id="schemeGroupCount" class="scheme-count"></span></h3><button type="button" class="p" data-scheme-action="add">+ Группа</button></div>' +

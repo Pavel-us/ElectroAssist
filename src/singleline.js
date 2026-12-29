@@ -99,7 +99,8 @@
         cable: 'ВВГнг(А)-LS 5×6',
         showN: true,
         showPE: true,
-        breaker: { designation: 'QF1', type: 'ВА47-29', standard: 'ГОСТ IEC 60898-1-2020', rating: '25', curve: 'C' }
+        breaker: { designation: 'QF1', type: 'ВА47-29', standard: 'ГОСТ IEC 60898-1-2020', rating: '25', curve: 'C' },
+        rcd: { show: false, designation: 'QD1', type: 'УЗО', standard: 'ТУ изготовителя', rating: '40', leakage: '30' }
       },
       groups: [defaultGroup(0, 3), defaultGroup(1, 3), defaultGroup(2, 3)]
     };
@@ -109,6 +110,7 @@
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const inputRaw = src.input && typeof src.input === 'object' && !Array.isArray(src.input) ? src.input : {};
     const breakerRaw = inputRaw.breaker && typeof inputRaw.breaker === 'object' && !Array.isArray(inputRaw.breaker) ? inputRaw.breaker : {};
+    const rcdRaw = inputRaw.rcd && typeof inputRaw.rcd === 'object' && !Array.isArray(inputRaw.rcd) ? inputRaw.rcd : {};
     const panelRaw = src.panel && typeof src.panel === 'object' && !Array.isArray(src.panel) ? src.panel : {};
     const phases = Number(inputRaw.phases) === 1 ? 1 : 3;
     const showN = inputRaw.showN === false ? false : true;
@@ -148,6 +150,8 @@
     const frequency = clean(inputRaw.frequency, 12) || '50';
     const voltage = clean(inputRaw.voltage, 12) || (phases === 1 ? '230' : '400');
     const brType = initial(breakerRaw, 'type', 'ВА47-29') || '—';
+    const rcdType = initial(rcdRaw, 'type', 'УЗО') || 'УЗО';
+    const rcdDefaultDesignation = defaultRcdDesignation(rcdType);
     return {
       schemaVersion: SCHEMA_VERSION,
       format: src.format === 'A3' ? 'A3' : 'A4',
@@ -180,6 +184,14 @@
           standard: initial(breakerRaw, 'standard', defaultStandard(brType)) || defaultStandard(brType),
           rating: clean(breakerRaw.rating, 12),
           curve: clean(breakerRaw.curve, 8) || 'C'
+        },
+        rcd: {
+          show: rcdRaw.show === true,
+          designation: clean(rcdRaw.designation, 20) || rcdDefaultDesignation,
+          type: rcdType,
+          standard: initial(rcdRaw, 'standard', defaultStandard(rcdType)) || defaultStandard(rcdType),
+          rating: clean(rcdRaw.rating, 12),
+          leakage: clean(rcdRaw.leakage, 12)
         }
       },
       groups: groups
@@ -244,6 +256,9 @@
     if (/^ва\s*\d|автомат|автоматическ/.test(t)) return 'ГОСТ IEC 60898-1-2020';
     return 'ТУ изготовителя';
   }
+  function defaultRcdDesignation(type){
+    return /диф/i.test(clean(type, 120)) ? 'QFD1' : 'QD1';
+  }
   function apparatusName(item){
     const type = clean(item && item.type, 120);
     const base = (!type || type === '—') ? 'Автоматический выключатель' :
@@ -251,6 +266,7 @@
     const parts = [base];
     if (item && item.rating) parts.push(clean(item.rating, 12) + ' А');
     if (item && item.curve) parts.push(clean(item.curve, 8));
+    if (item && item.leakage) parts.push(clean(item.leakage, 12) + ' мА');
     const standard = clean(item && item.standard, 120);
     if (standard) parts.push('(' + standard + ')');
     return parts.join(' ').replace(/\s+/g, ' ').trim();
@@ -312,7 +328,9 @@
         (s.format === 'A4' ? '; выберите A3 для большего числа.' : '.'));
     }
     const seen = new Map();
-    [s.input.breaker.designation].concat(s.groups.map(function(g){ return g.designation; })).forEach(function(d){
+    const designations = [s.input.breaker.designation];
+    if (s.input.rcd.show) designations.push(s.input.rcd.designation);
+    designations.concat(s.groups.map(function(g){ return g.designation; })).forEach(function(d){
       if (!d) return;
       seen.set(d, (seen.get(d) || 0) + 1);
     });
@@ -320,6 +338,8 @@
     seen.forEach(function(count, designation){ if (count > 1) dup.push(designation); });
     if (dup.length) errors.push('Повторяются обозначения аппаратов: ' + dup.join(', ') + '.');
     if (s.input.breaker.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.breaker.rating)) errors.push('Номинал вводного автомата должен быть числом.');
+    if (s.input.rcd.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.rating)) errors.push('Номинал УЗО/дифавтомата должен быть числом.');
+    if (s.input.rcd.leakage && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.leakage)) errors.push('Дифференциальный ток УЗО/дифавтомата должен быть числом.');
     if (parseNumber(s.input.voltage) === null) errors.push('Напряжение ввода должно быть числом.');
     if (parseNumber(s.panel.demandFactor) === null) errors.push('Коэффициент спроса Кс должен быть числом.');
     if (parseNumber(s.panel.cosφ) === null || parseNumber(s.panel.cosφ) <= 0 || parseNumber(s.panel.cosφ) > 1) errors.push('cosφ щита должен быть числом от 0 до 1.');
@@ -371,6 +391,9 @@
   }
   function circle(x, y, r, fill, width){
     return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + (fill || 'none') + '" stroke="#000" stroke-width="' + f(width || LINE_W) + '"/>';
+  }
+  function ellipse(cx, cy, rx, ry, width, extra){
+    return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="none" stroke="#000" stroke-width="' + f(width || LINE_W) + '"' + (extra ? ' ' + extra : '') + '/>';
   }
   function dot(x, y){
     return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="0.65" fill="#000"/>';
@@ -734,6 +757,14 @@
       qty: '1',
       note: 'Ввод, ' + inputPoles(s) + 'P'
     });
+    if (s.input.rcd.show) {
+      rows.push({
+        pos: s.input.rcd.designation,
+        name: apparatusName(s.input.rcd),
+        qty: '1',
+        note: 'После ввода, ' + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '')
+      });
+    }
     s.groups.forEach(function(g, i){
       rows.push({
         pos: g.designation,
@@ -902,14 +933,18 @@
     const busStartX = 45;
     const areaStart = 60, areaEnd = right;
     const inputTop = 8, qfTop = 23;
-    const firstBusY = 40;
+    const rcdShow = !!s.input.rcd.show;
+    const rcdTop = qfTop + BREAKER_H + 6;
+    const RCD_OVAL_RY = 2.2;
+    const rcdOvalCy = rcdTop + BREAKER_H + 6.0;
+    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 7 : 40;
     const busGap = 5.0;
     const groups = s.groups;
     const showN = s.input.showN, showPE = s.input.showPE;
     const phaseXs = s.input.phases === 3 ? [31, 37, 43] : [31];
     const levelDefs = [];
     phaseXs.forEach(function(x, i){
-      levelDefs.push({ kind: s.input.phases === 3 ? PHASES[i] : 'L', x: x, level: i, startY: qfTop + BREAKER_H });
+      levelDefs.push({ kind: s.input.phases === 3 ? PHASES[i] : 'L', x: x, level: i, startY: (rcdShow ? rcdTop : qfTop) + BREAKER_H });
     });
     let nextLevel = s.input.phases;
     const xPE = showPE ? 22.5 : null;
@@ -943,17 +978,45 @@
       });
     }
 
-    /* QF1: для 3 фаз — три полюса с механической связью; для 1 фазы — один. */
+    /* QF1: для 3 фаз — три полюса с механической связью; для 1 фазы — один.
+     * При включённом УЗО/дифавтомате он ставится последовательно после QF1
+     * на фазных проводниках, до разделения на отходящие группы. */
     const qfLabelX = s.input.phases === 3 ? 49 : 36.5;
     phaseXs.forEach(function(x){
       parts.push(line(x, inputTop, x, qfTop, LINE_W));
       parts.push(breakerSymbol(x, qfTop, 1, true));
+      if (rcdShow) {
+        parts.push(line(x, qfTop + BREAKER_H, x, rcdTop, LINE_W));
+        parts.push(breakerSymbol(x, rcdTop, 1, true));
+      }
     });
-    if (s.input.phases === 3) parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
+    if (s.input.phases === 3) {
+      parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
+      if (rcdShow) parts.push(mechLink(phaseXs, rcdTop, rcdTop + 7.0));
+    }
     parts.push(text(qfLabelX, qfTop + 2.6, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     parts.push(text(qfLabelX, qfTop + 6.2, s.input.breaker.type || '—', { size: 2.5, anchor: 'start' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
     parts.push(text(qfLabelX, qfTop + 9.8, inputPoles(s) + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
+    if (rcdShow) {
+      const rcd = s.input.rcd;
+      /* УЗО/дифавтомат: обозначение выключателя по ГОСТ 2.755 дополняется
+       * овалом дифференциального трансформатора тока вокруг фазных
+       * проводников и N (если нейтраль показана); PE в овал не входит. */
+      const ovalXs = phaseXs.concat(showN && xN !== null ? [xN] : []);
+      const minOvalX = Math.min.apply(null, ovalXs);
+      const maxOvalX = Math.max.apply(null, ovalXs);
+      const leftX = Math.max(21.2, minOvalX - 2.3);
+      const rightX = maxOvalX + 2.3;
+      const ovalCx = (leftX + rightX) / 2;
+      const ovalRx = (rightX - leftX) / 2;
+      parts.push(ellipse(ovalCx, rcdOvalCy, ovalRx, RCD_OVAL_RY, LINE_W, 'data-rcd-oval="1"'));
+      parts.push(text(qfLabelX, rcdTop + 2.6, rcd.designation, { size: 3.5, anchor: 'start', weight: '700' }));
+      parts.push(text(qfLabelX, rcdTop + 6.2, rcd.type || 'УЗО', { size: 2.5, anchor: 'start' }));
+      const rcdPolesLabel = inputPoles(s) + 'P' + (showN ? '+N' : '');
+      const rcdRating = rcdPolesLabel + (rcd.rating ? ' · ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' · ' + rcd.leakage + ' мА' : '');
+      parts.push(text(qfLabelX, rcdTop + 9.8, rcdRating, { size: 2.5, anchor: 'start' }));
+    }
 
     let rows = 0, cols = 0, slotW = 0, rowH = 0;
     const maxCols = Math.max(1, Math.min(14, Math.floor((areaEnd - areaStart) / 24)));
@@ -1138,6 +1201,7 @@
     inputPoles: inputPoles,
     groupPoles: groupPoles,
     defaultStandard: defaultStandard,
+    defaultRcdDesignation: defaultRcdDesignation,
     apparatusName: apparatusName,
     elementListCode: elementListCode,
     productName: productName,
