@@ -229,7 +229,7 @@
     const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
     let hx = x0;
     for (let i = 0; i < headers.length; i++) {
-      parts.push(text(hx + colW[i] / 2, y0 + 7, headers[i], { size: i === 2 ? 2.0 : 2.2 }));
+      parts.push(text(hx + colW[i] / 2, y0 + 7, headers[i], { size: 2.5 }));
       hx += colW[i];
     }
     for (let r = 1; r < 5; r++) parts.push(line(x0, y0 + r * 11, x0 + 65, y0 + r * 11, 0.35));
@@ -239,35 +239,35 @@
     parts.push(line(rx, y0, rx, y0 + h, 0.7));
     /* Обозначение документа. */
     parts.push(line(rx, y0 + 15, x0 + w, y0 + 15, 0.35));
-    parts.push(text(rx + 60, y0 + 10.2, s.code || '—', { size: 5, weight: '700' }));
+    parts.push(text(rx + 60, y0 + 10.4, s.code || '—', { size: 5, weight: '700' }));
     /* Наименование + Лит./Масса/Масштаб. */
     parts.push(line(rx, y0 + 35, x0 + w, y0 + 35, 0.35));
     parts.push(line(x0 + 135, y0 + 15, x0 + 135, y0 + 35, 0.35));
     parts.push(line(x0 + 145, y0 + 15, x0 + 145, y0 + 35, 0.35));
     parts.push(line(x0 + 160, y0 + 15, x0 + 160, y0 + 35, 0.35));
     parts.push(line(x0 + 135, y0 + 20, x0 + 185, y0 + 20, 0.35));
-    const titleLines = wrapText(s.title, 64, 3.2, 3);
+    const titleLines = wrapText(s.title, 64, 3.5, 3);
     const titleStart = y0 + 25 - (titleLines.length - 1) * 1.9;
-    parts.push(textLines(titleLines, x0 + 100, titleStart, 3.2));
-    parts.push(text(x0 + 140, y0 + 18.6, 'Лит.', { size: 2.1 }));
-    parts.push(text(x0 + 152.5, y0 + 18.6, 'Масса', { size: 2.1 }));
-    parts.push(text(x0 + 172.5, y0 + 18.6, 'Масштаб', { size: 2.1 }));
-    parts.push(text(x0 + 140, y0 + 28.3, s.litera || '—', { size: 3.2 }));
-    parts.push(text(x0 + 152.5, y0 + 28.3, s.mass || '—', { size: 3.2 }));
-    parts.push(text(x0 + 172.5, y0 + 28.3, s.scale || '—', { size: 3.2 }));
+    parts.push(textLines(titleLines, x0 + 100, titleStart, 3.5));
+    parts.push(text(x0 + 140, y0 + 18.6, 'Лит.', { size: 2.5 }));
+    parts.push(text(x0 + 152.5, y0 + 18.6, 'Масса', { size: 2.5 }));
+    parts.push(text(x0 + 172.5, y0 + 18.6, 'Масштаб', { size: 2.5 }));
+    parts.push(text(x0 + 140, y0 + 28.3, s.litera || '—', { size: 3.5 }));
+    parts.push(text(x0 + 152.5, y0 + 28.3, s.mass || '—', { size: 3.5 }));
+    parts.push(text(x0 + 172.5, y0 + 28.3, s.scale || '—', { size: 3.5 }));
     /* Организация + Лист/Листов. */
     parts.push(line(x0 + 135, y0 + 35, x0 + 135, y0 + 55, 0.35));
     parts.push(line(x0 + 160, y0 + 35, x0 + 160, y0 + 55, 0.35));
     parts.push(line(x0 + 135, y0 + 40, x0 + 185, y0 + 40, 0.35));
-    const orgLines = wrapText(s.organization || '', 64, 2.8, 2);
+    const orgLines = wrapText(s.organization || '', 64, 3.5, 2);
     if (orgLines.length) {
       const orgStart = y0 + 46.5 - (orgLines.length - 1) * 1.8;
-      parts.push(textLines(orgLines, x0 + 100, orgStart, 2.8));
+      parts.push(textLines(orgLines, x0 + 100, orgStart, 3.5));
     }
-    parts.push(text(x0 + 147.5, y0 + 38.6, 'Лист', { size: 2.1 }));
-    parts.push(text(x0 + 172.5, y0 + 38.6, 'Листов', { size: 2.1 }));
-    parts.push(text(x0 + 147.5, y0 + 50.2, '1', { size: 4 }));
-    parts.push(text(x0 + 172.5, y0 + 50.2, '1', { size: 4 }));
+    parts.push(text(x0 + 147.5, y0 + 38.6, 'Лист', { size: 2.5 }));
+    parts.push(text(x0 + 172.5, y0 + 38.6, 'Листов', { size: 2.5 }));
+    parts.push(text(x0 + 147.5, y0 + 50.2, '1', { size: 5 }));
+    parts.push(text(x0 + 172.5, y0 + 50.2, '1', { size: 5 }));
     return parts.join('');
   }
 
@@ -306,7 +306,7 @@
     const phasesLabel = (s.input.phases === 3 ? '3~' : '1~') + ' ' + s.input.voltage + ' В';
 
     /* Ввод. */
-    parts.push(text(feedX + 4, topY - 1, 'Ввод ' + phasesLabel, { size: 3, anchor: 'start', weight: '600' }));
+    parts.push(text(feedX + 4, topY - 1, 'Ввод ' + phasesLabel, { size: 3.5, anchor: 'start', weight: '600' }));
     parts.push(line(feedX, topY, feedX, qfTop, 0.5));
     const tickCount = s.input.phases === 3 ? 3 : 1;
     for (let i = 0; i < tickCount; i++) {
@@ -315,9 +315,9 @@
     }
     parts.push(breaker(feedX, qfTop));
     const inLabelX = feedX + 7;
-    parts.push(text(inLabelX, qfTop + 3.2, s.input.breaker.designation, { size: 3.1, anchor: 'start', weight: '700' }));
+    parts.push(text(inLabelX, qfTop + 3.2, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
-    if (inRating) parts.push(text(inLabelX, qfTop + 7.1, inRating, { size: 2.5, anchor: 'start' }));
+    if (inRating) parts.push(text(inLabelX, qfTop + 7.2, inRating, { size: 2.5, anchor: 'start' }));
 
     const groups = s.groups;
     if (!groups.length) {
@@ -345,7 +345,7 @@
         const busEnd = Math.min(areaEnd, lastX + Math.min(8, slotW * 0.32));
         parts.push(line(feedX, busY, busEnd, busY, 1.2));
         parts.push('<circle cx="' + f(feedX) + '" cy="' + f(busY) + '" r="0.75" fill="#000"/>');
-        parts.push(text(feedX + 2.5, busY - 1.4, r === 0 ? 'Шина' : 'Шина (продолжение)', { size: 2.1, anchor: 'start', fill: '#333' }));
+        parts.push(text(feedX + 2.5, busY - 1.4, r === 0 ? 'Шина' : 'Шина (продолжение)', { size: 2.5, anchor: 'start', fill: '#333' }));
 
         rowGroups.forEach(function(g, colIndex){
           const index = r * cols + colIndex;
@@ -357,25 +357,28 @@
           parts.push(line(x, endY - 5.2, x, endY, 0.5));
           parts.push('<path d="M ' + f(x - 1.5) + ' ' + f(endY - 2.4) + ' L ' + f(x) + ' ' + f(endY) + ' L ' + f(x + 1.5) + ' ' + f(endY - 2.4) + '" fill="none" stroke="#000" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>');
 
-          parts.push(text(x + 5.3, gy + 2.7, g.designation, { size: 2.7, anchor: 'start', weight: '700' }));
+          parts.push(text(x + 5.3, gy + 2.8, g.designation, { size: 3.5, anchor: 'start', weight: '700' }));
           const rating = (g.curve || '') + (g.rating || '');
-          if (rating) parts.push(text(x + 5.3, gy + 5.8, rating, { size: 2.2, anchor: 'start' }));
+          if (rating) parts.push(text(x + 5.3, gy + 6.0, rating, { size: 2.5, anchor: 'start' }));
 
           let ty = endY + 3.8;
           const maxWidth = Math.max(12, slotW - 2);
-          const cableLines = wrapText(g.cable, maxWidth, 1.95, 2);
+          const compact = rowH < 40;
+          const cableSize = compact ? 1.9 : 2.5, cableLh = cableSize * 1.18;
+          const loadSize = compact ? 2.0 : 2.5, loadLh = loadSize * 1.18;
+          const cableLines = wrapText(g.cable, maxWidth, cableSize, compact ? 1 : 2);
           if (cableLines.length) {
-            parts.push(textLines(cableLines, x, ty, 1.95, { lineHeight: 2.35 }));
-            ty += cableLines.length * 2.35 + 0.6;
+            parts.push(textLines(cableLines, x, ty, cableSize, { lineHeight: cableLh }));
+            ty += cableLines.length * cableLh + 0.6;
           }
-          const loadLines = wrapText(g.load, maxWidth, 2.05, 2);
+          const loadLines = wrapText(g.load, maxWidth, loadSize, compact ? 1 : 2);
           if (loadLines.length) {
-            parts.push(textLines(loadLines, x, ty, 2.05, { lineHeight: 2.45 }));
-            ty += loadLines.length * 2.45 + 0.5;
+            parts.push(textLines(loadLines, x, ty, loadSize, { lineHeight: loadLh }));
+            ty += loadLines.length * loadLh + 0.5;
           }
           if (g.note && rowH >= 42) {
-            const noteLines = wrapText(g.note, maxWidth, 1.75, 1);
-            if (noteLines.length) parts.push(text(x, ty, noteLines[0], { size: 1.75, fill: '#333' }));
+            const noteLines = wrapText(g.note, maxWidth, 2.1, 1);
+            if (noteLines.length) parts.push(text(x, ty, noteLines[0], { size: 2.1, fill: '#333' }));
           }
           if (index === groups.length - 1) { /* последний элемент — просто ориентир для сетки */ }
         });

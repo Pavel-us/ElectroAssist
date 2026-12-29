@@ -4,10 +4,12 @@
   'use strict';
   const DRAFT_KEY = 'ea.singleline.draft.v1';
   const FONT_KEY = 'ea.singleline.font.v1';
+  const FONT_MODE_KEY = 'ea.singleline.fontMode.v1';
   const CUSTOM_FONT_FAMILY = 'EA Scheme Custom';
   const MAX_FONT_BYTES = 1536 * 1024;
   let scheme = null;
   let font = null;
+  let fontMode = 'gost';
   let message = '';
   let messageError = false;
 
@@ -55,12 +57,39 @@
     if (mime === 'font/otf') return 'opentype';
     return 'truetype';
   }
+  function loadFontMode(){
+    try {
+      const s = storage();
+      const raw = s && s.getItem(FONT_MODE_KEY);
+      return raw === 'system' || raw === 'custom' || raw === 'gost' ? raw : 'gost';
+    } catch (_) { return 'gost'; }
+  }
+  function saveFontMode(){
+    try { const s = storage(); if (s) s.setItem(FONT_MODE_KEY, fontMode); } catch (_) {}
+  }
+  function effectiveFontMode(){
+    return fontMode === 'custom' && !font ? 'gost' : fontMode;
+  }
   function fontFaceCss(){
-    if (!font) return '';
-    return "@font-face{font-family:'" + CUSTOM_FONT_FAMILY + "';src:url(data:" + font.mime + ';base64,' + font.base64 + ") format('" + fontFormat(font.mime) + "');font-weight:400;font-style:normal;}";
+    const mode = effectiveFontMode();
+    if (mode === 'custom' && font) {
+      return "@font-face{font-family:'" + CUSTOM_FONT_FAMILY + "';src:url(data:" + font.mime + ';base64,' + font.base64 + ") format('" + fontFormat(font.mime) + "');font-weight:400;font-style:normal;}";
+    }
+    if (mode === 'gost') {
+      const g = root.EA_GOST_FONT;
+      if (g && typeof g.regular === 'string' && g.regular) {
+        const src = "url(data:font/woff;base64," + g.regular + ") format('woff')";
+        return "@font-face{font-family:'EA GOST';src:" + src + ";font-weight:400;font-style:normal;}" +
+          "@font-face{font-family:'EA GOST';src:" + src + ";font-weight:700;font-style:normal;}";
+      }
+    }
+    return '';
   }
   function fontFamily(){
-    return (font ? "'" + CUSTOM_FONT_FAMILY + "', " : '') + "'EA Sans', Arial, sans-serif";
+    const mode = effectiveFontMode();
+    if (mode === 'custom' && font) return "'" + CUSTOM_FONT_FAMILY + "', 'EA GOST', 'EA Sans', Arial, sans-serif";
+    if (mode === 'gost') return "'EA GOST', 'EA Sans', Arial, sans-serif";
+    return "'EA Sans', Arial, sans-serif";
   }
   function applyFontFace(record){
     if (!record || typeof root.FontFace !== 'function' || !root.document || !root.document.fonts) return Promise.resolve(false);
@@ -116,6 +145,13 @@
       if (!target) return;
       if (target.id === 'schemeImportFile') { const file = target.files && target.files[0]; if (file) importSchemeFile(file); return; }
       if (target.id === 'schemeFontFile') { const file = target.files && target.files[0]; if (file) importFontFile(file); return; }
+      if (target.id === 'schemeFontMode') {
+        fontMode = target.value === 'system' || target.value === 'custom' ? target.value : 'gost';
+        if (fontMode === 'custom' && !font) fontMode = 'gost';
+        saveFontMode();
+        refreshPreview();
+        return;
+      }
       if (target.matches && target.matches('[data-scheme-field]')) {
         handleFieldInput(target);
       }
@@ -216,10 +252,16 @@
           '<div id="schemeGroups" class="scheme-groups">' + groupsHtml() + '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Шрифт схемы</h3>' +
-          '<p class="scheme-hint">' + (font ? 'Загружен локально: <b>' + esc(font.fileName) + '</b>. Файл не входит в сборку и не отправляется в сеть.' : 'Используется системный шрифт. Можно загрузить TTF/OTF/WOFF шрифт по ГОСТ — он сохранится только на этом устройстве.') + '</p>' +
+          '<p class="scheme-hint">Встроен шрифт ГОСТ 2.304-81 (тип А, SIL OFL 1.1). Можно выбрать системный или загрузить свой TTF/OTF/WOFF — он сохранится только на этом устройстве.</p>' +
+          '<label>Шрифт<select id="schemeFontMode">' +
+            '<option value="gost"' + (effectiveFontMode() === 'gost' ? ' selected' : '') + '>ГОСТ 2.304-81 (тип А)</option>' +
+            '<option value="system"' + (effectiveFontMode() === 'system' ? ' selected' : '') + '>Системный</option>' +
+            '<option value="custom"' + (effectiveFontMode() === 'custom' ? ' selected' : '') + (font ? '' : ' disabled') + '>' + (font ? 'Свой: ' + esc(font.fileName) : 'Свой шрифт (не загружен)') + '</option>' +
+          '</select></label>' +
+          (font ? '<p class="scheme-hint">Свой шрифт загружен локально: <b>' + esc(font.fileName) + '</b>. Файл не входит в сборку и не отправляется в сеть.</p>' : '') +
           '<div class="scheme-font-actions">' +
-            '<button type="button" data-scheme-action="font-load">' + (font ? 'Заменить шрифт' : 'Загрузить шрифт') + '</button>' +
-            (font ? '<button type="button" data-scheme-action="font-remove">Удалить шрифт</button>' : '') +
+            '<button type="button" data-scheme-action="font-load">' + (font ? 'Заменить свой шрифт' : 'Загрузить свой шрифт') + '</button>' +
+            (font ? '<button type="button" data-scheme-action="font-remove">Удалить свой шрифт</button>' : '') +
             '<input type="file" id="schemeFontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>' +
           '</div>' +
         '</section>' +
@@ -447,6 +489,8 @@
         applyFontFace(record).then(function(ok){
           if (!ok) { setMessage('Шрифт сохранён, но не загружен: браузер не поддерживает FontFace или файл повреждён.', true); return; }
           font = record;
+          fontMode = 'custom';
+          saveFontMode();
           renderDialog();
           setMessage('Шрифт «' + file.name + '» загружен и сохранён только на этом устройстве.', false);
         });
@@ -457,9 +501,11 @@
   }
   function removeFont(){
     font = null;
+    if (fontMode === 'custom') fontMode = 'gost';
+    saveFontMode();
     try { const s = storage(); if (s) s.removeItem(FONT_KEY); } catch (_) {}
     renderDialog();
-    setMessage('Загруженный шрифт удалён; используется системный шрифт.', false);
+    setMessage('Свой шрифт удалён; выбран встроенный ГОСТ 2.304-81.', false);
   }
 
   function open(){
@@ -467,10 +513,12 @@
     const d = ensureDialog();
     scheme = loadDraft();
     font = null;
+    fontMode = loadFontMode();
     message = '';
     messageError = false;
     const record = loadFontRecord();
-    const start = record ? applyFontFace(record).then(function(ok){ if (ok) font = record; }) : Promise.resolve();
+    const start = record ? applyFontFace(record).then(function(ok){ if (ok) font = record; else if (fontMode === 'custom') fontMode = 'gost'; }) : Promise.resolve();
+    if (fontMode === 'custom' && !record) fontMode = 'gost';
     start.then(function(){
       renderDialog();
       if (!d.open) d.showModal();
@@ -480,6 +528,7 @@
   root.EASingleLineUI = {
     open: open,
     DRAFT_KEY: DRAFT_KEY,
-    FONT_KEY: FONT_KEY
+    FONT_KEY: FONT_KEY,
+    FONT_MODE_KEY: FONT_MODE_KEY
   };
 })(typeof window !== 'undefined' ? window : globalThis);

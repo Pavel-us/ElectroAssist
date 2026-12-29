@@ -108,10 +108,12 @@ const ui = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
 const uiModule = fs.readFileSync(path.join(SRC, 'singleline-dialog.js'), 'utf8');
 const menu = fs.readFileSync(path.join(SRC, 'menu-settings.js'), 'utf8');
 const wiki = fs.readFileSync(path.join(SRC, 'wiki.js'), 'utf8');
+const gostData = fs.readFileSync(path.join(SRC, 'gost-font-data.js'), 'utf8');
 const css = html.slice(html.indexOf('.scheme-dialog{'));
 
 assert.ok(/id="proto"[^>]*>Протоколы<\/button><button id="sch"[^>]*>Схемы<\/button>/.test(html), 'header has Schemes button after Protocols');
-assert.ok(html.indexOf('<script src="singleline.js"') < html.indexOf('<script src="singleline-dialog.js"') &&
+assert.ok(html.indexOf('<script src="singleline.js"') < html.indexOf('<script src="gost-font-data.js"') &&
+  html.indexOf('<script src="gost-font-data.js"') < html.indexOf('<script src="singleline-dialog.js"') &&
   html.indexOf('<script src="singleline-dialog.js"') < html.indexOf('<script src="ui.js"'), 'single-line modules load before ui.js');
 assert.ok(menu.includes("{id: 'sch', label: 'Схемы'}"), 'Schemes button is configurable in header settings');
 assert.ok(ui.includes("if(b.id==='sch'){if(window.EASingleLineUI)window.EASingleLineUI.open()}"), 'Schemes header button opens the generator');
@@ -121,7 +123,14 @@ assert.ok(uiModule.includes('className = \'scheme-dialog\'') && uiModule.include
 assert.ok(uiModule.includes('data-scheme-action="export-json"') && uiModule.includes('data-scheme-action="export-svg"') &&
   uiModule.includes('data-scheme-action="export-png"') && uiModule.includes('data-scheme-action="print"'), 'dialog exposes JSON, SVG, PNG and print actions');
 assert.ok(uiModule.includes('id="schemeImportFile"') && uiModule.includes('id="schemeFontFile"'), 'dialog accepts JSON import and local font upload');
-assert.ok(uiModule.includes('DRAFT_KEY = \'ea.singleline.draft.v1\'') && uiModule.includes('FONT_KEY = \'ea.singleline.font.v1\''), 'draft and font are stored locally');
+assert.ok(uiModule.includes('DRAFT_KEY = \'ea.singleline.draft.v1\'') && uiModule.includes('FONT_KEY = \'ea.singleline.font.v1\'') && uiModule.includes('FONT_MODE_KEY = \'ea.singleline.fontMode.v1\''), 'draft, font and font mode are stored locally');
+assert.ok(uiModule.includes("EA GOST") && uiModule.includes('EA_GOST_FONT') && gostData.includes('EA_GOST_FONT') && gostData.length > 100000, 'built-in GOST font data is bundled and used');
+assert.ok(html.includes('@font-face{font-family:"EA GOST"') && html.includes('fonts/GOST2.304-81TypeA-Regular.woff') && html.includes('fonts/GOST2.304-81TypeA-Slanted.woff'), 'built-in GOST font styles are declared');
+const gostRegular = fs.statSync(path.join(SRC, 'fonts', 'GOST2.304-81TypeA-Regular.woff'));
+const gostSlanted = fs.statSync(path.join(SRC, 'fonts', 'GOST2.304-81TypeA-Slanted.woff'));
+const gostLicense = fs.readFileSync(path.join(SRC, 'fonts', 'GOST-OFL.txt'), 'utf8');
+assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files are present');
+assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(uiModule.includes('seed') === false && !/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
 assert.ok(css.includes('grid-template-columns:minmax(320px,390px) minmax(0,1fr)') && css.includes('@media(max-width:850px)'), 'desktop and mobile layouts exist');
@@ -131,7 +140,7 @@ assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='s
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
 const tauri = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
 assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows locally stored data-URL fonts for scheme preview');
-for (const text of ['Однолинейные схемы щитов', 'Сохранить JSON', 'Открыть JSON', 'Печать / PDF', 'ea.singleline.draft.v1', 'ea.singleline.font.v1', 'до 24 групп']) {
+for (const text of ['Однолинейные схемы щитов', 'Сохранить JSON', 'Открыть JSON', 'Печать / PDF', 'ea.singleline.draft.v1', 'ea.singleline.font.v1', 'до 24 групп', 'ГОСТ 2.304-81', 'SIL OFL 1.1']) {
   assert.ok(wiki.includes(text), 'Wiki schemes guide missing: ' + text);
 }
 
