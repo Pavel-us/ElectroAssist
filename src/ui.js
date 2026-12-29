@@ -81,37 +81,15 @@ function openNormSettings(){
  pue:'Российский профиль: ПУЭ и применимые ГОСТ. Учитывайте действующие редакции и область применения каждого документа.'
  };
  const profileOptions=Object.entries(profiles).map(([k,v])=>`<option value="${k}"${x.profile===k?' selected':''}>${normEsc(v.label)}</option>`).join('');
- d.innerHTML=`<form method="dialog" id="normForm"><div class="norm-head"><div><h2>Настройки расчётов</h2><p>Выберите систему норм. Остальные технические параметры можно не заполнять.</p></div><button type="button" id="normClose" aria-label="Закрыть">✕</button></div>
+ d.innerHTML=`<form method="dialog" id="normForm"><div class="norm-head"><div><h2>Настройки расчётов</h2><p>Выберите систему норм, по которой будут выполняться расчёты.</p></div><button type="button" id="normClose" aria-label="Закрыть">✕</button></div>
  <section class="norm-simple"><label class="norm-main-label" for="normProfile">Какие нормы использовать?</label><select name="profile" id="normProfile" class="norm-profile-select">${profileOptions}</select><p id="normProfileDescription" class="norm-friendly-help">${normEsc(profileDescriptions[x.profile]||'Выберите подходящую систему норм.')}</p>
  <div class="norm-friendly-note"><b>Важно</b><span>Программа использует доступные данные. Если проверенной таблицы для выбранной нормы нет, она предупредит об этом — выбирать редакцию или искать документы вручную не требуется.</span></div>
- <div class="norm-simple-actions"><button type="button" class="p" id="normApply">Применить выбор</button><button type="button" id="normShowAdvanced">Дополнительные настройки</button></div></section>
- <details id="normAdvanced" class="norm-advanced"><summary>Для специалистов: источники и ручные параметры</summary><p class="norm-friendly-help">Эти поля необязательны. Если вы не знаете значение или источник, оставьте поле пустым.</p>
- <div class="norm-grid"><label>Режим данных<select name="mode"><option value="database"${x.mode==='database'?' selected':''}>Автоматически доступные данные</option><option value="manual"${x.mode==='manual'?' selected':''}>Только ручные данные</option><option value="mixed"${x.mode==='mixed'?' selected':''}>Смешанный режим</option></select></label>
- <label>Год или редакция документа<input name="revision" value="${normEsc(x.revision)}" placeholder="Необязательно"></label><label>Региональные требования<input name="region" value="${normEsc(x.region)}" placeholder="Штат, провинция, регион (если нужно)"></label>
- <label>Допустимое падение напряжения, %<input name="maxVoltageDrop" inputmode="decimal" value="${normEsc(x.maxVoltageDrop)}" placeholder="Оставьте пустым, если не задано"></label><label>Множитель срабатывания автомата, ×In<input name="tripMultiplier" inputmode="decimal" value="${normEsc(x.tripMultiplier)}" placeholder="По подтверждённой характеристике"></label>
- <label class="norm-wide">Таблица допустимого тока кабелей <span class="norm-hint">Для подготовленных пользователей. Одна строка: материал;сечение в мм²;допустимый ток в А. Значения должны соответствовать условиям прокладки.</span><textarea name="ampacityCsv" rows="4" placeholder="# материал;сечение;ток
-Cu;2.5;введите подтверждённое значение
-Al;16;введите подтверждённое значение">${normEsc(x.ampacityCsv)}</textarea></label>
- <label class="norm-wide">Дополнительные критерии <span class="norm-hint">Одна строка: ключ;значение;источник. Например, критерии THD, заполнения трубы, автономности или сопротивления изоляции.</span><textarea name="criteriaCsv" rows="3" placeholder="Ключ;значение;источник">${normEsc(x.criteriaCsv||'')}</textarea></label>
- <label class="norm-wide">Примечания к источнику и условиям применения<textarea name="notes" rows="2" placeholder="Например: тип кабеля, температура, число нагруженных жил, модель аппарата">${normEsc(x.notes)}</textarea></label></div>
- 
- <div class="norm-actions"><button type="button" id="normReset">Очистить ручные данные</button><button type="button" id="normExport">Экспорт настроек</button><button type="button" id="normImport">Импорт настроек</button><input type="file" id="normImportFile" accept="application/json,.json" hidden><span></span><button type="button" id="normCancelAdvanced">Отмена</button><button type="button" class="p" id="normSave">Сохранить настройки</button></div></details></form>`;
+ <div class="norm-simple-actions"><button type="button" class="p" id="normApply">Применить выбор</button></div></section></form>`;
  if(!d.open)d.showModal();
- const form=d.querySelector('#normForm'), advanced=d.querySelector('#normAdvanced');
- if(x.mode!=='database'||x.revision||x.region||x.ampacityCsv||x.maxVoltageDrop||x.tripMultiplier||x.criteriaCsv||x.notes)advanced.open=false;
- const readForm=()=>{const f=new FormData(form);return {mode:String(f.get('mode')||'database'),revision:String(f.get('revision')||'').trim(),region:String(f.get('region')||'').trim(),ampacityCsv:String(f.get('ampacityCsv')||''),maxVoltageDrop:String(f.get('maxVoltageDrop')||'').trim().replace(',','.'),tripMultiplier:String(f.get('tripMultiplier')||'').trim().replace(',','.'),criteriaCsv:String(f.get('criteriaCsv')||''),notes:String(f.get('notes')||'').trim()}};
- const loadProfile=id=>{const next=N.settingsFor(id);for(const k of ['mode','revision','region','ampacityCsv','maxVoltageDrop','tripMultiplier','criteriaCsv','notes']){const el=form.querySelector(`[name="${k}"]`);if(el)el.value=next[k]??''}d.querySelector('#normProfileDescription').textContent=profileDescriptions[id]||'Выбранный профиль нормативных требований.'};
- d.querySelector('#normProfile').onchange=e=>{const old=form.querySelector('[name="profile"]').dataset.active||x.profile;N.saveForProfile(old,readForm());form.querySelector('[name="profile"]').dataset.active=e.target.value;loadProfile(e.target.value)};
- form.querySelector('[name="profile"]').dataset.active=x.profile;
- d.querySelector('#normShowAdvanced').onclick=()=>{advanced.open=true;advanced.scrollIntoView({behavior:'smooth',block:'start'})};
- const applyProfile=()=>{const profile=form.querySelector('[name="profile"]').value;N.save({profile,...N.settingsFor(profile)});d.close();refreshAfterNormChange()};
- d.querySelector('#normApply').onclick=applyProfile;
- d.querySelector('#normClose').onclick=()=>d.close();d.querySelector('#normCancelAdvanced').onclick=()=>d.close();
- d.querySelector('#normExport').onclick=()=>{const blob=new Blob([JSON.stringify(N.exportData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='electroassist-normative-profiles.json';a.click();URL.revokeObjectURL(url)};
- d.querySelector('#normImport').onclick=()=>d.querySelector('#normImportFile').click();
- d.querySelector('#normImportFile').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),result=N.importData(data);if(!result.ok){alert(result.error);return}if(result.warnings.length)alert('Настройки импортированы с предупреждениями:\n\n'+result.warnings.join('\n'));d.close();refreshAfterNormChange();alert('Настройки импортированы. Проверьте пользовательские данные, если они используются в расчётах.')}catch(err){alert('Не удалось прочитать JSON: '+err.message)}finally{e.target.value=''}};
- d.querySelector('#normReset').onclick=()=>{if(confirm('Очистить ручные таблицы, критерии и дополнительные параметры текущего профиля?')){for(const k of ['revision','region','ampacityCsv','maxVoltageDrop','tripMultiplier','criteriaCsv','notes']){const el=form.querySelector(`[name="${k}"]`);if(el)el.value=''}form.querySelector('[name="mode"]').value='database'}};
- d.querySelector('#normSave').onclick=()=>{const profile=form.querySelector('[name="profile"]').value,payload={profile,...readForm()};const check=N.validate(payload);if(!check.valid){alert('Проверьте введённые значения:\n\n'+check.errors.join('\n'));return}if(check.warnings.length&&!confirm('Есть предупреждения по полноте данных:\n\n'+check.warnings.join('\n')+'\n\nСохранить настройки?'))return;N.save(payload);d.close();refreshAfterNormChange()};
+ const form=d.querySelector('#normForm'),profileSelect=d.querySelector('#normProfile');
+ profileSelect.onchange=e=>{const id=e.target.value;d.querySelector('#normProfileDescription').textContent=profileDescriptions[id]||'Выбранный профиль нормативных требований.'};
+ d.querySelector('#normApply').onclick=()=>{const profile=profileSelect.value;N.save({profile,...N.settingsFor(profile)});d.close();refreshAfterNormChange()};
+ d.querySelector('#normClose').onclick=()=>d.close();
 }
 if(window.EANormative)window.EANormative.openSettings=openNormSettings;
 
