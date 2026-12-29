@@ -472,19 +472,23 @@
     const count = Math.max(1, Math.min(4, Number(poles) || 1));
     /* Засечки числа полюсов на верхнем проводнике (1P…4P) по ГОСТ 2.755-87. */
     for (let i = 0; i < count; i++) {
-      const ty = yTop - 1.8 - i * 1.7;
+      const ty = yTop - 2.0 - i * 1.7;
       parts.push(line(x - 2.0, ty + 1.5, x + 2.0, ty - 1.5, LINE_W, 'data-pole-tick="1"'));
     }
-    parts.push(line(x, yTop, x, yTop + 2.8, LINE_W));
-    parts.push(line(x - 1.0, yTop + 0.4, x + 1.0, yTop + 2.2, LINE_W));
-    parts.push(line(x + 1.0, yTop + 0.4, x - 1.0, yTop + 2.2, LINE_W));
-    parts.push(path('M ' + f(x) + ' ' + f(yTop + 7.0) +
-      ' L ' + f(x + 1.7) + ' ' + f(yTop + 3.4) +
-      ' L ' + f(x + 2.5) + ' ' + f(yTop + 3.4) +
-      ' L ' + f(x + 3.4) + ' ' + f(yTop + 0.6), LINE_W));
+    /* Неподвижный контакт с крестиком внизу. */
+    parts.push(line(x, yTop, x, yTop + 3.0, LINE_W));
+    parts.push(line(x - 1.35, yTop + 1.65, x + 1.35, yTop + 4.35, LINE_W));
+    parts.push(line(x + 1.35, yTop + 1.65, x - 1.35, yTop + 4.35, LINE_W));
+    /* Подвижный контакт слева: наклонная линия с прямоугольной ступенькой. */
+    parts.push(path('M ' + f(x - 3.4) + ' ' + f(yTop + 4.6) +
+      ' L ' + f(x - 2.55) + ' ' + f(yTop + 5.95) +
+      ' L ' + f(x - 3.48) + ' ' + f(yTop + 6.54) +
+      ' L ' + f(x - 2.09) + ' ' + f(yTop + 8.74) +
+      ' L ' + f(x - 1.16) + ' ' + f(yTop + 8.15) +
+      ' L ' + f(x) + ' ' + f(yTop + 10.0), LINE_W, 'data-breaker-contact="1"'));
     return parts.join('');
   }
-  const BREAKER_H = 7.0;
+  const BREAKER_H = 10.0;
 
   function frameParts(W, H){
     const parts = [];
@@ -657,7 +661,7 @@
     parts.push(breakerSymbol(xL, qfTop, poles));
     parts.push(text(xL + 4.7, qfTop + 2.8, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
     const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
-    parts.push(text(xL + 4.7, qfTop + 6.6, poles + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
+    parts.push(text(xL + 4.7, qfTop + 8.2, poles + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
     parts.push(line(xL, qfTop + BREAKER_H, xL, lastL, LINE_W));
     if (showN) parts.push(line(xN, inputTop, xN, lastN, LINE_W));
     if (showPE) parts.push(line(xPE, inputTop, xPE, lastPE, LINE_W));
@@ -702,10 +706,10 @@
         rowGroups.forEach(function(g){
           const ci = rowGroups.indexOf(g);
           const x = areaStart + (ci + 0.5) * slotW;
-          const gy = lastRowBusY + 14;
-          const endY = gy + BREAKER_H + 16;
-          const offsetN = showN ? -3.2 : null;
-          const offsetPE = showPE ? (showN ? -6.2 : -3.2) : null;
+          const gy = lastRowBusY + 13;
+          const endY = gy + BREAKER_H + 15;
+          const offsetN = showN ? -4.8 : null;
+          const offsetPE = showPE ? (showN ? -7.6 : -4.8) : null;
           const xNGroup = showN ? x + offsetN : null;
           const xPEgroup = showPE ? x + offsetPE : null;
           const lowerHops = [];
