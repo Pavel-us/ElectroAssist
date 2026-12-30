@@ -819,6 +819,8 @@ assertPortraitListGeometry(sigListSvg, 'PE3 book A4 with signatures', SL.element
 const sigListTexts = svgTexts(sigListSvg).map(t => t.value);
 for (const v of ['Иванов', '30.12.26', 'Петров', '31.12.26']) assert.ok(sigListTexts.includes(v), 'form 2 PE3 signature value present: ' + v);
 assert.ok(sigListSvg.includes('Лист') && sigListSvg.includes('Листов'), 'form 2 has sheet and total sheets fields');
+assert.ok(sigListSvg.includes('<text x="177.5" y="275.2" font-size="2.3" text-anchor="middle" fill="#000">1</text>'), 'form 2 shows sheet 1');
+assert.ok(sigListSvg.includes('<text x="195" y="275.2" font-size="2.3" text-anchor="middle" fill="#000">1</text>'), 'form 2 shows total sheets 1 even for single sheet');
 const bookTable = consumerTableRect(bookSvg);
 assert.ok(bookTable && Math.abs(bookTable.x - 20) < 0.01 && Math.abs(bookTable.w - 185) < 0.01, 'book A4 consumer table fills 185 mm field');
 assert.ok(Math.abs((bookTable.y + bookTable.h) - 225) < 0.01 && Math.abs(237 - 225 - 12) < 0.01, 'book consumer table keeps 12 mm to form 1');
@@ -886,12 +888,15 @@ assert.equal(SL.normalize({ input: { breaker: { type: 'Диф. автомат', 
 const listSvg = SL.renderElementListSvg(scheme);
 for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(listSvg.includes('>' + h + '<'), 'element list header missing: ' + h);
 assert.ok(listSvg.includes('viewBox="0 0 297 210"') && listSvg.includes('width="297mm"'), 'element list is a separate A4 document');
+assert.ok(/<text[^>]*>Листов<\/text>/.test(listSvg), 'PE3 compact title block has Листов field');
+assert.ok(listSvg.includes('<text x="277" y="202.4" font-size="4" text-anchor="middle" fill="#000">1</text>'), 'PE3 compact shows sheet 1');
+assert.ok(listSvg.includes('<text x="287" y="202.4" font-size="4" text-anchor="middle" fill="#000">1</text>'), 'PE3 compact shows total sheets 1');
 assert.ok(!listSvg.includes('Разраб.') && !listSvg.includes('Пров.'), 'landscape PE3 compact form 2a has no signature rows');
 assert.ok(listSvg.includes('ЭА-01 ПЭ3') && listSvg.includes('<rect x="107" y="190" width="185" height="15"'), 'element list has own PE3 designation and form 2a title block');
 assert.ok(listSvg.includes('Перечень элементов') && listSvg.includes('Щит &lt;тест&gt; &amp; проверка'), 'PE3 title block shows product name and document name');
 assert.ok(listSvg.includes('Автоматический выключатель ВА47-29 25 А C (ГОСТ IEC 60898-1-2020)') && listSvg.includes('Ввод, 3P'), 'element list includes apparatus names with standard document');
 assert.ok(listSvg.includes('L1 → L11') && listSvg.includes('Освещение'), 'element list note keeps consumer and circuit data');
-assert.ok(!listSvg.includes('Лист 2') && !listSvg.includes('Листов') && !listSvg.includes('Шина') && !listSvg.includes('>+L1<'), 'element list is not sheet 2 and does not contain busbars');
+assert.ok(!listSvg.includes('Лист 2') && listSvg.includes('Листов') && !listSvg.includes('Шина') && !listSvg.includes('>+L1<'), 'element list is standalone PE3 with sheets field and without busbars');
 assert.ok(listSvg.includes('ГОСТ 2.709-89') && listSvg.includes('ГОСТ 21.613-2014'), 'element list notes explain circuit designations and cable journal');
 assert.ok(!listSvg.includes('NaN') && !listSvg.includes('undefined'));
 assert.equal(SL.elementListCode({ code: '' }), 'ПЭ3', 'empty code still gives PE3 designation');
@@ -942,7 +947,8 @@ for (const [idx, pageSvg] of listPages.entries()) {
   assert.equal(textStrokeOverlapCount(pageSvg), 0, 'PE3 continuation text does not cross lines');
   assert.equal(textOverlapCount(pageSvg), 0, 'PE3 continuation labels do not overlap');
   assertSvgTextOrder(pageSvg, 'PE3 page ' + (idx + 1));
-  assert.ok(pageSvg.includes('<text x="287" y="202.4" font-size="4.5" text-anchor="middle" fill="#000">' + (idx + 1) + '</text>'), 'PE3 title block shows sheet number');
+  assert.ok(pageSvg.includes('<text x="277" y="202.4" font-size="4" text-anchor="middle" fill="#000">' + (idx + 1) + '</text>'), 'PE3 title block shows sheet number');
+  assert.ok(pageSvg.includes('<text x="287" y="202.4" font-size="4" text-anchor="middle" fill="#000">2</text>'), 'PE3 title block shows total sheets on every sheet');
   assert.ok(pageSvg.includes('ЭА-01 ПЭ3') && pageSvg.includes('Перечень элементов'));
   assert.ok(!pageSvg.includes('NaN') && !pageSvg.includes('undefined'));
   const pagePositions = [...pageSvg.matchAll(/<text\b[^>]*>(QF\d+)<\/text>/g)].map(m => m[1]);

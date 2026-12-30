@@ -606,6 +606,7 @@
     }
     if (o.compact) {
       const w = 185, h = 15;
+      const textDoc = !!o.textDoc;
       parts.push(rect(x0, y0, w, h, TITLE_W));
       const colW = [7, 10, 23, 15, 10];
       let cx = x0;
@@ -620,20 +621,31 @@
       }
       const rx = x0 + 65;
       parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
+      if (textDoc) parts.push(line(x0 + 165, y0, x0 + 165, y0 + h, TITLE_LINE_W));
       parts.push(line(x0 + 175, y0, x0 + 175, y0 + h, TITLE_W));
+      const centerX = textDoc ? rx + 50 : rx + 55;
+      const centerW = textDoc ? 92 : 102;
       if (o.subtitle) {
-        parts.push(text(rx + 55, y0 + 5.3, displayCode, { size: 4.0, weight: '700' }));
-        const titleLines = wrapText(o.title || s.title, 102, 1.7, 1);
-        if (titleLines.length) parts.push(text(rx + 55, y0 + 9.0, titleLines[0], { size: 1.7 }));
-        const subLines = wrapText(o.subtitle, 102, 2.2, 1);
-        if (subLines.length) parts.push(text(rx + 55, y0 + 12.6, subLines[0], { size: 2.2, weight: '600' }));
+        parts.push(text(centerX, y0 + 5.3, displayCode, { size: textDoc ? 3.6 : 4.0, weight: '700' }));
+        const titleLines = wrapText(o.title || s.title, centerW, textDoc ? 1.6 : 1.7, 1);
+        if (titleLines.length) parts.push(text(centerX, y0 + 9.0, titleLines[0], { size: textDoc ? 1.6 : 1.7 }));
+        const subLines = wrapText(o.subtitle, centerW, 2.1, 1);
+        if (subLines.length) parts.push(text(centerX, y0 + 12.6, subLines[0], { size: textDoc ? 2.1 : 2.2, weight: '600' }));
       } else {
-        parts.push(text(rx + 55, y0 + 6.5, displayCode, { size: 4.5, weight: '700' }));
-        const titleLines = wrapText(o.title || s.title, 102, 2.2, 1);
-        if (titleLines.length) parts.push(text(rx + 55, y0 + 12.2, titleLines[0], { size: 2.2 }));
+        parts.push(text(centerX, y0 + 6.5, displayCode, { size: 4.5, weight: '700' }));
+        const titleLines = wrapText(o.title || s.title, centerW, 2.2, 1);
+        if (titleLines.length) parts.push(text(centerX, y0 + 12.2, titleLines[0], { size: 2.2 }));
       }
-      parts.push(text(x0 + 180, y0 + 3.6, 'Лист', { size: 1.7 }));
-      parts.push(text(x0 + 180, y0 + 12.4, String(o.sheet || 1), { size: 4.5 }));
+      if (textDoc) {
+        /* Текстовый документ: «Лист» и «Листов» на каждом листе (ГОСТ 2.104). */
+        parts.push(text(x0 + 170, y0 + 3.6, 'Лист', { size: 1.7 }));
+        parts.push(text(x0 + 170, y0 + 12.4, String(o.sheet || 1), { size: 4.0 }));
+        parts.push(text(x0 + 180, y0 + 3.6, 'Листов', { size: 1.7 }));
+        parts.push(text(x0 + 180, y0 + 12.4, String(o.totalSheets || o.sheet || 1), { size: 4.0 }));
+      } else {
+        parts.push(text(x0 + 180, y0 + 3.6, 'Лист', { size: 1.7 }));
+        parts.push(text(x0 + 180, y0 + 12.4, String(o.sheet || 1), { size: 4.5 }));
+      }
       return parts.join('');
     }
 
@@ -984,10 +996,12 @@
         tbY = lay.tbY2;
         parts.push(drawTitleBlock(s, x0, tbY, {
           compact: true,
+          textDoc: true,
           code: elementListCode(s),
           title: productName(s.title),
           subtitle: 'Перечень элементов',
-          sheet: page + 1
+          sheet: page + 1,
+          totalSheets: lay.pageCount
         }));
       }
     } else {
@@ -996,10 +1010,12 @@
       tbY = lay.tbY;
       parts.push(drawTitleBlock(s, x0, tbY, {
         compact: true,
+        textDoc: true,
         code: elementListCode(s),
         title: productName(s.title),
         subtitle: 'Перечень элементов',
-        sheet: page + 1
+        sheet: page + 1,
+        totalSheets: lay.pageCount
       }));
     }
 
