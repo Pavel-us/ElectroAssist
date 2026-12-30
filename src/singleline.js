@@ -444,6 +444,20 @@
   function ellipse(cx, cy, rx, ry, width, extra){
     return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="none" stroke="#000" stroke-width="' + f(width || LINE_W) + '"' + (extra ? ' ' + extra : '') + '/>';
   }
+  function isImageDataUrl(value){
+    return typeof value === 'string' && /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value);
+  }
+  function imageEl(x, y, w, h, href, extra){
+    if (!isImageDataUrl(href)) return '';
+    return '<image x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" href="' + esc(href) + '" preserveAspectRatio="xMidYMid meet"' + (extra ? ' ' + extra : '') + '/>';
+  }
+  function stampOverlay(x0, y0, titleH, compact, href){
+    if (!isImageDataUrl(href)) return '';
+    const size = 34;
+    const cx = x0 + 40;
+    const cy = compact ? (y0 + titleH - size / 2) : (y0 + titleH / 2);
+    return imageEl(cx - size / 2, cy - size / 2, size, size, href, 'data-stamp-image="1"');
+  }
   function dot(x, y){
     return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="0.65" fill="#000"/>';
   }
@@ -551,12 +565,13 @@
     const norm = sig.normControl || {};
     const appr = sig.approver || {};
     const staff = [
-      ['Разраб.', dev.surname || '', dev.date || ''],
-      ['Пров.', chk.surname || '', chk.date || ''],
-      ['Т. контр.', tech.surname || '', tech.date || '', true],
-      ['Н. контр.', norm.surname || '', norm.date || '', true],
-      ['Утв.', appr.surname || '', appr.date || '']
+      ['Разраб.', dev.surname || '', dev.date || '', false, 'developer'],
+      ['Пров.', chk.surname || '', chk.date || '', false, 'checker'],
+      ['Т. контр.', tech.surname || '', tech.date || '', true, 'techControl'],
+      ['Н. контр.', norm.surname || '', norm.date || '', true, 'normControl'],
+      ['Утв.', appr.surname || '', appr.date || '', false, 'approver']
     ];
+    const signatureImages = o.signatureImages || {};
     function changeHeader(rowTop){
       const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
       const centers = [3.5, 12.0, 28.5, 47.5, 60.0];
@@ -577,6 +592,11 @@
       }
       if (item[2]) parts.push(text(x0 + 60.0, by, item[2], { size: 1.8 }));
       else if (item[3]) parts.push(text(x0 + 60.0, by, '—', { size: 1.8 }));
+      const roleKey = item[4];
+      if (roleKey && isImageDataUrl(signatureImages[roleKey])) {
+        /* Подпись вписывается в графу «Подп.» (15×5 мм) без искажения пропорций. */
+        parts.push(imageEl(x0 + 40.4, rowTop + 0.4, 14.2, 4.2, signatureImages[roleKey], 'data-signature-image="' + esc(roleKey) + '"'));
+      }
     }
 
     if (o.form2) {
@@ -999,18 +1019,23 @@
     const fontCss = opts.fontFaceCss ? '<defs><style>' + opts.fontFaceCss + '</style></defs>' : '';
     const parts = frameParts(W, H);
     let start = 0, count = 0, tbY = lay.tbY;
+    let titleCompact = true, titleH = LIST_TITLE_H;
+    const signatureImages = opts.signatureImages || {};
     if (lay.portrait) {
       if (page === 0) {
         start = 0;
         count = Math.min(lay.rows.length, lay.maxRows);
         tbY = lay.tbY1;
+        titleCompact = false;
+        titleH = 40;
         parts.push(drawTitleBlock(s, x0, tbY, {
           form2: true,
           code: elementListCode(s),
           title: productName(s.title),
           subtitle: 'Перечень элементов',
           sheet: 1,
-          totalSheets: lay.pageCount
+          totalSheets: lay.pageCount,
+          signatureImages: signatureImages
         }));
       } else {
         start = lay.maxRows + (page - 1) * lay.nextMaxRows;
@@ -1023,7 +1048,8 @@
           title: productName(s.title),
           subtitle: 'Перечень элементов',
           sheet: page + 1,
-          totalSheets: lay.pageCount
+          totalSheets: lay.pageCount,
+          signatureImages: signatureImages
         }));
       }
     } else {
@@ -1037,8 +1063,13 @@
         title: productName(s.title),
         subtitle: 'Перечень элементов',
         sheet: page + 1,
-        totalSheets: lay.pageCount
+        totalSheets: lay.pageCount,
+        signatureImages: signatureImages
       }));
+    }
+    if (s.frame === 'full' && (page === 0 || opts.stampAllPages)) {
+      const stampSvg = stampOverlay(x0, tbY, titleH, titleCompact, opts.stampImage);
+      if (stampSvg) parts.push(stampSvg);
     }
 
     const shown = lay.rows.slice(start, start + count);
@@ -1147,10 +1178,16 @@
     /* Продолжения схемы выполняются на форме 2а (15 мм). */
     const titleH = firstPage ? (compact ? 15 : 55) : 15;
     const tbY = H - 5 - titleH;
+    const titleX = W - 5 - 185;
+    const titleCompact = firstPage ? compact : true;
     if (firstPage) {
-      parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: compact, sheet: 1, totalSheets: pageCount }));
+      parts.push(drawTitleBlock(s, titleX, tbY, { compact: compact, sheet: 1, totalSheets: pageCount, signatureImages: opts.signatureImages || {} }));
     } else {
-      parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: true, sheet: page + 1, totalSheets: pageCount }));
+      parts.push(drawTitleBlock(s, titleX, tbY, { compact: true, sheet: page + 1, totalSheets: pageCount, signatureImages: opts.signatureImages || {} }));
+    }
+    if (s.frame === 'full' && (firstPage || opts.stampAllPages)) {
+      const stampSvg = stampOverlay(titleX, tbY, titleH, titleCompact, opts.stampImage);
+      if (stampSvg) parts.push(stampSvg);
     }
 
     /* Таблица потребителей внизу листа; в плотной форме 1 зазор 4 мм,

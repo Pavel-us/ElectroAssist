@@ -5,9 +5,19 @@
   const DRAFT_KEY = 'ea.singleline.draft.v1';
   const FONT_KEY = 'ea.singleline.font.v1';
   const FONT_MODE_KEY = 'ea.singleline.fontMode.v1';
+  const ASSETS_KEY = 'ea.singleline.assets.v1';
   const CUSTOM_FONT_FAMILY = 'EA Scheme Custom';
   const MAX_FONT_BYTES = 1536 * 1024;
+  const MAX_ASSET_FILE_BYTES = 4 * 1024 * 1024;
+  const SIGNATURE_ROLES = [
+    ['developer', 'Разраб.'],
+    ['checker', 'Пров.'],
+    ['techControl', 'Т. контр.'],
+    ['normControl', 'Н. контр.'],
+    ['approver', 'Утв.']
+  ];
   let scheme = null;
+  let assets = { show: true, stampAllPages: false, signatures: {}, stamp: '' };
   let font = null;
   let fontMode = 'gost';
   let previewSheet = 0;
@@ -42,6 +52,120 @@
       if (raw) return SL().normalize(JSON.parse(raw));
     } catch (_) {}
     return SL().defaultScheme();
+  }
+  function isAssetDataUrl(value){
+    return typeof value === 'string' && value.length <= 2600000 && /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value);
+  }
+  function defaultAssets(){
+    return { show: true, stampAllPages: false, signatures: {}, stamp: '' };
+  }
+  function normalizeAssets(raw){
+    const out = defaultAssets();
+    if (!raw || typeof raw !== 'object') return out;
+    out.show = raw.show !== false;
+    out.stampAllPages = raw.stampAllPages === true;
+    if (isAssetDataUrl(raw.stamp)) out.stamp = raw.stamp;
+    if (raw.signatures && typeof raw.signatures === 'object') {
+      SIGNATURE_ROLES.forEach(function(role){
+        if (isAssetDataUrl(raw.signatures[role[0]])) out.signatures[role[0]] = raw.signatures[role[0]];
+      });
+    }
+    return out;
+  }
+  function loadAssets(){
+    try {
+      const s = storage();
+      const raw = s && s.getItem(ASSETS_KEY);
+      return raw ? normalizeAssets(JSON.parse(raw)) : defaultAssets();
+    } catch (_) { return defaultAssets(); }
+  }
+  function saveAssets(){
+    try {
+      const s = storage();
+      if (!s) return true;
+      s.setItem(ASSETS_KEY, JSON.stringify(assets));
+      return true;
+    } catch (_) { return false; }
+  }
+  function schemeAssetsForRender(){
+    if (!scheme || scheme.frame !== 'full' || !assets || !assets.show) return {};
+    const signatureImages = {};
+    SIGNATURE_ROLES.forEach(function(role){
+      if (isAssetDataUrl(assets.signatures[role[0]])) signatureImages[role[0]] = assets.signatures[role[0]];
+    });
+    const out = {};
+    if (Object.keys(signatureImages).length) out.signatureImages = signatureImages;
+    if (isAssetDataUrl(assets.stamp)) {
+      out.stampImage = assets.stamp;
+      out.stampAllPages = !!assets.stampAllPages;
+    }
+    return out;
+  }
+  function renderOptions(withFontFace){
+    const opts = { fontFamily: fontFamily() };
+    if (withFontFace) opts.fontFaceCss = fontFaceCss();
+    return Object.assign(opts, schemeAssetsForRender());
+  }
+  function resizeAssetFile(file, maxDim){
+    return new Promise(function(resolve, reject){
+      const reader = new root.FileReader();
+      reader.onerror = function(){ reject(new Error('Не удалось прочитать файл изображения.')); };
+      reader.onload = function(){
+        const img = new root.Image();
+        img.onerror = function(){ reject(new Error('Файл не является изображением.')); };
+        img.onload = function(){
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale));
+          const h = Math.max(1, Math.round((img.height || 1) * scale));
+          const canvas = root.document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { reject(new Error('Не удалось подготовить изображение.')); return; }
+          ctx.drawImage(img, 0, 0, w, h);
+          const isPng = /png|webp/i.test(file.type || '') || /\.(png|webp)$/i.test(file.name || '');
+          resolve(canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function importAssetFile(kind, file){
+    if (!scheme || !assets || !file) return;
+    const validKind = kind === 'stamp' || (kind.indexOf('signature:') === 0 && SIGNATURE_ROLES.some(function(role){ return role[0] === kind.slice(10); }));
+    if (!validKind) { setMessage('Неизвестное поле для изображения.', true); return; }
+    const isImage = /^image\/(png|jpeg|webp)$/i.test(file.type || '') || /\.(png|jpe?g|webp)$/i.test(file.name || '');
+    if (!isImage) { setMessage('Поддерживаются изображения PNG, JPG и WebP.', true); return; }
+    if (file.size > MAX_ASSET_FILE_BYTES) { setMessage('Файл изображения слишком большой (максимум 4 МБ).', true); return; }
+    const maxDim = kind === 'stamp' ? 520 : 360;
+    resizeAssetFile(file, maxDim).then(function(dataUrl){
+      if (!isAssetDataUrl(dataUrl)) throw new Error('Не удалось подготовить изображение.');
+      const prev = JSON.parse(JSON.stringify(assets));
+      if (kind === 'stamp') assets.stamp = dataUrl;
+      else assets.signatures[kind.slice(10)] = dataUrl;
+      assets.show = true;
+      if (!saveAssets()) {
+        assets = prev;
+        setMessage('Не удалось сохранить изображение: локальное хранилище переполнено.', true);
+        return;
+      }
+      renderDialog();
+      setMessage(kind === 'stamp'
+        ? 'Печать загружена и сохранена только на этом устройстве.'
+        : 'Подпись загружена и сохранена только на этом устройстве.', false);
+    }).catch(function(error){
+      setMessage('Не удалось загрузить изображение: ' + (error.message || error), true);
+    });
+  }
+  function clearAsset(kind){
+    if (!assets) return;
+    if (kind === 'all') { assets.signatures = {}; assets.stamp = ''; }
+    else if (kind === 'stamp') assets.stamp = '';
+    else if (kind.indexOf('signature:') === 0) delete assets.signatures[kind.slice(10)];
+    else return;
+    saveAssets();
+    renderDialog();
+    setMessage('Изображение удалено.', false);
   }
   function loadFontRecord(){
     try {
@@ -115,6 +239,7 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
+      if (b.hasAttribute('data-scheme-asset-clear')) { clearAsset(b.getAttribute('data-scheme-asset-clear')); return; }
       if (b.hasAttribute('data-scheme-delete-page')) { deleteSchemeSheet(Number(b.getAttribute('data-scheme-delete-page'))); return; }
       if (b.hasAttribute('data-scheme-sheet')) {
         if (b.hasAttribute('data-scheme-page')) {
@@ -153,6 +278,20 @@
       if (!target) return;
       if (target.id === 'schemeImportFile') { const file = target.files && target.files[0]; if (file) importSchemeFile(file); return; }
       if (target.id === 'schemeFontFile') { const file = target.files && target.files[0]; if (file) importFontFile(file); return; }
+      if (target.matches && target.matches('[data-scheme-asset-file]')) {
+        const file = target.files && target.files[0];
+        if (file) importAssetFile(target.getAttribute('data-scheme-asset-file'), file);
+        return;
+      }
+      if (target.matches && target.matches('[data-scheme-asset]')) {
+        const key = target.getAttribute('data-scheme-asset');
+        if (key === 'show' || key === 'stampAllPages') {
+          assets[key] = !!target.checked;
+          saveAssets();
+          refreshPreview();
+        }
+        return;
+      }
       if (target.id === 'schemeFontMode') {
         fontMode = target.value === 'system' || target.value === 'custom' ? target.value : 'gost';
         if (fontMode === 'custom' && !font) fontMode = 'gost';
@@ -306,6 +445,8 @@
     if (box) box.hidden = compact;
     const signatures = dEl('.scheme-signature-fields');
     if (signatures) signatures.hidden = compact;
+    const advanced = dEl('.scheme-advanced-section');
+    if (advanced) advanced.hidden = compact;
   }
   function updateRcdUi(){
     if (!scheme || !scheme.input || !scheme.input.rcd) return;
@@ -401,6 +542,15 @@
         '<label>Дата<input data-scheme-field="signatures.' + role + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
       '</div>';
     }
+    function assetCell(kind, label, src){
+      const has = isAssetDataUrl(src);
+      return '<div class="scheme-asset-cell">' +
+        '<label>' + label + '<input type="file" accept="image/png,image/jpeg,image/webp" data-scheme-asset-file="' + kind + '"></label>' +
+        (has
+          ? '<div class="scheme-asset-preview"><img src="' + esc(src) + '" alt="' + esc(label) + '"><button type="button" data-scheme-asset-clear="' + kind + '">Очистить</button></div>'
+          : '<p class="scheme-asset-empty">не задано</p>') +
+      '</div>';
+    }
     return '<div class="scheme-form">' +
       '<div class="scheme-form-scroll">' +
         '<section class="scheme-section"><h3>Документ</h3>' +
@@ -429,6 +579,21 @@
             '</details>' +
             sigRow('approver', 'Утв.') +
           '</div>' +
+        '</section>' +
+        '<section class="scheme-section scheme-advanced-section"' + (s.frame === 'full' ? '' : ' hidden') + '>' +
+          '<details class="scheme-advanced-details">' +
+            '<summary>Расширенные: подписи и печать</summary>' +
+            '<p class="scheme-hint">Изображения хранятся только на этом устройстве и не входят в JSON схемы. Подписи вставляются в графу «Подп.» формы 1 и формы 2 ПЭ3; печать выводится поверх основной надписи. В компактной форме 2а не показываются.</p>' +
+            '<div class="scheme-asset-toggles">' +
+              '<label class="scheme-check"><input type="checkbox" data-scheme-asset="show"' + (assets.show ? ' checked' : '') + '> показывать подписи и печать</label>' +
+              '<label class="scheme-check"><input type="checkbox" data-scheme-asset="stampAllPages"' + (assets.stampAllPages ? ' checked' : '') + '> печать на всех листах</label>' +
+            '</div>' +
+            '<div class="scheme-assets-grid">' +
+              SIGNATURE_ROLES.map(function(role){ return assetCell('signature:' + role[0], role[1] + ' — подпись', assets.signatures[role[0]]); }).join('') +
+              assetCell('stamp', 'Печать', assets.stamp) +
+            '</div>' +
+            '<div class="scheme-asset-actions"><button type="button" data-scheme-asset-clear="all">Очистить все изображения</button></div>' +
+          '</details>' +
         '</section>' +
         '<section class="scheme-section"><h3>Паспорт щита</h3>' +
           '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
@@ -530,6 +695,7 @@
 
   function renderDialog(){
     const d = ensureDialog();
+    const wasAdvancedOpen = !!(d.querySelector('.scheme-advanced-details') && d.querySelector('.scheme-advanced-details').open);
     const current = formHtml();
     const scrolling = d.querySelector('.scheme-form-scroll');
     const scrollTop = scrolling ? scrolling.scrollTop : 0;
@@ -539,6 +705,8 @@
       '<div class="scheme-body">' + current + '</div></div>';
     const nextScroll = d.querySelector('.scheme-form-scroll');
     if (nextScroll) nextScroll.scrollTop = scrollTop;
+    const nextAdvanced = d.querySelector('.scheme-advanced-details');
+    if (nextAdvanced && wasAdvancedOpen) nextAdvanced.open = true;
     updateRcdUi();
     updateForm1Ui();
     refreshPreview();
@@ -601,7 +769,7 @@
     const host = dEl('#schemePreview');
     if (!host || !scheme) return;
     try {
-      const opts = { fontFamily: fontFamily() };
+      const opts = renderOptions(false);
       if (previewSheet === 1 && scheme.elementsSheet) {
         const pages = SL().renderElementListPages(scheme, opts);
         host.innerHTML = pages.map(function(svg){ return '<div class="scheme-list-page">' + svg + '</div>'; }).join('');
@@ -744,7 +912,7 @@
   }
   function svgPagesForExport(targetSheet){
     const target = targetSheet === undefined ? previewSheet : targetSheet;
-    const opts = { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() };
+    const opts = renderOptions(true);
     if (target === 1 && scheme.elementsSheet) return SL().renderElementListPages(scheme, opts);
     return SL().renderSchemePages(scheme, opts);
   }
@@ -902,6 +1070,7 @@
     if (!SL()) { root.alert('Модуль однолинейных схем не загружен. Обновите страницу.'); return; }
     const d = ensureDialog();
     scheme = loadDraft();
+    assets = loadAssets();
     font = null;
     previewSheet = 0;
     fontMode = loadFontMode();
@@ -920,6 +1089,7 @@
     open: open,
     DRAFT_KEY: DRAFT_KEY,
     FONT_KEY: FONT_KEY,
-    FONT_MODE_KEY: FONT_MODE_KEY
+    FONT_MODE_KEY: FONT_MODE_KEY,
+    ASSETS_KEY: ASSETS_KEY
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1171,6 +1171,55 @@ for (const v of ['Сидоров С.С.', 'Кузнецова А.А.', 'Козл
 assert.equal(textStrokeOverlapCount(fullSigListSvg), 0, 'form 2 with all signature rows has no text-line overlaps');
 assert.equal(textOverlapCount(fullSigListSvg), 0, 'form 2 with all signature rows has no text overlaps');
 
+/* 6a-3. Локальные изображения подписей и печати (не входят в JSON схемы). */
+const TEST_SIG_IMG = 'data:image/png;base64,AAAA';
+const TEST_STAMP_IMG = 'data:image/png;base64,BBBB';
+const assetOpts = {
+  signatureImages: { developer: TEST_SIG_IMG, checker: TEST_SIG_IMG, techControl: TEST_SIG_IMG, normControl: TEST_SIG_IMG, approver: TEST_SIG_IMG },
+  stampImage: TEST_STAMP_IMG,
+  stampAllPages: false
+};
+const fullAssetsSvg = SL.renderSvg(fullA4Scheme, assetOpts);
+assert.equal((fullAssetsSvg.match(/data-signature-image="developer"/g) || []).length, 1, 'developer signature image is placed in form 1');
+assert.equal((fullAssetsSvg.match(/data-signature-image="normControl"/g) || []).length, 1, 'optional signature image is placed in form 1');
+assert.equal((fullAssetsSvg.match(/data-signature-image="/g) || []).length, 5, 'all five signature images fit signature cells');
+assert.equal((fullAssetsSvg.match(/data-stamp-image="1"/g) || []).length, 1, 'stamp image is overlaid once on the first sheet');
+assert.ok(fullAssetsSvg.includes('<image x="147.4" y="180.4" width="14.2" height="4.2" href="' + TEST_SIG_IMG + '"'), 'signature image fits the 15×5 mm signature cell');
+assert.ok(fullAssetsSvg.includes('<image x="130" y="160.5" width="34" height="34" href="' + TEST_STAMP_IMG + '"'), 'stamp overlay is anchored in the left part of form 1');
+assert.equal(textStrokeOverlapCount(fullAssetsSvg), 0);
+assert.equal(textOverlapCount(fullAssetsSvg), 0);
+assertSvgTextOrder(fullAssetsSvg, 'A4 full form 1 with signature/stamp images');
+
+const assetsMulti = SL.normalize(Object.assign({}, fullA4Scheme, { groups: makeSheetGroups(10) }));
+const assetsPagesFirst = SL.renderSchemePages(assetsMulti, assetOpts);
+assert.equal((assetsPagesFirst[0].match(/data-signature-image="/g) || []).length, 5, 'first scheme sheet gets signatures');
+assert.equal((assetsPagesFirst[0].match(/data-stamp-image="1"/g) || []).length, 1, 'first scheme sheet gets stamp');
+assert.equal((assetsPagesFirst[1].match(/data-signature-image="/g) || []).length, 0, 'continuation form 2a has no signature cells');
+assert.equal((assetsPagesFirst[1].match(/data-stamp-image="1"/g) || []).length, 0, 'stamp is only on the first sheet by default');
+const assetsPagesAll = SL.renderSchemePages(assetsMulti, Object.assign({}, assetOpts, { stampAllPages: true }));
+assert.equal((assetsPagesAll[1].match(/data-stamp-image="1"/g) || []).length, 1, 'stamp all pages also marks continuation sheets');
+assert.equal((assetsPagesAll[1].match(/data-signature-image="/g) || []).length, 0, 'stamp all pages does not add signatures to form 2a');
+
+const compactAssetSvg = SL.renderSvg(SL.normalize(Object.assign({}, fullA4Scheme, { frame: 'compact' })), assetOpts);
+assert.ok(!compactAssetSvg.includes('data-signature-image') && !compactAssetSvg.includes('data-stamp-image'), 'compact form 2a hides signature and stamp images');
+
+const listAssetsSvg = SL.renderElementListSvg(fullSigBook, assetOpts);
+assert.equal((listAssetsSvg.match(/data-signature-image="/g) || []).length, 5, 'PE3 form 2 gets five signature images');
+assert.equal((listAssetsSvg.match(/data-stamp-image="1"/g) || []).length, 1, 'PE3 form 2 gets stamp overlay');
+const assetsMultiBook = SL.normalize(Object.assign({}, fullA4Scheme, { groups: makeSheetGroups(30) }));
+const listAssetsPages = SL.renderElementListPages(assetsMultiBook, assetOpts);
+assert.equal(listAssetsPages.length, 2, 'PE3 with 30 groups has two pages');
+assert.equal((listAssetsPages[1].match(/data-signature-image="/g) || []).length, 0, 'PE3 continuation has no signature cells');
+assert.equal((listAssetsPages[1].match(/data-stamp-image="1"/g) || []).length, 0, 'PE3 continuation has no stamp by default');
+const listAssetsAll = SL.renderElementListPages(assetsMultiBook, Object.assign({}, assetOpts, { stampAllPages: true }));
+assert.equal((listAssetsAll[1].match(/data-stamp-image="1"/g) || []).length, 1, 'PE3 continuation gets stamp with all-pages option');
+assert.equal(textStrokeOverlapCount(listAssetsSvg), 0);
+assert.equal(textOverlapCount(listAssetsSvg), 0);
+
+const landscapeListAssets = SL.renderElementListSvg(SL.normalize(Object.assign({}, scheme, { format: 'A3', frame: 'full' })), assetOpts);
+assert.equal((landscapeListAssets.match(/data-signature-image="/g) || []).length, 0, 'landscape PE3 compact form 2a has no signature cells');
+assert.equal((landscapeListAssets.match(/data-stamp-image="1"/g) || []).length, 1, 'landscape PE3 first sheet gets stamp overlay when form 1 is selected');
+
 /* 6b. Автопроверки геометрии схемы: зазоры, УГО, порядок текстовых объектов. */
 function makeGroups(count, threeEvery){
   return Array.from({ length: count }, (_, i) => {
@@ -1326,12 +1375,18 @@ assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('del
 assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
 assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
 assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
-assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden]{display:none}') && css.includes('.scheme-extra-signatures>summary'), 'full-form-only fields, signature fields and optional control details are styled');
+assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden],.scheme-advanced-section[hidden]{display:none}') && css.includes('.scheme-extra-signatures>summary') && css.includes('.scheme-advanced-details>summary') && css.includes('.scheme-assets-grid'), 'full-form-only fields, signatures, advanced assets and control details are styled');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(!uiModule.includes('data-scheme-field="mass"') && !uiModule.includes('data-scheme-field="scale"'), 'mass and scale fields are removed from the form');
 assert.ok(uiModule.includes('scheme-full-fields') && uiModule.includes('updateForm1Ui') && !uiModule.includes('data-scheme-field="mass"'), 'organization and litera are shown only for full form 1');
 assert.ok(uiModule.includes('scheme-signature-fields') && uiModule.includes('signatures.hidden = compact'), 'signature fields are hidden in compact form 2a and restored for full form 1');
+assert.ok(uiModule.includes('scheme-advanced-section') && uiModule.includes('advanced.hidden = compact'), 'advanced assets section is hidden in compact form 2a');
+assert.ok(uiModule.includes('ASSETS_KEY') && uiModule.includes('ea.singleline.assets.v1') && uiModule.includes('data-scheme-asset-file') && uiModule.includes('data-scheme-asset-clear') && uiModule.includes('data-scheme-asset="show"') && uiModule.includes('data-scheme-asset="stampAllPages"'), 'advanced scheme assets UI and local storage are wired');
+assert.ok(uiModule.includes('Расширенные: подписи и печать') && uiModule.includes('Очистить все изображения') && uiModule.includes('isAssetDataUrl') && uiModule.includes('resizeAssetFile'), 'asset upload, validation, resizing and clear controls exist');
+assert.ok(uiModule.includes('renderOptions(false)') && uiModule.includes('renderOptions(true)') && uiModule.includes('schemeAssetsForRender'), 'preview and export pass local signature/stamp assets to SVG renderers');
+assert.ok(!uiModule.includes('assets') || !uiModule.includes("setPath(scheme, 'assets"), 'scheme assets are stored separately from scheme JSON');
+assert.ok(uiModule.includes('s.setItem(ASSETS_KEY'), 'assets are persisted in local storage');
 assert.equal((uiModule.match(/data-scheme-field="litera"/g) || []).length, 1, 'litera field remains optional in form 1 block');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
 assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');
@@ -1349,7 +1404,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк', 'Расширенные: подписи и печать', 'печать на всех листах', 'не входят в JSON схемы']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
