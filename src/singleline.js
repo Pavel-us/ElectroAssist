@@ -946,13 +946,17 @@
     const areaStart = 60, areaEnd = right;
     const inputTop = 8, qfTop = 23;
     const rcdTop = qfTop + BREAKER_H + 6;
-    const RCD_OVAL_RY = 2.2;
-    const rcdOvalCy = rcdTop + BREAKER_H + 7.8;
-    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.0 : 40;
+    const RCD_OVAL_RY = 2.0;
+    const rcdOvalCy = rcdTop + BREAKER_H + 7.3;
+    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.9 : 40;
     const busGap = 5.0;
     const groups = s.groups;
     const showN = s.input.showN, showPE = s.input.showPE;
-    const phaseXs = s.input.phases === 3 ? [31, 37, 43] : [31];
+    /* При включённом УЗО/диф с полюсом N все четыре полюса ставим с шагом 6 мм:
+     * 27 / 33 / 39 / 45 (для 1 фазы — 27 / 33). */
+    const phaseXs = (rcdShow && showN)
+      ? (s.input.phases === 3 ? [33, 39, 45] : [33])
+      : (s.input.phases === 3 ? [31, 37, 43] : [31]);
     const levelDefs = [];
     phaseXs.forEach(function(x, i){
       levelDefs.push({ kind: s.input.phases === 3 ? PHASES[i] : 'L', x: x, level: i, startY: (rcdShow ? rcdTop : qfTop) + BREAKER_H });
@@ -1075,7 +1079,7 @@
 
       levelDefs.forEach(function(def){
         const by = rowBase + def.level * busGap;
-        parts.push(line(def.x, by, busStartX, by, LINE_W));
+        if (Math.abs(def.x - busStartX) > 0.01) parts.push(line(def.x, by, busStartX, by, LINE_W));
         if (moreRows) parts.push(dot(def.x, by));
         parts.push(line(busStartX, by, busEnd, by, BUS_W));
         parts.push(text(busStartX + 2, by - 1.4, def.kind, { size: 2.5, anchor: 'start', weight: '600' }));
