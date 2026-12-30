@@ -1047,25 +1047,66 @@
       a.href = url; a.download = name;
       root.document.body.appendChild(a); a.click(); a.remove();
       root.setTimeout(function(){ root.URL.revokeObjectURL(url); }, 1500);
+      return true;
     } catch (error) {
-      setMessage('Не удалось сохранить файл: ' + (error && error.message ? error.message : error), true);
+      throw new Error('Не удалось запустить скачивание: ' + (error && error.message ? error.message : error));
     }
   }
-  function downloadBlob(name, blob){
-    try {
-      const nav = root.navigator;
-      if (isAndroidApp() && nav && typeof nav.share === 'function' && typeof root.File === 'function') {
-        const file = new root.File([blob], name, { type: blob.type || 'application/octet-stream' });
-        const canShare = typeof nav.canShare !== 'function' || nav.canShare({ files: [file] });
-        if (canShare) {
-          Promise.resolve(nav.share({ files: [file], title: name })).catch(function(error){
-            if (!error || error.name !== 'AbortError') downloadBlobAnchor(name, blob);
-          });
+  function saveFile(name, blob){
+    return new Promise(function(resolve, reject){
+      try {
+        const tauri = root.__TAURI__ && root.__TAURI__.core && typeof root.__TAURI__.core.invoke === 'function' ? root.__TAURI__.core.invoke : null;
+        if (tauri) {
+          blob.arrayBuffer().then(function(buffer){
+            return tauri('save_protocol_file', { filename: name, data: Array.from(new Uint8Array(buffer)) });
+          }).then(function(path){
+            resolve({ mode: 'native', path: String(path || '') });
+          }).catch(reject);
           return;
         }
-      }
-    } catch (_) {}
-    downloadBlobAnchor(name, blob);
+        const nav = root.navigator;
+        if (isAndroidApp() && nav && typeof nav.share === 'function' && typeof root.File === 'function') {
+          const file = new root.File([blob], name, { type: blob.type || 'application/octet-stream' });
+          const canShare = typeof nav.canShare !== 'function' || nav.canShare({ files: [file] });
+          if (canShare) {
+            Promise.resolve(nav.share({ files: [file], title: name })).then(function(){ resolve({ mode: 'share' }); }).catch(function(error){
+              if (error && error.name === 'AbortError') { resolve({ mode: 'abort' }); return; }
+              try { downloadBlobAnchor(name, blob); resolve({ mode: 'download' }); } catch (e) { reject(e); }
+            });
+            return;
+          }
+        }
+        downloadBlobAnchor(name, blob);
+        resolve({ mode: 'download' });
+      } catch (error) { reject(error); }
+    });
+  }
+  function savedMessage(res, name){
+    if (!res) return 'Файл «' + name + '» сформирован.';
+    if (res.mode === 'native') return res.path ? 'Файл «' + name + '» сохранён: ' + res.path : 'Файл «' + name + '» сохранён.';
+    if (res.mode === 'share') return 'Файл «' + name + '» передан в меню «Поделиться» — выберите, куда сохранить.';
+    if (res.mode === 'abort') return 'Сохранение файла «' + name + '» отменено.';
+    return 'Файл «' + name + '» отправлен в загрузки браузера.';
+  }
+  function batchSavedMessage(saved, label){
+    if (!saved.length) return '';
+    if (saved.length === 1) return savedMessage(saved[0].result, saved[0].name);
+    const first = saved[0].result;
+    if (first.mode === 'native' && first.path) {
+      const dir = first.path.replace(/[\\/][^\\/]*$/, '');
+      return 'Файлы ' + label + ' (' + saved.length + ' л.) сохранены' + (dir ? ': ' + dir : '') + '.';
+    }
+    if (first.mode === 'share') return 'Файлы ' + label + ' (' + saved.length + ' л.) переданы в меню «Поделиться».';
+    if (first.mode === 'abort') return 'Сохранение файлов ' + label + ' отменено.';
+    return 'Файлы ' + label + ' (' + saved.length + ' л.) отправлены в загрузки браузера.';
+  }
+  function saveBatch(items){
+    const saved = [];
+    return items.reduce(function(chain, item){
+      return chain.then(function(){
+        return saveFile(item.name, item.blob).then(function(res){ saved.push({ name: item.name, result: res }); });
+      });
+    }, Promise.resolve()).then(function(){ return saved; });
   }
   function stamp(){
     const d = new Date();
@@ -1074,9 +1115,12 @@
   }
   function exportJsonFile(){
     try {
-      downloadBlob('electroassist-scheme-' + stamp() + '.json', new root.Blob([SL().exportJson(scheme)], { type: 'application/json;charset=utf-8' }));
+      const name = 'electroassist-scheme-' + stamp() + '.json';
       const errors = SL().validate(scheme);
-      setMessage(errors.length ? 'JSON сохранён, но есть замечания: ' + errors.join(' ') : 'Файл схемы JSON сохранён.', errors.length > 0);
+      saveFile(name, new root.Blob([SL().exportJson(scheme)], { type: 'application/json;charset=utf-8' })).then(function(res){
+        const base = savedMessage(res, name);
+        setMessage(errors.length ? base + ' Есть замечания: ' + errors.join(' ') : base, errors.length > 0);
+      }).catch(function(error){ setMessage('Не удалось сохранить JSON: ' + (error.message || error), true); });
     } catch (error) { setMessage('Не удалось сохранить JSON: ' + (error.message || error), true); }
   }
   function importSchemeFile(file){
@@ -1101,16 +1145,14 @@
     try {
       const pages = svgPagesForExport();
       const suffix = sheetSuffix();
-      if (pages.length === 1) {
-        downloadBlob('electroassist-scheme-' + stamp() + suffix + '.svg', new root.Blob([pages[0]], { type: 'image/svg+xml;charset=utf-8' }));
-        setMessage('Файл SVG ' + (previewSheet === 1 ? 'перечня элементов (ПЭ3)' : 'схемы') + ' сохранён.', false);
-      } else {
-        const stampVal = stamp();
-        pages.forEach(function(svg, idx){
-          downloadBlob('electroassist-scheme-' + stampVal + suffix + '-' + (idx + 1) + '.svg', new root.Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-        });
-        setMessage('Файлы SVG ' + (previewSheet === 1 && scheme.elementsSheet ? 'перечня элементов (ПЭ3)' : 'схемы') + ': ' + pages.length + ' листов сохранены.', false);
-      }
+      const stampVal = stamp();
+      const items = pages.map(function(svg, idx){
+        const name = 'electroassist-scheme-' + stampVal + suffix + (pages.length > 1 ? '-' + (idx + 1) : '') + '.svg';
+        return { name: name, blob: new root.Blob([svg], { type: 'image/svg+xml;charset=utf-8' }) };
+      });
+      saveBatch(items).then(function(saved){
+        setMessage(batchSavedMessage(saved, 'SVG ' + (previewSheet === 1 && scheme.elementsSheet ? 'перечня элементов (ПЭ3)' : 'схемы')), false);
+      }).catch(function(error){ setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); });
     } catch (error) { setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); }
   }
   function renderPng(svg, fmt, done){
@@ -1151,21 +1193,22 @@
       const fmt = isList ? listFmt : (SL().FORMATS[scheme.format] || SL().FORMATS.A4);
       const suffix = sheetSuffix();
       const stampVal = stamp();
+      const saved = [];
       let index = 0;
       function next(){
         if (index >= pages.length) {
-          const isList = previewSheet === 1 && scheme.elementsSheet;
-          setMessage(pages.length > 1
-            ? 'Файлы PNG ' + (isList ? 'перечня элементов (ПЭ3)' : 'схемы') + ': ' + pages.length + ' листов сохранены.'
-            : 'Файл PNG ' + (isList ? 'перечня элементов (ПЭ3)' : 'схемы') + ' сохранён.', false);
+          const label = 'PNG ' + (isList ? 'перечня элементов (ПЭ3)' : 'схемы');
+          setMessage(batchSavedMessage(saved, label), false);
           return;
         }
         const pageIndex = index++;
         renderPng(pages[pageIndex], fmt, function(png, error){
           if (error) { setMessage(error, true); return; }
           const name = 'electroassist-scheme-' + stampVal + suffix + (pages.length > 1 ? '-' + (pageIndex + 1) : '') + '.png';
-          downloadBlob(name, png);
-          next();
+          saveFile(name, png).then(function(res){
+            saved.push({ name: name, result: res });
+            next();
+          }).catch(function(saveError){ setMessage('Не удалось сохранить PNG: ' + (saveError.message || saveError), true); });
         });
       }
       next();

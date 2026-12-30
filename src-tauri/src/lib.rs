@@ -2,7 +2,7 @@ use rusqlite::{Connection, MAIN_DB};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{Manager, State};
 
 /* Кабельный каталог поставляется одним read-only файлом SQLite. Встраиваем
  * байты в бинарник и открываем их через deserialize_bytes: это zero-copy
@@ -328,21 +328,25 @@ fn cable_catalog_records(state: State<'_, CatalogState>) -> Result<String, Strin
  * каталог), если нативное окружение Tauri доступно. В вебе используется
  * обычное скачивание через Blob. */
 #[tauri::command]
-fn save_protocol_file(filename: String, data: Vec<u8>) -> Result<String, String> {
+fn save_protocol_file(app: tauri::AppHandle, filename: String, data: Vec<u8>) -> Result<String, String> {
     let safe: String = filename
         .chars()
         .map(|c| if c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '(' | ')' | ' ') { c } else { '_' })
         .collect();
     let safe = if safe.trim().is_empty() { "protocol.docx".to_string() } else { safe };
-    let mut dir = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .map(std::path::PathBuf::from);
-    if let Some(base) = dir.take() {
-        let downloads = base.join("Downloads");
-        dir = Some(if downloads.is_dir() { downloads } else { base });
+    let mut dir = app.path().download_dir().ok();
+    if dir.as_ref().map_or(true, |d| std::fs::create_dir_all(d).is_err()) {
+        let mut fallback = std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .map(std::path::PathBuf::from);
+        if let Some(base) = fallback.take() {
+            let downloads = base.join("Downloads");
+            fallback = Some(if downloads.is_dir() { downloads } else { base });
+        }
+        dir = Some(fallback.unwrap_or_else(std::env::temp_dir));
+        std::fs::create_dir_all(dir.as_ref().unwrap()).map_err(|e| e.to_string())?;
     }
     let dir = dir.unwrap_or_else(std::env::temp_dir);
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let mut path = dir.join(&safe);
     if path.exists() {
         let stem = std::path::Path::new(&safe).file_stem().and_then(|s| s.to_str()).unwrap_or("protocol");
