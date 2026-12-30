@@ -408,8 +408,12 @@
             '<label>Документ основания (ГОСТ / ТУ)<input data-scheme-field="input.rcd.standard" maxlength="120" placeholder="ТУ изготовителя" value="' + esc(s.input.rcd.standard) + '"></label>' +
           '</div>' +
         '</section>' +
-        '<section class="scheme-section"><div class="scheme-section-head"><h3>Отходящие группы <span id="schemeGroupCount" class="scheme-count"></span></h3><button type="button" class="p" data-scheme-action="add">+ Группа</button></div>' +
+        '<section class="scheme-section"><div class="scheme-section-head"><h3>Отходящие группы <span class="scheme-count" data-group-count="1"></span></h3><button type="button" class="p" data-scheme-action="add">+ Группа</button></div>' +
           '<div id="schemeGroups" class="scheme-groups">' + groupsHtml() + '</div>' +
+          '<div class="scheme-section-head scheme-groups-foot"' + (s.groups.length ? '' : ' hidden') + '>' +
+            '<h3>Отходящие группы <span class="scheme-count" data-group-count="1"></span></h3>' +
+            '<button type="button" class="p" data-scheme-action="add">+ Группа</button>' +
+          '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Шрифт схемы</h3>' +
           '<p class="scheme-hint">Встроен шрифт ГОСТ 2.304-81 (тип А, SIL OFL 1.1). Можно выбрать системный или загрузить свой TTF/OTF/WOFF — он сохранится только на этом устройстве.</p>' +
@@ -463,8 +467,11 @@
     renderMessage();
   }
   function updateGroupCount(){
-    const el = dEl('#schemeGroupCount');
-    if (el) el.textContent = scheme.groups.length ? '(' + scheme.groups.length + ')' : '';
+    if (!scheme) return;
+    const text = scheme.groups.length ? '(' + scheme.groups.length + ')' : '';
+    dialogEl().querySelectorAll('[data-group-count]').forEach(function(el){ el.textContent = text; });
+    const foot = dEl('.scheme-groups-foot');
+    if (foot) foot.hidden = !scheme.groups.length;
   }
   function renderMessage(){
     const el = dEl('#schemeMessage');

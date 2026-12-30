@@ -1042,6 +1042,9 @@ assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as she
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
 assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');
+assert.ok(uiModule.includes('scheme-groups-foot') && (uiModule.match(/data-group-count/g) || []).length >= 3, 'bottom duplicate add-group bar and counters are in form');
+assert.ok(uiModule.includes("querySelectorAll('[data-group-count]')") && uiModule.includes('foot.hidden = !scheme.groups.length'), 'both group counters and footer visibility update together');
+assert.ok(css.includes('.scheme-groups-foot[hidden]{display:none}') && css.includes('.scheme-groups-foot{margin:10px 0 0'), 'bottom add-group bar is styled and hidden with no groups');
 assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('достигнут максимум'), 'group limit accounts for format and frame');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
