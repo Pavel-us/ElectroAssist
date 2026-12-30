@@ -17,7 +17,7 @@
     ['approver', 'Утв.']
   ];
   let scheme = null;
-  let assets = { show: true, stampAllPages: false, signatures: {}, stamp: '' };
+  let assets = { showSignatures: true, showStamp: true, stampAllPages: false, signatures: {}, stamp: '' };
   let font = null;
   let fontMode = 'gost';
   let previewSheet = 0;
@@ -57,12 +57,14 @@
     return typeof value === 'string' && value.length <= 2600000 && /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value);
   }
   function defaultAssets(){
-    return { show: true, stampAllPages: false, signatures: {}, stamp: '' };
+    return { showSignatures: true, showStamp: true, stampAllPages: false, signatures: {}, stamp: '' };
   }
   function normalizeAssets(raw){
     const out = defaultAssets();
     if (!raw || typeof raw !== 'object') return out;
-    out.show = raw.show !== false;
+    const legacyOff = raw.show === false;
+    out.showSignatures = legacyOff ? false : (raw.showSignatures !== false);
+    out.showStamp = legacyOff ? false : (raw.showStamp !== false);
     out.stampAllPages = raw.stampAllPages === true;
     if (isAssetDataUrl(raw.stamp)) out.stamp = raw.stamp;
     if (raw.signatures && typeof raw.signatures === 'object') {
@@ -88,14 +90,16 @@
     } catch (_) { return false; }
   }
   function schemeAssetsForRender(){
-    if (!scheme || scheme.frame !== 'full' || !assets || !assets.show) return {};
+    if (!scheme || scheme.frame !== 'full' || !assets) return {};
     const signatureImages = {};
-    SIGNATURE_ROLES.forEach(function(role){
-      if (isAssetDataUrl(assets.signatures[role[0]])) signatureImages[role[0]] = assets.signatures[role[0]];
-    });
+    if (assets.showSignatures) {
+      SIGNATURE_ROLES.forEach(function(role){
+        if (isAssetDataUrl(assets.signatures[role[0]])) signatureImages[role[0]] = assets.signatures[role[0]];
+      });
+    }
     const out = {};
     if (Object.keys(signatureImages).length) out.signatureImages = signatureImages;
-    if (isAssetDataUrl(assets.stamp)) {
+    if (assets.showStamp && isAssetDataUrl(assets.stamp)) {
       out.stampImage = assets.stamp;
       out.stampAllPages = !!assets.stampAllPages;
     }
@@ -143,7 +147,8 @@
       const prev = JSON.parse(JSON.stringify(assets));
       if (kind === 'stamp') assets.stamp = dataUrl;
       else assets.signatures[kind.slice(10)] = dataUrl;
-      assets.show = true;
+      if (kind === 'stamp') assets.showStamp = true;
+      else assets.showSignatures = true;
       if (!saveAssets()) {
         assets = prev;
         setMessage('Не удалось сохранить изображение: локальное хранилище переполнено.', true);
@@ -285,7 +290,7 @@
       }
       if (target.matches && target.matches('[data-scheme-asset]')) {
         const key = target.getAttribute('data-scheme-asset');
-        if (key === 'show' || key === 'stampAllPages') {
+        if (key === 'showSignatures' || key === 'showStamp' || key === 'stampAllPages') {
           assets[key] = !!target.checked;
           saveAssets();
           refreshPreview();
@@ -585,7 +590,8 @@
             '<summary>Расширенные: подписи и печать</summary>' +
             '<p class="scheme-hint">Изображения хранятся только на этом устройстве и не входят в JSON схемы. Подписи вставляются в графу «Подп.» формы 1 и формы 2 ПЭ3; печать выводится поверх основной надписи. В компактной форме 2а не показываются.</p>' +
             '<div class="scheme-asset-toggles">' +
-              '<label class="scheme-check"><input type="checkbox" data-scheme-asset="show"' + (assets.show ? ' checked' : '') + '> показывать подписи и печать</label>' +
+              '<label class="scheme-check"><input type="checkbox" data-scheme-asset="showSignatures"' + (assets.showSignatures ? ' checked' : '') + '> показывать подписи</label>' +
+              '<label class="scheme-check"><input type="checkbox" data-scheme-asset="showStamp"' + (assets.showStamp ? ' checked' : '') + '> показывать печать</label>' +
               '<label class="scheme-check"><input type="checkbox" data-scheme-asset="stampAllPages"' + (assets.stampAllPages ? ' checked' : '') + '> печать на всех листах</label>' +
             '</div>' +
             '<div class="scheme-assets-grid">' +

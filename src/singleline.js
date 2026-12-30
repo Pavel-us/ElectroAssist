@@ -73,6 +73,11 @@
       note: ''
     };
   }
+  function todayDate(){
+    const d = new Date();
+    const p = function(n){ return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
   function defaultScheme(){
     return {
       schemaVersion: SCHEMA_VERSION,
@@ -84,7 +89,7 @@
       organization: '',
       litera: '',
       signatures: {
-        developer: { surname: '', date: '' },
+        developer: { surname: '', date: todayDate() },
         checker: { surname: '', date: '' },
         techControl: { surname: '', date: '' },
         normControl: { surname: '', date: '' },

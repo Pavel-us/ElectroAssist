@@ -434,11 +434,12 @@ assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'Т�
 assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
 assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
 assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
+assert.match(def.signatures.developer.date, /^\d{2}\.\d{2}\.\d{4}$/, 'developer date is prefilled with the current date');
 assert.deepEqual(def.signatures, {
-  developer: { surname: '', date: '' }, checker: { surname: '', date: '' },
+  developer: { surname: '', date: def.signatures.developer.date }, checker: { surname: '', date: '' },
   techControl: { surname: '', date: '' }, normControl: { surname: '', date: '' },
   approver: { surname: '', date: '' }
-});
+}, 'only developer date is prefilled; other signature dates stay empty');
 assert.ok(!('mass' in def) && !('scale' in def), 'mass and scale are not part of scheme model');
 assert.ok(!('mass' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })) && !('scale' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })), 'legacy mass/scale fields are ignored on import');
 assert.equal(SL.normalize({ signatures: { developer: { surname: ' Иванов ', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } } }).signatures.developer.surname, 'Иванов');
@@ -1382,7 +1383,8 @@ assert.ok(!uiModule.includes('data-scheme-field="mass"') && !uiModule.includes('
 assert.ok(uiModule.includes('scheme-full-fields') && uiModule.includes('updateForm1Ui') && !uiModule.includes('data-scheme-field="mass"'), 'organization and litera are shown only for full form 1');
 assert.ok(uiModule.includes('scheme-signature-fields') && uiModule.includes('signatures.hidden = compact'), 'signature fields are hidden in compact form 2a and restored for full form 1');
 assert.ok(uiModule.includes('scheme-advanced-section') && uiModule.includes('advanced.hidden = compact'), 'advanced assets section is hidden in compact form 2a');
-assert.ok(uiModule.includes('ASSETS_KEY') && uiModule.includes('ea.singleline.assets.v1') && uiModule.includes('data-scheme-asset-file') && uiModule.includes('data-scheme-asset-clear') && uiModule.includes('data-scheme-asset="show"') && uiModule.includes('data-scheme-asset="stampAllPages"'), 'advanced scheme assets UI and local storage are wired');
+assert.ok(uiModule.includes('ASSETS_KEY') && uiModule.includes('ea.singleline.assets.v1') && uiModule.includes('data-scheme-asset-file') && uiModule.includes('data-scheme-asset-clear') && uiModule.includes('data-scheme-asset="showSignatures"') && uiModule.includes('data-scheme-asset="showStamp"') && uiModule.includes('data-scheme-asset="stampAllPages"'), 'advanced scheme assets UI and local storage are wired');
+assert.ok(uiModule.includes('showSignatures') && uiModule.includes('showStamp') && uiModule.includes('legacyOff') && uiModule.includes('assets.showSignatures = true') && uiModule.includes('assets.showStamp = true'), 'signature and stamp visibility toggles are independent with legacy storage migration');
 assert.ok(uiModule.includes('Расширенные: подписи и печать') && uiModule.includes('Очистить все изображения') && uiModule.includes('isAssetDataUrl') && uiModule.includes('resizeAssetFile'), 'asset upload, validation, resizing and clear controls exist');
 assert.ok(uiModule.includes('renderOptions(false)') && uiModule.includes('renderOptions(true)') && uiModule.includes('schemeAssetsForRender'), 'preview and export pass local signature/stamp assets to SVG renderers');
 assert.ok(!uiModule.includes('assets') || !uiModule.includes("setPath(scheme, 'assets"), 'scheme assets are stored separately from scheme JSON');
@@ -1404,7 +1406,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк', 'Расширенные: подписи и печать', 'печать на всех листах', 'не входят в JSON схемы']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк', 'Расширенные: подписи и печать', 'печать на всех листах', 'не входят в JSON схемы', 'показывать подписи', 'показывать печать', 'текущая дата']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
