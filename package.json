@@ -1,6 +1,6 @@
 {
   "name": "elektropomoshnik",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "private": true,
   "scripts": {
     "pretest": "node tests/temperature-data.test.js",
@@ -44,5 +44,5 @@
     "@tauri-apps/cli": "^2"
   },
   "license": "GPL-3.0-or-later",
-  "description": "Offline-first electrical engineering, instrumentation, industrial automation and electronics toolkit"
+  "description": "Offline-first electrical engineering, instrumentation, industrial automation and electronics toolkit with panel single-line schematics, documents and profiles"
 }
