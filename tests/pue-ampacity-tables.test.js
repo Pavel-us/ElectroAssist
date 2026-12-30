@@ -94,6 +94,12 @@ const al5GroundTable = N.ampacityTable('al', { installMethod: 'pue-ground-three-
 assert.equal(al5GroundTable['16'], 82.8, 'aluminium five-core ground cable gets 0.92 factor from table 1.3.7 note');
 const cu5InvalidCtx = N.validateCableContext({ material: 'cu', installMethod: 'pue-ground-three-core', install: 'ground', coreCount: 5, loadedConductors: 4, insulation: 'XLPE', ambientC: 30 }, 'pue');
 assert.equal(cu5InvalidCtx.valid, false, 'four loaded conductors in multi-core cable require a separate table check');
+const cu5TrayCtx = N.validateCableContext({ material: 'cu', installMethod: 'pue-tray-air', install: 'tray', coreCount: 5, loadedConductors: 3, insulation: 'XLPE', ambientC: 30 }, 'pue');
+assert.equal(cu5TrayCtx.valid, true, 'copper five-or-more-core with three loaded conductors is valid for tray/air table');
+const cu5TrayTable = N.ampacityTable('cu', { installMethod: 'pue-tray-air', install: 'tray', coreCount: 5, loadedConductors: 3 });
+assert.equal(cu5TrayTable['16'], 75, 'copper five-core tray cable uses air three-core column (table 1.3.6)');
+const al5TrayTable = N.ampacityTable('al', { installMethod: 'pue-tray-air', install: 'tray', coreCount: 5, loadedConductors: 3 });
+assert.equal(al5TrayTable['16'], 55.2, 'aluminium five-core tray cable uses air three-core column with 0.92 (table 1.3.7 note)');
 
 const status = N.status({ id: 'quick', s: 'sil', n: 'Cable sizing', y: 'cable' });
 assert.equal(status.revision, 'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7', 'revision names the supported tables without a partial-set label');

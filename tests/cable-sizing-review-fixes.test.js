@@ -49,6 +49,11 @@ setPue();
   assert.ok(!cu5.some(r => /Выбранная графа ПУЭ/.test(String(r[0]))), 'copper five-core with three loaded has no blocking core-count warning');
   const al5 = sizing({ normMethod: 'pue-ground-three-core', cores: 5, loaded: 3, mat: 'al', insulation: 'PVC' });
   assert.ok(al5.some(r => /^Минимальное сечение по расчёту$/.test(String(r[0]))), 'aluminium five-core ground scheme continues to selection result');
+  const cu5Tray = sizing({ normMethod: 'pue-tray-air', install: 'tray', cores: 5, loaded: 3, mat: 'cu', insulation: 'XLPE' });
+  assert.ok(cu5Tray.some(r => /^Минимальное сечение по расчёту$/.test(String(r[0]))), 'copper five-core tray scheme continues to selection result');
+  assert.equal(row(cu5Tray, /^Источник таблицы допустимого тока$/)[3], 'ok', 'copper five-core tray scheme resolves table 1.3.6');
+  assert.ok(!cu5Tray.some(r => /^Предварительное сечение без таблицы допустимого тока$/.test(String(r[0]))), 'copper five-core tray scheme does not fall back to preliminary mode');
+  assert.ok(!cu5Tray.some(r => /Выбранная графа ПУЭ/.test(String(r[0]))), 'copper five-core tray scheme has no blocking core-count warning');
 }
 
 /* Case 1: ПУЭ, XLPE, воздух, 3 жилы, 40 м, k по умолчанию — авто (143). */

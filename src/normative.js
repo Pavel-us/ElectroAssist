@@ -422,7 +422,7 @@ function pueTable(material,context={}){
   // ПУЭ п. 1.3.10/1.3.11: кабели в коробах/лотках пучками выбираются по табл. 1.3.6–1.3.8 как проложенные в воздухе.
   if(cores===1)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-single-core'});
   if(cores===2)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-two-core'});
-  if(cores===3||cores===4)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-three-core'});
+  if(cores>=3)return pueTable(mat,{...context,install:'air',installMethod:'pue-air-three-core'});
   return null;
  }
  if(explicit==null&&!['air','tray','ground'].includes(install))return null;
