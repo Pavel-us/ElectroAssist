@@ -1107,7 +1107,7 @@ assert.equal(textStrokeOverlapCount(fullA4Svg), 0, 'A4 full form 1 text does not
 assert.equal(textOverlapCount(fullA4Svg), 0, 'A4 full form 1 texts do not overlap');
 assertConsumerTableGrid(fullA4Svg, 'A4 full form 1', 297);
 const fullA4Table = consumerTableRect(fullA4Svg);
-assert.ok(fullA4Table && Math.abs((150 - (fullA4Table.y + fullA4Table.h)) - 4) < 0.02, 'A4 full form 1 keeps 4 mm between compact table and title block');
+assert.ok(fullA4Table && Math.abs((150 - (fullA4Table.y + fullA4Table.h)) - 3.5) < 0.02, 'A4 full form 1 keeps 3.5 mm between compact table and title block');
 const fullA4Pins = minTextClearance(fullA4Svg, t => t.attrs['data-pin']);
 const fullA4Wires = minTextClearance(fullA4Svg, t => t.attrs['data-wire-label']);
 const fullA4Phases = minTextClearance(fullA4Svg, t => t.attrs['data-phase-label']);
@@ -1117,6 +1117,21 @@ for (const t of svgTexts(fullA4Svg).filter(t => t.attrs['data-scheme-note'])) {
 }
 assertSvgTextOrder(fullA4Svg, 'A4 full form 1');
 assert.ok(!fullA4Svg.includes('NaN') && !fullA4Svg.includes('undefined'));
+
+function rcdOvalToBusGap(svg){
+  const ellipse = svg.match(/<ellipse[^>]*data-rcd-oval="1"[^>]*>/);
+  assert.ok(ellipse, 'RCD oval exists');
+  const at = attrsOf(ellipse[0]);
+  const ovalBottom = Number(at.cy) + Number(at.ry);
+  const firstBus = Math.min(...svgSegments(svg).filter(seg => seg.kind === 'line' && Math.abs(seg.x1 - 45) < 0.01 && Math.abs(seg.y1 - seg.y2) < 0.01 && Math.abs(seg.x2 - 45) > 10).map(seg => seg.y1));
+  return firstBus - ovalBottom;
+}
+const compactRcdGapSvg = SL.renderSvg(SL.normalize(Object.assign({}, fullA4Scheme, {
+  format: 'A4', frame: 'compact', groups: makeSheetGroups(3)
+})));
+assert.ok(rcdOvalToBusGap(compactRcdGapSvg) >= 4.4, 'compact RCD oval keeps 4.5 mm to the first phase bus');
+assert.ok(Math.abs(rcdOvalToBusGap(compactRcdGapSvg) - 4.5) < 0.05, 'compact RCD oval gap is 4.5 mm');
+assert.ok(rcdOvalToBusGap(fullA4Svg) >= 2.9, 'dense A4 full form 1 keeps 3 mm from RCD oval to first phase bus');
 
 const fullA4PanelOnly = SL.normalize(Object.assign({}, fullA4Scheme, {
   input: Object.assign({}, fullA4Scheme.input, { rcd: Object.assign({}, fullA4Scheme.input.rcd, { show: false }) }),

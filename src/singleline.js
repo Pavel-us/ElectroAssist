@@ -1195,10 +1195,10 @@
       if (stampSvg) parts.push(stampSvg);
     }
 
-    /* Таблица потребителей внизу листа; в плотной форме 1 зазор 4 мм,
+    /* Таблица потребителей внизу листа; в плотной форме 1 зазор 3,5 мм,
      * чтобы уместить ввод, шины и группы над таблицей. */
     const lay = tableLayout(pageS, W, denseFull);
-    const tableBottom = tbY - (denseFull ? 4 : 12);
+    const tableBottom = tbY - (denseFull ? 3.5 : 12);
     const tableTop = tableBottom - lay.total;
     parts.push(drawConsumerTable(pageS, tableTop, lay, { continuation: !firstPage, groupOffset: pageStart }));
     const bottomLimit = tableTop - 4;
@@ -1245,14 +1245,18 @@
     const rcdOvalCy = rcdTop + BREAKER_H + (denseFull ? 5.8 : 7.3);
     /* В книжном A4 верхняя зона 61,2 мм резервируется под ввод, QF1/УЗО,
      * паспорт и примечания; ниже — шины и до двух рядов групп. */
-    const baseFirstBusY = portrait ? 61.2 : (rcdShow
-      ? rcdOvalCy + RCD_OVAL_RY + (denseFull ? 0.8 : 2.9)
-      : (denseFull ? qfTop + BREAKER_H + 4.5 : 40));
+    const ovalBottom = rcdShow ? rcdOvalCy + RCD_OVAL_RY : 0;
+    const afterOvalGap = denseFull ? 3.0 : 4.5;
+    const baseFirstBusY = portrait
+      ? Math.max(61.2, ovalBottom ? ovalBottom + afterOvalGap : 0)
+      : (rcdShow
+        ? ovalBottom + afterOvalGap
+        : (denseFull ? qfTop + BREAKER_H + 4.5 : 40));
     /* Паспорт щита занимает верхнюю правую зону (6 строк по 4 мм + рамка);
      * шины не должны проходить через него, особенно в плотной форме 1. */
     const panelBottom = s.panel.show ? 8 + 4 + 6 * 4.0 : 0;
     const firstBusY = Math.max(baseFirstBusY, panelBottom ? panelBottom + 4 : 0);
-    const busGap = portrait ? 4.0 : (denseFull ? 4.0 : 5.0);
+    const busGap = portrait ? 4.0 : (denseFull ? 3.8 : 5.0);
     const groups = pageGroups;
     const showN = s.input.showN, showPE = s.input.showPE;
     /* При включённом УЗО/диф с полюсом N все четыре полюса ставим с шагом 6 мм:
@@ -1429,7 +1433,7 @@
         const groupKinds = is3 ? ['L1', 'L2', 'L3'] : [s.input.phases === 3 ? (PHASES.indexOf(g.phase) >= 0 ? g.phase : 'L1') : 'L'];
         const lastBusY = rowBase + (busLevels - 1) * busGap;
         const gy = lastBusY + (portrait ? 9 : (denseFull ? 5 : 11));
-        const endY = gy + BREAKER_H + (portrait ? 10 : (denseFull ? 10 : 13));
+        const endY = gy + BREAKER_H + (portrait ? 10 : (denseFull ? 9.5 : 13));
 
         groupKinds.forEach(function(kind, k){
           const xp = x + phaseOffsets[k];
@@ -1503,7 +1507,7 @@
         parts.push(text(labelX, desigY, g.designation, { size: desigSize, anchor: 'start', weight: '700' }));
         parts.push(text(labelX, ratingY, ratingText, { size: ratingSize, anchor: 'start' }));
 
-        let ty = endY + (denseFull ? 3.2 : 4.2);
+        let ty = endY + (denseFull ? 2.6 : 4.2);
         const maxWidth = Math.max(12, slotW - 2);
         const compactLabel = rowH < 72;
         const cableSize = compactLabel ? (denseFull ? 1.8 : 1.9) : 2.5, cableLh = cableSize * 1.18;
