@@ -261,6 +261,15 @@
         const desigInput = dEl('[data-scheme-field="input.rcd.designation"]');
         if (desigInput) desigInput.value = scheme.input.rcd.designation;
       }
+      if (/диф/i.test(value)) {
+        if (!scheme.input.rcd.curve) scheme.input.rcd.curve = 'C';
+        if (scheme.input.rcd.showInputBreaker === undefined) scheme.input.rcd.showInputBreaker = true;
+      } else {
+        scheme.input.rcd.curve = '';
+        scheme.input.rcd.showInputBreaker = true;
+      }
+      const curveInput = dEl('[data-scheme-field="input.rcd.curve"]');
+      if (curveInput) curveInput.value = scheme.input.rcd.curve || '';
       setPath(scheme, path, value);
     } else if (path === 'input.showN' || path === 'input.showPE') {
       setPath(scheme, path, value);
@@ -273,8 +282,28 @@
     } else {
       setPath(scheme, path, value);
     }
+    if (path.indexOf('input.rcd.') === 0) updateRcdUi();
     refreshPreview();
     saveDraft();
+  }
+  function updateRcdUi(){
+    if (!scheme || !scheme.input || !scheme.input.rcd) return;
+    const rcd = scheme.input.rcd;
+    const isDiff = /диф/i.test(rcd.type || '');
+    const replaces = !!(rcd.show && isDiff && rcd.showInputBreaker === false);
+    const diffOnly = dEl('.scheme-rcd-diff-only');
+    if (diffOnly) diffOnly.hidden = !isDiff;
+    const breakerFields = dEl('.scheme-input-breaker-fields');
+    if (breakerFields) breakerFields.hidden = replaces;
+    const hint = dEl('#schemeInputRcdHint');
+    if (hint) {
+      hint.hidden = !replaces;
+      hint.textContent = 'Вводной аппарат — дифавтомат ' + (rcd.designation || 'QFD1') + ' (настраивается в разделе «УЗО / дифавтомат»).';
+    }
+    const cb = dEl('[data-scheme-field="input.rcd.showInputBreaker"]');
+    if (cb) cb.checked = rcd.showInputBreaker !== false;
+    const curveInput = dEl('[data-scheme-field="input.rcd.curve"]');
+    if (curveInput && root.document.activeElement !== curveInput) curveInput.value = rcd.curve || '';
   }
   function dEl(selector){
     const d = dialogEl();
@@ -342,6 +371,8 @@
 
   function formHtml(){
     const s = scheme;
+    const rcdIsDiff = /диф/i.test(s.input.rcd.type || '');
+    const inputRcdReplaces = SL().rcdReplacesInput(s);
     return '<div class="scheme-form">' +
       '<div class="scheme-form-scroll">' +
         '<section class="scheme-section"><h3>Документ</h3>' +
@@ -383,25 +414,33 @@
             '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.showN"' + (s.input.showN ? ' checked' : '') + '> показать N</label>' +
             '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.showPE"' + (s.input.showPE ? ' checked' : '') + '> показать PE</label>' +
           '</div>' +
-          '<div class="scheme-grid-3">' +
-            '<label>Аппарат<input data-scheme-field="input.breaker.designation" maxlength="20" value="' + esc(s.input.breaker.designation) + '"></label>' +
-            '<label>Тип<input data-scheme-field="input.breaker.type" maxlength="60" placeholder="ВА47-29" value="' + esc(s.input.breaker.type) + '"></label>' +
-            '<label>Номинал, А<input data-scheme-field="input.breaker.rating" maxlength="12" inputmode="decimal" value="' + esc(s.input.breaker.rating) + '"></label>' +
+          '<div class="scheme-input-breaker-fields"' + (inputRcdReplaces ? ' hidden' : '') + '>' +
+            '<div class="scheme-grid-3">' +
+              '<label>Аппарат<input data-scheme-field="input.breaker.designation" maxlength="20" value="' + esc(s.input.breaker.designation) + '"></label>' +
+              '<label>Тип<input data-scheme-field="input.breaker.type" maxlength="60" placeholder="ВА47-29" value="' + esc(s.input.breaker.type) + '"></label>' +
+              '<label>Номинал, А<input data-scheme-field="input.breaker.rating" maxlength="12" inputmode="decimal" value="' + esc(s.input.breaker.rating) + '"></label>' +
+            '</div>' +
+            '<div class="scheme-grid-2">' +
+              '<label>Характеристика<input data-scheme-field="input.breaker.curve" maxlength="8" value="' + esc(s.input.breaker.curve) + '"></label>' +
+              '<label>Документ основания (ГОСТ / ТУ)<input data-scheme-field="input.breaker.standard" maxlength="120" placeholder="ГОСТ IEC 60898-1-2020" value="' + esc(s.input.breaker.standard) + '"></label>' +
+            '</div>' +
           '</div>' +
-          '<div class="scheme-grid-2">' +
-            '<label>Характеристика<input data-scheme-field="input.breaker.curve" maxlength="8" value="' + esc(s.input.breaker.curve) + '"></label>' +
-            '<label>Документ основания (ГОСТ / ТУ)<input data-scheme-field="input.breaker.standard" maxlength="120" placeholder="ГОСТ IEC 60898-1-2020" value="' + esc(s.input.breaker.standard) + '"></label>' +
-          '</div>' +
+          '<p id="schemeInputRcdHint" class="scheme-hint"' + (inputRcdReplaces ? '' : ' hidden') + '>Вводной аппарат — дифавтомат ' + esc(s.input.rcd.designation || 'QFD1') + ' (настраивается в разделе «УЗО / дифавтомат»).</p>' +
           '<label>Кабель ввода<input id="schemeInputCable" data-scheme-field="input.cable" maxlength="120" placeholder="ВВГнг(А)-LS 5×6" value="' + esc(s.input.cable) + '"></label>' +
           '<label>Откуда (источник)<input data-scheme-field="input.source" maxlength="120" placeholder="От ВРУ-1" value="' + esc(s.input.source) + '"></label>' +
         '</section>' +
-        '<section class="scheme-section"><h3>УЗО / дифавтомат после ввода</h3>' +
-          '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.rcd.show"' + (s.input.rcd.show ? ' checked' : '') + '> добавить УЗО или дифавтомат после ввода</label>' +
-          '<p class="scheme-hint">Необязательный аппарат в фазных проводниках после QF1, до отходящих групп. Дифференциальный ток — уставка IΔn.</p>' +
+        '<section class="scheme-section"><h3>УЗО / дифавтомат</h3>' +
+          '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.rcd.show"' + (s.input.rcd.show ? ' checked' : '') + '> добавить УЗО или дифавтомат</label>' +
+          '<p class="scheme-hint">Необязательный аппарат после QF1 или вместо него (дифавтомат). Дифференциальный ток — уставка IΔn.</p>' +
           '<div class="scheme-grid-3">' +
             '<label>Аппарат<input data-scheme-field="input.rcd.designation" maxlength="20" value="' + esc(s.input.rcd.designation) + '"></label>' +
             '<label>Тип<select data-scheme-field="input.rcd.type"><option value="УЗО"' + (s.input.rcd.type === 'УЗО' ? ' selected' : '') + '>УЗО</option><option value="Диф. автомат"' + (s.input.rcd.type === 'Диф. автомат' ? ' selected' : '') + '>Диф. автомат</option></select></label>' +
             '<label>Номинал, А<input data-scheme-field="input.rcd.rating" maxlength="12" inputmode="decimal" value="' + esc(s.input.rcd.rating) + '"></label>' +
+          '</div>' +
+          '<div class="scheme-rcd-diff-only"' + (rcdIsDiff ? '' : ' hidden') + '>' +
+            '<label class="scheme-check"><input type="checkbox" data-scheme-field="input.rcd.showInputBreaker"' + (s.input.rcd.showInputBreaker !== false ? ' checked' : '') + '> показывать отдельный вводной автомат QF1</label>' +
+            '<p class="scheme-hint">Снимите галочку, если дифавтомат сам является вводным аппаратом.</p>' +
+            '<label>Характеристика<input data-scheme-field="input.rcd.curve" maxlength="8" value="' + esc(s.input.rcd.curve || '') + '"></label>' +
           '</div>' +
           '<div class="scheme-grid-2">' +
             '<label>Диф. ток, мА<input data-scheme-field="input.rcd.leakage" maxlength="12" inputmode="decimal" value="' + esc(s.input.rcd.leakage) + '"></label>' +
@@ -462,6 +501,7 @@
       '<div class="scheme-body">' + current + '</div></div>';
     const nextScroll = d.querySelector('.scheme-form-scroll');
     if (nextScroll) nextScroll.scrollTop = scrollTop;
+    updateRcdUi();
     refreshPreview();
     updateGroupCount();
     renderMessage();

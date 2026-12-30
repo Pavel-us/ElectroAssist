@@ -419,9 +419,14 @@ assert.equal(def.input.rcd.type, 'УЗО');
 assert.equal(def.input.rcd.rating, '40');
 assert.equal(def.input.rcd.leakage, '30');
 assert.equal(def.input.rcd.standard, 'ГОСТ IEC 61008-1-2020');
+assert.equal(def.input.rcd.showInputBreaker, true, 'input breaker QF1 is shown by default');
+assert.equal(def.input.rcd.curve, '', 'УЗО has no overcurrent characteristic');
 assert.equal(SL.defaultRcdDesignation('УЗО'), 'QD1');
 assert.equal(SL.defaultRcdDesignation('Диф. автомат'), 'QFD1');
 assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'Диф. автомат' } } }).input.rcd.designation, 'QFD1', 'differential automaton gets QFD1 default designation');
+assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'Диф. автомат' } } }).input.rcd.curve, 'C', 'differential automaton gets C characteristic by default');
+assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'УЗО', showInputBreaker: false, curve: 'C' } } }).input.rcd.showInputBreaker, true, 'УЗО always keeps separate QF1');
+assert.equal(SL.normalize({ input: { rcd: { show: true, type: 'УЗО', showInputBreaker: false, curve: 'C' } } }).input.rcd.curve, '', 'УЗО drops breaker characteristic');
 assert.equal(def.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(SL.defaultStandard('Диф. автомат'), 'ГОСТ IEC 61009-1-2020');
 assert.equal(SL.defaultStandard(''), 'ТУ изготовителя');
@@ -493,6 +498,8 @@ assert.equal(legacy.input.breaker.type, 'ВА47-29');
 assert.equal(legacy.input.breaker.standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(legacy.input.rcd.show, false, 'legacy schema gets an optional disabled RCD');
 assert.equal(legacy.input.rcd.designation, 'QD1');
+assert.equal(legacy.input.rcd.showInputBreaker, true);
+assert.equal(legacy.input.rcd.curve, '');
 assert.equal(legacy.groups[0].standard, 'ГОСТ IEC 60898-1-2020');
 assert.equal(legacy.groups[0].type, 'ВА47-29');
 assert.equal(legacy.groups[0].phase, 'L1');
@@ -744,13 +751,32 @@ assert.equal(rcdRows.find(r => r.pos === 'QD1').note, 'После ввода, 3P
 const diffRcd = Object.assign({}, rcdInput, { designation: 'QFD1', type: 'Диф. автомат', standard: 'ГОСТ IEC 61009-1-2020' });
 const diffScheme = SL.normalize(Object.assign({}, rcdScheme, { input: Object.assign({}, rcdScheme.input, { rcd: diffRcd }) }));
 const diffRows = SL.elementRows(diffScheme);
-assert.equal(diffRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 40 А IΔn 30 мА (ГОСТ IEC 61009-1-2020)', 'differential breaker uses the same optional block');
+assert.equal(diffRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 40 А C IΔn 30 мА (ГОСТ IEC 61009-1-2020)', 'differential breaker uses the same optional block');
 const diffSvg = SL.renderSvg(diffScheme);
-assert.ok(diffSvg.includes('>Диф. автомат<') && diffSvg.includes('QFD — дифференциальный автомат') && diffSvg.includes('QFD1 Диф. автомат 3P+N 40 А IΔn 30 мА'), 'differential breaker is shown on scheme, legend and input table row');
+assert.ok(diffSvg.includes('>Диф. автомат<') && diffSvg.includes('QFD — дифференциальный автомат') && diffSvg.includes('3P+N · C40 · IΔn 30 мА') && diffSvg.includes('QFD1 Диф. автомат 3P+N 40 А C IΔn 30 мА'), 'differential breaker is shown on scheme, legend and input table row');
+assert.ok(diffSvg.includes('>QF1<'), 'by default separate input breaker QF1 remains visible');
 const rcdDup = SL.normalize({ input: { rcd: { show: true, designation: 'QF1' } }, groups: [] });
 assert.ok(SL.validate(rcdDup).some(e => e.includes('Повторяются обозначения') && e.includes('QF1')), 'duplicate RCD designation is rejected');
 const rcdBad = SL.normalize({ input: { rcd: { show: true, rating: 'abc', leakage: 'x' } }, groups: [] });
 assert.ok(SL.validate(rcdBad).some(e => e.includes('Номинал УЗО/дифавтомата')) && SL.validate(rcdBad).some(e => e.includes('Дифференциальный ток УЗО/дифавтомата')), 'RCD rating and leakage are validated');
+const diffInputRcd = Object.assign({}, diffRcd, { showInputBreaker: false, rating: '32' });
+const diffInputScheme = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: diffInputRcd }) }));
+assert.equal(SL.rcdReplacesInput(diffInputScheme), true, 'differential breaker can replace input breaker');
+assert.equal(SL.rcdReplacesInput(diffScheme), false, 'RCD/diff after QF1 does not replace breaker');
+const diffInputSvg = SL.renderSvg(diffInputScheme);
+assert.ok(!diffInputSvg.includes('>QF1<') && diffInputSvg.includes('>QFD1<'), 'hidden QF1 is not drawn, QFD1 sits at input');
+assert.ok(diffInputSvg.includes('3P+N · C32 · IΔn 30 мА'), 'input differential breaker label includes rating, curve and leakage');
+assert.ok(diffInputSvg.includes('Ввод QFD1') && diffInputSvg.includes('Диф. автомат') && !diffInputSvg.includes('Ввод QF1'), 'consumer table input row shows QFD1 instead of QF1');
+const diffInputRows = SL.elementRows(diffInputScheme);
+assert.ok(!diffInputRows.some(r => r.pos === 'QF1') && diffInputRows.some(r => r.pos === 'QFD1'), 'PE3 omits hidden QF1 and includes QFD1');
+assert.equal(diffInputRows.find(r => r.pos === 'QFD1').name, 'Диф. автомат 32 А C IΔn 30 мА (ГОСТ IEC 61009-1-2020)');
+assert.equal(diffInputRows.find(r => r.pos === 'QFD1').note, 'Ввод, 3P+N');
+assert.equal(textStrokeOverlapCount(diffInputSvg), 0);
+assert.equal(textOverlapCount(diffInputSvg), 0);
+const hiddenQf1Dup = SL.normalize({ input: { breaker: { designation: 'QF10' }, rcd: { show: true, type: 'Диф. автомат', showInputBreaker: false, designation: 'QFD1' } }, groups: [{ designation: 'QF10' }] });
+assert.ok(!SL.validate(hiddenQf1Dup).some(e => e.includes('Повторяются обозначения')), 'hidden QF1 is ignored by duplicate check');
+const shownQf1Dup = SL.normalize({ input: { breaker: { designation: 'QF10' }, rcd: { show: true, type: 'Диф. автомат', showInputBreaker: true, designation: 'QFD1' } }, groups: [{ designation: 'QF10' }] });
+assert.ok(SL.validate(shownQf1Dup).some(e => e.includes('Повторяются обозначения')), 'shown QF1 still participates in duplicate check');
 const rcdListSvg = SL.renderElementListSvg(rcdScheme);
 assertListGeometry(rcdListSvg, 'PE3 with RCD', rcdRows.length);
 assert.equal(textStrokeOverlapCount(rcdListSvg), 0);
@@ -936,11 +962,15 @@ const bookGeom8Rcd = SL.normalize(Object.assign({}, bookGeom8, {
   panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
   input: Object.assign({}, bookGeom8.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } })
 }));
+const bookGeom8DiffInput = SL.normalize(Object.assign({}, bookGeom8, {
+  input: Object.assign({}, bookGeom8.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '32', leakage: '30', showInputBreaker: false } })
+}));
 const geomCases = [
   ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
   ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw],
   ['rcd-test', rcdTestRaw], ['rcd-crowded9', rcdCrowded9Raw], ['rcd-onephase', rcdOnePhaseRaw],
-  ['book3', bookScheme], ['book8-mixed', bookGeom8], ['book8-rcd-panel', bookGeom8Rcd]
+  ['book3', bookScheme], ['book8-mixed', bookGeom8], ['book8-rcd-panel', bookGeom8Rcd],
+  ['diff-input', diffInputScheme], ['book8-diff-input', bookGeom8DiffInput]
 ];
 for (const [label, raw] of geomCases) {
   const svgCase = SL.renderSvg(raw);
@@ -1029,10 +1059,13 @@ assert.ok(uiModule.includes('data-scheme-field="input.rcd.show"') && uiModule.in
   uiModule.includes('data-scheme-field="input.rcd.type"') && uiModule.includes('data-scheme-field="input.rcd.rating"') &&
   uiModule.includes('data-scheme-field="input.rcd.leakage"') && uiModule.includes('data-scheme-field="input.rcd.standard"'), 'optional RCD/differential device fields are in form');
 assert.ok(uiModule.includes('>УЗО</option>') && uiModule.includes('>Диф. автомат</option>'), 'RCD type can be selected as УЗО or Диф. автомат');
+assert.ok(uiModule.includes('data-scheme-field="input.rcd.showInputBreaker"') && uiModule.includes('data-scheme-field="input.rcd.curve"'), 'diff breaker exposes input-breaker visibility and characteristic');
+assert.ok(uiModule.includes('scheme-input-breaker-fields') && uiModule.includes('schemeInputRcdHint') && uiModule.includes('scheme-rcd-diff-only'), 'QF1 fields can be hidden when diff breaker replaces input');
+assert.ok(uiModule.includes('function updateRcdUi') && uiModule.includes("path.indexOf('input.rcd.') === 0") && uiModule.includes("replaces = !!(rcd.show && isDiff && rcd.showInputBreaker === false)"), 'RCD UI updates dynamically');
 const idxDoc = uiModule.indexOf('<h3>Документ</h3>');
 const idxPanel = uiModule.indexOf('<h3>Паспорт щита</h3>');
 const idxInput = uiModule.indexOf('<h3>Ввод</h3>');
-const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат после ввода</h3>');
+const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат</h3>');
 const idxGroups = uiModule.indexOf('<h3>Отходящие группы');
 assert.ok(idxDoc >= 0 && idxDoc < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: passport before input, RCD section after input before groups');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
@@ -1056,7 +1089,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

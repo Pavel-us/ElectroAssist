@@ -101,7 +101,7 @@
         showN: true,
         showPE: true,
         breaker: { designation: 'QF1', type: 'ВА47-29', standard: 'ГОСТ IEC 60898-1-2020', rating: '25', curve: 'C' },
-        rcd: { show: false, designation: 'QD1', type: 'УЗО', standard: 'ГОСТ IEC 61008-1-2020', rating: '40', leakage: '30' }
+        rcd: { show: false, designation: 'QD1', type: 'УЗО', standard: 'ГОСТ IEC 61008-1-2020', rating: '40', leakage: '30', showInputBreaker: true, curve: '' }
       },
       groups: [defaultGroup(0, 3), defaultGroup(1, 3), defaultGroup(2, 3)]
     };
@@ -153,6 +153,7 @@
     const brType = initial(breakerRaw, 'type', 'ВА47-29') || '—';
     const rcdType = initial(rcdRaw, 'type', 'УЗО') || 'УЗО';
     const rcdDefaultDesignation = defaultRcdDesignation(rcdType);
+    const rcdIsDiff = /диф/i.test(rcdType);
     const format = src.format === 'A3' ? 'A3' : (src.format === 'A4P' ? 'A4P' : 'A4');
     return {
       schemaVersion: SCHEMA_VERSION,
@@ -193,7 +194,9 @@
           type: rcdType,
           standard: initial(rcdRaw, 'standard', defaultStandard(rcdType)) || defaultStandard(rcdType),
           rating: clean(rcdRaw.rating, 12),
-          leakage: clean(rcdRaw.leakage, 12)
+          leakage: clean(rcdRaw.leakage, 12),
+          showInputBreaker: rcdIsDiff ? (rcdRaw.showInputBreaker !== false) : true,
+          curve: rcdIsDiff ? (clean(rcdRaw.curve, 8) || 'C') : ''
         }
       },
       groups: groups
@@ -262,6 +265,13 @@
   }
   function defaultRcdDesignation(type){
     return /диф/i.test(clean(type, 120)) ? 'QFD1' : 'QD1';
+  }
+  function rcdReplacesInputValue(s){
+    return !!(s && s.input && s.input.rcd && s.input.rcd.show &&
+      /диф/i.test(clean(s.input.rcd.type, 120)) && s.input.rcd.showInputBreaker === false);
+  }
+  function rcdReplacesInput(raw){
+    return rcdReplacesInputValue(normalize(raw));
   }
   function apparatusName(item){
     const type = clean(item && item.type, 120);
@@ -333,7 +343,8 @@
         (s.format === 'A4' || s.format === 'A4P' ? '; выберите A3 для большего числа.' : '.'));
     }
     const seen = new Map();
-    const designations = [s.input.breaker.designation];
+    const designations = [];
+    if (!rcdReplacesInputValue(s)) designations.push(s.input.breaker.designation);
     if (s.input.rcd.show) designations.push(s.input.rcd.designation);
     designations.concat(s.groups.map(function(g){ return g.designation; })).forEach(function(d){
       if (!d) return;
@@ -342,7 +353,7 @@
     const dup = [];
     seen.forEach(function(count, designation){ if (count > 1) dup.push(designation); });
     if (dup.length) errors.push('Повторяются обозначения аппаратов: ' + dup.join(', ') + '.');
-    if (s.input.breaker.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.breaker.rating)) errors.push('Номинал вводного автомата должен быть числом.');
+    if (!rcdReplacesInputValue(s) && s.input.breaker.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.breaker.rating)) errors.push('Номинал вводного автомата должен быть числом.');
     if (s.input.rcd.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.rating)) errors.push('Номинал УЗО/дифавтомата должен быть числом.');
     if (s.input.rcd.leakage && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.leakage)) errors.push('Дифференциальный ток УЗО/дифавтомата должен быть числом.');
     if (parseNumber(s.input.voltage) === null) errors.push('Напряжение ввода должно быть числом.');
@@ -741,12 +752,21 @@
       rowY += h;
     });
     const br = s.input.breaker;
-    let inText = (s.input.source || '—') + ' · Ввод ' + br.designation + ' · ' + (br.type || '—') + ' · ' + inputPoles(s) + 'P' +
-      (br.rating ? ' · ' + br.rating + ' А' : '') + (br.curve ? ' · ' + br.curve : '') + ' · ' + (s.input.cable || '—');
-    if (s.input.rcd.show) {
-      const rcd = s.input.rcd;
-      inText += ' · ' + rcd.designation + ' ' + (rcd.type || 'УЗО') + ' ' + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '') +
-        (rcd.rating ? ' ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' IΔn ' + rcd.leakage + ' мА' : '');
+    const rcd = s.input.rcd;
+    const rcdAsInput = rcdReplacesInputValue(s);
+    let inText;
+    if (rcdAsInput) {
+      inText = (s.input.source || '—') + ' · Ввод ' + rcd.designation + ' · ' + (rcd.type || 'Диф. автомат') + ' · ' +
+        inputPoles(s) + 'P' + (s.input.showN ? '+N' : '') +
+        (rcd.rating ? ' · ' + rcd.rating + ' А' : '') + (rcd.curve ? ' · ' + rcd.curve : '') +
+        (rcd.leakage ? ' · IΔn ' + rcd.leakage + ' мА' : '') + ' · ' + (s.input.cable || '—');
+    } else {
+      inText = (s.input.source || '—') + ' · Ввод ' + br.designation + ' · ' + (br.type || '—') + ' · ' + inputPoles(s) + 'P' +
+        (br.rating ? ' · ' + br.rating + ' А' : '') + (br.curve ? ' · ' + br.curve : '') + ' · ' + (s.input.cable || '—');
+      if (s.input.rcd.show) {
+        inText += ' · ' + rcd.designation + ' ' + (rcd.type || 'УЗО') + ' ' + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '') +
+          (rcd.rating ? ' ' + rcd.rating + ' А' : '') + (rcd.curve ? ' ' + rcd.curve : '') + (rcd.leakage ? ' IΔn ' + rcd.leakage + ' мА' : '');
+      }
     }
     const inLines = wrapText(inText, tableW - labelW - 4, 2.3, 1);
     parts.push(text(x0 + labelW + 2, topY + inputH / 2 + 0.85, inLines[0] || inText, { size: 2.3, anchor: 'start' }));
@@ -797,18 +817,21 @@
     const s = normalize(raw);
     const rows = [];
     const br = s.input.breaker;
-    rows.push({
-      pos: br.designation,
-      name: apparatusName(br),
-      qty: '1',
-      note: 'Ввод, ' + inputPoles(s) + 'P'
-    });
+    const rcdAsInput = rcdReplacesInputValue(s);
+    if (!rcdAsInput) {
+      rows.push({
+        pos: br.designation,
+        name: apparatusName(br),
+        qty: '1',
+        note: 'Ввод, ' + inputPoles(s) + 'P'
+      });
+    }
     if (s.input.rcd.show) {
       rows.push({
         pos: s.input.rcd.designation,
         name: apparatusName(s.input.rcd),
         qty: '1',
-        note: 'После ввода, ' + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '')
+        note: (rcdAsInput ? 'Ввод, ' : 'После ввода, ') + inputPoles(s) + 'P' + (s.input.showN ? '+N' : '')
       });
     }
     s.groups.forEach(function(g, i){
@@ -1042,7 +1065,9 @@
     const busStartX = 45;
     const areaStart = portrait ? 50 : 60, areaEnd = right;
     const inputTop = 8, qfTop = 23;
-    const rcdTop = qfTop + BREAKER_H + 6;
+    const rcdAsInput = rcdReplacesInputValue(s);
+    const inputBreakerShown = !rcdAsInput;
+    const rcdTop = rcdAsInput ? qfTop : qfTop + BREAKER_H + 6;
     const RCD_OVAL_RY = 2.0;
     const rcdOvalCy = rcdTop + BREAKER_H + 7.3;
     /* В книжном A4 верхняя зона 61,2 мм резервируется под ввод, QF1/УЗО,
@@ -1109,9 +1134,13 @@
     const qfLabelX = s.input.phases === 3 ? 49 : 36.5;
     phaseXs.forEach(function(x){
       parts.push(line(x, inputTop, x, qfTop, LINE_W));
-      parts.push(breakerSymbol(x, qfTop, 1, true));
-      if (rcdShow) {
-        parts.push(line(x, qfTop + BREAKER_H, x, rcdTop, LINE_W));
+      if (inputBreakerShown) {
+        parts.push(breakerSymbol(x, qfTop, 1, true));
+        if (rcdShow) {
+          parts.push(line(x, qfTop + BREAKER_H, x, rcdTop, LINE_W));
+          parts.push(breakerSymbol(x, rcdTop, 1, true));
+        }
+      } else if (rcdShow) {
         parts.push(breakerSymbol(x, rcdTop, 1, true));
       }
     });
@@ -1120,12 +1149,14 @@
       parts.push(line(xN, inputTop, xN, rcdTop, LINE_W));
       parts.push(breakerSymbol(xN, rcdTop, 1, true));
     }
-    if (s.input.phases === 3) parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
+    if (inputBreakerShown && s.input.phases === 3) parts.push(mechLink(phaseXs, qfTop, qfTop + 7.0));
     if (rcdShow) parts.push(mechLink(rcdPoleXs, rcdTop, rcdTop + 7.0));
-    parts.push(text(qfLabelX, qfTop + 2.6, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
-    parts.push(text(qfLabelX, qfTop + 6.2, s.input.breaker.type || '—', { size: 2.5, anchor: 'start' }));
-    const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
-    parts.push(text(qfLabelX, qfTop + 9.8, inputPoles(s) + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
+    if (inputBreakerShown) {
+      parts.push(text(qfLabelX, qfTop + 2.6, s.input.breaker.designation, { size: 3.5, anchor: 'start', weight: '700' }));
+      parts.push(text(qfLabelX, qfTop + 6.2, s.input.breaker.type || '—', { size: 2.5, anchor: 'start' }));
+      const inRating = (s.input.breaker.curve || '') + (s.input.breaker.rating || '');
+      parts.push(text(qfLabelX, qfTop + 9.8, inputPoles(s) + 'P' + (inRating ? ' · ' + inRating : ''), { size: 2.5, anchor: 'start' }));
+    }
     if (rcdShow) {
       const rcd = s.input.rcd;
       /* УЗО/дифавтомат: обозначение выключателя по ГОСТ 2.755 дополняется
@@ -1141,7 +1172,9 @@
       parts.push(text(qfLabelX, rcdTop + 2.6, rcd.designation, { size: 3.5, anchor: 'start', weight: '700' }));
       parts.push(text(qfLabelX, rcdTop + 6.2, rcd.type || 'УЗО', { size: 2.5, anchor: 'start' }));
       const rcdPolesLabel = inputPoles(s) + 'P' + (showN ? '+N' : '');
-      const rcdRating = rcdPolesLabel + (rcd.rating ? ' · ' + rcd.rating + ' А' : '') + (rcd.leakage ? ' · IΔn ' + rcd.leakage + ' мА' : '');
+      const rcdDiff = /диф/i.test(rcd.type || '');
+      const rcdRatingPart = rcdDiff ? ((rcd.curve || '') + (rcd.rating || '')) : (rcd.rating ? rcd.rating + ' А' : '');
+      const rcdRating = rcdPolesLabel + (rcdRatingPart ? ' · ' + rcdRatingPart : '') + (rcd.leakage ? ' · IΔn ' + rcd.leakage + ' мА' : '');
       parts.push(text(qfLabelX, rcdTop + 9.8, rcdRating, { size: 2.5, anchor: 'start' }));
     }
 
@@ -1329,6 +1362,7 @@
     groupPoles: groupPoles,
     defaultStandard: defaultStandard,
     defaultRcdDesignation: defaultRcdDesignation,
+    rcdReplacesInput: rcdReplacesInput,
     apparatusName: apparatusName,
     elementListCode: elementListCode,
     productName: productName,
