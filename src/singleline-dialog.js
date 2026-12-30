@@ -403,12 +403,12 @@
         '<section class="scheme-section"><h3>Подписи</h3>' +
           '<p class="scheme-hint">Выводятся в форме 1 схемы и форме 2 ПЭ3; в компактной форме 2а места под них нет. Подпись в графе не рисуется — она ставится вручную.</p>' +
           '<div class="scheme-grid-2">' +
-            '<label>Разраб. — фамилия<input data-scheme-field="signatures.developer.surname" maxlength="40" placeholder="Иванов" value="' + esc(s.signatures.developer.surname) + '"></label>' +
+            '<label>Разраб. — фамилия<input data-scheme-field="signatures.developer.surname" maxlength="40" placeholder="Фамилия" value="' + esc(s.signatures.developer.surname) + '"></label>' +
             '<label>Дата (ДД.ММ.ГГ)<input data-scheme-field="signatures.developer.date" maxlength="8" placeholder="ДД.ММ.ГГ" value="' + esc(s.signatures.developer.date) + '"></label>' +
           '</div>' +
           '<div class="scheme-grid-2">' +
-            '<label>Пров. — фамилия<input data-scheme-field="signatures.checker.surname" maxlength="40" placeholder="Петров" value="' + esc(s.signatures.checker.surname) + '"></label>' +
-            '<label>Дата проверки (ДД.ММ.ГГ)<input data-scheme-field="signatures.checker.date" maxlength="8" placeholder="ДД.ММ.ГГ" value="' + esc(s.signatures.checker.date) + '"></label>' +
+            '<label>Пров. — фамилия<input data-scheme-field="signatures.checker.surname" maxlength="40" placeholder="Фамилия" value="' + esc(s.signatures.checker.surname) + '"></label>' +
+            '<label>Дата (ДД.ММ.ГГ)<input data-scheme-field="signatures.checker.date" maxlength="8" placeholder="ДД.ММ.ГГ" value="' + esc(s.signatures.checker.date) + '"></label>' +
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Паспорт щита</h3>' +

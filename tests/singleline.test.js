@@ -1194,6 +1194,9 @@ assert.ok(idxDoc >= 0 && idxDoc < idxSign && idxSign < idxPanel && idxPanel < id
 assert.ok(uiModule.includes('data-scheme-field="signatures.developer.surname"') && uiModule.includes('data-scheme-field="signatures.developer.date"') &&
   uiModule.includes('data-scheme-field="signatures.checker.surname"') && uiModule.includes('data-scheme-field="signatures.checker.date"'), 'signature fields are in form');
 assert.ok(uiModule.includes('в компактной форме 2а места под них нет'), 'form explains compact 2a has no signatures');
+assert.equal((uiModule.match(/placeholder="Фамилия"/g) || []).length, 2, 'both surname inputs use the same Фамилия placeholder');
+assert.ok(!uiModule.includes('placeholder="Иванов"') && !uiModule.includes('placeholder="Петров"'), 'no personal name placeholders in signature fields');
+assert.equal((uiModule.match(/<label>Дата \(ДД\.ММ\.ГГ\)<input data-scheme-field="signatures\./g) || []).length, 2, 'both date labels have identical single-line text');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
 assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
