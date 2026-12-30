@@ -225,7 +225,7 @@ function consumerTableRect(svg){
   const W = Number((svg.match(/viewBox="0 0 ([0-9.]+)/) || [])[1]);
   const rects = svgRects(svg);
   if (W === 210) {
-    return rects.find(r => Math.abs(r.x - 20) < 0.05 && Math.abs(r.w - 185) < 0.05 && r.h > 20 && r.y > 5 && r.y < 200);
+    return rects.find(r => Math.abs(r.x - 20) < 0.05 && Math.abs(r.w - 185) < 0.05 && r.h > 20 && r.y > 5 && r.y < 230);
   }
   return rects.find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
 }
@@ -442,14 +442,18 @@ assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
 assert.equal(def.groups[0].powerKw, '0.80');
 assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 230/400 В');
 assert.equal(SL.inputPoles(def), 3);
-assert.equal(SL.maxGroups('A4', 'compact'), 9);
+assert.equal(SL.MAX_GROUPS, 60);
+assert.equal(SL.maxGroups('A4', 'compact'), 60);
 assert.equal(SL.maxGroups('A4', 'full'), 0);
-assert.equal(SL.maxGroups('A3', 'full'), 24);
-assert.equal(SL.maxGroups('A3', 'compact'), 24);
+assert.equal(SL.maxGroups('A3', 'full'), 60);
+assert.equal(SL.maxGroups('A3', 'compact'), 60);
 assert.equal(SL.FORMATS.A4P.w, 210);
 assert.equal(SL.FORMATS.A4P.h, 297);
-assert.equal(SL.maxGroups('A4P', 'full'), 8);
-assert.equal(SL.maxGroups('A4P', 'compact'), 8);
+assert.equal(SL.maxGroups('A4P', 'full'), 60);
+assert.equal(SL.maxGroups('A4P', 'compact'), 60);
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A4', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 2, 'A4 landscape paginates after 9 groups');
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 2, 'book A4 paginates after 8 groups');
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A3', groups: Array.from({ length: 25 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 2, 'A3 paginates after 24 groups');
 const bookNorm = SL.normalize({ format: 'A4P', frame: 'compact', groups: [] });
 assert.equal(bookNorm.format, 'A4P');
 assert.equal(bookNorm.frame, 'full', 'book A4 always uses full form 1 title block');
@@ -476,8 +480,8 @@ assert.equal(SL.normalize({ input: { phases: 3 }, groups: [{ phases: 3, phase: '
 assert.equal(SL.phaseLabel({ input: { phases: 3 } }, { phases: 3, phase: 'L1-L3' }), 'L1-L3');
 assert.equal(SL.groupPoles({ phases: 3 }), 3);
 assert.equal(SL.groupPoles({ phases: 1 }), 1);
-const many = SL.normalize({ groups: Array.from({ length: 40 }, (_, i) => ({ load: 'G' + i })) });
-assert.equal(many.groups.length, SL.MAX_GROUPS, 'groups are capped at 24');
+const many = SL.normalize({ groups: Array.from({ length: 70 }, (_, i) => ({ load: 'G' + i })) });
+assert.equal(many.groups.length, SL.MAX_GROUPS, 'groups are capped at 60');
 assert.equal(SL.normalize({ groups: [{ id: 'same' }, { id: 'same' }] }).groups[1].id !== 'same', true, 'duplicate group IDs are repaired');
 assert.equal(SL.defaultGroup(4, 3).designation, 'QF6');
 assert.equal(SL.defaultGroup(1, 3).phase, 'L2');
@@ -530,14 +534,12 @@ assert.ok(dupErrors.some(x => x.includes('Мощность группы 2')));
 assert.ok(dupErrors.some(x => x.includes('cosφ группы 2')));
 assert.ok(dupErrors.some(x => x.includes('Длина кабеля группы 2')));
 assert.deepEqual(SL.validate({ format: 'A4', frame: 'compact', groups: [{ designation: 'QF2', rating: '16,5', powerKw: '0,8', cosφ: '0.95' }] }), [], 'decimal comma is accepted');
-const overA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
-assert.ok(overA4.some(x => x.includes('A4') && x.includes('9')), 'A4 capacity is 9 groups');
+const tenA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.deepEqual(tenA4, [], 'A4 landscape accepts 10 groups on two sheets');
 const fullA4 = SL.validate({ format: 'A4', frame: 'full', groups: [{ designation: 'QF2', rating: '10' }] });
 assert.ok(fullA4.some(x => x.includes('Полная основная надпись') && x.includes('A3') && x.includes('компактную')), 'full title block is not allowed on A4 with the consumer table');
 assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
-assert.deepEqual(SL.validate({ format: 'A4P', groups: Array.from({ length: 8 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'book A4 allows 8 groups');
-const overBook = SL.validate({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
-assert.ok(overBook.some(x => x.includes('A4 книжная') && x.includes('8')), 'book A4 capacity is 8 groups');
+assert.deepEqual(SL.validate({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'book A4 accepts 9 groups on two sheets');
 const badDates = SL.validate({ signatures: { developer: { date: '32.13.26' }, checker: { date: '29.02.25' } } });
 assert.ok(badDates.some(x => x.includes('Дата разработавшего') && x.includes('ДД.ММ.ГГ')));
 assert.ok(badDates.some(x => x.includes('Дата проверившего') && x.includes('ДД.ММ.ГГ')));
@@ -590,6 +592,7 @@ assert.ok(svg.includes('ВВГнг 3×2,5 · L=15 м · В лотке'), 'cable 
 assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), 'SVG has no invalid coordinates or labels');
 /* Основная надпись компактная 185×15 в правом нижнем углу. */
 assert.ok(svg.includes('<rect x="107" y="190" width="185" height="15"'), 'compact title block is 185×15 at bottom right');
+assert.ok(/<text[^>]*>Листов<\/text>/.test(svg) && svg.includes('<text x="287" y="202.4" font-size="4" text-anchor="middle" fill="#000">1</text>'), 'compact form 2a always shows Лист/Листов with 1 for single sheet');
 /* Таблица потребителей внизу листа. */
 for (const t of ['Ввод', '№ по плану', 'Аппарат', 'Фаза', 'Потребитель', 'P, кВт', 'I, А']) assert.ok(svg.includes('>' + t + '<'), 'consumer table row missing: ' + t);
 assert.ok(svg.includes('Ввод QF1') && svg.includes('ВА47-29'), 'table input row includes QF1 and its type');
@@ -964,6 +967,91 @@ const listA3Scheme = SL.renderElementListPages(Object.assign({}, manyScheme, { f
 assert.equal(listA3Scheme.length, 2);
 assert.ok(listA3Scheme.every(p => p.includes('viewBox="0 0 297 210"') && p.includes('width="297mm"')), 'PE3 stays A4 even for an A3 scheme with 24 groups');
 
+/* 6a. Многолистовые схемы: автоматическая разбивка групп по листам. */
+function makeSheetGroups(count){
+  return Array.from({ length: count }, (_, i) => Object.assign(SL.defaultGroup(i, 3), {
+    designation: 'QF' + (i + 2), planNo: String(i + 1), phases: 1,
+    phase: ['L1', 'L2', 'L3'][i % 3], load: 'Нагрузка ' + (i + 1),
+    powerKw: '0.5', cable: 'Кабель 3×1,5'
+  }));
+}
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A4', groups: Array.from({ length: 60 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 7, '60 groups fit in 7 A4 landscape sheets');
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A4P', groups: Array.from({ length: 60 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 8, '60 groups fit in 8 book A4 sheets');
+assert.equal(SL.schemePageCount(SL.normalize({ format: 'A3', groups: Array.from({ length: 60 }, (_, i) => ({ designation: 'QF' + (i + 2) })) })), 3, '60 groups fit in 3 A3 sheets');
+
+const multiA4 = SL.normalize(Object.assign({}, scheme, {
+  format: 'A4', frame: 'compact',
+  panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
+  input: Object.assign({}, scheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } }),
+  groups: makeSheetGroups(20)
+}));
+assert.equal(SL.schemePageCount(multiA4), 3);
+const multiA4Pages = SL.renderSchemePages(multiA4);
+assert.equal(multiA4Pages.length, 3);
+assert.equal(SL.renderSvg(multiA4), multiA4Pages[0], 'renderSvg remains first-sheet compatibility wrapper');
+assert.ok(multiA4Pages[0].includes('Паспорт щита') && multiA4Pages[0].includes('data-scheme-note="1"') && multiA4Pages[0].includes('data-rcd-oval="1"') && multiA4Pages[0].includes('>QF1<'), 'first sheet keeps input, RCD, panel and notes');
+for (let i = 1; i < multiA4Pages.length; i++) {
+  const pg = multiA4Pages[i];
+  assert.ok(pg.includes('Продолжение схемы') && pg.includes('Ввод — см. лист 1'), 'continuation sheet ' + (i + 1) + ' has continuation header and table note');
+  assert.ok(!pg.includes('Паспорт щита') && !pg.includes('data-scheme-note') && !pg.includes('data-rcd-oval') && !pg.includes('>QF1<'), 'continuation sheet ' + (i + 1) + ' does not repeat input, panel, RCD or notes');
+  assert.ok(pg.includes('Лист') && pg.includes('Листов'), 'continuation sheet ' + (i + 1) + ' has sheet counters');
+}
+assert.ok(multiA4Pages[0].includes('>QF10<') && !multiA4Pages[0].includes('>QF11<'), 'A4 page 1 has groups 1..9');
+assert.ok(multiA4Pages[1].includes('>QF11<') && multiA4Pages[1].includes('>QF19<') && !multiA4Pages[1].includes('>QF10<') && !multiA4Pages[1].includes('>QF20<'), 'A4 page 2 has groups 10..18');
+assert.ok(multiA4Pages[2].includes('>QF20<') && multiA4Pages[2].includes('>QF21<') && !multiA4Pages[2].includes('>QF19<'), 'A4 page 3 has groups 19..20');
+for (let i = 0; i < multiA4Pages.length; i++) {
+  const pg = multiA4Pages[i];
+  assert.ok(pg.includes('viewBox="0 0 297 210"') && pg.includes('width="297mm"'), 'A4 sheet ' + (i + 1) + ' keeps format');
+  assert.equal(textStrokeOverlapCount(pg), 0, 'A4 sheet ' + (i + 1) + ' text vs lines clear');
+  assert.equal(textOverlapCount(pg), 0, 'A4 sheet ' + (i + 1) + ' text does not overlap');
+  const pc = minTextClearance(pg, t => t.attrs['data-pin']);
+  const wc = minTextClearance(pg, t => t.attrs['data-wire-label']);
+  const phc = minTextClearance(pg, t => t.attrs['data-phase-label']);
+  assert.ok(pc.min >= 1.0 && wc.min >= 1.0 && phc.min >= 1.0, 'A4 sheet ' + (i + 1) + ' label clearances');
+  assertConsumerTableGrid(pg, 'A4 sheet ' + (i + 1), 297);
+  const t = consumerTableRect(pg);
+  const tb = svgRects(pg).find(r => Math.abs(r.x - 107) < 0.01 && Math.abs(r.y - 190) < 0.01 && Math.abs(r.w - 185) < 0.01 && Math.abs(r.h - 15) < 0.01);
+  assert.ok(t && tb && Math.abs((tb.y - (t.y + t.h)) - 12) < 0.02, 'A4 sheet ' + (i + 1) + ' table gap 12 mm');
+  assert.ok(pg.includes('<text x="277" y="202.4" font-size="4" text-anchor="middle" fill="#000">' + (i + 1) + '</text>'), 'A4 sheet ' + (i + 1) + ' sheet number');
+  assert.ok(pg.includes('<text x="287" y="202.4" font-size="4" text-anchor="middle" fill="#000">3</text>'), 'A4 sheet ' + (i + 1) + ' total sheets');
+  assertSvgTextOrder(pg, 'A4 sheet ' + (i + 1));
+  assert.ok(!pg.includes('NaN') && !pg.includes('undefined'));
+}
+
+const multiBook = SL.normalize(Object.assign({}, bookScheme, { groups: makeSheetGroups(9) }));
+assert.equal(SL.schemePageCount(multiBook), 2);
+const multiBookPages = SL.renderSchemePages(multiBook);
+assert.equal(multiBookPages.length, 2);
+assert.ok(multiBookPages[0].includes('<rect x="20" y="237" width="185" height="55"'), 'book sheet 1 uses form 1');
+assert.ok(multiBookPages[1].includes('<rect x="20" y="277" width="185" height="15"'), 'book sheet 2 uses form 2a');
+assert.ok(multiBookPages[0].includes('>QF9<') && !multiBookPages[0].includes('>QF10<'), 'book sheet 1 has 8 groups');
+assert.ok(multiBookPages[1].includes('>QF10<') && !multiBookPages[1].includes('>QF9<'), 'book sheet 2 has 9th group');
+for (let i = 0; i < multiBookPages.length; i++) {
+  const pg = multiBookPages[i];
+  assert.equal(textStrokeOverlapCount(pg), 0, 'book multi sheet ' + (i + 1) + ' text vs lines');
+  assert.equal(textOverlapCount(pg), 0, 'book multi sheet ' + (i + 1) + ' text overlap');
+  assertConsumerTableGrid(pg, 'book multi ' + (i + 1), 210);
+  const t = consumerTableRect(pg);
+  const tbY = i === 0 ? 237 : 277;
+  assert.ok(t && Number(t.y + t.h) <= tbY - 12 + 0.01, 'book multi sheet ' + (i + 1) + ' table keeps 12 mm to title block');
+  assertSvgTextOrder(pg, 'book multi ' + (i + 1));
+}
+assert.ok(multiBookPages[0].includes('<text x="167.5" y="287.2" font-size="5" text-anchor="middle" fill="#000">1</text>'), 'book sheet 1 Лист 1');
+assert.ok(multiBookPages[0].includes('<text x="192.5" y="287.2" font-size="5" text-anchor="middle" fill="#000">2</text>'), 'book sheet 1 Листов 2');
+assert.ok(multiBookPages[1].includes('<text x="190" y="289.4" font-size="4" text-anchor="middle" fill="#000">2</text>'), 'book sheet 2 Лист 2');
+assert.ok(multiBookPages[1].includes('<text x="200" y="289.4" font-size="4" text-anchor="middle" fill="#000">2</text>'), 'book sheet 2 Листов 2');
+
+const multiA3 = SL.normalize(Object.assign({}, scheme, { format: 'A3', frame: 'full', groups: makeSheetGroups(25) }));
+assert.equal(SL.schemePageCount(multiA3), 2);
+const multiA3Pages = SL.renderSchemePages(multiA3);
+assert.equal(multiA3Pages.length, 2);
+assert.ok(multiA3Pages[0].includes('viewBox="0 0 420 297"') && multiA3Pages[0].includes('>QF25<') && !multiA3Pages[0].includes('>QF26<'), 'A3 sheet 1 has 24 groups');
+assert.ok(multiA3Pages[1].includes('viewBox="0 0 420 297"') && multiA3Pages[1].includes('>QF26<') && multiA3Pages[1].includes('<rect x="230" y="277" width="185" height="15"'), 'A3 sheet 2 has remaining group and form 2a');
+assert.ok(multiA3Pages[1].includes('<text x="400" y="289.4" font-size="4" text-anchor="middle" fill="#000">2</text>') &&
+  multiA3Pages[1].includes('<text x="410" y="289.4" font-size="4" text-anchor="middle" fill="#000">2</text>'), 'A3 sheet 2 has Лист 2 / Листов 2');
+assert.equal(textStrokeOverlapCount(multiA3Pages[1]), 0);
+assert.equal(textOverlapCount(multiA3Pages[1]), 0);
+
 /* 6b. Автопроверки геометрии схемы: зазоры, УГО, порядок текстовых объектов. */
 function makeGroups(count, threeEvery){
   return Array.from({ length: count }, (_, i) => {
@@ -1107,6 +1195,9 @@ assert.ok(uiModule.includes('в компактной форме 2а места �
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
 assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
+assert.ok(uiModule.includes('renderSchemePages') && uiModule.includes('schemePageCount') && uiModule.includes('data-scheme-page') && uiModule.includes('schemeSheetInfo'), 'preview has automatic scheme sheet tabs and sheet counter');
+assert.ok(uiModule.includes('Листов схемы:') && uiModule.includes('групп на лист:'), 'form shows sheet count and capacity hint');
+assert.ok(uiModule.includes('schemeSvgs.map') && uiModule.includes('sheet-scheme'), 'print renders all scheme sheets');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
@@ -1114,7 +1205,7 @@ assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModul
 assert.ok(uiModule.includes('scheme-groups-foot') && (uiModule.match(/data-group-count/g) || []).length >= 3, 'bottom duplicate add-group bar and counters are in form');
 assert.ok(uiModule.includes("querySelectorAll('[data-group-count]')") && uiModule.includes('foot.hidden = !scheme.groups.length'), 'both group counters and footer visibility update together');
 assert.ok(css.includes('.scheme-groups-foot[hidden]{display:none}') && css.includes('.scheme-groups-foot{margin:10px 0 0'), 'bottom add-group bar is styled and hidden with no groups');
-assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('достигнут максимум'), 'group limit accounts for format and frame');
+assert.ok(uiModule.includes('maxGroups(scheme.format, scheme.frame)') && uiModule.includes('Достигнут максимум') && uiModule.includes('schemePageCount'), 'group limit and scheme pagination are wired into UI');
 assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), 'font upload is local-only and limited');
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
 assert.ok(css.includes('grid-template-columns:minmax(320px,390px) minmax(0,1fr)') && css.includes('@media(max-width:850px)'), 'desktop and mobile layouts exist');
@@ -1125,7 +1216,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

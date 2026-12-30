@@ -11,6 +11,7 @@
   let font = null;
   let fontMode = 'gost';
   let previewSheet = 0;
+  let previewPage = 0;
   let message = '';
   let messageError = false;
 
@@ -115,7 +116,12 @@
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
       if (b.hasAttribute('data-scheme-sheet')) {
-        previewSheet = b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0;
+        if (b.hasAttribute('data-scheme-page')) {
+          previewSheet = 0;
+          previewPage = Number(b.getAttribute('data-scheme-page')) || 0;
+        } else {
+          previewSheet = b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0;
+        }
         updateSheetTabs();
         refreshPreview();
         return;
@@ -240,6 +246,7 @@
         const compactOpt = frameSel.querySelector('option[value="compact"]');
         if (compactOpt) compactOpt.disabled = value === 'A4P';
       }
+      updateGroupCount();
     } else if (path === 'input.breaker.type') {
       const prevDefault = SL().defaultStandard(scheme.input.breaker.type);
       if (!scheme.input.breaker.standard || scheme.input.breaker.standard === prevDefault) {
@@ -464,6 +471,7 @@
             '<h3>Отходящие группы <span class="scheme-count" data-group-count="1"></span></h3>' +
             '<button type="button" class="p" data-scheme-action="add">+ Группа</button>' +
           '</div>' +
+          '<p id="schemeSheetInfo" class="scheme-hint"' + (s.groups.length ? '' : ' hidden') + '></p>' +
         '</section>' +
         '<section class="scheme-section"><h3>Шрифт схемы</h3>' +
           '<p class="scheme-hint">Встроен шрифт ГОСТ 2.304-81 (тип А, SIL OFL 1.1). Можно выбрать системный или загрузить свой TTF/OTF/WOFF — он сохранится только на этом устройстве.</p>' +
@@ -493,10 +501,7 @@
         '</div>' +
         '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
       '</div>' +
-      '<div class="scheme-sheet-tabs" role="tablist" aria-label="Документы схемы"' + (s.elementsSheet ? '' : ' hidden') + '>' +
-        '<button type="button" role="tab" data-scheme-sheet="0">Схема и потребители</button>' +
-        '<button type="button" role="tab" data-scheme-sheet="1">Перечень элементов · ПЭ3 (A4)</button>' +
-      '</div>' +
+      '<div class="scheme-sheet-tabs" role="tablist" aria-label="Документы схемы"></div>' +
       '<div class="scheme-sheet-wrap"><div id="schemePreview" class="scheme-sheet"></div></div>' +
     '</section>';
   }
@@ -523,6 +528,11 @@
     dialogEl().querySelectorAll('[data-group-count]').forEach(function(el){ el.textContent = text; });
     const foot = dEl('.scheme-groups-foot');
     if (foot) foot.hidden = !scheme.groups.length;
+    const info = dEl('#schemeSheetInfo');
+    if (info) {
+      info.hidden = !scheme.groups.length;
+      info.textContent = 'Листов схемы: ' + SL().schemePageCount(scheme) + ' · групп на лист: ' + (scheme.format === 'A3' ? 24 : (scheme.format === 'A4P' ? 8 : 9));
+    }
   }
   function renderMessage(){
     const el = dEl('#schemeMessage');
@@ -537,11 +547,24 @@
   }
   function updateSheetTabs(){
     const d = dialogEl();
-    if (!d) return;
+    if (!d || !scheme) return;
     const tabs = d.querySelector('.scheme-sheet-tabs');
-    if (tabs) tabs.hidden = !(scheme && scheme.elementsSheet);
+    if (!tabs) return;
+    const pages = SL().schemePageCount(scheme);
+    if (previewPage >= pages) previewPage = pages - 1;
+    if (previewPage < 0) previewPage = 0;
+    let html = '';
+    for (let i = 0; i < pages; i++) {
+      html += '<button type="button" role="tab" data-scheme-sheet="0" data-scheme-page="' + i + '">Схема и потребители' + (pages > 1 ? ' · лист ' + (i + 1) : '') + '</button>';
+    }
+    if (scheme.elementsSheet) html += '<button type="button" role="tab" data-scheme-sheet="1">Перечень элементов · ПЭ3 (A4)</button>';
+    tabs.innerHTML = html;
+    tabs.hidden = pages <= 1 && !scheme.elementsSheet;
     d.querySelectorAll('[data-scheme-sheet]').forEach(function(b){
-      const active = (b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0) === previewSheet;
+      const sheet = b.getAttribute('data-scheme-sheet') === '1' ? 1 : 0;
+      const active = previewSheet === 1
+        ? sheet === 1
+        : (sheet === 0 && Number(b.getAttribute('data-scheme-page') || 0) === previewPage);
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
@@ -555,7 +578,10 @@
         const pages = SL().renderElementListPages(scheme, opts);
         host.innerHTML = pages.map(function(svg){ return '<div class="scheme-list-page">' + svg + '</div>'; }).join('');
       } else {
-        host.innerHTML = SL().renderSvg(scheme, opts);
+        const pages = SL().renderSchemePages(scheme, opts);
+        if (previewPage >= pages.length) previewPage = pages.length - 1;
+        if (previewPage < 0) previewPage = 0;
+        host.innerHTML = pages[previewPage];
       }
       updateSheetTabs();
       const errors = SL().validate(scheme);
@@ -580,8 +606,7 @@
     }
     const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
-      const fmtLabel = scheme.format === 'A4P' ? 'A4 книжная' : scheme.format;
-      setMessage('Для формата ' + fmtLabel + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' || scheme.format === 'A4P' ? '; выберите A3 для большего числа.' : '.'), true);
+      setMessage('Достигнут максимум ' + limit + ' отходящих групп.', true);
       return;
     }
     const index = scheme.groups.length;
@@ -617,7 +642,7 @@
         return;
       }
       const limit = SL().maxGroups(scheme.format, scheme.frame);
-      if (scheme.groups.length >= limit) { setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп.', true); return; }
+      if (scheme.groups.length >= limit) { setMessage('Достигнут максимум ' + limit + ' отходящих групп.', true); return; }
       const copy = JSON.parse(JSON.stringify(scheme.groups[index]));
       copy.id = 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
       copy.designation = SL().nextDesignation(scheme.groups, 'QF');
@@ -665,7 +690,7 @@
     const target = targetSheet === undefined ? previewSheet : targetSheet;
     const opts = { fontFamily: fontFamily(), fontFaceCss: fontFaceCss() };
     if (target === 1 && scheme.elementsSheet) return SL().renderElementListPages(scheme, opts);
-    return [SL().renderSvg(scheme, opts)];
+    return SL().renderSchemePages(scheme, opts);
   }
   function sheetSuffix(){ return previewSheet === 1 && scheme.elementsSheet ? '-pe3' : ''; }
   function exportSvgFile(){
@@ -680,7 +705,7 @@
         pages.forEach(function(svg, idx){
           downloadBlob('electroassist-scheme-' + stampVal + suffix + '-' + (idx + 1) + '.svg', new root.Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
         });
-        setMessage('Файлы SVG перечня элементов (ПЭ3): ' + pages.length + ' листов сохранены.', false);
+        setMessage('Файлы SVG ' + (previewSheet === 1 && scheme.elementsSheet ? 'перечня элементов (ПЭ3)' : 'схемы') + ': ' + pages.length + ' листов сохранены.', false);
       }
     } catch (error) { setMessage('Не удалось сохранить SVG: ' + (error.message || error), true); }
   }
@@ -725,9 +750,10 @@
       let index = 0;
       function next(){
         if (index >= pages.length) {
+          const isList = previewSheet === 1 && scheme.elementsSheet;
           setMessage(pages.length > 1
-            ? 'Файлы PNG перечня элементов (ПЭ3): ' + pages.length + ' листов сохранены.'
-            : 'Файл PNG ' + (previewSheet === 1 ? 'перечня элементов (ПЭ3)' : 'схемы') + ' сохранён.', false);
+            ? 'Файлы PNG ' + (isList ? 'перечня элементов (ПЭ3)' : 'схемы') + ': ' + pages.length + ' листов сохранены.'
+            : 'Файл PNG ' + (isList ? 'перечня элементов (ПЭ3)' : 'схемы') + ' сохранён.', false);
           return;
         }
         const pageIndex = index++;
@@ -743,7 +769,7 @@
   }
   function printScheme(){
     try {
-      const schemeSvg = svgPagesForExport(0)[0];
+      const schemeSvgs = svgPagesForExport(0);
       const listSvgs = scheme.elementsSheet ? svgPagesForExport(1) : [];
       const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
       const listFmt = scheme.format === 'A4P' ? SL().FORMATS.A4P : SL().FORMATS.A4;
@@ -761,7 +787,7 @@
         'html,body{margin:0;padding:0;background:#fff}svg{display:block}.sheet{break-after:page;page-break-after:always;overflow:hidden}.sheet:last-child{break-after:auto;page-break-after:auto}' +
         '.sheet-scheme{page:scheme;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}' +
         (listSvgs.length ? '.sheet-list{page:list;width:' + listFmt.w + 'mm;height:' + listFmt.h + 'mm}' : '') + '</style>' +
-        '</head><body><div class="sheet sheet-scheme">' + schemeSvg + '</div>' +
+        '</head><body>' + schemeSvgs.map(function(svg){ return '<div class="sheet sheet-scheme">' + svg + '</div>'; }).join('') +
         listSvgs.map(function(svg){ return '<div class="sheet sheet-list">' + svg + '</div>'; }).join('') +
         '</body></html>';
       frame.onload = function(){
@@ -773,7 +799,8 @@
       frame.srcdoc = html;
       root.document.body.appendChild(frame);
       const listNote = listSvgs.length ? ' и отдельный документ «Перечень элементов» (ПЭ3, A4' + (listSvgs.length > 1 ? ', ' + listSvgs.length + ' л.' : '') + ')' : '';
-      setMessage('Открыто окно печати: схема' + listNote + '. Для PDF выберите «Сохранить как PDF».', false);
+      const schemeNote = schemeSvgs.length > 1 ? 'схема (' + schemeSvgs.length + ' л.)' : 'схема';
+      setMessage('Открыто окно печати: ' + schemeNote + listNote + '. Для PDF выберите «Сохранить как PDF».', false);
     } catch (error) { setMessage('Не удалось открыть печать: ' + (error.message || error), true); }
   }
 
