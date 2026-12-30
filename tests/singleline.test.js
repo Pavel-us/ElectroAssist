@@ -1128,6 +1128,21 @@ const fullA4PanelRect = svgRects(fullA4PanelSvg).find(r => Math.abs(r.x - 194) <
 const fullA4FirstBusY = Math.min(...svgSegments(fullA4PanelSvg).filter(seg => seg.kind === 'line' && Math.abs(seg.x1 - 45) < 0.01 && Math.abs(seg.y1 - seg.y2) < 0.01 && Math.abs(seg.x2 - 45) > 10).map(seg => seg.y1));
 assert.ok(fullA4PanelRect && fullA4FirstBusY >= fullA4PanelRect.y + fullA4PanelRect.h + 4 - 0.01, 'A4 full form 1 buses start below the panel passport');
 
+const fullA4NoExtra = SL.normalize(Object.assign({}, fullA4Scheme, {
+  signatures: {
+    developer: { surname: 'Иванов И.И.', date: '15.01.2026' },
+    checker: { surname: 'Петров П.П.', date: '16.01.2026' },
+    techControl: { surname: '', date: '' },
+    normControl: { surname: '', date: '' },
+    approver: { surname: 'Козлов К.К.', date: '19.01.2026' }
+  }
+}));
+const fullA4NoExtraSvg = SL.renderSvg(fullA4NoExtra);
+assert.equal((fullA4NoExtraSvg.match(/>—<\/text>/g) || []).length, 6, 'empty optional T/N rows render dashes in name and date plus mass/scale dashes');
+assert.equal(textStrokeOverlapCount(fullA4NoExtraSvg), 0);
+assert.equal(textOverlapCount(fullA4NoExtraSvg), 0);
+assert.ok(fullA4NoExtraSvg.includes('Т. контр.') && fullA4NoExtraSvg.includes('Н. контр.'), 'optional control rows remain in the stamp');
+
 const fullA4Multi = SL.normalize(Object.assign({}, fullA4Scheme, { groups: makeSheetGroups(10) }));
 assert.equal(SL.schemePageCount(fullA4Multi), 2, 'A4 full form 1 paginates after 9 groups');
 const fullA4MultiPages = SL.renderSchemePages(fullA4Multi);
@@ -1293,12 +1308,13 @@ const idxInput = uiModule.indexOf('<h3>Ввод</h3>');
 const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат</h3>');
 const idxGroups = uiModule.indexOf('<h3>Отходящие группы');
 assert.ok(idxDoc >= 0 && idxDoc < idxSign && idxSign < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: signatures, passport before input, RCD section after input before groups');
-assert.ok(uiModule.includes("['developer', 'Разраб.'], ['checker', 'Пров.'], ['techControl', 'Т. контр.'], ['normControl', 'Н. контр.'], ['approver', 'Утв.']"), 'signature rows cover all five GOST form 1 roles');
-assert.ok(uiModule.includes("data-scheme-field=\"signatures.' + role[0] + '.surname\"") && uiModule.includes("data-scheme-field=\"signatures.' + role[0] + '.date\""), 'signature fields are generated in form');
+assert.ok(uiModule.includes("sigRow('developer', 'Разраб.')") && uiModule.includes("sigRow('checker', 'Пров.')") && uiModule.includes("sigRow('techControl', 'Т. контр.')") && uiModule.includes("sigRow('normControl', 'Н. контр.')") && uiModule.includes("sigRow('approver', 'Утв.')"), 'signature rows cover all five GOST form 1 roles');
+assert.ok(uiModule.includes("data-scheme-field=\"signatures.' + role + '.surname\"") && uiModule.includes("data-scheme-field=\"signatures.' + role + '.date\""), 'signature fields are generated in form');
+assert.ok(uiModule.includes('<details class="scheme-extra-signatures"><summary>Дополнительный контроль (Т. контр., Н. контр.)</summary>'), 'T. control and N. control fields are collapsed into an optional details block');
 assert.ok(uiModule.includes('в компактной форме 2а места под ними нет'), 'form explains compact 2a has no signatures');
 assert.ok((uiModule.match(/placeholder="Фамилия"/g) || []).length === 1 && uiModule.includes("'placeholder=\"Фамилия\"") === false, 'all surname inputs share the Фамилия placeholder template');
 assert.ok(!uiModule.includes('placeholder="Иванов"') && !uiModule.includes('placeholder="Петров"'), 'no personal name placeholders in signature fields');
-assert.ok(uiModule.includes("'<label>Дата<input data-scheme-field=\"signatures.' + role[0] + '.date\" maxlength=\"10\" placeholder=\"ДД.ММ.ГГГГ\""), 'all date labels have identical single-line text and accept year');
+assert.ok(uiModule.includes("'<label>Дата<input data-scheme-field=\"signatures.' + role + '.date\" maxlength=\"10\" placeholder=\"ДД.ММ.ГГГГ\""), 'all date labels have identical single-line text and accept year');
 assert.ok(uiModule.includes('Т. контр., Н. контр. и Утв. необязательны'), 'form explains optional signature rows');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
@@ -1310,7 +1326,7 @@ assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('del
 assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
 assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
 assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
-assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden]{display:none}'), 'full-form-only fields and signature fields hide with compact title block');
+assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden]{display:none}') && css.includes('.scheme-extra-signatures>summary'), 'full-form-only fields, signature fields and optional control details are styled');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(!uiModule.includes('data-scheme-field="mass"') && !uiModule.includes('data-scheme-field="scale"'), 'mass and scale fields are removed from the form');
@@ -1333,7 +1349,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

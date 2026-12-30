@@ -394,6 +394,13 @@
     const s = scheme;
     const rcdIsDiff = /диф/i.test(s.input.rcd.type || '');
     const inputRcdReplaces = SL().rcdReplacesInput(s);
+    function sigRow(role, label){
+      const sig = s.signatures[role] || { surname: '', date: '' };
+      return '<div class="scheme-grid-2">' +
+        '<label>' + label + ' — фамилия<input data-scheme-field="signatures.' + role + '.surname" maxlength="40" placeholder="Фамилия" value="' + esc(sig.surname) + '"></label>' +
+        '<label>Дата<input data-scheme-field="signatures.' + role + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
+      '</div>';
+    }
     return '<div class="scheme-form">' +
       '<div class="scheme-form-scroll">' +
         '<section class="scheme-section"><h3>Документ</h3>' +
@@ -414,13 +421,13 @@
         '<section class="scheme-section"><h3>Подписи</h3>' +
           '<p class="scheme-hint">Выводятся в форме 1 схемы и форме 2 ПЭ3; в компактной форме 2а места под ними нет. Поля Т. контр., Н. контр. и Утв. необязательны. Дата — ДД.ММ.ГГ или ДД.ММ.ГГГГ. Подпись в графе не рисуется — она ставится вручную.</p>' +
           '<div class="scheme-signature-fields"' + (s.frame === 'full' ? '' : ' hidden') + '>' +
-          [['developer', 'Разраб.'], ['checker', 'Пров.'], ['techControl', 'Т. контр.'], ['normControl', 'Н. контр.'], ['approver', 'Утв.']].map(function(role){
-            const sig = s.signatures[role[0]] || { surname: '', date: '' };
-            return '<div class="scheme-grid-2">' +
-              '<label>' + role[1] + ' — фамилия<input data-scheme-field="signatures.' + role[0] + '.surname" maxlength="40" placeholder="Фамилия" value="' + esc(sig.surname) + '"></label>' +
-              '<label>Дата<input data-scheme-field="signatures.' + role[0] + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
-            '</div>';
-          }).join('') +
+            sigRow('developer', 'Разраб.') +
+            sigRow('checker', 'Пров.') +
+            '<details class="scheme-extra-signatures"><summary>Дополнительный контроль (Т. контр., Н. контр.)</summary>' +
+              sigRow('techControl', 'Т. контр.') +
+              sigRow('normControl', 'Н. контр.') +
+            '</details>' +
+            sigRow('approver', 'Утв.') +
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Паспорт щита</h3>' +

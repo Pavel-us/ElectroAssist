@@ -553,8 +553,8 @@
     const staff = [
       ['Разраб.', dev.surname || '', dev.date || ''],
       ['Пров.', chk.surname || '', chk.date || ''],
-      ['Т. контр.', tech.surname || '', tech.date || ''],
-      ['Н. контр.', norm.surname || '', norm.date || ''],
+      ['Т. контр.', tech.surname || '', tech.date || '', true],
+      ['Н. контр.', norm.surname || '', norm.date || '', true],
       ['Утв.', appr.surname || '', appr.date || '']
     ];
     function changeHeader(rowTop){
@@ -571,8 +571,12 @@
       if (item[1]) {
         const surnameLines = wrapText(item[1], 20.5, 2.2, 1);
         if (surnameLines.length) parts.push(text(x0 + 28.5, by, surnameLines[0], { size: 2.2 }));
+      } else if (item[3]) {
+        /* Необязательные строки контроля без данных показываем с прочерком. */
+        parts.push(text(x0 + 28.5, by, '—', { size: 2.2 }));
       }
       if (item[2]) parts.push(text(x0 + 60.0, by, item[2], { size: 1.8 }));
+      else if (item[3]) parts.push(text(x0 + 60.0, by, '—', { size: 1.8 }));
     }
 
     if (o.form2) {
