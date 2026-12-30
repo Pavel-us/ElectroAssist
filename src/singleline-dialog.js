@@ -312,8 +312,12 @@
     const wrap = dEl('.scheme-sheet-wrap');
     const sheet = dEl('.scheme-sheet');
     if (!wrap || !sheet || !scheme) return;
+    /* Диалог может быть ещё скрыт при первом рендере: не подменяем ширину
+     * области шириной всего окна, иначе схема открывается «увеличенной». */
+    const wrapWidth = wrap.clientWidth;
+    if (!wrapWidth) return;
     const narrow = (root.innerWidth || 1024) <= 850;
-    const avail = (wrap.clientWidth ? wrap.clientWidth : ((root.innerWidth || 400) - 20)) - 24;
+    const avail = wrapWidth - 24;
     const base = narrow ? Math.max(260, avail) : Math.max(900, avail);
     const width = Math.max(220, Math.round(base * previewZoom));
     sheet.style.width = width + 'px';
@@ -1311,6 +1315,13 @@
     start.then(function(){
       renderDialog();
       if (!d.open) d.showModal();
+      root.setTimeout(function(){
+        applyPreviewZoom();
+        if (!d._schemeResizeBound) {
+          d._schemeResizeBound = true;
+          root.addEventListener('resize', function(){ if (d.open) applyPreviewZoom(); });
+        }
+      }, 0);
     });
   }
 
