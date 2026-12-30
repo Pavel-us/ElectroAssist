@@ -434,6 +434,8 @@ assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'Т�
 assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
 assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
 assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
+assert.deepEqual(def.signatures, { developer: { surname: '', date: '' }, checker: { surname: '', date: '' } });
+assert.equal(SL.normalize({ signatures: { developer: { surname: ' Иванов ', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } } }).signatures.developer.surname, 'Иванов');
 assert.equal(def.groups.length, 3);
 assert.deepEqual(def.groups.map(g => g.phase), ['L1', 'L2', 'L3']);
 assert.deepEqual(def.groups.map(g => g.planNo), ['1', '2', '3']);
@@ -487,6 +489,7 @@ assert.equal(SL.normalize({ input: { breaker: { designation: '' } } }).input.bre
 /* 2. Старые схемы без новых полей получают безопасные значения. */
 const legacy = SL.normalize({ schemaVersion: 1, input: { phases: 3, voltage: '400', breaker: { designation: 'QF1', rating: '25', curve: 'C' } }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', cable: 'ВВГнг 3×2,5', load: 'Розетки' }] });
 assert.equal(legacy.schemaVersion, 3);
+assert.deepEqual(legacy.signatures, { developer: { surname: '', date: '' }, checker: { surname: '', date: '' } });
 assert.equal(legacy.frame, 'compact');
 assert.equal(legacy.elementsSheet, true);
 assert.equal(legacy.panel.show, false);
@@ -535,6 +538,10 @@ assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({
 assert.deepEqual(SL.validate({ format: 'A4P', groups: Array.from({ length: 8 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'book A4 allows 8 groups');
 const overBook = SL.validate({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
 assert.ok(overBook.some(x => x.includes('A4 книжная') && x.includes('8')), 'book A4 capacity is 8 groups');
+const badDates = SL.validate({ signatures: { developer: { date: '32.13.26' }, checker: { date: '29.02.25' } } });
+assert.ok(badDates.some(x => x.includes('Дата разработавшего') && x.includes('ДД.ММ.ГГ')));
+assert.ok(badDates.some(x => x.includes('Дата проверившего') && x.includes('ДД.ММ.ГГ')));
+assert.deepEqual(SL.validate({ signatures: { developer: { surname: 'Иванов', date: '29.02.24' }, checker: { surname: '', date: '' } } }), [], 'valid leap date and empty checker date are accepted');
 
 /* 5. JSON: экспорт, импорт и ошибки. */
 const json = SL.exportJson(def);
@@ -570,6 +577,7 @@ assert.ok(svg.includes('<rect x="20" y="5" width="272" height="200"'), 'GOST fra
 assert.ok(svg.includes('ЭА-01') && svg.includes('Щит распределительный') === false, 'compact title block shows code');
 assert.ok(svg.includes('Щит &lt;тест&gt; &amp; проверка'), 'compact title block keeps escaped title');
 assert.ok(svg.includes('Изм.') && svg.includes('№ докум.') && svg.includes('Лист'), 'compact title block has change table and sheet');
+assert.ok(!svg.includes('Разраб.') && !svg.includes('Пров.'), 'compact form 2a has no signature rows');
 assert.ok(!svg.includes('Масштаб') && !svg.includes('ООО &quot;Ромашка&quot;'), 'compact title block omits full-form fields');
 assert.ok(svg.includes('Ввод 3NPE~ 50 Гц 230/400 В'), 'input current type and voltage are shown in phase/line order');
 assert.ok(svg.includes('От ТП-1') && svg.includes('ВВГнг 5×10'), 'input source and cable are shown');
@@ -797,6 +805,20 @@ assert.ok(bookSvg.includes('viewBox="0 0 210 297"') && bookSvg.includes('width="
 assert.ok(bookSvg.includes('<rect x="20" y="5" width="185" height="287"'), 'book A4 frame has 20/5 margins and 185×287 field');
 assert.ok(bookSvg.includes('<rect x="20" y="237" width="185" height="55"'), 'book A4 scheme uses form 1 full width at y=237');
 assert.ok(bookSvg.includes('Масштаб') && bookSvg.includes('Листов'), 'book A4 scheme title block is full form 1');
+assert.ok(bookSvg.includes('Разраб.') && bookSvg.includes('Пров.') && bookSvg.includes('Т. контр.') && bookSvg.includes('Утв.'), 'form 1 includes standard staff rows');
+const sigScheme = SL.normalize(Object.assign({}, bookScheme, {
+  signatures: { developer: { surname: 'Иванов', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } }
+}));
+const sigBookSvg = SL.renderSvg(sigScheme);
+const sigBookTexts = svgTexts(sigBookSvg).map(t => t.value);
+for (const v of ['Иванов', '30.12.26', 'Петров', '31.12.26']) assert.ok(sigBookTexts.includes(v), 'form 1 signature value present: ' + v);
+assert.equal(textStrokeOverlapCount(sigBookSvg), 0);
+assert.equal(textOverlapCount(sigBookSvg), 0);
+const sigListSvg = SL.renderElementListSvg(sigScheme);
+assertPortraitListGeometry(sigListSvg, 'PE3 book A4 with signatures', SL.elementRows(sigScheme).length);
+const sigListTexts = svgTexts(sigListSvg).map(t => t.value);
+for (const v of ['Иванов', '30.12.26', 'Петров', '31.12.26']) assert.ok(sigListTexts.includes(v), 'form 2 PE3 signature value present: ' + v);
+assert.ok(sigListSvg.includes('Лист') && sigListSvg.includes('Листов'), 'form 2 has sheet and total sheets fields');
 const bookTable = consumerTableRect(bookSvg);
 assert.ok(bookTable && Math.abs(bookTable.x - 20) < 0.01 && Math.abs(bookTable.w - 185) < 0.01, 'book A4 consumer table fills 185 mm field');
 assert.ok(Math.abs((bookTable.y + bookTable.h) - 225) < 0.01 && Math.abs(237 - 225 - 12) < 0.01, 'book consumer table keeps 12 mm to form 1');
@@ -864,6 +886,7 @@ assert.equal(SL.normalize({ input: { breaker: { type: 'Диф. автомат', 
 const listSvg = SL.renderElementListSvg(scheme);
 for (const h of ['Поз. обозначение', 'Наименование', 'Кол.', 'Примечание']) assert.ok(listSvg.includes('>' + h + '<'), 'element list header missing: ' + h);
 assert.ok(listSvg.includes('viewBox="0 0 297 210"') && listSvg.includes('width="297mm"'), 'element list is a separate A4 document');
+assert.ok(!listSvg.includes('Разраб.') && !listSvg.includes('Пров.'), 'landscape PE3 compact form 2a has no signature rows');
 assert.ok(listSvg.includes('ЭА-01 ПЭ3') && listSvg.includes('<rect x="107" y="190" width="185" height="15"'), 'element list has own PE3 designation and form 2a title block');
 assert.ok(listSvg.includes('Перечень элементов') && listSvg.includes('Щит &lt;тест&gt; &amp; проверка'), 'PE3 title block shows product name and document name');
 assert.ok(listSvg.includes('Автоматический выключатель ВА47-29 25 А C (ГОСТ IEC 60898-1-2020)') && listSvg.includes('Ввод, 3P'), 'element list includes apparatus names with standard document');
@@ -965,12 +988,15 @@ const bookGeom8Rcd = SL.normalize(Object.assign({}, bookGeom8, {
 const bookGeom8DiffInput = SL.normalize(Object.assign({}, bookGeom8, {
   input: Object.assign({}, bookGeom8.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '32', leakage: '30', showInputBreaker: false } })
 }));
+const bookGeomSigned = SL.normalize(Object.assign({}, bookGeom8, {
+  signatures: { developer: { surname: 'Иванов', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } }
+}));
 const geomCases = [
   ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
   ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw],
   ['rcd-test', rcdTestRaw], ['rcd-crowded9', rcdCrowded9Raw], ['rcd-onephase', rcdOnePhaseRaw],
   ['book3', bookScheme], ['book8-mixed', bookGeom8], ['book8-rcd-panel', bookGeom8Rcd],
-  ['diff-input', diffInputScheme], ['book8-diff-input', bookGeom8DiffInput]
+  ['diff-input', diffInputScheme], ['book8-diff-input', bookGeom8DiffInput], ['book8-signed', bookGeomSigned]
 ];
 for (const [label, raw] of geomCases) {
   const svgCase = SL.renderSvg(raw);
@@ -1063,11 +1089,15 @@ assert.ok(uiModule.includes('data-scheme-field="input.rcd.showInputBreaker"') &&
 assert.ok(uiModule.includes('scheme-input-breaker-fields') && uiModule.includes('schemeInputRcdHint') && uiModule.includes('scheme-rcd-diff-only'), 'QF1 fields can be hidden when diff breaker replaces input');
 assert.ok(uiModule.includes('function updateRcdUi') && uiModule.includes("path.indexOf('input.rcd.') === 0") && uiModule.includes("replaces = !!(rcd.show && isDiff && rcd.showInputBreaker === false)"), 'RCD UI updates dynamically');
 const idxDoc = uiModule.indexOf('<h3>Документ</h3>');
+const idxSign = uiModule.indexOf('<h3>Подписи</h3>');
 const idxPanel = uiModule.indexOf('<h3>Паспорт щита</h3>');
 const idxInput = uiModule.indexOf('<h3>Ввод</h3>');
 const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат</h3>');
 const idxGroups = uiModule.indexOf('<h3>Отходящие группы');
-assert.ok(idxDoc >= 0 && idxDoc < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: passport before input, RCD section after input before groups');
+assert.ok(idxDoc >= 0 && idxDoc < idxSign && idxSign < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: signatures, passport before input, RCD section after input before groups');
+assert.ok(uiModule.includes('data-scheme-field="signatures.developer.surname"') && uiModule.includes('data-scheme-field="signatures.developer.date"') &&
+  uiModule.includes('data-scheme-field="signatures.checker.surname"') && uiModule.includes('data-scheme-field="signatures.checker.date"'), 'signature fields are in form');
+assert.ok(uiModule.includes('в компактной форме 2а места под них нет'), 'form explains compact 2a has no signatures');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
 assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
@@ -1089,7 +1119,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

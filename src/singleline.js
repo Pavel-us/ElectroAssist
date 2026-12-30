@@ -85,6 +85,10 @@
       litera: '',
       mass: '',
       scale: '',
+      signatures: {
+        developer: { surname: '', date: '' },
+        checker: { surname: '', date: '' }
+      },
       panel: {
         show: false,
         designation: 'ЩР-1',
@@ -113,6 +117,9 @@
     const breakerRaw = inputRaw.breaker && typeof inputRaw.breaker === 'object' && !Array.isArray(inputRaw.breaker) ? inputRaw.breaker : {};
     const rcdRaw = inputRaw.rcd && typeof inputRaw.rcd === 'object' && !Array.isArray(inputRaw.rcd) ? inputRaw.rcd : {};
     const panelRaw = src.panel && typeof src.panel === 'object' && !Array.isArray(src.panel) ? src.panel : {};
+    const sigRaw = src.signatures && typeof src.signatures === 'object' && !Array.isArray(src.signatures) ? src.signatures : {};
+    const sigDev = sigRaw.developer && typeof sigRaw.developer === 'object' && !Array.isArray(sigRaw.developer) ? sigRaw.developer : {};
+    const sigChk = sigRaw.checker && typeof sigRaw.checker === 'object' && !Array.isArray(sigRaw.checker) ? sigRaw.checker : {};
     const phases = Number(inputRaw.phases) === 1 ? 1 : 3;
     const showN = inputRaw.showN === false ? false : true;
     const showPE = inputRaw.showPE === false ? false : true;
@@ -166,6 +173,10 @@
       litera: clean(src.litera, 10),
       mass: clean(src.mass, 20),
       scale: clean(src.scale, 20),
+      signatures: {
+        developer: { surname: clean(sigDev.surname, 40), date: clean(sigDev.date, 8) },
+        checker: { surname: clean(sigChk.surname, 40), date: clean(sigChk.date, 8) }
+      },
       panel: {
         show: panelRaw.show === true,
         designation: initial(panelRaw, 'designation', 'ЩР-1'),
@@ -331,6 +342,16 @@
     return { pu: pu, pp: pp, ir: ir, kc: kc, cos: cos };
   }
 
+  function validShortDate(value){
+    if (!value) return true;
+    const m = /^(\d{2})\.(\d{2})\.(\d{2})$/.exec(value);
+    if (!m) return false;
+    const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1) return false;
+    const leap = (y % 4) === 0;
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return d <= days[mo - 1];
+  }
   function validate(raw){
     const s = normalize(raw);
     const errors = [];
@@ -356,6 +377,8 @@
     if (!rcdReplacesInputValue(s) && s.input.breaker.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.breaker.rating)) errors.push('Номинал вводного автомата должен быть числом.');
     if (s.input.rcd.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.rating)) errors.push('Номинал УЗО/дифавтомата должен быть числом.');
     if (s.input.rcd.leakage && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.leakage)) errors.push('Дифференциальный ток УЗО/дифавтомата должен быть числом.');
+    if (!validShortDate(s.signatures.developer.date)) errors.push('Дата разработавшего должна быть в формате ДД.ММ.ГГ.');
+    if (!validShortDate(s.signatures.checker.date)) errors.push('Дата проверившего должна быть в формате ДД.ММ.ГГ.');
     if (parseNumber(s.input.voltage) === null) errors.push('Напряжение ввода должно быть числом.');
     if (parseNumber(s.panel.demandFactor) === null) errors.push('Коэффициент спроса Кс должен быть числом.');
     if (parseNumber(s.panel.cosφ) === null || parseNumber(s.panel.cosφ) <= 0 || parseNumber(s.panel.cosφ) > 1) errors.push('cosφ щита должен быть числом от 0 до 1.');
@@ -502,41 +525,83 @@
     }).join('');
   }
 
-  /* Основная надпись: компактная форма 2а (185×15) или полная форма 1 (185×55). */
+  /* Основные надписи по ГОСТ 2.104:
+   * форма 1 — 185×55, форма 2 — 185×40, форма 2а — 185×15.
+   * В формах 1 и 2 слева размещены таблица изменений и строки подписей
+   * «Разраб.», «Пров.», «Т. контр.», «Н. контр.», «Утв.»;
+   * в компактной форме 2а строк подписей нет. */
   function drawTitleBlock(s, x0, y0, options){
     const o = options || {};
     const displayCode = o.code !== undefined ? o.code : (s.code || '—');
     const parts = [];
+    const sig = s.signatures || {};
+    const dev = sig.developer || {};
+    const chk = sig.checker || {};
+    const staff = [
+      ['Разраб.', dev.surname || '', dev.date || ''],
+      ['Пров.', chk.surname || '', chk.date || ''],
+      ['Т. контр.', '', ''],
+      ['Н. контр.', '', ''],
+      ['Утв.', '', '']
+    ];
+    function changeHeader(rowTop){
+      const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
+      const centers = [3.5, 12.0, 28.5, 47.5, 60.0];
+      const by = rowTop + 2.5 + 1.9 * 0.26;
+      headers.forEach(function(h, i){
+        parts.push(text(x0 + centers[i], by, h, { size: 1.9 }));
+      });
+    }
+    function staffRow(rowTop, item){
+      const by = rowTop + 2.5 + 2.2 * 0.26;
+      parts.push(text(x0 + 1.5, by, item[0], { size: 2.2, anchor: 'start' }));
+      if (item[1]) {
+        const surnameLines = wrapText(item[1], 20.5, 2.2, 1);
+        if (surnameLines.length) parts.push(text(x0 + 28.5, by, surnameLines[0], { size: 2.2 }));
+      }
+      if (item[2]) parts.push(text(x0 + 60.0, by, item[2], { size: 1.8 }));
+    }
+
     if (o.form2) {
-      /* ГОСТ 2.104-2006, форма 2: первый лист текстового документа (185×40). */
+      /* ГОСТ 2.104, форма 2: первый лист текстового документа (185×40). */
       const w = 185, h = 40;
       parts.push(rect(x0, y0, w, h, TITLE_W));
-      const colW = [7, 10, 23, 15, 10];
-      let cx = x0;
-      for (let i = 0; i < colW.length - 1; i++) { cx += colW[i]; parts.push(line(cx, y0, cx, y0 + h, TITLE_LINE_W)); }
-      for (let r = 1; r < 4; r++) parts.push(line(x0, y0 + r * 10, x0 + 65, y0 + r * 10, TITLE_LINE_W));
-      const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
-      let hx = x0;
-      for (let i = 0; i < headers.length; i++) {
-        parts.push(text(hx + colW[i] / 2, y0 + 6.4, headers[i], { size: 2.2 }));
-        hx += colW[i];
+      /* Левая часть: изменение (15 мм) + подписи (25 мм). */
+      parts.push(line(x0 + 7, y0, x0 + 7, y0 + 15, TITLE_LINE_W));
+      [17, 40, 55].forEach(function(dx){ parts.push(line(x0 + dx, y0, x0 + dx, y0 + 40, TITLE_LINE_W)); });
+      parts.push(line(x0 + 65, y0, x0 + 65, y0 + 40, TITLE_W));
+      [5, 10].forEach(function(dy){ parts.push(line(x0, y0 + dy, x0 + 65, y0 + dy, TITLE_LINE_W)); });
+      parts.push(line(x0, y0 + 15, x0 + w, y0 + 15, TITLE_LINE_W));
+      [20, 25, 30, 35].forEach(function(dy){ parts.push(line(x0, y0 + dy, x0 + 65, y0 + dy, TITLE_LINE_W)); });
+      changeHeader(y0);
+      staff.forEach(function(item, i){ staffRow(y0 + 15 + i * 5, item); });
+
+      /* Правая часть: обозначение, название/организация, лит., лист, листов. */
+      parts.push(line(x0 + 135, y0 + 15, x0 + 135, y0 + 40, TITLE_LINE_W));
+      parts.push(line(x0 + 150, y0 + 15, x0 + 150, y0 + 25, TITLE_LINE_W));
+      parts.push(line(x0 + 165, y0 + 15, x0 + 165, y0 + 25, TITLE_LINE_W));
+      parts.push(line(x0 + 140, y0 + 20, x0 + 140, y0 + 25, TITLE_LINE_W));
+      parts.push(line(x0 + 145, y0 + 20, x0 + 145, y0 + 25, TITLE_LINE_W));
+      parts.push(line(x0 + 135, y0 + 20, x0 + 185, y0 + 20, TITLE_LINE_W));
+      parts.push(line(x0 + 135, y0 + 25, x0 + 185, y0 + 25, TITLE_LINE_W));
+      const codeLines = wrapText(displayCode, 110, 4.5, 1);
+      parts.push(text(x0 + 125, y0 + 9.5, codeLines[0] || displayCode, { size: 4.5, weight: '700' }));
+      parts.push(text(x0 + 142.5, y0 + 18.2, 'Лит.', { size: 2.1 }));
+      parts.push(text(x0 + 157.5, y0 + 18.2, 'Лист', { size: 2.1 }));
+      parts.push(text(x0 + 175.0, y0 + 18.2, 'Листов', { size: 2.1 }));
+      parts.push(text(x0 + 142.5, y0 + 23.2, s.litera || '', { size: 2.3 }));
+      parts.push(text(x0 + 157.5, y0 + 23.2, String(o.sheet || 1), { size: 2.3 }));
+      parts.push(text(x0 + 175.0, y0 + 23.2, String(o.totalSheets || o.sheet || 1), { size: 2.3 }));
+      const titleLines = wrapText(o.title || s.title, 62, 2.5, 2);
+      const titleStart = titleLines.length > 1 ? y0 + 30.0 : y0 + 32.2;
+      titleLines.forEach(function(lineText, i){ parts.push(text(x0 + 100, titleStart + i * 2.8, lineText, { size: 2.5 })); });
+      const subLines = wrapText(o.subtitle || '', 62, 2.5, 1);
+      if (subLines.length) parts.push(text(x0 + 100, y0 + 37.3, subLines[0], { size: 2.5, weight: '600' }));
+      const orgLines = wrapText(s.organization || '', 46, 3.0, 2);
+      if (orgLines.length) {
+        const orgStart = orgLines.length > 1 ? y0 + 30.2 : y0 + 32.6;
+        orgLines.forEach(function(lineText, i){ parts.push(text(x0 + 160, orgStart + i * 3.3, lineText, { size: 3.0 })); });
       }
-      const rx = x0 + 65;
-      parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
-      parts.push(line(rx, y0 + 15, x0 + w, y0 + 15, TITLE_LINE_W));
-      const sheetW = 20;
-      const sx = x0 + w - sheetW;
-      parts.push(line(sx, y0, sx, y0 + 15, TITLE_LINE_W));
-      parts.push(text((rx + sx) / 2, y0 + 10.2, displayCode, { size: 4.5, weight: '700' }));
-      parts.push(text(sx + sheetW / 2, y0 + 4.4, 'Лист', { size: 1.8 }));
-      parts.push(text(sx + sheetW / 2, y0 + 12.2, String(o.sheet || 1), { size: 4.0 }));
-      const titleLines = wrapText(o.title || s.title, 108, 2.7, 2);
-      const titleStart = y0 + 21.5;
-      titleLines.forEach(function(lineText, i){
-        parts.push(text(rx + 60, titleStart + i * 3.1, lineText, { size: 2.7 }));
-      });
-      const subLines = wrapText(o.subtitle || '', 108, 2.8, 1);
-      if (subLines.length) parts.push(text(rx + 60, y0 + 34.0, subLines[0], { size: 2.8, weight: '600' }));
       return parts.join('');
     }
     if (o.compact) {
@@ -571,18 +636,16 @@
       parts.push(text(x0 + 180, y0 + 12.4, String(o.sheet || 1), { size: 4.5 }));
       return parts.join('');
     }
+
+    /* ГОСТ 2.104, форма 1 (185×55). */
     const w = 185, h = 55;
     parts.push(rect(x0, y0, w, h, TITLE_W));
-    const colW = [7, 10, 23, 15, 10];
-    let cx = x0;
-    for (let i = 0; i < colW.length - 1; i++) { cx += colW[i]; parts.push(line(cx, y0, cx, y0 + h, TITLE_LINE_W)); }
-    const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
-    let hx = x0;
-    for (let i = 0; i < headers.length; i++) {
-      parts.push(text(hx + colW[i] / 2, y0 + 7, headers[i], { size: 2.5 }));
-      hx += colW[i];
-    }
-    for (let r = 1; r < 5; r++) parts.push(line(x0, y0 + r * 11, x0 + 65, y0 + r * 11, TITLE_LINE_W));
+    parts.push(line(x0 + 7, y0, x0 + 7, y0 + 30, TITLE_LINE_W));
+    [17, 40, 55].forEach(function(dx){ parts.push(line(x0 + dx, y0, x0 + dx, y0 + 55, TITLE_LINE_W)); });
+    [5, 10, 15, 20, 25, 30, 35, 40, 45, 50].forEach(function(dy){ parts.push(line(x0, y0 + dy, x0 + 65, y0 + dy, TITLE_LINE_W)); });
+    changeHeader(y0);
+    staff.forEach(function(item, i){ staffRow(y0 + 30 + i * 5, item); });
+
     const rx = x0 + 65;
     parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
     parts.push(line(rx, y0 + 15, x0 + w, y0 + 15, TITLE_LINE_W));
@@ -912,7 +975,8 @@
           code: elementListCode(s),
           title: productName(s.title),
           subtitle: 'Перечень элементов',
-          sheet: 1
+          sheet: 1,
+          totalSheets: lay.pageCount
         }));
       } else {
         start = lay.maxRows + (page - 1) * lay.nextMaxRows;
