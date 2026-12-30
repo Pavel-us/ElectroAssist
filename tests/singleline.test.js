@@ -434,6 +434,10 @@ assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'Т�
 assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
 assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
 assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
+assert.equal(SL.surnameOnly('Иванов Иван Иванович'), 'Иванов', 'scheme profile uses only surname from full name');
+assert.equal(SL.surnameOnly('Петров И.И.'), 'Петров', 'scheme profile drops initials if present');
+assert.equal(SL.surnameOnly('  Сидорова  '), 'Сидорова');
+assert.equal(SL.surnameOnly(''), '');
 assert.match(def.signatures.developer.date, /^\d{2}\.\d{2}\.\d{4}$/, 'developer date is prefilled with the current date');
 assert.deepEqual(def.signatures, {
   developer: { surname: '', date: def.signatures.developer.date }, checker: { surname: '', date: '' },
@@ -1331,6 +1335,7 @@ assert.equal(SL.wrapText('', 20, 2, 2).length, 0);
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
 const ui = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
 const uiModule = fs.readFileSync(path.join(SRC, 'singleline-dialog.js'), 'utf8');
+const protocolsModule = fs.readFileSync(path.join(SRC, 'protocols.js'), 'utf8');
 const menu = fs.readFileSync(path.join(SRC, 'menu-settings.js'), 'utf8');
 const wiki = fs.readFileSync(path.join(SRC, 'wiki.js'), 'utf8');
 const gostData = fs.readFileSync(path.join(SRC, 'gost-font-data.js'), 'utf8');
@@ -1389,7 +1394,7 @@ assert.ok(uiModule.includes('Листов схемы:') && uiModule.includes('г
 assert.ok(uiModule.includes('schemeSvgs.map') && uiModule.includes('sheet-scheme'), 'print renders all scheme sheets');
 assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('deleteSchemeSheet') && uiModule.includes('schemeGroupRange(scheme, previewPage)') && uiModule.includes('Удалить лист '), 'UI can delete current scheme sheet with its groups');
 assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
-assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
+assert.ok(uiModule.includes('scheme = applyProfileDefaults(SL().defaultScheme())') && uiModule.includes('saveDraft()'), 'reset overwrites draft with profile defaults while keeping font and image settings');
 assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
 assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden],.scheme-advanced-section[hidden]{display:none}') && css.includes('.scheme-extra-signatures>summary') && css.includes('.scheme-advanced-details>summary') && css.includes('.scheme-assets-grid'), 'full-form-only fields, signatures, advanced assets and control details are styled');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
@@ -1404,6 +1409,13 @@ assert.ok(uiModule.includes('Расширенные: подписи и печа�
 assert.ok(uiModule.includes('renderOptions(false)') && uiModule.includes('renderOptions(true)') && uiModule.includes('schemeAssetsForRender'), 'preview and export pass local signature/stamp assets to SVG renderers');
 assert.ok(!uiModule.includes('assets') || !uiModule.includes("setPath(scheme, 'assets"), 'scheme assets are stored separately from scheme JSON');
 assert.ok(uiModule.includes('s.setItem(ASSETS_KEY'), 'assets are persisted in local storage');
+assert.ok(uiModule.includes('function activeProfile()') && uiModule.includes('function applyProfileDefaults') && uiModule.includes('profileOrganization') && uiModule.includes('SL().surnameOnly'), 'schemes read organization and surname from active profile');
+assert.ok(uiModule.includes('scheme = applyProfileDefaults(loadDraft())') && uiModule.includes('scheme = applyProfileDefaults(res.scheme)'), 'profile defaults apply when opening and importing a scheme');
+assert.ok(uiModule.includes('effectiveSignatureSource') && uiModule.includes("profileImage('engineer_signature')") && uiModule.includes('effectiveStampSource') && uiModule.includes("profileImage('stamp_image')"), 'profile signature and stamp are fallback images for schemes');
+assert.ok(uiModule.includes('из профиля') && uiModule.includes('используется активный профиль'), 'scheme advanced UI shows profile image source');
+assert.ok(protocolsModule.includes('function openMainProfile') && protocolsModule.includes('mainProfileDialog') && protocolsModule.includes('data-mp="lab_name"') && protocolsModule.includes('data-mp="engineer_name"') && protocolsModule.includes('data-mp="engineer_position"') && protocolsModule.includes("imgField('engineer_signature'") && protocolsModule.includes("imgField('stamp_image'") && protocolsModule.includes("imgField('logo'"), 'main profile dialog edits organization, full name, position, signature, stamp and logo');
+assert.ok(!protocolsModule.includes('data-mp="chief_position"') && !protocolsModule.includes('data-mp="approver_position"') && !protocolsModule.includes('data-mp="assistant_position"'), 'main profile dialog has no extra signer roles');
+assert.ok(ui.includes('id="menuProfileOpen"') && ui.includes('mainProfileSummary') && ui.includes('Открыть профиль…') && ui.includes('EAProtocols.openMainProfile'), 'Settings has Profile section that opens main profile dialog');
 assert.equal((uiModule.match(/data-scheme-field="litera"/g) || []).length, 1, 'litera field remains optional in form 1 block');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
 assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');
@@ -1421,7 +1433,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк', 'Расширенные: подписи и печать', 'печать на всех листах', 'не входят в JSON схемы', 'показывать подписи', 'показывать печать', 'текущая дата', 'ea.singleline.assets.v1', 'УЗО / дифавтоматы на отходящих группах', '3,5 мм']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.', 'Дополнительный контроль', 'прочерк', 'Расширенные: подписи и печать', 'печать на всех листах', 'не входят в JSON схемы', 'показывать подписи', 'показывать печать', 'текущая дата', 'ea.singleline.assets.v1', 'УЗО / дифавтоматы на отходящих группах', '3,5 мм', 'Профиль в настройках', 'только фамилия']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 

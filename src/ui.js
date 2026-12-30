@@ -292,13 +292,21 @@ function renderPluginSettings(d,message,isError){
  const msg=d.querySelector('#pluginsMessage');if(msg){msg.textContent=message||'';msg.className='plugin-message'+(isError?' bad':message?' ok':'');}
  refreshLibraryEntry();
 }
+function mainProfileSummary(){
+ const PP=window.EAProtocolProfiles;
+ const p=PP&&typeof PP.active==='function'?PP.active():null;
+ if(!p)return 'Профиль не выбран — данные в документы не подставляются.';
+ const parts=[p.engineer_name,p.engineer_position,p.lab_name].filter(Boolean);
+ return parts.length?'Активный профиль: '+parts.join(' · '):'Активный профиль не заполнен.';
+}
 function openMenuSettings(){
  const M=menuSettings();if(!M)return;
  let d=document.getElementById('menuSettingsDialog');
  if(!d){d=document.createElement('dialog');d.id='menuSettingsDialog';d.className='menu-settings-dialog';document.body.appendChild(d)}
  const theme=M.getTheme();
  const headerButtons=typeof M.headerButtons==='function'?M.headerButtons():[];
- d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Тема оформления, главная страница, кнопки шапки, разделы меню и плагины.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
+ d.innerHTML=`<form method="dialog" id="menuSettingsForm"><div class="norm-head"><div><h2>Настройки</h2><p>Профиль, тема оформления, главная страница, кнопки шапки, разделы меню и плагины.</p></div><button type="button" id="menuSettingsClose" aria-label="Закрыть">✕</button></div>
+ <section class="menu-settings-section"><h3>Профиль</h3><p class="menu-settings-hint" id="menuProfileSummary">${normEsc(mainProfileSummary())}</p><div class="menu-tree-actions"><button type="button" id="menuProfileOpen">Открыть профиль…</button></div><p class="menu-settings-hint">Организация, ФИО, должность, подпись, печать и логотип основного пользователя. Применяются к протоколам, служебным запискам и схемам.</p></section>
  <section class="menu-settings-section"><h3>Тема оформления</h3><div class="theme-options" role="radiogroup" aria-label="Тема оформления">${[['system','Системная'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<label class="theme-option"><input type="radio" name="menuTheme" value="${v}"${theme===v?' checked':''}><span>${l}</span></label>`).join('')}</div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Главная страница</h3><span class="menu-hidden-count" id="recentToolsCount"></span></div><p class="menu-settings-hint">На стартовой странице в правой панели показываются последние открытые расчёты и избранное. История открытий сохраняется, поэтому увеличение количества сразу покажет и более ранние расчёты. Очистка последних не удаляет избранное и сами инструменты.</p><div class="recent-limit-row"><label for="recentLimit">Сколько последних расчётов показывать на главной</label><input type="number" id="recentLimit" min="1" max="${RECENT_HISTORY_LIMIT}" step="1" inputmode="numeric" value="${recentLimit}"></div><div class="menu-tree-actions"><button type="button" id="recentClear">Очистить последние</button></div></section>
  <section class="menu-settings-section"><div class="menu-settings-toolbar"><h3>Кнопки в шапке</h3><span class="menu-hidden-count" id="headerButtonsCount"></span></div><p class="menu-settings-hint">Отметьте кнопки, которые показывать в шапке. «О программе / справка» и «Настройки» остаются всегда; скрытые кнопки можно вернуть здесь же, данные не удаляются.</p><div id="headerButtonsList" class="header-buttons-list">${headerButtons.map(b=>`<label class="header-button-option"><input type="checkbox" data-header-button="${normEsc(b.id)}"${b.visible?' checked':''}><span>${normEsc(b.label)}</span></label>`).join('')}</div><div class="menu-tree-actions"><button type="button" id="headerButtonsAll">Показать все кнопки</button></div></section>
@@ -333,6 +341,8 @@ function openMenuSettings(){
  if(recentClearBtn)recentClearBtn.addEventListener('click',()=>{clearRecentTools();updateRecent();const P=$('#panel');if(P&&P.querySelector('.home-page'))renderHome()});
  d.querySelector('#menuSettingsClose').addEventListener('click',()=>d.close());
  d.querySelector('#menuSettingsDone').addEventListener('click',()=>d.close());
+ const profileOpen=d.querySelector('#menuProfileOpen');
+ if(profileOpen)profileOpen.addEventListener('click',()=>{d.close();if(window.EAProtocols&&typeof window.EAProtocols.openMainProfile==='function')window.EAProtocols.openMainProfile()});
  d.querySelectorAll('input[name="menuTheme"]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)M.applyTheme(r.value)}));
  const headerList=d.querySelector('#headerButtonsList');
  const updateHeaderButtonsCount=()=>{const c=d.querySelector('#headerButtonsCount');if(c)c.textContent=typeof M.hiddenHeaderCount==='function'&&M.hiddenHeaderCount()?`Скрыто: ${M.hiddenHeaderCount()}`:''};

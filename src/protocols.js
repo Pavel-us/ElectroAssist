@@ -2244,6 +2244,91 @@ function refreshFormAfterProfileDialog(){
   context.loadedTemplateId = tpl.id;
   renderProtocolForm(true);
 }
+let mpdlg = null;
+function mainProfileForEdit(){
+  const active = P().active();
+  return active || (P().list()[0] || null);
+}
+function ensureMainProfileDialog(){
+  if (mpdlg) return mpdlg;
+  ensureStyle();
+  mpdlg = root.document.createElement('dialog');
+  mpdlg.id = 'mainProfileDialog'; mpdlg.className = 'proto-dialog';
+  mpdlg.innerHTML = '<div class="proto-shell"><div class="proto-head"><h2>Профиль</h2><button type="button" data-mpclose aria-label="Закрыть">✕</button></div>'
+    + '<div class="proto-body" id="mpBody"></div>'
+    + '<div class="proto-actions"><span class="sp" id="mpStatus"></span><button type="button" id="mpSave" class="p">Сохранить профиль</button><button type="button" data-mpclose>Закрыть</button></div></div>';
+  root.document.body.appendChild(mpdlg);
+  mpdlg.addEventListener('click', e => { if (e.target === mpdlg || (e.target.closest && e.target.closest('[data-mpclose]'))) closeModal(mpdlg); });
+  mpdlg.querySelector('#mpSave').addEventListener('click', saveMainProfileForm);
+  return mpdlg;
+}
+function renderMainProfileForm(){
+  if (!mpdlg) return;
+  const p = mainProfileForEdit();
+  const body = mpdlg.querySelector('#mpBody');
+  const saveBtn = mpdlg.querySelector('#mpSave');
+  const statusEl = mpdlg.querySelector('#mpStatus');
+  if (saveBtn) saveBtn.disabled = !p;
+  if (statusEl) statusEl.textContent = '';
+  if (!p) {
+    body.innerHTML = '<div class="proto-note" style="padding:12px">Основной профиль не найден.</div>';
+    return;
+  }
+  const imgField = function(key, label){
+    const src = p.images && p.images[key] ? p.images[key] : '';
+    return '<div class="proto-field"><span>' + esc(label) + '</span>'
+      + '<input type="file" accept="image/png,image/jpeg,image/webp" data-mp-img="' + esc(key) + '">'
+      + (src
+        ? '<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><img src="' + esc(src) + '" alt="" style="max-width:80px;max-height:40px;border:1px solid currentColor;border-radius:4px;background:#fff;padding:2px"><button type="button" data-mp-imgclear="' + esc(key) + '">Очистить</button></div>'
+        : '<span class="proto-note">не задано</span>')
+      + '</div>';
+  };
+  body.innerHTML = '<p class="proto-note" style="margin-top:0">Основной пользователь и организация. Эти данные подставляются в протоколы, служебные записки и схемы. В схемах из ФИО используется только фамилия (первое слово), а также организация, подпись и печать.</p>'
+    + '<div class="proto-grid">'
+      + '<label class="proto-field wide"><span>Организация</span><input data-mp="lab_name" maxlength="160" value="' + esc(p.lab_name || '') + '"></label>'
+      + '<label class="proto-field wide"><span>ФИО</span><input data-mp="engineer_name" maxlength="120" value="' + esc(p.engineer_name || '') + '"></label>'
+      + '<label class="proto-field wide"><span>Должность</span><input data-mp="engineer_position" maxlength="120" value="' + esc(p.engineer_position || '') + '"></label>'
+    + '</div>'
+    + '<div class="proto-grid">' + imgField('engineer_signature', 'Подпись') + imgField('stamp_image', 'Печать') + imgField('logo', 'Логотип') + '</div>'
+    + '<p class="proto-note">Дополнительные подписанты и остальные реквизиты протоколов остаются в «Реквизиты профилей…».</p>';
+  body.querySelectorAll('[data-mp-img]').forEach(inp => inp.addEventListener('change', async () => {
+    const key = inp.getAttribute('data-mp-img'); const file = inp.files && inp.files[0]; if (!file) return;
+    try {
+      const dataUrl = await resizeImage(file, key === 'stamp_image' ? 520 : 420);
+      const cur = mainProfileForEdit(); if (!cur) return;
+      const next = JSON.parse(JSON.stringify(cur));
+      next.images = next.images || {};
+      next.images[key] = dataUrl;
+      P().save(next);
+      renderMainProfileForm();
+      const st = mpdlg.querySelector('#mpStatus'); if (st) st.textContent = 'Изображение сохранено';
+    } catch (err) { alert(err.message || err); }
+  }));
+  body.querySelectorAll('[data-mp-imgclear]').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.getAttribute('data-mp-imgclear');
+    const cur = mainProfileForEdit(); if (!cur) return;
+    const next = JSON.parse(JSON.stringify(cur));
+    if (next.images) delete next.images[key];
+    P().save(next);
+    renderMainProfileForm();
+  }));
+  body.scrollTop = 0;
+}
+function saveMainProfileForm(){
+  if (!mpdlg) return;
+  const cur = mainProfileForEdit(); if (!cur) return;
+  const next = JSON.parse(JSON.stringify(cur));
+  mpdlg.querySelectorAll('[data-mp]').forEach(el => { next[el.getAttribute('data-mp')] = el.value; });
+  const saved = P().save(next);
+  if (!P().active()) P().setActive(saved.id);
+  renderMainProfileForm();
+  const st = mpdlg.querySelector('#mpStatus'); if (st) st.textContent = 'Профиль сохранён';
+}
+function openMainProfile(){
+  if (ANDROID_APP()) return;
+  ensureMainProfileDialog(); renderMainProfileForm();
+  if (!mpdlg.open) { try { mpdlg.showModal(); } catch (e) { mpdlg.setAttribute('open', ''); } }
+}
 function ensureProfileDialog(){
   if (pdlg) return pdlg;
   ensureStyle();
@@ -2457,13 +2542,13 @@ function openProfiles(){
     if (!pdlg.open) { try { pdlg.showModal(); } catch (e) { pdlg.setAttribute('open', ''); } }
   });
 }
-function closeAll(){ closeModal(dlg); closeModal(pdlg); closeModal(pvdlg); closeModal(edlg); closeModal(libdlg); }
+function closeAll(){ closeModal(dlg); closeModal(pdlg); closeModal(mpdlg); closeModal(pvdlg); closeModal(edlg); closeModal(libdlg); }
 function openTemperatureRecord(record){
   if (!record || ANDROID_APP()) return;
   closeAll();
   open({entries: [temperatureEntry(record)], templateId: 'temperaturnye_ispytaniya'});
 }
-const api = {open, openLibrary, openProfiles, closeAll, suggestTemplate, recordFields, entryOutputs, autoRowsFor, isCalculationTable, profileValues, applySystemFields, warningsFor, temperatureEntry, openTemperatureRecord, renderDocx: (id, data) => D().renderDocx(id, data), previewPageHtml, pressureUnits: PRESSURE_UNITS, pressureToKpaString, convertPressureValue, smartQuotes};
+const api = {open, openLibrary, openProfiles, openMainProfile, closeAll, suggestTemplate, recordFields, entryOutputs, autoRowsFor, isCalculationTable, profileValues, applySystemFields, warningsFor, temperatureEntry, openTemperatureRecord, renderDocx: (id, data) => D().renderDocx(id, data), previewPageHtml, pressureUnits: PRESSURE_UNITS, pressureToKpaString, convertPressureValue, smartQuotes};
 root.EAProtocols = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

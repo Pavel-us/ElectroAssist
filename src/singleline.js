@@ -312,6 +312,12 @@
     const s = normalize(raw);
     return (s.code ? s.code + ' ' : '') + 'ПЭ3';
   }
+  function surnameOnly(name){
+    const raw = clean(name, 120);
+    if (!raw) return '';
+    const first = raw.split(/\s+/)[0] || '';
+    return first.replace(/^[.,;:]+|[.,;:]+$/g, '').slice(0, 40);
+  }
   function productName(title){
     const full = clean(title, 160);
     /* Отдельное предложение «. Схема …» — название документа, а не изделия;
@@ -1579,6 +1585,7 @@
     apparatusName: apparatusName,
     elementListCode: elementListCode,
     productName: productName,
+    surnameOnly: surnameOnly,
     phaseLabel: phaseLabel,
     groupPower: groupPower,
     groupCurrent: groupCurrent,

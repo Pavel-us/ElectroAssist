@@ -53,6 +53,48 @@
     } catch (_) {}
     return SL().defaultScheme();
   }
+  function activeProfile(){
+    try {
+      const pp = root.EAProtocolProfiles;
+      return pp && typeof pp.active === 'function' ? pp.active() : null;
+    } catch (_) { return null; }
+  }
+  function profileOrganization(profile){
+    if (!profile) return '';
+    const value = profile.lab_name || profile.company_name || profile.contractor_name || '';
+    return String(value || '').trim().slice(0, 120);
+  }
+  function applyProfileDefaults(target){
+    if (!target) return target;
+    const p = activeProfile();
+    if (!p) return target;
+    const org = profileOrganization(p);
+    if (org && !String(target.organization || '').trim()) target.organization = org;
+    const surname = SL().surnameOnly ? SL().surnameOnly(p.engineer_name) : '';
+    if (surname && target.signatures && target.signatures.developer && !String(target.signatures.developer.surname || '').trim()) {
+      target.signatures.developer.surname = surname;
+    }
+    return target;
+  }
+  function profileImage(key){
+    const p = activeProfile();
+    const src = p && p.images && p.images[key];
+    return isAssetDataUrl(src) ? src : '';
+  }
+  function effectiveSignatureSource(role){
+    if (isAssetDataUrl(assets.signatures[role])) return { src: assets.signatures[role], own: true };
+    if (role === 'developer') {
+      const src = profileImage('engineer_signature');
+      if (src) return { src: src, own: false };
+    }
+    return { src: '', own: false };
+  }
+  function effectiveStampSource(){
+    if (isAssetDataUrl(assets.stamp)) return { src: assets.stamp, own: true };
+    const src = profileImage('stamp_image');
+    if (src) return { src: src, own: false };
+    return { src: '', own: false };
+  }
   function isAssetDataUrl(value){
     return typeof value === 'string' && value.length <= 2600000 && /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value);
   }
@@ -94,14 +136,18 @@
     const signatureImages = {};
     if (assets.showSignatures) {
       SIGNATURE_ROLES.forEach(function(role){
-        if (isAssetDataUrl(assets.signatures[role[0]])) signatureImages[role[0]] = assets.signatures[role[0]];
+        const src = effectiveSignatureSource(role[0]);
+        if (src.src) signatureImages[role[0]] = src.src;
       });
     }
     const out = {};
     if (Object.keys(signatureImages).length) out.signatureImages = signatureImages;
-    if (assets.showStamp && isAssetDataUrl(assets.stamp)) {
-      out.stampImage = assets.stamp;
-      out.stampAllPages = !!assets.stampAllPages;
+    if (assets.showStamp) {
+      const stampSrc = effectiveStampSource();
+      if (stampSrc.src) {
+        out.stampImage = stampSrc.src;
+        out.stampAllPages = !!assets.stampAllPages;
+      }
     }
     return out;
   }
@@ -170,7 +216,8 @@
     else return;
     saveAssets();
     renderDialog();
-    setMessage('Изображение удалено.', false);
+    const fallback = kind === 'stamp' ? !!effectiveStampSource().src : (kind.indexOf('signature:') === 0 && !!effectiveSignatureSource(kind.slice(10)).src);
+    setMessage(fallback ? 'Своё изображение удалено; используется изображение из профиля.' : 'Изображение удалено.', false);
   }
   function loadFontRecord(){
     try {
@@ -547,12 +594,16 @@
         '<label>Дата<input data-scheme-field="signatures.' + role + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
       '</div>';
     }
-    function assetCell(kind, label, src){
-      const has = isAssetDataUrl(src);
+    function assetCell(kind, label){
+      const eff = kind === 'stamp' ? effectiveStampSource() : effectiveSignatureSource(kind.slice(10));
+      const own = eff.own;
+      const src = eff.src;
       return '<div class="scheme-asset-cell">' +
         '<label>' + label + '<input type="file" accept="image/png,image/jpeg,image/webp" data-scheme-asset-file="' + kind + '"></label>' +
-        (has
-          ? '<div class="scheme-asset-preview"><img src="' + esc(src) + '" alt="' + esc(label) + '"><button type="button" data-scheme-asset-clear="' + kind + '">Очистить</button></div>'
+        (src
+          ? '<div class="scheme-asset-preview"><img src="' + esc(src) + '" alt="' + esc(label) + '">' +
+            (own ? '<button type="button" data-scheme-asset-clear="' + kind + '">Очистить</button>' : '<span class="scheme-asset-empty">из профиля</span>') +
+            '</div>'
           : '<p class="scheme-asset-empty">не задано</p>') +
       '</div>';
     }
@@ -588,15 +639,15 @@
         '<section class="scheme-section scheme-advanced-section"' + (s.frame === 'full' ? '' : ' hidden') + '>' +
           '<details class="scheme-advanced-details">' +
             '<summary>Расширенные: подписи и печать</summary>' +
-            '<p class="scheme-hint">Изображения хранятся только на этом устройстве и не входят в JSON схемы. Подписи вставляются в графу «Подп.» формы 1 и формы 2 ПЭ3; печать выводится поверх основной надписи. В компактной форме 2а не показываются.</p>' +
+            '<p class="scheme-hint">Изображения хранятся только на этом устройстве и не входят в JSON схемы. Если своё изображение не загружено, для «Разраб.» и печати используется активный профиль из настроек; загруженное здесь изображение его заменяет. Подписи вставляются в графу «Подп.» формы 1 и формы 2 ПЭ3, печать — поверх основной надписи. В компактной форме 2а не показываются.</p>' +
             '<div class="scheme-asset-toggles">' +
               '<label class="scheme-check"><input type="checkbox" data-scheme-asset="showSignatures"' + (assets.showSignatures ? ' checked' : '') + '> показывать подписи</label>' +
               '<label class="scheme-check"><input type="checkbox" data-scheme-asset="showStamp"' + (assets.showStamp ? ' checked' : '') + '> показывать печать</label>' +
               '<label class="scheme-check"><input type="checkbox" data-scheme-asset="stampAllPages"' + (assets.stampAllPages ? ' checked' : '') + '> печать на всех листах</label>' +
             '</div>' +
             '<div class="scheme-assets-grid">' +
-              SIGNATURE_ROLES.map(function(role){ return assetCell('signature:' + role[0], role[1] + ' — подпись', assets.signatures[role[0]]); }).join('') +
-              assetCell('stamp', 'Печать', assets.stamp) +
+              SIGNATURE_ROLES.map(function(role){ return assetCell('signature:' + role[0], role[1] + ' — подпись'); }).join('') +
+              assetCell('stamp', 'Печать') +
             '</div>' +
             '<div class="scheme-asset-actions"><button type="button" data-scheme-asset-clear="all">Очистить все изображения</button></div>' +
           '</details>' +
@@ -830,7 +881,7 @@
   function resetScheme(){
     if (!scheme) return;
     if (!root.confirm('Вернуть схему к значениям по умолчанию? Все введённые группы, подписи, УЗО и настройки схемы будут потеряны.')) return;
-    scheme = SL().defaultScheme();
+    scheme = applyProfileDefaults(SL().defaultScheme());
     previewSheet = 0;
     previewPage = 0;
     saveDraft();
@@ -910,7 +961,7 @@
     file.text().then(function(text){
       const res = SL().importJson(text);
       if (!res.ok) { setMessage(res.error || 'Не удалось открыть файл схемы.', true); return; }
-      scheme = res.scheme;
+      scheme = applyProfileDefaults(res.scheme);
       saveDraft();
       renderDialog();
       setMessage(res.errors && res.errors.length ? 'Схема открыта, но есть замечания: ' + res.errors.join(' ') : 'Схема открыта из файла.', !!(res.errors && res.errors.length));
@@ -1075,7 +1126,7 @@
   function open(){
     if (!SL()) { root.alert('Модуль однолинейных схем не загружен. Обновите страницу.'); return; }
     const d = ensureDialog();
-    scheme = loadDraft();
+    scheme = applyProfileDefaults(loadDraft());
     assets = loadAssets();
     font = null;
     previewSheet = 0;
