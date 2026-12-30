@@ -22,6 +22,9 @@
   let fontMode = 'gost';
   let previewSheet = 0;
   let previewPage = 0;
+  let mobileView = 'preview';
+  let previewZoom = 1;
+  const PREVIEW_ZOOMS = [1, 1.5, 2, 3];
   let message = '';
   let messageError = false;
 
@@ -279,6 +282,81 @@
       }).catch(function(){ return false; });
     } catch (_) { return Promise.resolve(false); }
   }
+  function isAndroidApp(){
+    return !!(root.EA_ANDROID_APP || (root.__TAURI__ && root.navigator && /Android/i.test(root.navigator.userAgent || '')));
+  }
+  function updateMobileTabs(){
+    const d = dialogEl();
+    if (!d) return;
+    const shell = d.querySelector('.scheme-shell');
+    if (shell) shell.setAttribute('data-mobile-view', mobileView);
+    d.querySelectorAll('[data-scheme-mobile-view]').forEach(function(btn){
+      const active = btn.getAttribute('data-scheme-mobile-view') === mobileView;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+  function setMobileView(view){
+    mobileView = view === 'form' ? 'form' : 'preview';
+    updateMobileTabs();
+    if (mobileView === 'preview') {
+      root.setTimeout(function(){
+        setupMobileSections();
+        applyPreviewZoom();
+      }, 0);
+    } else {
+      setupMobileSections();
+    }
+  }
+  function applyPreviewZoom(){
+    const wrap = dEl('.scheme-sheet-wrap');
+    const sheet = dEl('.scheme-sheet');
+    if (!wrap || !sheet || !scheme) return;
+    const narrow = (root.innerWidth || 1024) <= 850;
+    const avail = (wrap.clientWidth ? wrap.clientWidth : ((root.innerWidth || 400) - 20)) - 24;
+    const base = narrow ? Math.max(260, avail) : Math.max(900, avail);
+    const width = Math.max(220, Math.round(base * previewZoom));
+    sheet.style.width = width + 'px';
+    sheet.style.minWidth = width + 'px';
+    sheet.style.maxWidth = 'none';
+    const label = dEl('[data-scheme-zoom-label]');
+    if (label) label.textContent = Math.round(previewZoom * 100) + '%';
+  }
+  function setupMobileSections(){
+    const d = dialogEl();
+    if (!d) return;
+    const mobile = (root.innerWidth || 1024) <= 850;
+    const sections = Array.prototype.slice.call(d.querySelectorAll('.scheme-form-scroll > .scheme-section'));
+    sections.forEach(function(sec, idx){
+      if (!mobile) {
+        sec.classList.remove('mobile-accordion', 'mobile-collapsed');
+        return;
+      }
+      const head = sec.querySelector(':scope > h3') || sec.querySelector(':scope > .scheme-section-head h3');
+      if (!head) return;
+      sec.classList.add('mobile-accordion');
+      if (!sec.hasAttribute('data-mobile-init')) {
+        sec.setAttribute('data-mobile-init', '1');
+        sec.classList.toggle('mobile-collapsed', idx !== 0);
+      }
+      if (!head.hasAttribute('data-mobile-bound')) {
+        head.setAttribute('data-mobile-bound', '1');
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+        const toggle = function(){
+          const collapse = !sec.classList.contains('mobile-collapsed');
+          if (!collapse) {
+            sections.forEach(function(other){ if (other !== sec) other.classList.add('mobile-collapsed'); });
+          }
+          sec.classList.toggle('mobile-collapsed', collapse);
+        };
+        head.addEventListener('click', toggle);
+        head.addEventListener('keydown', function(e){
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      }
+    });
+  }
   function ensureDialog(){
     let d = dialogEl();
     if (d) return d;
@@ -291,6 +369,15 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
+      if (b.hasAttribute('data-scheme-mobile-view')) { setMobileView(b.getAttribute('data-scheme-mobile-view')); return; }
+      if (b.hasAttribute('data-scheme-zoom')) {
+        const z = b.getAttribute('data-scheme-zoom');
+        if (z === 'in') previewZoom = PREVIEW_ZOOMS[Math.min(PREVIEW_ZOOMS.length - 1, PREVIEW_ZOOMS.indexOf(previewZoom) + 1)] || 1;
+        else if (z === 'out') previewZoom = PREVIEW_ZOOMS[Math.max(0, PREVIEW_ZOOMS.indexOf(previewZoom) - 1)] || 1;
+        else previewZoom = 1;
+        applyPreviewZoom();
+        return;
+      }
       if (b.hasAttribute('data-scheme-asset-clear')) { clearAsset(b.getAttribute('data-scheme-asset-clear')); return; }
       if (b.hasAttribute('data-scheme-delete-page')) { deleteSchemeSheet(Number(b.getAttribute('data-scheme-delete-page'))); return; }
       if (b.hasAttribute('data-scheme-sheet')) {
@@ -587,6 +674,7 @@
     const s = scheme;
     const rcdIsDiff = /диф/i.test(s.input.rcd.type || '');
     const inputRcdReplaces = SL().rcdReplacesInput(s);
+    const android = isAndroidApp();
     function sigRow(role, label){
       const sig = s.signatures[role] || { surname: '', date: '' };
       return '<div class="scheme-grid-2">' +
@@ -739,11 +827,19 @@
           '<button type="button" data-scheme-action="export-json">Сохранить JSON</button>' +
           '<button type="button" data-scheme-action="export-svg">SVG</button>' +
           '<button type="button" data-scheme-action="export-png">PNG</button>' +
-          '<button type="button" class="p" data-scheme-action="print">Печать / PDF</button>' +
+          (android ? '' : '<button type="button" class="p" data-scheme-action="print">Печать / PDF</button>') +
           '<button type="button" class="scheme-reset" data-scheme-action="reset">Сбросить схему</button>' +
           '<input type="file" id="schemeImportFile" accept=".json,application/json" hidden>' +
         '</div>' +
-        '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
+        '<div class="scheme-toolbar-meta">' +
+          '<div class="scheme-zoom" role="group" aria-label="Масштаб предпросмотра">' +
+            '<button type="button" data-scheme-zoom="out" aria-label="Уменьшить">−</button>' +
+            '<button type="button" data-scheme-zoom="reset" data-scheme-zoom-label>100%</button>' +
+            '<button type="button" data-scheme-zoom="in" aria-label="Увеличить">+</button>' +
+          '</div>' +
+          '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
+          (android ? '<div class="scheme-android-note">Печать/PDF на Android не поддерживается — сохраните SVG, PNG или JSON.</div>' : '') +
+        '</div>' +
       '</div>' +
       '<div class="scheme-sheet-tabs" role="tablist" aria-label="Документы схемы"></div>' +
       '<div class="scheme-sheet-wrap"><div id="schemePreview" class="scheme-sheet"></div></div>' +
@@ -756,9 +852,13 @@
     const current = formHtml();
     const scrolling = d.querySelector('.scheme-form-scroll');
     const scrollTop = scrolling ? scrolling.scrollTop : 0;
-    d.innerHTML = '<div class="scheme-shell">' +
+    d.innerHTML = '<div class="scheme-shell" data-mobile-view="' + mobileView + '">' +
       '<div class="scheme-head"><div><h2>Однолинейные схемы</h2><p>Заполните данные щита — схема и таблица потребителей на листе; перечень элементов по ГОСТ 2.701 можно добавить отдельным документом ПЭ3 (A4).</p></div>' +
       '<div class="scheme-head-actions"><button type="button" class="wiki-help" data-wiki-guide="schemes" aria-label="Справка по однолинейным схемам" title="Как работает генератор схем">?</button><button type="button" class="scheme-close" data-scheme-close aria-label="Закрыть">✕</button></div></div>' +
+      '<div class="scheme-mobile-tabs" role="tablist" aria-label="Режим работы схемы">' +
+        '<button type="button" role="tab" data-scheme-mobile-view="preview">Схема</button>' +
+        '<button type="button" role="tab" data-scheme-mobile-view="form">Данные</button>' +
+      '</div>' +
       '<div class="scheme-body">' + current + '</div></div>';
     const nextScroll = d.querySelector('.scheme-form-scroll');
     if (nextScroll) nextScroll.scrollTop = scrollTop;
@@ -766,6 +866,8 @@
     if (nextAdvanced && wasAdvancedOpen) nextAdvanced.open = true;
     updateRcdUi();
     updateForm1Ui();
+    updateMobileTabs();
+    setupMobileSections();
     refreshPreview();
     updateGroupCount();
     renderMessage();
@@ -837,6 +939,7 @@
         host.innerHTML = pages[previewPage];
       }
       updateSheetTabs();
+      applyPreviewZoom();
       const errors = SL().validate(scheme);
       if (errors.length) setMessage('Проверьте схему: ' + errors.join(' '), true);
       else if (message && message.indexOf('Проверьте схему:') === 0) setMessage('', false);
@@ -937,12 +1040,32 @@
     refreshGroups();
   }
 
+  function downloadBlobAnchor(name, blob){
+    try {
+      const url = root.URL.createObjectURL(blob);
+      const a = root.document.createElement('a');
+      a.href = url; a.download = name;
+      root.document.body.appendChild(a); a.click(); a.remove();
+      root.setTimeout(function(){ root.URL.revokeObjectURL(url); }, 1500);
+    } catch (error) {
+      setMessage('Не удалось сохранить файл: ' + (error && error.message ? error.message : error), true);
+    }
+  }
   function downloadBlob(name, blob){
-    const url = root.URL.createObjectURL(blob);
-    const a = root.document.createElement('a');
-    a.href = url; a.download = name;
-    root.document.body.appendChild(a); a.click(); a.remove();
-    root.setTimeout(function(){ root.URL.revokeObjectURL(url); }, 1500);
+    try {
+      const nav = root.navigator;
+      if (isAndroidApp() && nav && typeof nav.share === 'function' && typeof root.File === 'function') {
+        const file = new root.File([blob], name, { type: blob.type || 'application/octet-stream' });
+        const canShare = typeof nav.canShare !== 'function' || nav.canShare({ files: [file] });
+        if (canShare) {
+          Promise.resolve(nav.share({ files: [file], title: name })).catch(function(error){
+            if (!error || error.name !== 'AbortError') downloadBlobAnchor(name, blob);
+          });
+          return;
+        }
+      }
+    } catch (_) {}
+    downloadBlobAnchor(name, blob);
   }
   function stamp(){
     const d = new Date();
@@ -1049,6 +1172,10 @@
     } catch (error) { setMessage('Не удалось сохранить PNG: ' + (error.message || error), true); }
   }
   function printScheme(){
+    if (isAndroidApp()) {
+      setMessage('Печать/PDF на Android не поддерживается: сохраните SVG, PNG или JSON.', true);
+      return;
+    }
     try {
       const schemeSvgs = svgPagesForExport(0);
       const listSvgs = scheme.elementsSheet ? svgPagesForExport(1) : [];
@@ -1130,6 +1257,8 @@
     assets = loadAssets();
     font = null;
     previewSheet = 0;
+    mobileView = 'preview';
+    previewZoom = 1;
     fontMode = loadFontMode();
     message = '';
     messageError = false;
