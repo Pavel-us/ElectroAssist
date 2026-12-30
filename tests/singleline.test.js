@@ -1428,6 +1428,7 @@ assert.ok(uiModule.includes('MAX_FONT_BYTES') && !uiModule.includes('fetch('), '
 assert.ok(!/google|cdn|api\./i.test(uiModule), 'scheme module has no network dependencies');
 assert.ok(css.includes('grid-template-columns:minmax(320px,390px) minmax(0,1fr)') && css.includes('@media(max-width:850px)'), 'desktop and mobile layouts exist');
 assert.ok(css.includes('.scheme-sheet svg{display:block;width:100%;height:auto'), 'preview scales the SVG to available width');
+assert.ok(css.includes('.scheme-head h2{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scheme-head p{display:none}'), 'mobile scheme dialog header is compact with hidden subtitle');
 assert.ok(css.includes('.scheme-check input') && css.includes('.scheme-inline-checks'), 'checkbox styles exist');
 const tauri = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
 assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows locally stored data-URL fonts for scheme preview');
