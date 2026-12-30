@@ -83,8 +83,6 @@
       code: 'ЭА.001',
       organization: '',
       litera: '',
-      mass: '',
-      scale: '',
       signatures: {
         developer: { surname: '', date: '' },
         checker: { surname: '', date: '' }
@@ -171,8 +169,6 @@
       code: clean(src.code, 60),
       organization: clean(src.organization, 120),
       litera: clean(src.litera, 10),
-      mass: clean(src.mass, 20),
-      scale: clean(src.scale, 20),
       signatures: {
         developer: { surname: clean(sigDev.surname, 40), date: clean(sigDev.date, 8) },
         checker: { surname: clean(sigChk.surname, 40), date: clean(sigChk.date, 8) }
@@ -677,8 +673,9 @@
     parts.push(text(x0 + 152.5, y0 + 18.6, 'Масса', { size: 2.5 }));
     parts.push(text(x0 + 172.5, y0 + 18.6, 'Масштаб', { size: 2.5 }));
     parts.push(text(x0 + 140, y0 + 28.3, s.litera || '—', { size: 3.5 }));
-    parts.push(text(x0 + 152.5, y0 + 28.3, s.mass || '—', { size: 3.5 }));
-    parts.push(text(x0 + 172.5, y0 + 28.3, s.scale || '—', { size: 3.5 }));
+    /* Масса и масштаб для электрических схем не задаются — в штампе всегда «—». */
+    parts.push(text(x0 + 152.5, y0 + 28.3, '—', { size: 3.5 }));
+    parts.push(text(x0 + 172.5, y0 + 28.3, '—', { size: 3.5 }));
     parts.push(line(x0 + 135, y0 + 35, x0 + 135, y0 + 55, TITLE_LINE_W));
     parts.push(line(x0 + 160, y0 + 35, x0 + 160, y0 + 55, TITLE_LINE_W));
     parts.push(line(x0 + 135, y0 + 40, x0 + 185, y0 + 40, TITLE_LINE_W));

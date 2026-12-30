@@ -249,6 +249,10 @@
         if (compactOpt) compactOpt.disabled = value === 'A4P';
       }
       updateGroupCount();
+      updateForm1Ui();
+    } else if (path === 'frame') {
+      setPath(scheme, path, value);
+      updateForm1Ui();
     } else if (path === 'input.breaker.type') {
       const prevDefault = SL().defaultStandard(scheme.input.breaker.type);
       if (!scheme.input.breaker.standard || scheme.input.breaker.standard === prevDefault) {
@@ -294,6 +298,11 @@
     if (path.indexOf('input.rcd.') === 0) updateRcdUi();
     refreshPreview();
     saveDraft();
+  }
+  function updateForm1Ui(){
+    if (!scheme) return;
+    const box = dEl('.scheme-full-fields');
+    if (box) box.hidden = scheme.frame !== 'full';
   }
   function updateRcdUi(){
     if (!scheme || !scheme.input || !scheme.input.rcd) return;
@@ -393,11 +402,10 @@
           '<label>Основная надпись<select data-scheme-field="frame"><option value="compact"' + (s.frame === 'compact' ? ' selected' : '') + (s.format === 'A4P' ? ' disabled' : '') + '>Компактная — форма 2а (185×15)</option><option value="full"' + (s.frame === 'full' ? ' selected' : '') + '>Полная — форма 1 (185×55)</option></select></label>' +
           (s.format === 'A4P' ? '<p class="scheme-hint">Книжная A4: рамка 20/5 мм, поле 185×287; схема с формой 1 (55 мм), ПЭ3 — с формой 2 (40 мм) на первом листе и 2а на продолжениях.</p>' : '') +
           '<label class="scheme-check"><input type="checkbox" data-scheme-field="elementsSheet"' + (s.elementsSheet ? ' checked' : '') + '> добавить отдельный документ «Перечень элементов» (ПЭ3, A4)</label>' +
-          '<label>Организация (для полной надписи)<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
-          '<div class="scheme-grid-3">' +
+          '<div class="scheme-full-fields"' + (s.frame === 'full' ? '' : ' hidden') + '>' +
+            '<p class="scheme-hint">Реквизиты полной основной надписи (форма 1). Масса и масштаб для схем не задаются — в штампе выводятся «—».</p>' +
+            '<label>Организация<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
             '<label>Лит.<input data-scheme-field="litera" maxlength="10" value="' + esc(s.litera) + '"></label>' +
-            '<label>Масса<input data-scheme-field="mass" maxlength="20" value="' + esc(s.mass) + '"></label>' +
-            '<label>Масштаб<input data-scheme-field="scale" maxlength="20" value="' + esc(s.scale) + '"></label>' +
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Подписи</h3>' +
@@ -521,6 +529,7 @@
     const nextScroll = d.querySelector('.scheme-form-scroll');
     if (nextScroll) nextScroll.scrollTop = scrollTop;
     updateRcdUi();
+    updateForm1Ui();
     refreshPreview();
     updateGroupCount();
     renderMessage();

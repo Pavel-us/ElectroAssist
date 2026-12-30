@@ -435,6 +435,8 @@ assert.equal(SL.productName('Щит распределительный. Схем
 assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
 assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
 assert.deepEqual(def.signatures, { developer: { surname: '', date: '' }, checker: { surname: '', date: '' } });
+assert.ok(!('mass' in def) && !('scale' in def), 'mass and scale are not part of scheme model');
+assert.ok(!('mass' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })) && !('scale' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })), 'legacy mass/scale fields are ignored on import');
 assert.equal(SL.normalize({ signatures: { developer: { surname: ' Иванов ', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } } }).signatures.developer.surname, 'Иванов');
 assert.equal(def.groups.length, 3);
 assert.deepEqual(def.groups.map(g => g.phase), ['L1', 'L2', 'L3']);
@@ -563,7 +565,7 @@ assert.equal(SL.importJson(JSON.stringify({ schemaVersion: 2, groups: [] })).ok,
 const scheme = SL.normalize({
   format: 'A4', frame: 'compact',
   title: 'Щит <тест> & проверка',
-  code: 'ЭА-01', organization: 'ООО "Ромашка"', litera: 'О', mass: '12', scale: '1:2',
+  code: 'ЭА-01', organization: 'ООО "Ромашка"', litera: 'О',
   panel: { show: false, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
   input: { phases: 3, voltage: '400', frequency: '50', source: 'От ТП-1', cable: 'ВВГнг 5×10', showN: true, showPE: true, breaker: { designation: 'QF1', type: 'ВА47-29', rating: '25', curve: 'C' } },
   groups: [
@@ -798,6 +800,7 @@ const fullSvg = SL.renderSvg(SL.normalize(Object.assign({}, scheme, { frame: 'fu
 assert.ok(fullSvg.includes('viewBox="0 0 420 297"') && fullSvg.includes('width="420mm"'), 'A3 sheet is supported');
 assert.ok(fullSvg.includes('<rect x="230" y="237" width="185" height="55"'), 'full title block is 185×55');
 assert.ok(fullSvg.includes('Масштаб') && fullSvg.includes('Лит.') && fullSvg.includes('Листов'), 'full title block has full-form fields');
+assert.ok(fullSvg.includes('Масса') && !fullSvg.includes('1:2'), 'mass and scale are not editable and render as dashes');
 assert.ok(fullSvg.includes('<text x="402.5" y="287.2" font-size="5" text-anchor="middle" fill="#000">1</text>'), 'single-sheet scheme shows 1 in ЛИСТОВ even when PE3 document is enabled');
 assert.ok(fullSvg.includes('ООО &quot;Ромашка&quot;'), 'full title block includes organization');
 
@@ -1207,8 +1210,12 @@ assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('del
 assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
 assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
 assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
+assert.ok(css.includes('.scheme-full-fields[hidden]{display:none}'), 'full-form-only fields hide with compact title block');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
+assert.ok(!uiModule.includes('data-scheme-field="mass"') && !uiModule.includes('data-scheme-field="scale"'), 'mass and scale fields are removed from the form');
+assert.ok(uiModule.includes('scheme-full-fields') && uiModule.includes('updateForm1Ui') && !uiModule.includes('data-scheme-field="mass"'), 'organization and litera are shown only for full form 1');
+assert.equal((uiModule.match(/data-scheme-field="litera"/g) || []).length, 1, 'litera field remains optional in form 1 block');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
 assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');
 assert.ok(uiModule.includes('scheme-groups-foot') && (uiModule.match(/data-group-count/g) || []).length >= 3, 'bottom duplicate add-group bar and counters are in form');
@@ -1225,7 +1232,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
