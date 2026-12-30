@@ -12,7 +12,7 @@ const PROFILE_FIELDS = [
   'engineer_position','engineer_name','assistant_position','assistant_name',
   'chief_position','chief_engineer_name','supervisor_position','supervisor_name',
   'approver_position','approver_name','addressee_position','addressee_organization','addressee_name',
-  'memo_from_position','memo_from_name'
+  'memo_from','memo_from_position','memo_from_name'
 ];
 const IMAGE_KEYS = ['logo','engineer_signature','assistant_signature','chief_signature','supervisor_signature','stamp_image'];
 function uid(prefix){

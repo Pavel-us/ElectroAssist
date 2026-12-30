@@ -514,8 +514,11 @@ function expandMemoHeaderBlock(xml, fields){
     addPlaceholder('кому', '(должность, наименование организации)');
     addPlaceholder('', '(инициалы, фамилия адресата)');
   }
+  const memoFrom = String(fields && fields.memo_from != null ? fields.memo_from : '').trim().replace(/^от\s+/i, '');
   const senderPos = val('memo_from_position') || val('engineer_position'), senderName = val('memo_from_name') || val('engineer_name');
-  if (senderPos || senderName) {
+  if (memoFrom) {
+    right.push({type: 'filled', text: 'от ' + smartQuotes(memoFrom)});
+  } else if (senderPos || senderName) {
     if (senderPos) right.push({type: 'filled', text: 'от ' + senderPos});
     if (senderName) right.push({type: 'filled', text: senderName});
   } else {

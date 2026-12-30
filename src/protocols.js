@@ -1204,6 +1204,7 @@ function previewPageHtml(tpl, fields, tables, profile, calcImages, opts){
     const sqDisplay = k => edit && canEdit(k) ? previewEditField(k, sq(k), fieldDef(k).label || k) : (rawVal(k).trim() ? esc(sq(k)) : '');
     const leftHeader = [hasKey('lab_name') ? `<div class="memo-org">${sqDisplay('lab_name')}</div>` : '', hasKey('lab_address') ? `<div class="memo-contacts">${sqDisplay('lab_address')}</div>` : '', hasKey('lab_contacts') ? `<div class="memo-contacts">${sqDisplay('lab_contacts')}</div>` : ''].join('');
     const addrFilled = ['addressee_position', 'addressee_organization', 'addressee_name'].some(k => !!(f[k] && String(f[k]).trim()));
+    const memoFrom = rawVal('memo_from').trim().replace(/^от\s+/i, '');
     const memoFromPos = rawVal('memo_from_position').trim() || rawVal('engineer_position').trim();
     const memoFromName = rawVal('memo_from_name').trim() || rawVal('engineer_name').trim();
     const senderDisplay = (overrideKey, fallbackKey, placeholder) => {
@@ -1217,21 +1218,27 @@ function previewPageHtml(tpl, fields, tables, profile, calcImages, opts){
     let rightHeader = '';
     if (edit) {
       rightHeader += ['addressee_position', 'addressee_organization', 'addressee_name'].filter(hasKey).map(k => `<div>${sqDisplay(k)}</div>`).join('');
-      const editFromPos = senderDisplay('memo_from_position', 'engineer_position', 'Должность отправителя (родительный падеж)');
-      const editFromName = senderDisplay('memo_from_name', 'engineer_name', 'ФИО отправителя (родительный падеж)');
-      if (editFromPos) rightHeader += `<div>от ${editFromPos}</div>`;
-      if (editFromName) rightHeader += `<div>${editFromName}</div>`;
+      if (memoFrom) rightHeader += `<div>от ${previewEditField('memo_from', smartQuotes(memoFrom), 'От (для шапки документов)')}</div>`;
+      else {
+        const editFromPos = senderDisplay('memo_from_position', 'engineer_position', 'Должность отправителя (родительный падеж)');
+        const editFromName = senderDisplay('memo_from_name', 'engineer_name', 'ФИО отправителя (родительный падеж)');
+        if (editFromPos) rightHeader += `<div>от ${editFromPos}</div>`;
+        if (editFromName) rightHeader += `<div>${editFromName}</div>`;
+      }
     } else {
       if (addrFilled) rightHeader += ['addressee_position', 'addressee_organization', 'addressee_name'].filter(hasKey).map(k => `<div>${esc(sq(k))}</div>`).join('');
       else {
         rightHeader += '<div class="memo-head-blank-group with-prefix"><span class="memo-head-prefix">кому</span><span class="memo-blank-line"></span><span class="memo-head-caption">(должность, наименование организации)</span></div>'
           + '<div class="memo-head-blank-group no-prefix"><span class="memo-blank-line"></span><span class="memo-head-caption">(инициалы, фамилия адресата)</span></div>';
       }
-      if (memoFromPos) rightHeader += `<div>от ${senderDisplay('memo_from_position', 'engineer_position', '')}</div>`;
-      if (memoFromName) rightHeader += `<div>${senderDisplay('memo_from_name', 'engineer_name', '')}</div>`;
-      if (!memoFromPos && !memoFromName) {
-        rightHeader += '<div class="memo-head-blank-group with-prefix"><span class="memo-head-prefix">от</span><span class="memo-blank-line"></span><span class="memo-head-caption">(должность, подразделение)</span></div>'
-          + '<div class="memo-head-blank-group no-prefix"><span class="memo-blank-line"></span><span class="memo-head-caption">(инициалы, фамилия отправителя)</span></div>';
+      if (memoFrom) rightHeader += `<div>от ${esc(smartQuotes(memoFrom))}</div>`;
+      else {
+        if (memoFromPos) rightHeader += `<div>от ${senderDisplay('memo_from_position', 'engineer_position', '')}</div>`;
+        if (memoFromName) rightHeader += `<div>${senderDisplay('memo_from_name', 'engineer_name', '')}</div>`;
+        if (!memoFromPos && !memoFromName) {
+          rightHeader += '<div class="memo-head-blank-group with-prefix"><span class="memo-head-prefix">от</span><span class="memo-blank-line"></span><span class="memo-head-caption">(должность, подразделение)</span></div>'
+            + '<div class="memo-head-blank-group no-prefix"><span class="memo-blank-line"></span><span class="memo-head-caption">(инициалы, фамилия отправителя)</span></div>';
+        }
       }
     }
     const blankSpan = cls => `<span class="memo-date-blank ${cls}"></span>`;
@@ -2187,7 +2194,7 @@ function profileFieldLabel(f){
     supervisor_position: 'Должность руководителя / мастера', supervisor_name: 'ФИО руководителя / мастера',
     approver_position: 'Должность согласующего', approver_name: 'ФИО согласующего', addressee_position: 'Должность адресата (в дательном падеже)',
     addressee_organization: 'Организация адресата (если пусто — из профиля)', addressee_name: 'ФИО адресата',
-    memo_from_position: 'Должность отправителя в шапке записки (родительный падеж)', memo_from_name: 'ФИО отправителя в шапке записки (родительный падеж)'
+    memo_from: 'От (для шапки документов)', memo_from_position: 'Должность отправителя в шапке записки (родительный падеж)', memo_from_name: 'ФИО отправителя в шапке записки (родительный падеж)'
   };
   return map[f] || (m && m.fields[f] && m.fields[f].label) || f;
 }
@@ -2288,7 +2295,9 @@ function renderMainProfileForm(){
       + '<label class="proto-field wide"><span>Организация</span><input data-mp="lab_name" maxlength="160" value="' + esc(p.lab_name || '') + '"></label>'
       + '<label class="proto-field wide"><span>ФИО</span><input data-mp="engineer_name" maxlength="120" value="' + esc(p.engineer_name || '') + '"></label>'
       + '<label class="proto-field wide"><span>Должность</span><input data-mp="engineer_position" maxlength="120" value="' + esc(p.engineer_position || '') + '"></label>'
+      + '<label class="proto-field wide"><span>От (для шапки документов)</span><input data-mp="memo_from" maxlength="160" placeholder="например: инженера Иванова И.И." value="' + esc(p.memo_from || '') + '"></label>'
     + '</div>'
+    + '<p class="proto-note">Поле «От» выводится в шапке служебной записки и документов после слова «от»; если оно пустое, используются должность и ФИО из профиля.</p>'
     + '<div class="proto-grid">' + imgField('engineer_signature', 'Подпись') + imgField('stamp_image', 'Печать') + imgField('logo', 'Логотип') + '</div>'
     + '<p class="proto-note">Дополнительные подписанты и остальные реквизиты протоколов остаются в «Реквизиты профилей…».</p>';
   body.querySelectorAll('[data-mp-img]').forEach(inp => inp.addEventListener('change', async () => {
@@ -2395,6 +2404,7 @@ function renderProfileForm(){
   const groups = [
     ['Организация / лаборатория', ['name','lab_name','contractor_name','default_customer_name','default_customer_inn','company_name','department_name','workshop_or_section','lab_address','lab_contacts','lab_certificate','lab_cert_date','lab_cert_valid_until','city']],
     ['Подписанты', ['engineer_position','engineer_name','assistant_position','assistant_name','chief_position','chief_engineer_name','supervisor_position','supervisor_name','approver_position','approver_name','addressee_position','addressee_organization','addressee_name']],
+    ['От для шапки документов', ['memo_from'], 'Если поле заполнено, в шапке служебной записки выводится одной строкой после «от». Если пусто — используются поля ниже или подписант.'],
     ['Шапка служебной записки «от» (необязательно)', ['memo_from_position','memo_from_name'], 'Указываются в родительном падеже для строки «от …» в шапке записки. Если поле пустое, подставляется должность или ФИО исполнителя из блока подписи.']
   ];
   let html = '';

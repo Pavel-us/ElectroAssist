@@ -115,6 +115,10 @@ const profileFrom = P.normalizeProfile(Object.assign(P.emptyProfile('С шапк
 assert.equal(profileFrom.memo_from_position, 'инженера');
 assert.equal(profileFrom.memo_from_name, 'Иванова И.И.');
 assert.ok(P.FIELDS.includes('memo_from_position') && P.FIELDS.includes('memo_from_name'), 'поля шапки «от» входят в профиль реквизитов');
+assert.ok(P.FIELDS.includes('memo_from'), 'поле «От» входит в профиль реквизитов');
+const profileFromMain = P.normalizeProfile(Object.assign(P.emptyProfile('С полем От'), {memo_from: 'инженера Иванова И.И.'}));
+assert.equal(profileFromMain.memo_from, 'инженера Иванова И.И.', 'поле «От» сохраняется в профиле');
+assert.equal(P.exportData().profiles.length >= 1, true);
 assert.equal(M.fields.memo_from_position.group, 'profile');
 assert.equal(M.fields.memo_from_name.group, 'profile');
 assert.match(M.fields.memo_from_position.label, /родительный падеж/);
@@ -290,6 +294,11 @@ const fromMemoParas = fromMemoXml.match(/<w:p\b(?:(?!\/>)[^>])*>[\s\S]*?<\/w:p>/
 assert.ok(fromMemoParas.some(p => p.includes('от инженера')), 'в шапке DOCX выводится должность отправителя в родительном падеже');
 assert.ok(fromMemoParas.some(p => p.includes('Иванова И.И.')), 'в шапке DOCX выводится ФИО отправителя в родительном падеже');
 assert.ok(fromMemoParas.some(p => p.includes('Инженер') && p.includes('Иванов И.И.') && !p.includes('от инженера')), 'подпись DOCX остаётся в именительном падеже и не зависит от шапки');
+const mainFromMemoOut = D.renderDocx('universalnaya_zapiska', {fields: {document_number: 'EA-СЗ-2026-012', document_date: '20.12.2026', engineer_position: 'Инженер', engineer_name: 'Иванов И.И.', memo_from: 'инженера Иванова И.И.', memo_body: 'Текст'}, tables: {}, images: {}});
+const mainFromMemoXml = globalThis.fflate.strFromU8(globalThis.fflate.unzipSync(mainFromMemoOut.bytes)['word/document.xml']);
+const mainFromMemoParas = mainFromMemoXml.match(/<w:p\b(?:(?!\/>)[^>])*>[\s\S]*?<\/w:p>/g) || [];
+assert.ok(mainFromMemoParas.some(p => p.includes('от инженера Иванова И.И.')), 'поле «От» выводится в шапке DOCX одной строкой');
+assert.ok(!mainFromMemoParas.some(p => p.includes('от Инженер')), 'DOCX при поле «От» не дублирует fallback');
 const partialFromOut = D.renderDocx('universalnaya_zapiska', {fields: {document_number: 'EA-СЗ-2026-011', document_date: '20.12.2026', engineer_position: 'Инженер', engineer_name: 'Петров П.П.', memo_from_position: 'инженера', memo_body: 'Текст'}, tables: {}, images: {}});
 const partialFromXml = globalThis.fflate.strFromU8(globalThis.fflate.unzipSync(partialFromOut.bytes)['word/document.xml']);
 const partialFromParas = partialFromXml.match(/<w:p\b(?:(?!\/>)[^>])*>[\s\S]*?<\/w:p>/g) || [];
@@ -299,6 +308,11 @@ const memoFromPreview = Protocols.previewPageHtml(memoTemplate, {engineer_positi
 assert.ok(memoFromPreview.includes('от инженера') && memoFromPreview.includes('Иванова И.И.') && memoFromPreview.includes('Инженер') && memoFromPreview.includes('Иванов И.И.'), 'предпросмотр разделяет шапку «от» и подпись');
 const memoFromPreviewFallback = Protocols.previewPageHtml(memoTemplate, {engineer_position: 'Инженер', engineer_name: 'Иванов И.И.'}, {}, {images: {}}, []);
 assert.ok(memoFromPreviewFallback.includes('от Инженер') && memoFromPreviewFallback.includes('Иванов И.И.'), 'предпросмотр без полей шапки «от» использует подписанта');
+const memoFromMainPreview = Protocols.previewPageHtml(memoTemplate, {engineer_position: 'Инженер', engineer_name: 'Иванов И.И.', memo_from: 'инженера Иванова И.И.'}, {}, {images: {}}, []);
+assert.ok(memoFromMainPreview.includes('<div>от инженера Иванова И.И.</div>'), 'поле «От» выводится в шапке записки одной строкой');
+assert.ok(!memoFromMainPreview.includes('<div>от Инженер</div>'), 'при заполненном поле «От» fallback по должности не дублируется');
+const memoFromMainPreviewEdit = Protocols.previewPageHtml(memoTemplate, {engineer_position: 'Инженер', engineer_name: 'Иванов И.И.', memo_from: 'инженера Иванова И.И.'}, {}, {images: {}}, [], {edit: true});
+assert.match(memoFromMainPreviewEdit, /<div>от <span[^>]*data-edit-field="memo_from"[^>]*>инженера Иванова И.И.<\/span><\/div>/, 'в редакторе поле «От» редактируется прямо в шапке');
 const memoFromPreviewEdit = Protocols.previewPageHtml(memoTemplate, {engineer_position: 'Инженер', engineer_name: 'Иванов И.И.'}, {}, {images: {}}, [], {edit: true});
 assert.match(memoFromPreviewEdit, /data-edit-field="memo_from_position"[^>]*>Инженер<\/span>/, 'в редакторе шапка «от» привязана к отдельному полю, но показывает fallback');
 assert.match(memoFromPreviewEdit, /data-edit-field="memo_from_name"[^>]*>Иванов И.И.<\/span>/, 'в редакторе ФИО шапки привязано к отдельному полю');
