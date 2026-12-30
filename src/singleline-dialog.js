@@ -115,6 +115,7 @@
       const b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-scheme-close')) { d.close(); return; }
+      if (b.hasAttribute('data-scheme-delete-page')) { deleteSchemeSheet(Number(b.getAttribute('data-scheme-delete-page'))); return; }
       if (b.hasAttribute('data-scheme-sheet')) {
         if (b.hasAttribute('data-scheme-page')) {
           previewSheet = 0;
@@ -132,6 +133,7 @@
       else if (action === 'export-svg') exportSvgFile();
       else if (action === 'export-png') exportPngFile();
       else if (action === 'print') printScheme();
+      else if (action === 'reset') resetScheme();
       else if (action === 'font-load') { const f = d.querySelector('#schemeFontFile'); if (f) { f.value = ''; f.click(); } }
       else if (action === 'font-remove') removeFont();
       else if (action === 'import-json') { const f = d.querySelector('#schemeImportFile'); if (f) { f.value = ''; f.click(); } }
@@ -497,6 +499,7 @@
           '<button type="button" data-scheme-action="export-svg">SVG</button>' +
           '<button type="button" data-scheme-action="export-png">PNG</button>' +
           '<button type="button" class="p" data-scheme-action="print">Печать / PDF</button>' +
+          '<button type="button" class="scheme-reset" data-scheme-action="reset">Сбросить схему</button>' +
           '<input type="file" id="schemeImportFile" accept=".json,application/json" hidden>' +
         '</div>' +
         '<div id="schemeMessage" class="scheme-message" role="status"></div>' +
@@ -558,6 +561,11 @@
       html += '<button type="button" role="tab" data-scheme-sheet="0" data-scheme-page="' + i + '">Схема и потребители' + (pages > 1 ? ' · лист ' + (i + 1) : '') + '</button>';
     }
     if (scheme.elementsSheet) html += '<button type="button" role="tab" data-scheme-sheet="1">Перечень элементов · ПЭ3 (A4)</button>';
+    if (previewSheet === 0 && pages > 1) {
+      const range = SL().schemeGroupRange(scheme, previewPage);
+      const word = pluralRu(range.count, ['группа', 'группы', 'групп']);
+      html += '<button type="button" class="scheme-sheet-delete" data-scheme-delete-page="' + previewPage + '">Удалить лист ' + (previewPage + 1) + ' (' + range.count + ' ' + word + ')</button>';
+    }
     tabs.innerHTML = html;
     tabs.hidden = pages <= 1 && !scheme.elementsSheet;
     d.querySelectorAll('[data-scheme-sheet]').forEach(function(b){
@@ -599,6 +607,42 @@
     saveDraft();
   }
 
+  function pluralRu(n, forms){
+    const abs = Math.abs(Number(n) || 0) % 100;
+    const last = abs % 10;
+    if (abs > 10 && abs < 20) return forms[2];
+    if (last > 1 && last < 5) return forms[1];
+    if (last === 1) return forms[0];
+    return forms[2];
+  }
+  function deleteSchemeSheet(pageIndex){
+    if (!scheme) return;
+    const page = Number(pageIndex);
+    const range = SL().schemeGroupRange(scheme, page);
+    if (!range.count) return;
+    const removed = scheme.groups.slice(range.start, range.start + range.count);
+    const first = removed[0] && removed[0].designation ? removed[0].designation : '';
+    const last = removed[removed.length - 1] && removed[removed.length - 1].designation ? removed[removed.length - 1].designation : '';
+    const names = removed.length === 1 ? first : (first + '…' + last);
+    const word = pluralRu(removed.length, ['группа', 'группы', 'групп']);
+    if (!root.confirm('Удалить лист ' + (page + 1) + ' вместе с группами ' + names + ' (' + removed.length + ' ' + word + ')? Следующие листы пересчитаются автоматически.')) return;
+    scheme.groups.splice(range.start, range.count);
+    const pages = SL().schemePageCount(scheme);
+    if (previewPage >= pages) previewPage = Math.max(0, pages - 1);
+    if (previewPage < 0) previewPage = 0;
+    setMessage('Лист ' + (page + 1) + ' удалён вместе с группами (' + removed.length + ').', false);
+    refreshGroups();
+  }
+  function resetScheme(){
+    if (!scheme) return;
+    if (!root.confirm('Вернуть схему к значениям по умолчанию? Все введённые группы, подписи, УЗО и настройки схемы будут потеряны.')) return;
+    scheme = SL().defaultScheme();
+    previewSheet = 0;
+    previewPage = 0;
+    saveDraft();
+    renderDialog();
+    setMessage('Схема сброшена к значениям по умолчанию.', false);
+  }
   function addGroup(){
     if (scheme.format === 'A4' && scheme.frame === 'full') {
       setMessage('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.', true);

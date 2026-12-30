@@ -1455,6 +1455,15 @@
     const s = normalize(raw);
     return Math.max(1, Math.ceil(s.groups.length / schemeCapacity(s.format)));
   }
+  function schemeGroupRange(raw, pageIndex){
+    const s = normalize(raw);
+    const cap = schemeCapacity(s.format);
+    const pageCount = Math.max(1, Math.ceil(s.groups.length / cap));
+    const page = Math.max(0, Math.min(pageCount - 1, Number(pageIndex) || 0));
+    const start = page * cap;
+    const count = Math.max(0, Math.min(cap, s.groups.length - start));
+    return { start: start, count: count, page: page, pageCount: pageCount, capacity: cap };
+  }
   function renderSchemePages(raw, options){
     const count = schemePageCount(raw);
     const pages = [];
@@ -1496,6 +1505,7 @@
     exportJson: exportJson,
     importJson: importJson,
     schemePageCount: schemePageCount,
+    schemeGroupRange: schemeGroupRange,
     renderSchemePages: renderSchemePages,
     renderSvg: renderSvg,
     renderElementListSvg: renderElementListSvg,

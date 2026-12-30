@@ -986,6 +986,8 @@ const multiA4 = SL.normalize(Object.assign({}, scheme, {
   groups: makeSheetGroups(20)
 }));
 assert.equal(SL.schemePageCount(multiA4), 3);
+assert.deepEqual(SL.schemeGroupRange(multiA4, 1), { start: 9, count: 9, page: 1, pageCount: 3, capacity: 9 }, 'sheet 2 covers groups 10..18');
+assert.deepEqual(SL.schemeGroupRange(multiA4, 2), { start: 18, count: 2, page: 2, pageCount: 3, capacity: 9 }, 'sheet 3 covers groups 19..20');
 const multiA4Pages = SL.renderSchemePages(multiA4);
 assert.equal(multiA4Pages.length, 3);
 assert.equal(SL.renderSvg(multiA4), multiA4Pages[0], 'renderSvg remains first-sheet compatibility wrapper');
@@ -1198,6 +1200,10 @@ assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-
 assert.ok(uiModule.includes('renderSchemePages') && uiModule.includes('schemePageCount') && uiModule.includes('data-scheme-page') && uiModule.includes('schemeSheetInfo'), 'preview has automatic scheme sheet tabs and sheet counter');
 assert.ok(uiModule.includes('Листов схемы:') && uiModule.includes('групп на лист:'), 'form shows sheet count and capacity hint');
 assert.ok(uiModule.includes('schemeSvgs.map') && uiModule.includes('sheet-scheme'), 'print renders all scheme sheets');
+assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('deleteSchemeSheet') && uiModule.includes('schemeGroupRange(scheme, previewPage)') && uiModule.includes('Удалить лист '), 'UI can delete current scheme sheet with its groups');
+assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
+assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
+assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
@@ -1216,7 +1222,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
