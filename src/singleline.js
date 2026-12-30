@@ -13,6 +13,7 @@
   const MAX_FILE_BYTES = 2 * 1024 * 1024;
   const FORMATS = {
     A4: { w: 297, h: 210, label: 'A4' },
+    A4P: { w: 210, h: 297, label: 'A4' },
     A3: { w: 420, h: 297, label: 'A3' }
   };
   const PHASES = ['L1', 'L2', 'L3'];
@@ -152,10 +153,11 @@
     const brType = initial(breakerRaw, 'type', 'ВА47-29') || '—';
     const rcdType = initial(rcdRaw, 'type', 'УЗО') || 'УЗО';
     const rcdDefaultDesignation = defaultRcdDesignation(rcdType);
+    const format = src.format === 'A3' ? 'A3' : (src.format === 'A4P' ? 'A4P' : 'A4');
     return {
       schemaVersion: SCHEMA_VERSION,
-      format: src.format === 'A3' ? 'A3' : 'A4',
-      frame: src.frame === 'full' ? 'full' : 'compact',
+      format: format,
+      frame: format === 'A4P' ? 'full' : (src.frame === 'full' ? 'full' : 'compact'),
       elementsSheet: src.elementsSheet !== false,
       title: clean(src.title, 160) || 'Схема электрическая однолинейная',
       code: clean(src.code, 60),
@@ -200,6 +202,7 @@
 
   function maxGroups(format, frame){
     if (format === 'A3') return MAX_GROUPS;
+    if (format === 'A4P') return 8;
     return frame === 'full' ? 0 : 9;
   }
   function nextDesignation(groups, prefix){
@@ -325,8 +328,9 @@
     if (s.format === 'A4' && s.frame === 'full') {
       errors.push('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.');
     } else if (s.groups.length > limit) {
-      errors.push('Для формата ' + s.format + ' допускается не более ' + limit + ' отходящих групп' +
-        (s.format === 'A4' ? '; выберите A3 для большего числа.' : '.'));
+      const fmtLabel = s.format === 'A4P' ? 'A4 книжная' : s.format;
+      errors.push('Для формата ' + fmtLabel + ' допускается не более ' + limit + ' отходящих групп' +
+        (s.format === 'A4' || s.format === 'A4P' ? '; выберите A3 для большего числа.' : '.'));
     }
     const seen = new Map();
     const designations = [s.input.breaker.designation];
@@ -492,6 +496,38 @@
     const o = options || {};
     const displayCode = o.code !== undefined ? o.code : (s.code || '—');
     const parts = [];
+    if (o.form2) {
+      /* ГОСТ 2.104-2006, форма 2: первый лист текстового документа (185×40). */
+      const w = 185, h = 40;
+      parts.push(rect(x0, y0, w, h, TITLE_W));
+      const colW = [7, 10, 23, 15, 10];
+      let cx = x0;
+      for (let i = 0; i < colW.length - 1; i++) { cx += colW[i]; parts.push(line(cx, y0, cx, y0 + h, TITLE_LINE_W)); }
+      for (let r = 1; r < 4; r++) parts.push(line(x0, y0 + r * 10, x0 + 65, y0 + r * 10, TITLE_LINE_W));
+      const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
+      let hx = x0;
+      for (let i = 0; i < headers.length; i++) {
+        parts.push(text(hx + colW[i] / 2, y0 + 6.4, headers[i], { size: 2.2 }));
+        hx += colW[i];
+      }
+      const rx = x0 + 65;
+      parts.push(line(rx, y0, rx, y0 + h, TITLE_W));
+      parts.push(line(rx, y0 + 15, x0 + w, y0 + 15, TITLE_LINE_W));
+      const sheetW = 20;
+      const sx = x0 + w - sheetW;
+      parts.push(line(sx, y0, sx, y0 + 15, TITLE_LINE_W));
+      parts.push(text((rx + sx) / 2, y0 + 10.2, displayCode, { size: 4.5, weight: '700' }));
+      parts.push(text(sx + sheetW / 2, y0 + 4.4, 'Лист', { size: 1.8 }));
+      parts.push(text(sx + sheetW / 2, y0 + 12.2, String(o.sheet || 1), { size: 4.0 }));
+      const titleLines = wrapText(o.title || s.title, 108, 2.7, 2);
+      const titleStart = y0 + 21.5;
+      titleLines.forEach(function(lineText, i){
+        parts.push(text(rx + 60, titleStart + i * 3.1, lineText, { size: 2.7 }));
+      });
+      const subLines = wrapText(o.subtitle || '', 108, 2.8, 1);
+      if (subLines.length) parts.push(text(rx + 60, y0 + 34.0, subLines[0], { size: 2.8, weight: '600' }));
+      return parts.join('');
+    }
     if (o.compact) {
       const w = 185, h = 15;
       parts.push(rect(x0, y0, w, h, TITLE_W));
@@ -670,13 +706,17 @@
 
   function tableLayout(s, W){
     const n = s.groups.length;
-    const x0 = 25, tableW = W - 30;
-    const labelW = Math.min(50, Math.max(34, tableW * 0.16));
+    const portrait = s.format === 'A4P';
+    /* Книжный A4: таблица занимает всю ширину поля 185 мм (20…205),
+     * левая графа параметров 35 мм; при 3 группах получается ровно по 50 мм. */
+    const x0 = portrait ? 20 : 25;
+    const tableW = portrait ? 185 : W - 30;
+    const labelW = portrait ? 35 : Math.min(50, Math.max(34, tableW * 0.16));
     const colW = n ? (tableW - labelW) / n : (tableW - labelW);
     const narrow = n > 0 && colW < 24;
     /* Ввод + строки: № по плану, Аппарат, Фаза, Потребитель, P, I. */
     /* Высоты строк кратны модулю 2,4 мм (минимум 4,8 мм). */
-    const heights = [4.8, 4.8, 9.6, 4.8, narrow ? 21.6 : 9.6, 4.8, 4.8];
+    const heights = [4.8, 4.8, 9.6, 4.8, narrow ? (portrait ? 14.4 : 21.6) : 9.6, 4.8, 4.8];
     const total = heights.reduce(function(a, b){ return a + b; }, 0);
     return { n: n, x0: x0, tableW: tableW, labelW: labelW, colW: colW, narrow: narrow, heights: heights, total: total };
   }
@@ -790,16 +830,30 @@
 
   function elementListLayout(raw){
     const s = normalize(raw);
-    const W = FORMATS.A4.w, H = FORMATS.A4.h;
-    const tbY = H - 5 - LIST_TITLE_H;
-    const x0 = W - 5 - 185;
-    const bottomLimit = tbY - 12;
-    const maxRows = Math.max(1, Math.floor((bottomLimit - LIST_TOP - LIST_HEADER_H) / LIST_ROW_H));
+    const portrait = s.format === 'A4P';
+    const fmt = portrait ? FORMATS.A4P : FORMATS.A4;
+    const W = fmt.w, H = fmt.h;
+    const x0 = portrait ? 20 : W - 5 - 185;
     const rows = elementRows(s);
+    if (!portrait) {
+      const tbY = H - 5 - LIST_TITLE_H;
+      const bottomLimit = tbY - 12;
+      const maxRows = Math.max(1, Math.floor((bottomLimit - LIST_TOP - LIST_HEADER_H) / LIST_ROW_H));
+      return {
+        s: s, W: W, H: H, portrait: false, tbY: tbY, x0: x0,
+        maxRows: maxRows, nextMaxRows: maxRows, rows: rows,
+        pageCount: Math.max(1, Math.ceil(rows.length / maxRows))
+      };
+    }
+    /* Книжный A4: первый лист — форма 2 (40 мм), продолжения — форма 2а (15 мм). */
+    const tbY1 = H - 5 - 40;
+    const tbY2 = H - 5 - LIST_TITLE_H;
+    const maxRows = Math.max(1, Math.floor((tbY1 - 12 - LIST_TOP - LIST_HEADER_H) / LIST_ROW_H));
+    const nextMaxRows = Math.max(1, Math.floor((tbY2 - 12 - LIST_TOP - LIST_HEADER_H) / LIST_ROW_H));
+    const pageCount = rows.length <= maxRows ? 1 : 1 + Math.ceil((rows.length - maxRows) / nextMaxRows);
     return {
-      s: s, W: W, H: H, tbY: tbY, x0: x0,
-      maxRows: maxRows, rows: rows,
-      pageCount: Math.max(1, Math.ceil(rows.length / maxRows))
+      s: s, W: W, H: H, portrait: true, tbY: tbY1, tbY1: tbY1, tbY2: tbY2, x0: x0,
+      maxRows: maxRows, nextMaxRows: nextMaxRows, rows: rows, pageCount: pageCount
     };
   }
   function elementListPageCount(raw){ return elementListLayout(raw).pageCount; }
@@ -812,9 +866,9 @@
   }
 
   /* Перечень элементов — отдельный документ ПЭ3 (ГОСТ 2.701-2008 п. 5.7.1,
-   * 5.7.4): формат A4, таблица 185 мм с графами 20/110/10/45 и строкой 8 мм,
-   * выровнена по правому краю с основной надписью; при переполнении —
-   * продолжение на следующем листе A4 с повтором головки. */
+   * 5.7.4): таблица 185 мм с графами 20/110/10/45 и строкой 8 мм.
+   * Альбомный A4 — справа по штампу, книжный A4 — на всю ширину поля 20…205,
+   * первый лист с формой 2 (40 мм), продолжения — с формой 2а (15 мм). */
   function renderElementListPage(raw, pageIndex, options){
     const opts = options || {};
     const lay = elementListLayout(raw);
@@ -824,16 +878,45 @@
     const fontFamily = opts.fontFamily || "'EA Sans', Arial, sans-serif";
     const fontCss = opts.fontFaceCss ? '<defs><style>' + opts.fontFaceCss + '</style></defs>' : '';
     const parts = frameParts(W, H);
-    parts.push(drawTitleBlock(s, x0, lay.tbY, {
-      compact: true,
-      code: elementListCode(s),
-      title: productName(s.title),
-      subtitle: 'Перечень элементов',
-      sheet: page + 1
-    }));
+    let start = 0, count = 0, tbY = lay.tbY;
+    if (lay.portrait) {
+      if (page === 0) {
+        start = 0;
+        count = Math.min(lay.rows.length, lay.maxRows);
+        tbY = lay.tbY1;
+        parts.push(drawTitleBlock(s, x0, tbY, {
+          form2: true,
+          code: elementListCode(s),
+          title: productName(s.title),
+          subtitle: 'Перечень элементов',
+          sheet: 1
+        }));
+      } else {
+        start = lay.maxRows + (page - 1) * lay.nextMaxRows;
+        count = Math.min(lay.nextMaxRows, lay.rows.length - start);
+        tbY = lay.tbY2;
+        parts.push(drawTitleBlock(s, x0, tbY, {
+          compact: true,
+          code: elementListCode(s),
+          title: productName(s.title),
+          subtitle: 'Перечень элементов',
+          sheet: page + 1
+        }));
+      }
+    } else {
+      start = page * lay.maxRows;
+      count = Math.min(lay.maxRows, lay.rows.length - start);
+      tbY = lay.tbY;
+      parts.push(drawTitleBlock(s, x0, tbY, {
+        compact: true,
+        code: elementListCode(s),
+        title: productName(s.title),
+        subtitle: 'Перечень элементов',
+        sheet: page + 1
+      }));
+    }
 
-    const start = page * lay.maxRows;
-    const shown = lay.rows.slice(start, start + lay.maxRows);
+    const shown = lay.rows.slice(start, start + count);
     const xs = [x0];
     LIST_COL_W.forEach(function(w){ xs.push(xs[xs.length - 1] + w); });
     const tableH = LIST_HEADER_H + shown.length * LIST_ROW_H;
@@ -873,19 +956,31 @@
     });
 
     if (page === lay.pageCount - 1) {
-      const noteX = 25;
-      const noteLines = [
-        'L1, L2, L3, N, PE — обозначения участков цепей по ГОСТ 2.709-89;',
-        'в перечень элементов не входят.',
-        'Кабельные линии (марки, сечения, длины) — в кабельном журнале',
-        'по ГОСТ 21.613-2014.'
-      ];
-      let ny = 15;
-      noteLines.forEach(function(lineText, idx){
-        parts.push(text(noteX, ny, lineText, { size: 2.1, anchor: 'start', extra: 'data-list-note="1"' }));
-        ny += 3.0;
-        if (idx === 1) ny += 1.8;
-      });
+      if (lay.portrait) {
+        const noteX = x0 + 2;
+        const noteY = top + tableH + 4.2;
+        const noteLines = [
+          'L1, L2, L3, N, PE — обозначения участков цепей по ГОСТ 2.709-89; в перечень элементов не входят.',
+          'Кабельные линии (марки, сечения, длины) — в кабельном журнале по ГОСТ 21.613-2014.'
+        ];
+        noteLines.forEach(function(lineText, i){
+          parts.push(text(noteX, noteY + i * 3.2, lineText, { size: 2.1, anchor: 'start', extra: 'data-list-note="1"' }));
+        });
+      } else {
+        const noteX = 25;
+        const noteLines = [
+          'L1, L2, L3, N, PE — обозначения участков цепей по ГОСТ 2.709-89;',
+          'в перечень элементов не входят.',
+          'Кабельные линии (марки, сечения, длины) — в кабельном журнале',
+          'по ГОСТ 21.613-2014.'
+        ];
+        let ny = 15;
+        noteLines.forEach(function(lineText, idx){
+          parts.push(text(noteX, ny, lineText, { size: 2.1, anchor: 'start', extra: 'data-list-note="1"' }));
+          ny += 3.0;
+          if (idx === 1) ny += 1.8;
+        });
+      }
     }
     return svgOpen(W, H, 'Перечень элементов — ' + s.title, fontFamily, fontCss) + orderSvgParts(parts) + '</svg>';
   }
@@ -910,7 +1005,8 @@
     const fontCss = opts.fontFaceCss ? '<defs><style>' + opts.fontFaceCss + '</style></defs>' : '';
     const parts = frameParts(W, H);
 
-    const compact = s.frame !== 'full';
+    const portrait = s.format === 'A4P';
+    const compact = portrait ? false : s.frame !== 'full';
     const rcdShow = !!s.input.rcd.show;
     const titleH = compact ? 15 : 55;
     const tbY = H - 5 - titleH;
@@ -925,7 +1021,7 @@
     const bottomLimit = tableTop - 4;
 
     /* Примечания на поле схемы: обозначения участков цепей, кабельные линии и ссылка на ПЭ3. */
-    const noteX = 25;
+    const noteX = portrait ? 107 : 25;
     const noteLines = [
       'Примечание. L1, L2, L3, N, PE — обозначения участков цепей',
       'по ГОСТ 2.709-89.',
@@ -937,19 +1033,22 @@
         ? 'QFD — дифференциальный автомат; овал — трансформатор дифференциального тока.'
         : 'QD — устройство защитного отключения; овал — трансформатор дифференциального тока.');
     }
+    const noteBaseY = portrait ? (s.panel.show ? 41 : 12) : tableBottom + 4.8;
     noteLines.forEach(function(lineText, idx){
-      parts.push(text(noteX, tableBottom + 4.8 + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
+      parts.push(text(noteX, noteBaseY + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
     });
 
-    const right = W - 15;
+    const right = portrait ? W - 10 : W - 15;
     const busStartX = 45;
-    const areaStart = 60, areaEnd = right;
+    const areaStart = portrait ? 50 : 60, areaEnd = right;
     const inputTop = 8, qfTop = 23;
     const rcdTop = qfTop + BREAKER_H + 6;
     const RCD_OVAL_RY = 2.0;
     const rcdOvalCy = rcdTop + BREAKER_H + 7.3;
-    const firstBusY = rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.9 : 40;
-    const busGap = 5.0;
+    /* В книжном A4 верхняя зона 61,2 мм резервируется под ввод, QF1/УЗО,
+     * паспорт и примечания; ниже — шины и до двух рядов групп. */
+    const firstBusY = portrait ? 61.2 : (rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.9 : 40);
+    const busGap = portrait ? 4.0 : 5.0;
     const groups = s.groups;
     const showN = s.input.showN, showPE = s.input.showPE;
     /* При включённом УЗО/диф с полюсом N все четыре полюса ставим с шагом 6 мм:
@@ -970,9 +1069,20 @@
 
     /* Описание ввода. */
     const textX = busStartX + 4;
-    parts.push(text(textX, 11.5, 'Ввод ' + inputDescriptor(s), { size: 3.5, anchor: 'start', weight: '600' }));
-    parts.push(text(textX, 15.2, s.input.source || '—', { size: 2.5, anchor: 'start' }));
-    parts.push(text(textX, 18.9, s.input.cable || '—', { size: 2.5, anchor: 'start' }));
+    const inputDesc = 'Ввод ' + inputDescriptor(s);
+    if (portrait) {
+      const inputMaxW = 57;
+      const dLines = wrapText(inputDesc, inputMaxW, 3.5, 1);
+      const sLines = wrapText(s.input.source || '—', inputMaxW, 2.5, 1);
+      const cLines = wrapText(s.input.cable || '—', inputMaxW, 2.5, 1);
+      parts.push(text(textX, 11.5, dLines[0] || inputDesc, { size: 3.5, anchor: 'start', weight: '600' }));
+      parts.push(text(textX, 15.2, sLines[0] || '—', { size: 2.5, anchor: 'start' }));
+      parts.push(text(textX, 18.9, cLines[0] || '—', { size: 2.5, anchor: 'start' }));
+    } else {
+      parts.push(text(textX, 11.5, inputDesc, { size: 3.5, anchor: 'start', weight: '600' }));
+      parts.push(text(textX, 15.2, s.input.source || '—', { size: 2.5, anchor: 'start' }));
+      parts.push(text(textX, 18.9, s.input.cable || '—', { size: 2.5, anchor: 'start' }));
+    }
 
     /* Паспорт щита (необязательный блок). */
     if (s.panel.show) {
@@ -1036,7 +1146,7 @@
     }
 
     let rows = 0, cols = 0, slotW = 0, rowH = 0;
-    const maxCols = Math.max(1, Math.min(14, Math.floor((areaEnd - areaStart) / 24)));
+    const maxCols = Math.max(1, Math.min(portrait ? 6 : 14, Math.floor((areaEnd - areaStart) / 24)));
     if (groups.length) {
       rows = Math.ceil(groups.length / maxCols);
       cols = Math.ceil(groups.length / rows);
@@ -1098,8 +1208,8 @@
         const phaseOffsets = is3 ? [-group3pHalfSpan, 0, group3pHalfSpan] : [0];
         const groupKinds = is3 ? ['L1', 'L2', 'L3'] : [s.input.phases === 3 ? (PHASES.indexOf(g.phase) >= 0 ? g.phase : 'L1') : 'L'];
         const lastBusY = rowBase + (busLevels - 1) * busGap;
-        const gy = lastBusY + 11;
-        const endY = gy + BREAKER_H + 13;
+        const gy = lastBusY + (portrait ? 9 : 11);
+        const endY = gy + BREAKER_H + (portrait ? 10 : 13);
 
         groupKinds.forEach(function(kind, k){
           const xp = x + phaseOffsets[k];

@@ -229,6 +229,17 @@
       if (!value) previewSheet = 0;
       const tabs = dEl('.scheme-sheet-tabs');
       if (tabs) tabs.hidden = !value;
+    } else if (path === 'format') {
+      const oldFormat = scheme.format;
+      setPath(scheme, path, value);
+      if (value === 'A4P') scheme.frame = 'full';
+      else if (oldFormat === 'A4P' && value === 'A4' && scheme.frame === 'full') scheme.frame = 'compact';
+      const frameSel = dEl('[data-scheme-field="frame"]');
+      if (frameSel) {
+        frameSel.value = scheme.frame;
+        const compactOpt = frameSel.querySelector('option[value="compact"]');
+        if (compactOpt) compactOpt.disabled = value === 'A4P';
+      }
     } else if (path === 'input.breaker.type') {
       const prevDefault = SL().defaultStandard(scheme.input.breaker.type);
       if (!scheme.input.breaker.standard || scheme.input.breaker.standard === prevDefault) {
@@ -337,9 +348,10 @@
           '<label>Наименование схемы<input data-scheme-field="title" maxlength="160" value="' + esc(s.title) + '"></label>' +
           '<div class="scheme-grid-2">' +
             '<label>Обозначение<input data-scheme-field="code" maxlength="60" value="' + esc(s.code) + '"></label>' +
-            '<label>Формат<select data-scheme-field="format"><option value="A4"' + (s.format === 'A4' ? ' selected' : '') + '>A4 — 297×210</option><option value="A3"' + (s.format === 'A3' ? ' selected' : '') + '>A3 — 420×297</option></select></label>' +
+            '<label>Формат<select data-scheme-field="format"><option value="A4"' + (s.format === 'A4' ? ' selected' : '') + '>A4 — 297×210 (альбом)</option><option value="A4P"' + (s.format === 'A4P' ? ' selected' : '') + '>A4 книжная — 210×297</option><option value="A3"' + (s.format === 'A3' ? ' selected' : '') + '>A3 — 420×297</option></select></label>' +
           '</div>' +
-          '<label>Основная надпись<select data-scheme-field="frame"><option value="compact"' + (s.frame === 'compact' ? ' selected' : '') + '>Компактная — форма 2а (185×15)</option><option value="full"' + (s.frame === 'full' ? ' selected' : '') + '>Полная — форма 1 (185×55)</option></select></label>' +
+          '<label>Основная надпись<select data-scheme-field="frame"><option value="compact"' + (s.frame === 'compact' ? ' selected' : '') + (s.format === 'A4P' ? ' disabled' : '') + '>Компактная — форма 2а (185×15)</option><option value="full"' + (s.frame === 'full' ? ' selected' : '') + '>Полная — форма 1 (185×55)</option></select></label>' +
+          (s.format === 'A4P' ? '<p class="scheme-hint">Книжная A4: рамка 20/5 мм, поле 185×287; схема с формой 1 (55 мм), ПЭ3 — с формой 2 (40 мм) на первом листе и 2а на продолжениях.</p>' : '') +
           '<label class="scheme-check"><input type="checkbox" data-scheme-field="elementsSheet"' + (s.elementsSheet ? ' checked' : '') + '> добавить отдельный документ «Перечень элементов» (ПЭ3, A4)</label>' +
           '<label>Организация (для полной надписи)<input data-scheme-field="organization" maxlength="120" value="' + esc(s.organization) + '"></label>' +
           '<div class="scheme-grid-3">' +
@@ -510,7 +522,8 @@
     }
     const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
-      setMessage('Для формата ' + scheme.format + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' ? '; выберите A3 для большего числа.' : '.'), true);
+      const fmtLabel = scheme.format === 'A4P' ? 'A4 книжная' : scheme.format;
+      setMessage('Для формата ' + fmtLabel + ' достигнут максимум ' + limit + ' отходящих групп' + (scheme.format === 'A4' || scheme.format === 'A4P' ? '; выберите A3 для большего числа.' : '.'), true);
       return;
     }
     const index = scheme.groups.length;
@@ -647,7 +660,8 @@
     try {
       const pages = svgPagesForExport();
       const isList = previewSheet === 1 && scheme.elementsSheet;
-      const fmt = isList ? SL().FORMATS.A4 : (SL().FORMATS[scheme.format] || SL().FORMATS.A4);
+      const listFmt = scheme.format === 'A4P' ? SL().FORMATS.A4P : SL().FORMATS.A4;
+      const fmt = isList ? listFmt : (SL().FORMATS[scheme.format] || SL().FORMATS.A4);
       const suffix = sheetSuffix();
       const stampVal = stamp();
       let index = 0;
@@ -674,6 +688,7 @@
       const schemeSvg = svgPagesForExport(0)[0];
       const listSvgs = scheme.elementsSheet ? svgPagesForExport(1) : [];
       const fmt = SL().FORMATS[scheme.format] || SL().FORMATS.A4;
+      const listFmt = scheme.format === 'A4P' ? SL().FORMATS.A4P : SL().FORMATS.A4;
       const frame = root.document.createElement('iframe');
       frame.style.position = 'fixed';
       frame.style.right = '0';
@@ -682,12 +697,12 @@
       frame.style.height = '0';
       frame.style.border = '0';
       frame.setAttribute('aria-hidden', 'true');
-      const listCss = listSvgs.length ? '@page list{size:297mm 210mm;margin:0}' : '';
+      const listCss = listSvgs.length ? '@page list{size:' + listFmt.w + 'mm ' + listFmt.h + 'mm;margin:0}' : '';
       const html = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(scheme.title || 'Схема') + '</title>' +
         '<style>@page{size:' + fmt.w + 'mm ' + fmt.h + 'mm;margin:0}@page scheme{size:' + fmt.w + 'mm ' + fmt.h + 'mm;margin:0}' + listCss +
         'html,body{margin:0;padding:0;background:#fff}svg{display:block}.sheet{break-after:page;page-break-after:always;overflow:hidden}.sheet:last-child{break-after:auto;page-break-after:auto}' +
         '.sheet-scheme{page:scheme;width:' + fmt.w + 'mm;height:' + fmt.h + 'mm}' +
-        (listSvgs.length ? '.sheet-list{page:list;width:297mm;height:210mm}' : '') + '</style>' +
+        (listSvgs.length ? '.sheet-list{page:list;width:' + listFmt.w + 'mm;height:' + listFmt.h + 'mm}' : '') + '</style>' +
         '</head><body><div class="sheet sheet-scheme">' + schemeSvg + '</div>' +
         listSvgs.map(function(svg){ return '<div class="sheet sheet-list">' + svg + '</div>'; }).join('') +
         '</body></html>';

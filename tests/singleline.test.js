@@ -221,26 +221,37 @@ function textOverlapCount(svg){
   }
   return count;
 }
+function consumerTableRect(svg){
+  const W = Number((svg.match(/viewBox="0 0 ([0-9.]+)/) || [])[1]);
+  const rects = svgRects(svg);
+  if (W === 210) {
+    return rects.find(r => Math.abs(r.x - 20) < 0.05 && Math.abs(r.w - 185) < 0.05 && r.h > 20 && r.y > 5 && r.y < 200);
+  }
+  return rects.find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+}
 function minParallelWireGap(svg){
   const W = Number((svg.match(/viewBox="0 0 ([0-9.]+)/) || [])[1]);
-  const table = svgRects(svg).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  const table = consumerTableRect(svg);
   const limit = table ? table.y - 4 : 1e9;
-  const xs = [];
+  const verticals = [];
   for (const seg of svgSegments(svg)) {
     if (Math.abs(seg.x1 - seg.x2) > 0.01) continue;
-    if (Math.abs(seg.y2 - seg.y1) < 8) continue;
     const lo = Math.min(seg.y1, seg.y2), hi = Math.max(seg.y1, seg.y2);
-    if (lo < 6 || hi > limit) continue;
+    if (hi - lo < 3 || lo < 6 || hi > limit) continue;
     if (seg.x1 <= 20.5 || seg.x1 >= W - 5.5) continue;
-    xs.push(Math.round(seg.x1 * 100) / 100);
+    verticals.push({ x: Math.round(seg.x1 * 100) / 100, lo: lo, hi: hi });
   }
-  const uniq = [...new Set(xs)].sort((a, b) => a - b);
   let min = Infinity, pair = null;
-  for (let i = 1; i < uniq.length; i++) {
-    const d = uniq[i] - uniq[i - 1];
-    if (d < min) { min = d; pair = [uniq[i - 1], uniq[i]]; }
+  for (let i = 0; i < verticals.length; i++) {
+    for (let j = i + 1; j < verticals.length; j++) {
+      const a = verticals[i], b = verticals[j];
+      const overlap = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
+      const d = Math.abs(a.x - b.x);
+      if (overlap > 3.0 && d > 0.05 && d < min) { min = d; pair = [a.x, b.x]; }
+    }
   }
-  return { min: min, pair: pair, xs: uniq };
+  const xs = [...new Set(verticals.map(v => v.x))].sort((a, b) => a - b);
+  return { min: min, pair: pair, xs: xs };
 }
 function breakerUgoBoxes(svg){
   const rows = new Map();
@@ -307,13 +318,14 @@ function assertSvgTextOrder(svg, label){
   return texts;
 }
 function assertConsumerTableGrid(svg, label, W){
-  const table = svgRects(svg).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  const table = consumerTableRect(svg);
   assert.ok(table, label + ': consumer table exists');
+  const tx0 = table.x, tx1 = table.x + table.w;
   const ys = [table.y];
   for (const m of svg.matchAll(/<line\b([^>]*?)\/?>/g)) {
     const at = attrsOf(m[1]);
     const x1 = Number(at.x1), y1 = Number(at.y1), x2 = Number(at.x2), y2 = Number(at.y2);
-    if (Math.abs(y1 - y2) < 0.01 && Math.abs(x1 - 25) < 0.01 && Math.abs(x2 - (25 + W - 30)) < 0.01 && y1 > table.y + 0.01 && y1 < table.y + table.h - 0.01) ys.push(y1);
+    if (Math.abs(y1 - y2) < 0.01 && Math.abs(x1 - tx0) < 0.01 && Math.abs(x2 - tx1) < 0.01 && y1 > table.y + 0.01 && y1 < table.y + table.h - 0.01) ys.push(y1);
   }
   ys.push(table.y + table.h);
   ys.sort((a, b) => a - b);
@@ -347,6 +359,40 @@ function assertListGeometry(svg, label, expectedRows){
   assert.equal(expectedRows, Math.round((table.h - 8) / 8), label + ': row count matches table height');
   const gap = tb.y - (table.y + table.h);
   assert.ok(gap >= 12 - 1e-6, label + ': at least 12 mm between table and title block');
+  return { table: table, tb: tb, gap: gap };
+}
+
+function assertPortraitListGeometry(svg, label, expectedRows){
+  assert.ok(svg.includes('viewBox="0 0 210 297"') && svg.includes('width="210mm"') && svg.includes('height="297mm"'), label + ': portrait A4 sheet');
+  const table = svgRects(svg).find(r => Math.abs(r.x - 20) < 0.01 && Math.abs(r.y - 12) < 0.01 && Math.abs(r.w - 185) < 0.01);
+  assert.ok(table, label + ': list table is 185 mm wide at x=20');
+  const tb = svgRects(svg).find(r => Math.abs(r.x - 20) < 0.01 && Math.abs(r.y - 252) < 0.01 && Math.abs(r.w - 185) < 0.01 && Math.abs(r.h - 40) < 0.01);
+  assert.ok(tb, label + ': first sheet uses form 2 at x=20 y=252 185×40');
+  const lines = [...svg.matchAll(/<line\b([^>]*?)\/?>/g)].map(m => attrsOf(m[1])).map(a => ({
+    x1: Number(a.x1), y1: Number(a.y1), x2: Number(a.x2), y2: Number(a.y2)
+  })).filter(a => Number.isFinite(a.x1));
+  const vx = [...new Set(lines.filter(l => Math.abs(l.x1 - l.x2) < 0.01 && Math.abs(l.y1 - 12) < 0.01 && l.y2 > 12).map(l => l.x1))].sort((a, b) => a - b);
+  assert.deepEqual(vx.map(v => Number(v.toFixed(2))), [40, 150, 160], label + ': column dividers at 20/110/10/45 mm');
+  const xs = [20, ...vx, 205];
+  assert.deepEqual(xs.slice(1).map((x, i) => Number((x - xs[i]).toFixed(2))), [20, 110, 10, 45], label + ': PE3 column widths');
+  const hys = lines.filter(l => Math.abs(l.y1 - l.y2) < 0.01 && Math.abs(l.x1 - 20) < 0.01 && Math.abs(l.x2 - 205) < 0.01 && l.y1 >= 12 && l.y1 <= table.y + table.h + 0.01).map(l => l.y1).sort((a, b) => a - b);
+  assert.ok(hys.length >= 2, label + ': table has header and row rules');
+  const diffs = hys.slice(1).map((y, i) => Number((y - hys[i]).toFixed(2)));
+  assert.ok(diffs.every(d => d >= 8 - 1e-6), label + ': all table rows are at least 8 mm high');
+  assert.ok(diffs.slice(1).every(d => Math.abs(d - 8) < 0.01), label + ': data rows are 8 mm high');
+  assert.equal(expectedRows, Math.round((table.h - 8) / 8), label + ': row count matches table height');
+  const gap = tb.y - (table.y + table.h);
+  assert.ok(gap >= 12 - 1e-6, label + ': at least 12 mm between table and form 2');
+  const notes = svgTexts(svg).filter(t => t.attrs['data-list-note'] && t.bbox);
+  assert.equal(notes.length, 2, label + ': portrait notes are two full-width lines');
+  for (const n of notes) {
+    assert.ok(n.bbox[1] > table.y + table.h && n.bbox[3] < tb.y, label + ': notes fit between table and title block');
+    assert.ok(n.bbox[0] >= 20 && n.bbox[2] <= 205, label + ': notes fit the frame width');
+  }
+  assert.equal(textStrokeOverlapCount(svg), 0, label + ': text does not cross list lines');
+  assert.equal(textOverlapCount(svg), 0, label + ': list labels do not overlap');
+  assert.ok(minTextClearance(svg, () => true).min >= 1.0, label + ': list text keeps 1 mm from lines');
+  assertSvgTextOrder(svg, label);
   return { table: table, tb: tb, gap: gap };
 }
 
@@ -393,6 +439,13 @@ assert.equal(SL.maxGroups('A4', 'compact'), 9);
 assert.equal(SL.maxGroups('A4', 'full'), 0);
 assert.equal(SL.maxGroups('A3', 'full'), 24);
 assert.equal(SL.maxGroups('A3', 'compact'), 24);
+assert.equal(SL.FORMATS.A4P.w, 210);
+assert.equal(SL.FORMATS.A4P.h, 297);
+assert.equal(SL.maxGroups('A4P', 'full'), 8);
+assert.equal(SL.maxGroups('A4P', 'compact'), 8);
+const bookNorm = SL.normalize({ format: 'A4P', frame: 'compact', groups: [] });
+assert.equal(bookNorm.format, 'A4P');
+assert.equal(bookNorm.frame, 'full', 'book A4 always uses full form 1 title block');
 assert.deepEqual(SL.validate(def), []);
 
 assert.equal(SL.normalize({ format: 'A1', groups: [] }).format, 'A4', 'unknown format falls back to A4');
@@ -472,6 +525,9 @@ assert.ok(overA4.some(x => x.includes('A4') && x.includes('9')), 'A4 capacity is
 const fullA4 = SL.validate({ format: 'A4', frame: 'full', groups: [{ designation: 'QF2', rating: '10' }] });
 assert.ok(fullA4.some(x => x.includes('Полная основная надпись') && x.includes('A3') && x.includes('компактную')), 'full title block is not allowed on A4 with the consumer table');
 assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
+assert.deepEqual(SL.validate({ format: 'A4P', groups: Array.from({ length: 8 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'book A4 allows 8 groups');
+const overBook = SL.validate({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.ok(overBook.some(x => x.includes('A4 книжная') && x.includes('8')), 'book A4 capacity is 8 groups');
 
 /* 5. JSON: экспорт, импорт и ошибки. */
 const json = SL.exportJson(def);
@@ -708,6 +764,55 @@ assert.ok(fullSvg.includes('Масштаб') && fullSvg.includes('Лит.') && f
 assert.ok(fullSvg.includes('<text x="402.5" y="287.2" font-size="5" text-anchor="middle" fill="#000">1</text>'), 'single-sheet scheme shows 1 in ЛИСТОВ even when PE3 document is enabled');
 assert.ok(fullSvg.includes('ООО &quot;Ромашка&quot;'), 'full title block includes organization');
 
+/* Книжный A4 (210×297): чистый ЕСКД, форма 1 у схемы, форма 2/2а у ПЭ3. */
+const bookScheme = SL.normalize(Object.assign({}, scheme, { format: 'A4P', frame: 'compact' }));
+const bookSvg = SL.renderSvg(bookScheme);
+assert.ok(bookSvg.includes('viewBox="0 0 210 297"') && bookSvg.includes('width="210mm"') && bookSvg.includes('height="297mm"'), 'book A4 sheet is 210×297');
+assert.ok(bookSvg.includes('<rect x="20" y="5" width="185" height="287"'), 'book A4 frame has 20/5 margins and 185×287 field');
+assert.ok(bookSvg.includes('<rect x="20" y="237" width="185" height="55"'), 'book A4 scheme uses form 1 full width at y=237');
+assert.ok(bookSvg.includes('Масштаб') && bookSvg.includes('Листов'), 'book A4 scheme title block is full form 1');
+const bookTable = consumerTableRect(bookSvg);
+assert.ok(bookTable && Math.abs(bookTable.x - 20) < 0.01 && Math.abs(bookTable.w - 185) < 0.01, 'book A4 consumer table fills 185 mm field');
+assert.ok(Math.abs((bookTable.y + bookTable.h) - 225) < 0.01 && Math.abs(237 - 225 - 12) < 0.01, 'book consumer table keeps 12 mm to form 1');
+assertConsumerTableGrid(bookSvg, 'book A4', 210);
+const bookNotes = svgTexts(bookSvg).filter(t => t.attrs['data-scheme-note']);
+assert.equal(bookNotes.length, 4, 'book A4 scheme notes are placed on free field');
+assert.ok(bookNotes.every(t => Math.abs(t.x - 107) < 0.01 && t.bbox && t.bbox[0] >= 20 && t.bbox[2] <= 205), 'book A4 notes stay in the right top zone inside frame');
+assert.ok(Math.max(...bookNotes.map(t => t.bbox[3])) < 61.2, 'book A4 notes stay above buses/input zone');
+const bookPanelScheme = SL.normalize(Object.assign({}, bookScheme, { panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' } }));
+const bookPanelSvg = SL.renderSvg(bookPanelScheme);
+assert.ok(bookPanelSvg.includes('Паспорт щита: ЩР-1 (ЩРн-36)'));
+assert.equal(textStrokeOverlapCount(bookPanelSvg), 0, 'book A4 passport + notes do not cross graphics');
+assert.equal(textOverlapCount(bookPanelSvg), 0, 'book A4 passport + notes do not overlap each other');
+
+const book8Groups = Array.from({ length: 8 }, (_, i) => ({
+  planNo: String(i + 1), designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C',
+  phases: 1, phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + (i + 1), powerKw: '0.5', cosφ: '0.95'
+}));
+const book8Scheme = SL.normalize(Object.assign({}, bookScheme, { groups: book8Groups }));
+assert.deepEqual(SL.validate(book8Scheme), [], 'book A4 fits 8 groups');
+const book8Svg = SL.renderSvg(book8Scheme);
+assert.ok(book8Svg.includes('QF9') && !book8Svg.includes('NaN'), 'book A4 renders 8 groups');
+assert.ok(consumerTableRect(book8Svg).w === 185, 'book A4 8-group consumer table keeps 185 mm width');
+
+const bookListSvg = SL.renderElementListSvg(bookScheme);
+assertPortraitListGeometry(bookListSvg, 'PE3 book A4', SL.elementRows(bookScheme).length);
+assert.ok(bookListSvg.includes('ЭА-01 ПЭ3') && bookListSvg.includes('Перечень элементов') && bookListSvg.includes('Щит &lt;тест&gt; &amp; проверка'), 'book PE3 form 2 shows designation and document title');
+assert.ok(bookListSvg.includes('ГОСТ 2.709-89') && bookListSvg.includes('ГОСТ 21.613-2014'), 'book PE3 notes present under table');
+
+const bookManyGroups = Array.from({ length: 24 }, (_, i) => ({
+  designation: 'QF' + (i + 2), type: 'ВА47-29', rating: '10', curve: 'C', phases: 1,
+  phase: ['L1', 'L2', 'L3'][i % 3], cable: 'Кабель 3×1,5', load: 'Нагрузка ' + (i + 1), powerKw: '0.5', cosφ: '0.95'
+}));
+const bookManyScheme = Object.assign({}, bookScheme, {
+  groups: bookManyGroups,
+  input: Object.assign({}, bookScheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } })
+});
+assert.equal(SL.elementListPageCount(bookManyScheme), 1, 'book A4 PE3 fits 26 rows on one form 2 sheet');
+const bookManyList = SL.renderElementListSvg(bookManyScheme);
+assertPortraitListGeometry(bookManyList, 'PE3 book A4 26 rows', 26);
+assert.ok(bookManyList.includes('QD1') && bookManyList.includes('IΔn 30 мА') && bookManyList.includes('ГОСТ IEC 61008-1-2020'), 'book PE3 identifies RCD with rating, leakage and standard');
+
 /* Пустая схема и плотная схема. */
 const emptySvg = SL.renderSvg({ format: 'A4', groups: [] });
 assert.ok(emptySvg.includes('Добавьте отходящие группы') && emptySvg.includes('Группы не заданы'), 'empty groups show hints and empty table');
@@ -826,10 +931,16 @@ const a3MixedRaw = SL.normalize(Object.assign({}, scheme, { format: 'A3', frame:
 const rcdTestRaw = SL.normalize(Object.assign({}, scheme, { input: Object.assign({}, scheme.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } }) }));
 const rcdCrowded9Raw = SL.normalize(Object.assign({}, crowded9Raw, { input: Object.assign({}, crowded9Raw.input, { rcd: { show: true, designation: 'QFD1', type: 'Диф. автомат', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61009-1-2020' } }) }));
 const rcdOnePhaseRaw = SL.normalize(Object.assign({}, onePhaseRaw, { input: Object.assign({}, onePhaseRaw.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '25', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } }) }));
+const bookGeom8 = SL.normalize(Object.assign({}, bookScheme, { groups: makeGroups(8, 4) }));
+const bookGeom8Rcd = SL.normalize(Object.assign({}, bookGeom8, {
+  panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
+  input: Object.assign({}, bookGeom8.input, { rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' } })
+}));
 const geomCases = [
   ['test', scheme], ['default', def], ['onephase', onePhaseRaw], ['crowded9', crowded9Raw],
   ['mixed9', mixed9Raw], ['all3p9', all3p9Raw], ['a3-mixed24', a3MixedRaw],
-  ['rcd-test', rcdTestRaw], ['rcd-crowded9', rcdCrowded9Raw], ['rcd-onephase', rcdOnePhaseRaw]
+  ['rcd-test', rcdTestRaw], ['rcd-crowded9', rcdCrowded9Raw], ['rcd-onephase', rcdOnePhaseRaw],
+  ['book3', bookScheme], ['book8-mixed', bookGeom8], ['book8-rcd-panel', bookGeom8Rcd]
 ];
 for (const [label, raw] of geomCases) {
   const svgCase = SL.renderSvg(raw);
@@ -848,7 +959,7 @@ for (const [label, raw] of geomCases) {
   const ugoGap = minAdjacentUgoGap(svgCase);
   assert.ok(ugoGap.min >= 2.0 - 1e-6, label + ': adjacent breaker UGOs are at least 2 mm apart (got ' + ugoGap.min.toFixed(2) + ')');
   assertConsumerTableGrid(svgCase, label, W);
-  const table = svgRects(svgCase).find(r => Math.abs(r.x - 25) < 0.05 && Math.abs(r.w - (W - 30)) < 0.05 && r.h > 20);
+  const table = consumerTableRect(svgCase);
   const tbH = norm.frame === 'full' ? 55 : 15;
   const tb = svgRects(svgCase).find(r => Math.abs(r.x - (W - 5 - 185)) < 0.05 && Math.abs(r.w - 185) < 0.05 && Math.abs(r.h - tbH) < 0.05);
   assert.ok(table && tb, label + ': consumer table and title block are present');
@@ -912,6 +1023,8 @@ const gostLicense = fs.readFileSync(path.join(SRC, 'fonts', 'GOST-OFL.txt'), 'ut
 assert.ok(gostRegular.size > 40000 && gostSlanted.size > 40000, 'GOST WOFF files are present');
 assert.ok(gostLicense.includes('SIL Open Font License') && gostLicense.includes('Sergey S. Betke') && gostLicense.includes('Metrolog/Font.GOST2.304-81'), 'GOST font license and source are included');
 assert.ok(uiModule.includes('data-scheme-field="frame"') && uiModule.includes('data-scheme-field="panel.show"') && uiModule.includes('data-scheme-field="input.showN"') && uiModule.includes('data-scheme-field="input.showPE"'), 'frame, optional passport and N/PE switches are in form');
+assert.ok(uiModule.includes('value="A4P"') && uiModule.includes('A4 книжная — 210×297') && uiModule.includes('Книжная A4: рамка 20/5 мм'), 'book A4 format option and hint are in form');
+assert.ok(uiModule.includes("scheme.frame = 'full'") && uiModule.includes('listFmt') && uiModule.includes("scheme.format === 'A4P'"), 'book A4 forces form 1 and portrait PE3/export sizes');
 assert.ok(uiModule.includes('data-scheme-field="input.rcd.show"') && uiModule.includes('data-scheme-field="input.rcd.designation"') &&
   uiModule.includes('data-scheme-field="input.rcd.type"') && uiModule.includes('data-scheme-field="input.rcd.rating"') &&
   uiModule.includes('data-scheme-field="input.rcd.leakage"') && uiModule.includes('data-scheme-field="input.rcd.standard"'), 'optional RCD/differential device fields are in form');
@@ -940,7 +1053,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
