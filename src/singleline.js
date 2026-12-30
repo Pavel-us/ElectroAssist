@@ -1199,9 +1199,13 @@
     const rcdOvalCy = rcdTop + BREAKER_H + (denseFull ? 5.8 : 7.3);
     /* В книжном A4 верхняя зона 61,2 мм резервируется под ввод, QF1/УЗО,
      * паспорт и примечания; ниже — шины и до двух рядов групп. */
-    const firstBusY = portrait ? 61.2 : (rcdShow
+    const baseFirstBusY = portrait ? 61.2 : (rcdShow
       ? rcdOvalCy + RCD_OVAL_RY + (denseFull ? 0.8 : 2.9)
       : (denseFull ? qfTop + BREAKER_H + 4.5 : 40));
+    /* Паспорт щита занимает верхнюю правую зону (6 строк по 4 мм + рамка);
+     * шины не должны проходить через него, особенно в плотной форме 1. */
+    const panelBottom = s.panel.show ? 8 + 4 + 6 * 4.0 : 0;
+    const firstBusY = Math.max(baseFirstBusY, panelBottom ? panelBottom + 4 : 0);
     const busGap = portrait ? 4.0 : (denseFull ? 4.0 : 5.0);
     const groups = pageGroups;
     const showN = s.input.showN, showPE = s.input.showPE;

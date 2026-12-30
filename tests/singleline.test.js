@@ -1117,6 +1117,17 @@ for (const t of svgTexts(fullA4Svg).filter(t => t.attrs['data-scheme-note'])) {
 assertSvgTextOrder(fullA4Svg, 'A4 full form 1');
 assert.ok(!fullA4Svg.includes('NaN') && !fullA4Svg.includes('undefined'));
 
+const fullA4PanelOnly = SL.normalize(Object.assign({}, fullA4Scheme, {
+  input: Object.assign({}, fullA4Scheme.input, { rcd: Object.assign({}, fullA4Scheme.input.rcd, { show: false }) }),
+  groups: makeSheetGroups(3)
+}));
+const fullA4PanelSvg = SL.renderSvg(fullA4PanelOnly);
+assert.equal(textStrokeOverlapCount(fullA4PanelSvg), 0, 'A4 full form 1 panel does not collide with text');
+assert.equal(textOverlapCount(fullA4PanelSvg), 0, 'A4 full form 1 panel does not overlap text');
+const fullA4PanelRect = svgRects(fullA4PanelSvg).find(r => Math.abs(r.x - 194) < 0.01 && Math.abs(r.w - 92) < 0.01 && Math.abs(r.y - 8) < 0.01);
+const fullA4FirstBusY = Math.min(...svgSegments(fullA4PanelSvg).filter(seg => seg.kind === 'line' && Math.abs(seg.x1 - 45) < 0.01 && Math.abs(seg.y1 - seg.y2) < 0.01 && Math.abs(seg.x2 - 45) > 10).map(seg => seg.y1));
+assert.ok(fullA4PanelRect && fullA4FirstBusY >= fullA4PanelRect.y + fullA4PanelRect.h + 4 - 0.01, 'A4 full form 1 buses start below the panel passport');
+
 const fullA4Multi = SL.normalize(Object.assign({}, fullA4Scheme, { groups: makeSheetGroups(10) }));
 assert.equal(SL.schemePageCount(fullA4Multi), 2, 'A4 full form 1 paginates after 9 groups');
 const fullA4MultiPages = SL.renderSchemePages(fullA4Multi);
@@ -1299,11 +1310,12 @@ assert.ok(uiModule.includes('data-scheme-delete-page') && uiModule.includes('del
 assert.ok(uiModule.includes('data-scheme-action="reset"') && uiModule.includes('resetScheme') && uiModule.includes('Вернуть схему к значениям по умолчанию') && uiModule.includes("SL().defaultScheme()"), 'UI can reset scheme to defaults with confirmation');
 assert.ok(uiModule.includes('scheme = SL().defaultScheme()') && uiModule.includes('saveDraft()'), 'reset overwrites draft while keeping font settings');
 assert.ok(css.includes('.scheme-sheet-delete') && css.includes('.scheme-reset'), 'delete-sheet and reset buttons are styled');
-assert.ok(css.includes('.scheme-full-fields[hidden]{display:none}'), 'full-form-only fields hide with compact title block');
+assert.ok(css.includes('.scheme-full-fields[hidden],.scheme-signature-fields[hidden]{display:none}'), 'full-form-only fields and signature fields hide with compact title block');
 assert.ok(!uiModule.includes('Лист 2'), 'element list is not labelled as sheet 2');
 assert.ok(uiModule.includes('data-scheme-field="elementsSheet"') && uiModule.includes('ПЭ3'), 'separate PE3 document can be toggled');
 assert.ok(!uiModule.includes('data-scheme-field="mass"') && !uiModule.includes('data-scheme-field="scale"'), 'mass and scale fields are removed from the form');
 assert.ok(uiModule.includes('scheme-full-fields') && uiModule.includes('updateForm1Ui') && !uiModule.includes('data-scheme-field="mass"'), 'organization and litera are shown only for full form 1');
+assert.ok(uiModule.includes('scheme-signature-fields') && uiModule.includes('signatures.hidden = compact'), 'signature fields are hidden in compact form 2a and restored for full form 1');
 assert.equal((uiModule.match(/data-scheme-field="litera"/g) || []).length, 1, 'litera field remains optional in form 1 block');
 assert.ok(uiModule.includes('printScheme') && uiModule.includes('svgPagesForExport') && uiModule.includes('sheet-scheme') && uiModule.includes('sheet-list') && uiModule.includes('@page list'), 'print includes scheme and all pages of the separate PE3 document');
 assert.ok(uiModule.includes('renderPng') && uiModule.includes('-pe3') && uiModule.includes('svgPagesForExport(1)'), 'SVG/PNG export supports multi-page PE3 files');

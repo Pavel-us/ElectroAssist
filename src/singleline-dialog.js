@@ -301,8 +301,11 @@
   }
   function updateForm1Ui(){
     if (!scheme) return;
+    const compact = scheme.frame !== 'full';
     const box = dEl('.scheme-full-fields');
-    if (box) box.hidden = scheme.frame !== 'full';
+    if (box) box.hidden = compact;
+    const signatures = dEl('.scheme-signature-fields');
+    if (signatures) signatures.hidden = compact;
   }
   function updateRcdUi(){
     if (!scheme || !scheme.input || !scheme.input.rcd) return;
@@ -410,6 +413,7 @@
         '</section>' +
         '<section class="scheme-section"><h3>Подписи</h3>' +
           '<p class="scheme-hint">Выводятся в форме 1 схемы и форме 2 ПЭ3; в компактной форме 2а места под ними нет. Поля Т. контр., Н. контр. и Утв. необязательны. Дата — ДД.ММ.ГГ или ДД.ММ.ГГГГ. Подпись в графе не рисуется — она ставится вручную.</p>' +
+          '<div class="scheme-signature-fields"' + (s.frame === 'full' ? '' : ' hidden') + '>' +
           [['developer', 'Разраб.'], ['checker', 'Пров.'], ['techControl', 'Т. контр.'], ['normControl', 'Н. контр.'], ['approver', 'Утв.']].map(function(role){
             const sig = s.signatures[role[0]] || { surname: '', date: '' };
             return '<div class="scheme-grid-2">' +
@@ -417,6 +421,7 @@
               '<label>Дата<input data-scheme-field="signatures.' + role[0] + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
             '</div>';
           }).join('') +
+          '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Паспорт щита</h3>' +
           '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
