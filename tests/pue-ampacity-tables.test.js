@@ -71,6 +71,22 @@ for (const [method, col] of methods) {
   }
 }
 
+/* Четырёхжильный кабель с тремя нагруженными жилами: медь — по примечанию
+ * к табл. 1.3.6 без понижения, алюминий — 0,92 по примечанию к табл. 1.3.7. */
+const cu4GroundCtx = N.validateCableContext({ material: 'cu', installMethod: 'pue-ground-three-core', install: 'ground', coreCount: 4, loadedConductors: 3, insulation: 'XLPE', ambientC: 30 }, 'pue');
+assert.equal(cu4GroundCtx.valid, true, 'copper four-core with three loaded conductors is valid for ground table 1.3.6');
+assert.deepEqual(cu4GroundCtx.errors, []);
+const cu4GroundTable = N.ampacityTable('cu', { installMethod: 'pue-ground-three-core', coreCount: 4, loadedConductors: 3 });
+assert.equal(cu4GroundTable['16'], 115, 'copper four-core uses table 1.3.6 three-core ground column without derating');
+const al4GroundTable = N.ampacityTable('al', { installMethod: 'pue-ground-three-core', coreCount: 4, loadedConductors: 3 });
+assert.equal(al4GroundTable['16'], 82.8, 'aluminium four-core ground cable gets 0.92 factor from table 1.3.7 note');
+const al4AirTable = N.ampacityTable('al', { installMethod: 'pue-air-three-core', coreCount: 4, loadedConductors: 3 });
+assert.equal(al4AirTable['16'], 55.2, 'aluminium four-core air cable keeps 0.92 factor (60 × 0,92)');
+const al4GroundCtx = N.validateCableContext({ material: 'al', installMethod: 'pue-ground-three-core', install: 'ground', coreCount: 4, loadedConductors: 3, insulation: 'PVC', ambientC: 30 }, 'pue');
+assert.equal(al4GroundCtx.valid, true, 'aluminium four-core with three loaded conductors is valid for ground table 1.3.7');
+const cu4TrayCtx = N.validateCableContext({ material: 'cu', installMethod: 'pue-tray-air', install: 'tray', coreCount: 4, loadedConductors: 3, insulation: 'PVC', ambientC: 30 }, 'pue');
+assert.equal(cu4TrayCtx.valid, true, 'copper four-core with three loaded conductors is valid for tray/air table');
+
 const status = N.status({ id: 'quick', s: 'sil', n: 'Cable sizing', y: 'cable' });
 assert.equal(status.revision, 'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7', 'revision names the supported tables without a partial-set label');
 assert.match(status.message, /встроены таблицы ПУЭ 1\.3\.6\/1\.3\.7/, 'message names the embedded tables');
