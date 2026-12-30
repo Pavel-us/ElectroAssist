@@ -327,13 +327,45 @@ fn cable_catalog_records(state: State<'_, CatalogState>) -> Result<String, Strin
 /* Сохранение сформированного DOCX/файла протокола в «Загрузки» (или домашний
  * каталог), если нативное окружение Tauri доступно. В вебе используется
  * обычное скачивание через Blob. */
+#[cfg(target_os = "android")]
+fn save_file_mime(filename: &str, mime: Option<String>) -> String {
+    if let Some(value) = mime {
+        let trimmed = value.trim();
+        if !trimmed.is_empty() && trimmed.len() <= 120 {
+            return trimmed.to_string();
+        }
+    }
+    let ext = std::path::Path::new(filename)
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "png" => "image/png".to_string(),
+        "svg" => "image/svg+xml".to_string(),
+        "json" => "application/json".to_string(),
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document".to_string(),
+        "zip" => "application/zip".to_string(),
+        "csv" => "text/csv".to_string(),
+        _ => "application/octet-stream".to_string(),
+    }
+}
+
 #[tauri::command]
-fn save_protocol_file(app: tauri::AppHandle, filename: String, data: Vec<u8>) -> Result<String, String> {
+fn save_protocol_file(app: tauri::AppHandle, filename: String, data: Vec<u8>, mime: Option<String>) -> Result<String, String> {
     let safe: String = filename
         .chars()
         .map(|c| if c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '(' | ')' | ' ') { c } else { '_' })
         .collect();
     let safe = if safe.trim().is_empty() { "protocol.docx".to_string() } else { safe };
+    #[cfg(target_os = "android")]
+    {
+        let mime_type = save_file_mime(&safe, mime);
+        return tauri_plugin_save_downloads::save_to_downloads(&app, &safe, &mime_type, &data);
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+    let _ = mime;
     let mut dir = app.path().download_dir().ok();
     if dir.as_ref().map_or(true, |d| std::fs::create_dir_all(d).is_err()) {
         let mut fallback = std::env::var_os("HOME")
@@ -358,6 +390,7 @@ fn save_protocol_file(app: tauri::AppHandle, filename: String, data: Vec<u8>) ->
     }
     std::fs::write(&path, &data).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().to_string())
+    }
 }
 
 /* Внешние ссылки из WebView: Tauri не открывает системный браузер по target=_blank,
@@ -744,6 +777,7 @@ pub fn run() {
     let conn = open_catalog().expect("не удалось открыть встроенную базу кабельного каталога");
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_save_downloads::init())
         .manage(CatalogState {
             conn: Mutex::new(conn),
             snapshot: Mutex::new(None),

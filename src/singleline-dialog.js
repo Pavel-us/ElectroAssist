@@ -1062,7 +1062,7 @@
         const tauri = root.__TAURI__ && root.__TAURI__.core && typeof root.__TAURI__.core.invoke === 'function' ? root.__TAURI__.core.invoke : null;
         if (tauri) {
           blob.arrayBuffer().then(function(buffer){
-            return tauri('save_protocol_file', { filename: name, data: Array.from(new Uint8Array(buffer)) });
+            return tauri('save_protocol_file', { filename: name, data: Array.from(new Uint8Array(buffer)), mime: blob.type || '' });
           }).then(function(path){
             resolve({ mode: 'native', path: String(path || '') });
           }).catch(reject);

@@ -6,6 +6,9 @@ npm-debug.log*
 # Tauri / Rust build output
 src-tauri/target/
 src-tauri/gen/
+src-tauri/plugins/*/android/.tauri/
+src-tauri/plugins/*/android/build/
+src-tauri/plugins/*/target/
 
 # Test and build artifacts
 coverage/
