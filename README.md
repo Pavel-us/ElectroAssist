@@ -186,7 +186,7 @@ npm run build
 
 ## Версии
 
-Состав и счётчики приведены по состоянию на версию 1.2.9. История изменений — [CHANGELOG.md](CHANGELOG.md), план развития — [docs/ROADMAP.md](docs/ROADMAP.md).
+Состав и счётчики приведены по состоянию на версию 1.2.10. История изменений — [CHANGELOG.md](CHANGELOG.md), план развития — [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## О разработке
 
