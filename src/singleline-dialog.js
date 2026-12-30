@@ -409,15 +409,14 @@
           '</div>' +
         '</section>' +
         '<section class="scheme-section"><h3>Подписи</h3>' +
-          '<p class="scheme-hint">Выводятся в форме 1 схемы и форме 2 ПЭ3; в компактной форме 2а места под них нет. Подпись в графе не рисуется — она ставится вручную.</p>' +
-          '<div class="scheme-grid-2">' +
-            '<label>Разраб. — фамилия<input data-scheme-field="signatures.developer.surname" maxlength="40" placeholder="Фамилия" value="' + esc(s.signatures.developer.surname) + '"></label>' +
-            '<label>Дата (ДД.ММ.ГГ)<input data-scheme-field="signatures.developer.date" maxlength="8" placeholder="ДД.ММ.ГГ" value="' + esc(s.signatures.developer.date) + '"></label>' +
-          '</div>' +
-          '<div class="scheme-grid-2">' +
-            '<label>Пров. — фамилия<input data-scheme-field="signatures.checker.surname" maxlength="40" placeholder="Фамилия" value="' + esc(s.signatures.checker.surname) + '"></label>' +
-            '<label>Дата (ДД.ММ.ГГ)<input data-scheme-field="signatures.checker.date" maxlength="8" placeholder="ДД.ММ.ГГ" value="' + esc(s.signatures.checker.date) + '"></label>' +
-          '</div>' +
+          '<p class="scheme-hint">Выводятся в форме 1 схемы и форме 2 ПЭ3; в компактной форме 2а места под ними нет. Поля Т. контр., Н. контр. и Утв. необязательны. Дата — ДД.ММ.ГГ или ДД.ММ.ГГГГ. Подпись в графе не рисуется — она ставится вручную.</p>' +
+          [['developer', 'Разраб.'], ['checker', 'Пров.'], ['techControl', 'Т. контр.'], ['normControl', 'Н. контр.'], ['approver', 'Утв.']].map(function(role){
+            const sig = s.signatures[role[0]] || { surname: '', date: '' };
+            return '<div class="scheme-grid-2">' +
+              '<label>' + role[1] + ' — фамилия<input data-scheme-field="signatures.' + role[0] + '.surname" maxlength="40" placeholder="Фамилия" value="' + esc(sig.surname) + '"></label>' +
+              '<label>Дата<input data-scheme-field="signatures.' + role[0] + '.date" maxlength="10" placeholder="ДД.ММ.ГГГГ" value="' + esc(sig.date) + '"></label>' +
+            '</div>';
+          }).join('') +
         '</section>' +
         '<section class="scheme-section"><h3>Паспорт щита</h3>' +
           '<label class="scheme-check"><input type="checkbox" data-scheme-field="panel.show"' + (s.panel.show ? ' checked' : '') + '> показывать паспорт щита на листе</label>' +
@@ -653,10 +652,6 @@
     setMessage('Схема сброшена к значениям по умолчанию.', false);
   }
   function addGroup(){
-    if (scheme.format === 'A4' && scheme.frame === 'full') {
-      setMessage('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.', true);
-      return;
-    }
     const limit = SL().maxGroups(scheme.format, scheme.frame);
     if (scheme.groups.length >= limit) {
       setMessage('Достигнут максимум ' + limit + ' отходящих групп.', true);
@@ -690,10 +685,6 @@
       if (!root.confirm('Удалить ' + label + '?')) return;
       scheme.groups.splice(index, 1);
     } else if (action === 'duplicate') {
-      if (scheme.format === 'A4' && scheme.frame === 'full') {
-        setMessage('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.', true);
-        return;
-      }
       const limit = SL().maxGroups(scheme.format, scheme.frame);
       if (scheme.groups.length >= limit) { setMessage('Достигнут максимум ' + limit + ' отходящих групп.', true); return; }
       const copy = JSON.parse(JSON.stringify(scheme.groups[index]));

@@ -85,7 +85,10 @@
       litera: '',
       signatures: {
         developer: { surname: '', date: '' },
-        checker: { surname: '', date: '' }
+        checker: { surname: '', date: '' },
+        techControl: { surname: '', date: '' },
+        normControl: { surname: '', date: '' },
+        approver: { surname: '', date: '' }
       },
       panel: {
         show: false,
@@ -116,8 +119,10 @@
     const rcdRaw = inputRaw.rcd && typeof inputRaw.rcd === 'object' && !Array.isArray(inputRaw.rcd) ? inputRaw.rcd : {};
     const panelRaw = src.panel && typeof src.panel === 'object' && !Array.isArray(src.panel) ? src.panel : {};
     const sigRaw = src.signatures && typeof src.signatures === 'object' && !Array.isArray(src.signatures) ? src.signatures : {};
-    const sigDev = sigRaw.developer && typeof sigRaw.developer === 'object' && !Array.isArray(sigRaw.developer) ? sigRaw.developer : {};
-    const sigChk = sigRaw.checker && typeof sigRaw.checker === 'object' && !Array.isArray(sigRaw.checker) ? sigRaw.checker : {};
+    function sigRole(raw, key){
+      const item = raw[key] && typeof raw[key] === 'object' && !Array.isArray(raw[key]) ? raw[key] : {};
+      return { surname: clean(item.surname, 40), date: clean(item.date, 10) };
+    }
     const phases = Number(inputRaw.phases) === 1 ? 1 : 3;
     const showN = inputRaw.showN === false ? false : true;
     const showPE = inputRaw.showPE === false ? false : true;
@@ -170,8 +175,11 @@
       organization: clean(src.organization, 120),
       litera: clean(src.litera, 10),
       signatures: {
-        developer: { surname: clean(sigDev.surname, 40), date: clean(sigDev.date, 8) },
-        checker: { surname: clean(sigChk.surname, 40), date: clean(sigChk.date, 8) }
+        developer: sigRole(sigRaw, 'developer'),
+        checker: sigRole(sigRaw, 'checker'),
+        techControl: sigRole(sigRaw, 'techControl'),
+        normControl: sigRole(sigRaw, 'normControl'),
+        approver: sigRole(sigRaw, 'approver')
       },
       panel: {
         show: panelRaw.show === true,
@@ -211,7 +219,6 @@
   }
 
   function maxGroups(format, frame){
-    if (format === 'A4' && frame === 'full') return 0;
     return MAX_GROUPS;
   }
   function schemeCapacity(format){
@@ -344,7 +351,7 @@
 
   function validShortDate(value){
     if (!value) return true;
-    const m = /^(\d{2})\.(\d{2})\.(\d{2})$/.exec(value);
+    const m = /^(\d{2})\.(\d{2})\.(\d{2}|\d{4})$/.exec(value);
     if (!m) return false;
     const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
     if (mo < 1 || mo > 12 || d < 1) return false;
@@ -356,9 +363,7 @@
     const s = normalize(raw);
     const errors = [];
     const limit = maxGroups(s.format, s.frame);
-    if (s.format === 'A4' && s.frame === 'full') {
-      errors.push('Полная основная надпись (форма 1) на A4 не оставляет места для схемы с таблицей; выберите A3 или компактную надпись.');
-    } else if (s.groups.length > limit) {
+    if (s.groups.length > limit) {
       errors.push('Допускается не более ' + limit + ' отходящих групп на схему.');
     }
     const seen = new Map();
@@ -375,8 +380,15 @@
     if (!rcdReplacesInputValue(s) && s.input.breaker.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.breaker.rating)) errors.push('Номинал вводного автомата должен быть числом.');
     if (s.input.rcd.rating && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.rating)) errors.push('Номинал УЗО/дифавтомата должен быть числом.');
     if (s.input.rcd.leakage && !/^\d+(?:[.,]\d+)?$/.test(s.input.rcd.leakage)) errors.push('Дифференциальный ток УЗО/дифавтомата должен быть числом.');
-    if (!validShortDate(s.signatures.developer.date)) errors.push('Дата разработавшего должна быть в формате ДД.ММ.ГГ.');
-    if (!validShortDate(s.signatures.checker.date)) errors.push('Дата проверившего должна быть в формате ДД.ММ.ГГ.');
+    [
+      ['developer', 'Дата разработавшего'],
+      ['checker', 'Дата проверившего'],
+      ['techControl', 'Дата тех. контроля'],
+      ['normControl', 'Дата нормоконтроля'],
+      ['approver', 'Дата утвердившего']
+    ].forEach(function(item){
+      if (!validShortDate(s.signatures[item[0]].date)) errors.push(item[1] + ' должна быть в формате ДД.ММ.ГГ или ДД.ММ.ГГГГ.');
+    });
     if (parseNumber(s.input.voltage) === null) errors.push('Напряжение ввода должно быть числом.');
     if (parseNumber(s.panel.demandFactor) === null) errors.push('Коэффициент спроса Кс должен быть числом.');
     if (parseNumber(s.panel.cosφ) === null || parseNumber(s.panel.cosφ) <= 0 || parseNumber(s.panel.cosφ) > 1) errors.push('cosφ щита должен быть числом от 0 до 1.');
@@ -535,12 +547,15 @@
     const sig = s.signatures || {};
     const dev = sig.developer || {};
     const chk = sig.checker || {};
+    const tech = sig.techControl || {};
+    const norm = sig.normControl || {};
+    const appr = sig.approver || {};
     const staff = [
       ['Разраб.', dev.surname || '', dev.date || ''],
       ['Пров.', chk.surname || '', chk.date || ''],
-      ['Т. контр.', '', ''],
-      ['Н. контр.', '', ''],
-      ['Утв.', '', '']
+      ['Т. контр.', tech.surname || '', tech.date || ''],
+      ['Н. контр.', norm.surname || '', norm.date || ''],
+      ['Утв.', appr.surname || '', appr.date || '']
     ];
     function changeHeader(rowTop){
       const headers = ['Изм.', 'Лист', '№ докум.', 'Подп.', 'Дата'];
@@ -789,7 +804,7 @@
       fontCss + '<title>' + esc(title) + '</title>';
   }
 
-  function tableLayout(s, W){
+  function tableLayout(s, W, dense){
     const n = s.groups.length;
     const portrait = s.format === 'A4P';
     /* Книжный A4: таблица занимает всю ширину поля 185 мм (20…205),
@@ -801,7 +816,7 @@
     const narrow = n > 0 && colW < 24;
     /* Ввод + строки: № по плану, Аппарат, Фаза, Потребитель, P, I. */
     /* Высоты строк кратны модулю 2,4 мм (минимум 4,8 мм). */
-    const heights = [4.8, 4.8, 9.6, 4.8, narrow ? (portrait ? 14.4 : 21.6) : 9.6, 4.8, 4.8];
+    const heights = [4.8, 4.8, 9.6, 4.8, narrow ? (portrait ? 14.4 : 21.6) : (dense ? 7.2 : 9.6), 4.8, 4.8];
     const total = heights.reduce(function(a, b){ return a + b; }, 0);
     return { n: n, x0: x0, tableW: tableW, labelW: labelW, colW: colW, narrow: narrow, heights: heights, total: total };
   }
@@ -1121,6 +1136,9 @@
 
     const portrait = s.format === 'A4P';
     const compact = portrait ? false : s.frame !== 'full';
+    /* Плотный первый лист A4 альбомной с полной формой 1: штамп 55 мм
+     * оставляет мало высоты, поэтому схема и таблица уплотняются. */
+    const denseFull = s.format === 'A4' && !compact && firstPage;
     const rcdShow = !!s.input.rcd.show;
     /* Продолжения схемы выполняются на форме 2а (15 мм). */
     const titleH = firstPage ? (compact ? 15 : 55) : 15;
@@ -1131,9 +1149,10 @@
       parts.push(drawTitleBlock(s, W - 5 - 185, tbY, { compact: true, sheet: page + 1, totalSheets: pageCount }));
     }
 
-    /* Таблица потребителей внизу листа; отступ до основной надписи — 12 мм. */
-    const lay = tableLayout(pageS, W);
-    const tableBottom = tbY - 12;
+    /* Таблица потребителей внизу листа; в плотной форме 1 зазор 4 мм,
+     * чтобы уместить ввод, шины и группы над таблицей. */
+    const lay = tableLayout(pageS, W, denseFull);
+    const tableBottom = tbY - (denseFull ? 4 : 12);
     const tableTop = tableBottom - lay.total;
     parts.push(drawConsumerTable(pageS, tableTop, lay, { continuation: !firstPage, groupOffset: pageStart }));
     const bottomLimit = tableTop - 4;
@@ -1152,25 +1171,38 @@
           ? 'QFD — дифференциальный автомат; овал — трансформатор дифференциального тока.'
           : 'QD — устройство защитного отключения; овал — трансформатор дифференциального тока.');
       }
-      const noteBaseY = portrait ? (s.panel.show ? 41 : 12) : tableBottom + 4.8;
-      noteLines.forEach(function(lineText, idx){
-        parts.push(text(noteX, noteBaseY + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
-      });
+      if (denseFull) {
+        /* В форме 1 на A4 примечания уходят в свободное поле слева от штампа. */
+        let ny = 158;
+        noteLines.forEach(function(lineText){
+          wrapText(lineText, 78, 1.8, 2).forEach(function(row){
+            parts.push(text(25, ny, row, { size: 1.8, anchor: 'start', extra: 'data-scheme-note="1"' }));
+            ny += 3.0;
+          });
+        });
+      } else {
+        const noteBaseY = portrait ? (s.panel.show ? 41 : 12) : tableBottom + 4.8;
+        noteLines.forEach(function(lineText, idx){
+          parts.push(text(noteX, noteBaseY + idx * 3.4, lineText, { size: 1.9, anchor: 'start', extra: 'data-scheme-note="1"' }));
+        });
+      }
     }
 
     const right = portrait ? W - 10 : W - 15;
     const busStartX = 45;
     const areaStart = portrait ? 50 : 60, areaEnd = right;
-    const inputTop = 8, qfTop = 23;
+    const inputTop = 8, qfTop = denseFull ? 21 : 23;
     const rcdAsInput = rcdReplacesInputValue(s);
     const inputBreakerShown = !rcdAsInput;
-    const rcdTop = rcdAsInput ? qfTop : qfTop + BREAKER_H + 6;
+    const rcdTop = rcdAsInput ? qfTop : qfTop + BREAKER_H + (denseFull ? 4.2 : 6);
     const RCD_OVAL_RY = 2.0;
-    const rcdOvalCy = rcdTop + BREAKER_H + 7.3;
+    const rcdOvalCy = rcdTop + BREAKER_H + (denseFull ? 5.8 : 7.3);
     /* В книжном A4 верхняя зона 61,2 мм резервируется под ввод, QF1/УЗО,
      * паспорт и примечания; ниже — шины и до двух рядов групп. */
-    const firstBusY = portrait ? 61.2 : (rcdShow ? rcdOvalCy + RCD_OVAL_RY + 2.9 : 40);
-    const busGap = portrait ? 4.0 : 5.0;
+    const firstBusY = portrait ? 61.2 : (rcdShow
+      ? rcdOvalCy + RCD_OVAL_RY + (denseFull ? 0.8 : 2.9)
+      : (denseFull ? qfTop + BREAKER_H + 4.5 : 40));
+    const busGap = portrait ? 4.0 : (denseFull ? 4.0 : 5.0);
     const groups = pageGroups;
     const showN = s.input.showN, showPE = s.input.showPE;
     /* При включённом УЗО/диф с полюсом N все четыре полюса ставим с шагом 6 мм:
@@ -1330,7 +1362,7 @@
         if (Math.abs(def.x - busStartX) > 0.01) parts.push(line(def.x, by, busStartX, by, LINE_W));
         if (moreRows) parts.push(dot(def.x, by));
         parts.push(line(busStartX, by, busEnd, by, BUS_W));
-        parts.push(text(busStartX + 2, by - 1.4, def.kind, { size: 2.5, anchor: 'start', weight: '600' }));
+        parts.push(text(busStartX + (denseFull ? 3.8 : 2), by - 1.4, def.kind, { size: denseFull ? 1.7 : 2.5, anchor: 'start', weight: '600' }));
       });
 
       if (!rows) {
@@ -1346,8 +1378,8 @@
         const phaseOffsets = is3 ? [-group3pHalfSpan, 0, group3pHalfSpan] : [0];
         const groupKinds = is3 ? ['L1', 'L2', 'L3'] : [s.input.phases === 3 ? (PHASES.indexOf(g.phase) >= 0 ? g.phase : 'L1') : 'L'];
         const lastBusY = rowBase + (busLevels - 1) * busGap;
-        const gy = lastBusY + (portrait ? 9 : 11);
-        const endY = gy + BREAKER_H + (portrait ? 10 : 13);
+        const gy = lastBusY + (portrait ? 9 : (denseFull ? 5 : 11));
+        const endY = gy + BREAKER_H + (portrait ? 10 : (denseFull ? 10 : 13));
 
         groupKinds.forEach(function(kind, k){
           const xp = x + phaseOffsets[k];
@@ -1393,9 +1425,9 @@
         /* Обозначение фазы — слева от вертикальной линии цепи (ГОСТ 2.709-89 п. 5.13)
          * и выше засечек полюсов, чтобы не пересекать УГО автомата. */
         if (is3) {
-          parts.push(text(x - group3pHalfSpan - 1.8, gy - 5.6, phaseLabel(s, g), { size: 1.9, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
+          parts.push(text(x - group3pHalfSpan - (denseFull ? 1.4 : 1.8), gy - (denseFull ? 1.3 : 5.6), phaseLabel(s, g), { size: denseFull ? 1.8 : 1.9, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
         } else {
-          parts.push(text(x - 1.8, gy - 5.6, phaseLabel(s, g), { size: 2.3, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
+          parts.push(text(x - (denseFull ? 3.2 : 1.8), gy - (denseFull ? 1.3 : 5.6), phaseLabel(s, g), { size: denseFull ? 1.8 : 2.3, anchor: 'end', weight: '600', extra: 'data-phase-label="1"' }));
         }
         const rating = (g.curve || '') + (g.rating || '');
         let labelX, desigSize, ratingSize, ratingText;
@@ -1421,11 +1453,11 @@
         parts.push(text(labelX, desigY, g.designation, { size: desigSize, anchor: 'start', weight: '700' }));
         parts.push(text(labelX, ratingY, ratingText, { size: ratingSize, anchor: 'start' }));
 
-        let ty = endY + 4.2;
+        let ty = endY + (denseFull ? 3.2 : 4.2);
         const maxWidth = Math.max(12, slotW - 2);
         const compactLabel = rowH < 72;
-        const cableSize = compactLabel ? 1.9 : 2.5, cableLh = cableSize * 1.18;
-        const loadSize = compactLabel ? 2.0 : 2.5, loadLh = loadSize * 1.18;
+        const cableSize = compactLabel ? (denseFull ? 1.8 : 1.9) : 2.5, cableLh = cableSize * 1.18;
+        const loadSize = compactLabel ? (denseFull ? 1.8 : 2.0) : 2.5, loadLh = loadSize * 1.18;
         let cableText = g.cable || '';
         if (g.cableLength) cableText += (cableText ? ' · ' : '') + 'L=' + g.cableLength + ' м';
         if (g.laying) cableText += (cableText ? ' · ' : '') + g.laying;

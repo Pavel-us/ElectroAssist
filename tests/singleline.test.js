@@ -434,7 +434,11 @@ assert.equal(SL.defaultStandard('Выключатель нагрузки'), 'Т�
 assert.equal(SL.productName('Щит распределительный. Схема электрическая однолинейная'), 'Щит распределительный');
 assert.equal(SL.productName('Щит <тест> & проверка'), 'Щит <тест> & проверка');
 assert.equal(SL.productName('Щитовая схема управления'), 'Щитовая схема управления', 'word "схема" inside a product phrase is kept');
-assert.deepEqual(def.signatures, { developer: { surname: '', date: '' }, checker: { surname: '', date: '' } });
+assert.deepEqual(def.signatures, {
+  developer: { surname: '', date: '' }, checker: { surname: '', date: '' },
+  techControl: { surname: '', date: '' }, normControl: { surname: '', date: '' },
+  approver: { surname: '', date: '' }
+});
 assert.ok(!('mass' in def) && !('scale' in def), 'mass and scale are not part of scheme model');
 assert.ok(!('mass' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })) && !('scale' in SL.normalize({ mass: '12', scale: '1:2', groups: [] })), 'legacy mass/scale fields are ignored on import');
 assert.equal(SL.normalize({ signatures: { developer: { surname: ' Иванов ', date: '30.12.26' }, checker: { surname: 'Петров', date: '31.12.26' } } }).signatures.developer.surname, 'Иванов');
@@ -446,7 +450,7 @@ assert.equal(SL.inputDescriptor(def), '3NPE~ 50 Гц 230/400 В');
 assert.equal(SL.inputPoles(def), 3);
 assert.equal(SL.MAX_GROUPS, 60);
 assert.equal(SL.maxGroups('A4', 'compact'), 60);
-assert.equal(SL.maxGroups('A4', 'full'), 0);
+assert.equal(SL.maxGroups('A4', 'full'), 60);
 assert.equal(SL.maxGroups('A3', 'full'), 60);
 assert.equal(SL.maxGroups('A3', 'compact'), 60);
 assert.equal(SL.FORMATS.A4P.w, 210);
@@ -495,7 +499,11 @@ assert.equal(SL.normalize({ input: { breaker: { designation: '' } } }).input.bre
 /* 2. Старые схемы без новых полей получают безопасные значения. */
 const legacy = SL.normalize({ schemaVersion: 1, input: { phases: 3, voltage: '400', breaker: { designation: 'QF1', rating: '25', curve: 'C' } }, groups: [{ designation: 'QF2', rating: '16', curve: 'C', cable: 'ВВГнг 3×2,5', load: 'Розетки' }] });
 assert.equal(legacy.schemaVersion, 3);
-assert.deepEqual(legacy.signatures, { developer: { surname: '', date: '' }, checker: { surname: '', date: '' } });
+assert.deepEqual(legacy.signatures, {
+  developer: { surname: '', date: '' }, checker: { surname: '', date: '' },
+  techControl: { surname: '', date: '' }, normControl: { surname: '', date: '' },
+  approver: { surname: '', date: '' }
+}, 'legacy JSON receives empty fields for additional signature rows');
 assert.equal(legacy.frame, 'compact');
 assert.equal(legacy.elementsSheet, true);
 assert.equal(legacy.panel.show, false);
@@ -538,14 +546,25 @@ assert.ok(dupErrors.some(x => x.includes('Длина кабеля группы 2
 assert.deepEqual(SL.validate({ format: 'A4', frame: 'compact', groups: [{ designation: 'QF2', rating: '16,5', powerKw: '0,8', cosφ: '0.95' }] }), [], 'decimal comma is accepted');
 const tenA4 = SL.validate({ format: 'A4', frame: 'compact', groups: Array.from({ length: 10 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
 assert.deepEqual(tenA4, [], 'A4 landscape accepts 10 groups on two sheets');
-const fullA4 = SL.validate({ format: 'A4', frame: 'full', groups: [{ designation: 'QF2', rating: '10' }] });
-assert.ok(fullA4.some(x => x.includes('Полная основная надпись') && x.includes('A3') && x.includes('компактную')), 'full title block is not allowed on A4 with the consumer table');
+const fullA4 = SL.validate({ format: 'A4', frame: 'full', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) });
+assert.deepEqual(fullA4, [], 'A4 landscape supports full form 1 and 9 groups on one sheet');
 assert.deepEqual(SL.validate({ format: 'A3', frame: 'full', groups: Array.from({ length: 24 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'A3 allows 24 groups');
 assert.deepEqual(SL.validate({ format: 'A4P', groups: Array.from({ length: 9 }, (_, i) => ({ designation: 'QF' + (i + 2), rating: '10' })) }), [], 'book A4 accepts 9 groups on two sheets');
-const badDates = SL.validate({ signatures: { developer: { date: '32.13.26' }, checker: { date: '29.02.25' } } });
+const badDates = SL.validate({ signatures: {
+  developer: { date: '32.13.26' }, checker: { date: '29.02.25' },
+  techControl: { date: '1.1.2026' }, normControl: { date: '31.04.2026' }, approver: { date: 'bad' }
+} });
 assert.ok(badDates.some(x => x.includes('Дата разработавшего') && x.includes('ДД.ММ.ГГ')));
 assert.ok(badDates.some(x => x.includes('Дата проверившего') && x.includes('ДД.ММ.ГГ')));
-assert.deepEqual(SL.validate({ signatures: { developer: { surname: 'Иванов', date: '29.02.24' }, checker: { surname: '', date: '' } } }), [], 'valid leap date and empty checker date are accepted');
+assert.ok(badDates.some(x => x.includes('Дата тех. контроля')));
+assert.ok(badDates.some(x => x.includes('Дата нормоконтроля')));
+assert.ok(badDates.some(x => x.includes('Дата утвердившего')));
+assert.deepEqual(SL.validate({ signatures: {
+  developer: { surname: 'Иванов И.И.', date: '29.02.2024' },
+  checker: { surname: 'Петров П.П.', date: '01.03.2026' },
+  techControl: { surname: '', date: '' }, normControl: { surname: '', date: '' }, approver: { surname: '', date: '' }
+} }), [], 'valid leap date with full year and empty optional rows are accepted');
+assert.deepEqual(SL.validate({ signatures: { developer: { surname: 'Иванов', date: '29.02.24' }, checker: { surname: '', date: '' } } }), [], 'valid short leap date is still accepted');
 
 /* 5. JSON: экспорт, импорт и ошибки. */
 const json = SL.exportJson(def);
@@ -1057,6 +1076,75 @@ assert.ok(multiA3Pages[1].includes('<text x="400" y="289.4" font-size="4" text-a
 assert.equal(textStrokeOverlapCount(multiA3Pages[1]), 0);
 assert.equal(textOverlapCount(multiA3Pages[1]), 0);
 
+/* 6a-2. A4 альбомная с полной формой 1 и расширенными подписями. */
+const fullA4SignatureSet = {
+  developer: { surname: 'Иванов И.И.', date: '15.01.2026' },
+  checker: { surname: 'Петров П.П.', date: '16.01.2026' },
+  techControl: { surname: 'Сидоров С.С.', date: '17.01.2026' },
+  normControl: { surname: 'Кузнецова А.А.', date: '18.01.2026' },
+  approver: { surname: 'Козлов К.К.', date: '19.01.2026' }
+};
+const fullA4Groups = makeSheetGroups(9).map((g, i) => Object.assign({}, g, i % 4 === 0 ? { phases: 3, phase: 'L1-L3' } : {}));
+const fullA4Scheme = SL.normalize(Object.assign({}, scheme, {
+  format: 'A4', frame: 'full',
+  panel: { show: true, designation: 'ЩР-1', type: 'ЩРн-36', demandFactor: '0.93', cosφ: '0.95' },
+  input: Object.assign({}, scheme.input, {
+    rcd: { show: true, designation: 'QD1', type: 'УЗО', rating: '40', leakage: '30', standard: 'ГОСТ IEC 61008-1-2020' }
+  }),
+  signatures: fullA4SignatureSet,
+  groups: fullA4Groups
+}));
+assert.deepEqual(SL.validate(fullA4Scheme), [], 'A4 full form 1 with RCD and 9 groups is valid');
+assert.equal(SL.schemePageCount(fullA4Scheme), 1);
+const fullA4Svg = SL.renderSvg(fullA4Scheme);
+assert.ok(fullA4Svg.includes('viewBox="0 0 297 210"') && fullA4Svg.includes('width="297mm"'), 'A4 full form 1 keeps A4 landscape size');
+assert.ok(fullA4Svg.includes('<rect x="107" y="150" width="185" height="55"'), 'A4 full form 1 title block is at bottom right');
+for (const v of ['Разраб.', 'Пров.', 'Т. контр.', 'Н. контр.', 'Утв.', 'Иванов И.И.', 'Петров П.П.', 'Сидоров С.С.', 'Кузнецова А.А.', 'Козлов К.К.', '15.01.2026', '19.01.2026']) {
+  assert.ok(fullA4Svg.includes(v), 'A4 full form 1 renders signature value: ' + v);
+}
+assert.equal(textStrokeOverlapCount(fullA4Svg), 0, 'A4 full form 1 text does not cross lines');
+assert.equal(textOverlapCount(fullA4Svg), 0, 'A4 full form 1 texts do not overlap');
+assertConsumerTableGrid(fullA4Svg, 'A4 full form 1', 297);
+const fullA4Table = consumerTableRect(fullA4Svg);
+assert.ok(fullA4Table && Math.abs((150 - (fullA4Table.y + fullA4Table.h)) - 4) < 0.02, 'A4 full form 1 keeps 4 mm between compact table and title block');
+const fullA4Pins = minTextClearance(fullA4Svg, t => t.attrs['data-pin']);
+const fullA4Wires = minTextClearance(fullA4Svg, t => t.attrs['data-wire-label']);
+const fullA4Phases = minTextClearance(fullA4Svg, t => t.attrs['data-phase-label']);
+assert.ok(fullA4Pins.min >= 1.0 && fullA4Wires.min >= 1.0 && fullA4Phases.min >= 1.0, 'A4 full form 1 label clearances');
+for (const t of svgTexts(fullA4Svg).filter(t => t.attrs['data-scheme-note'])) {
+  assert.ok(t.bbox[0] >= 20 && t.bbox[2] <= 107 && t.bbox[1] >= 150 && t.bbox[3] <= 205, 'A4 full form 1 notes fit left of title block');
+}
+assertSvgTextOrder(fullA4Svg, 'A4 full form 1');
+assert.ok(!fullA4Svg.includes('NaN') && !fullA4Svg.includes('undefined'));
+
+const fullA4Multi = SL.normalize(Object.assign({}, fullA4Scheme, { groups: makeSheetGroups(10) }));
+assert.equal(SL.schemePageCount(fullA4Multi), 2, 'A4 full form 1 paginates after 9 groups');
+const fullA4MultiPages = SL.renderSchemePages(fullA4Multi);
+assert.ok(fullA4MultiPages[0].includes('>QF10<') && !fullA4MultiPages[0].includes('>QF11<'), 'A4 full form 1 first sheet has 9 groups');
+assert.ok(fullA4MultiPages[1].includes('>QF11<') && !fullA4MultiPages[1].includes('>QF10<'), 'A4 full form 1 second sheet has the 10th group');
+assert.ok(fullA4MultiPages[1].includes('Продолжение схемы') && fullA4MultiPages[1].includes('<rect x="107" y="190" width="185" height="15"'), 'A4 full form 1 continuation uses compact form 2a');
+for (let i = 0; i < fullA4MultiPages.length; i++) {
+  assert.equal(textStrokeOverlapCount(fullA4MultiPages[i]), 0, 'A4 full form 1 sheet ' + (i + 1) + ' text vs lines');
+  assert.equal(textOverlapCount(fullA4MultiPages[i]), 0, 'A4 full form 1 sheet ' + (i + 1) + ' text overlap');
+  assertConsumerTableGrid(fullA4MultiPages[i], 'A4 full form 1 sheet ' + (i + 1), 297);
+}
+
+const fullSigBook = SL.normalize(Object.assign({}, bookScheme, { signatures: fullA4SignatureSet, groups: makeSheetGroups(9) }));
+assert.equal(SL.schemePageCount(fullSigBook), 2);
+const fullSigBookSvg = SL.renderSvg(fullSigBook);
+for (const v of ['Иванов И.И.', 'Петров П.П.', 'Сидоров С.С.', 'Кузнецова А.А.', 'Козлов К.К.', '15.01.2026', '19.01.2026']) {
+  assert.ok(fullSigBookSvg.includes(v), 'full form 1 signature value present: ' + v);
+}
+assert.equal(textStrokeOverlapCount(fullSigBookSvg), 0, 'book A4 with all signature rows has no text-line overlaps');
+assert.equal(textOverlapCount(fullSigBookSvg), 0, 'book A4 with all signature rows has no text overlaps');
+const fullSigListSvg = SL.renderElementListSvg(fullSigBook);
+assertPortraitListGeometry(fullSigListSvg, 'PE3 form 2 with all signature rows', SL.elementRows(fullSigBook).length);
+for (const v of ['Сидоров С.С.', 'Кузнецова А.А.', 'Козлов К.К.', '15.01.2026', '19.01.2026']) {
+  assert.ok(fullSigListSvg.includes(v), 'form 2 signature value present: ' + v);
+}
+assert.equal(textStrokeOverlapCount(fullSigListSvg), 0, 'form 2 with all signature rows has no text-line overlaps');
+assert.equal(textOverlapCount(fullSigListSvg), 0, 'form 2 with all signature rows has no text overlaps');
+
 /* 6b. Автопроверки геометрии схемы: зазоры, УГО, порядок текстовых объектов. */
 function makeGroups(count, threeEvery){
   return Array.from({ length: count }, (_, i) => {
@@ -1194,12 +1282,13 @@ const idxInput = uiModule.indexOf('<h3>Ввод</h3>');
 const idxRcd = uiModule.indexOf('<h3>УЗО / дифавтомат</h3>');
 const idxGroups = uiModule.indexOf('<h3>Отходящие группы');
 assert.ok(idxDoc >= 0 && idxDoc < idxSign && idxSign < idxPanel && idxPanel < idxInput && idxInput < idxRcd && idxRcd < idxGroups, 'form order: signatures, passport before input, RCD section after input before groups');
-assert.ok(uiModule.includes('data-scheme-field="signatures.developer.surname"') && uiModule.includes('data-scheme-field="signatures.developer.date"') &&
-  uiModule.includes('data-scheme-field="signatures.checker.surname"') && uiModule.includes('data-scheme-field="signatures.checker.date"'), 'signature fields are in form');
-assert.ok(uiModule.includes('в компактной форме 2а места под них нет'), 'form explains compact 2a has no signatures');
-assert.equal((uiModule.match(/placeholder="Фамилия"/g) || []).length, 2, 'both surname inputs use the same Фамилия placeholder');
+assert.ok(uiModule.includes("['developer', 'Разраб.'], ['checker', 'Пров.'], ['techControl', 'Т. контр.'], ['normControl', 'Н. контр.'], ['approver', 'Утв.']"), 'signature rows cover all five GOST form 1 roles');
+assert.ok(uiModule.includes("data-scheme-field=\"signatures.' + role[0] + '.surname\"") && uiModule.includes("data-scheme-field=\"signatures.' + role[0] + '.date\""), 'signature fields are generated in form');
+assert.ok(uiModule.includes('в компактной форме 2а места под ними нет'), 'form explains compact 2a has no signatures');
+assert.ok((uiModule.match(/placeholder="Фамилия"/g) || []).length === 1 && uiModule.includes("'placeholder=\"Фамилия\"") === false, 'all surname inputs share the Фамилия placeholder template');
 assert.ok(!uiModule.includes('placeholder="Иванов"') && !uiModule.includes('placeholder="Петров"'), 'no personal name placeholders in signature fields');
-assert.equal((uiModule.match(/<label>Дата \(ДД\.ММ\.ГГ\)<input data-scheme-field="signatures\./g) || []).length, 2, 'both date labels have identical single-line text');
+assert.ok(uiModule.includes("'<label>Дата<input data-scheme-field=\"signatures.' + role[0] + '.date\" maxlength=\"10\" placeholder=\"ДД.ММ.ГГГГ\""), 'all date labels have identical single-line text and accept year');
+assert.ok(uiModule.includes('Т. контр., Н. контр. и Утв. необязательны'), 'form explains optional signature rows');
 assert.ok(uiModule.includes('data-group-field="phases"') && uiModule.includes('data-group-field="planNo"') && uiModule.includes('data-group-field="powerKw"') && uiModule.includes('data-group-field="currentA"') && uiModule.includes('data-group-field="cableLength"') && uiModule.includes('data-group-field="laying"'), 'group form includes phases, table and cable fields');
 assert.ok(uiModule.includes('data-scheme-field="input.breaker.standard"') && uiModule.includes('data-group-field="standard"'), 'form exposes standard document for input and group apparatus');
 assert.ok(uiModule.includes('data-scheme-sheet="0"') && uiModule.includes('data-scheme-sheet="1"') && uiModule.includes('renderElementListPages') && uiModule.includes('scheme-list-page'), 'preview switches between scheme and all PE3 pages');
@@ -1232,7 +1321,7 @@ assert.match(tauri.app.security.csp, /font-src[^;]*data:/, 'Tauri CSP allows loc
 
 assert.ok(wiki.includes('function schemesGuidePage()') && wiki.includes("id==='schemes'?schemesGuidePage()"), 'Wiki has the schemes guide and routes it');
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
-for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб']) {
+for (const text of ['Однолинейные схемы щитов', '3NPE~', 'таблица потребителей', 'паспорт щита', 'форма 2а', 'форма 1', 'показать N', 'показать PE', 'Сохранить JSON', 'Печать / PDF', 'до 9', 'до 24', 'ГОСТ 2.755-87', 'L1/L2/L3', 'L1-L3', 'ПЭ3', 'ГОСТ 2.709-89', 'ГОСТ 21.613-2014', 'ГОСТ IEC 60898-1-2020', 'УЗО', 'дифавтомат', 'A4 книжная', '185×287', 'два ряда', 'форма 2', 'отдельный вводной автомат QF1', 'Подписи', 'Разраб.', 'Пров.', 'ДД.ММ.ГГ', '60 отходящих групп', 'Многолистовые схемы', 'Продолжение схемы', 'Удалить лист', 'Сбросить схему', 'Масса и масштаб', 'ДД.ММ.ГГГГ', 'Т. контр.', 'Н. контр.', 'Утв.']) {
   assert.ok(wiki.toLowerCase().includes(text.toLowerCase()), 'Wiki schemes guide missing: ' + text);
 }
 
