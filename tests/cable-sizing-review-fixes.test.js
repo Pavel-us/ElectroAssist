@@ -44,6 +44,11 @@ setPue();
   assert.ok(!cu4.some(r => /алюминиев/i.test(String(r[1]))), 'copper four-core calculation has no aluminium warning');
   const al4 = sizing({ normMethod: 'pue-ground-three-core', cores: 4, loaded: 3, mat: 'al', insulation: 'PVC' });
   assert.ok(al4.some(r => /^Минимальное сечение по расчёту$/.test(String(r[0]))), 'aluminium four-core ground scheme continues to selection result');
+  const cu5 = sizing({ normMethod: 'pue-ground-three-core', cores: 5, loaded: 3, mat: 'cu', insulation: 'XLPE' });
+  assert.ok(cu5.some(r => /^Минимальное сечение по расчёту$/.test(String(r[0]))), 'copper five-or-more-core ground scheme continues to selection result');
+  assert.ok(!cu5.some(r => /Выбранная графа ПУЭ/.test(String(r[0]))), 'copper five-core with three loaded has no blocking core-count warning');
+  const al5 = sizing({ normMethod: 'pue-ground-three-core', cores: 5, loaded: 3, mat: 'al', insulation: 'PVC' });
+  assert.ok(al5.some(r => /^Минимальное сечение по расчёту$/.test(String(r[0]))), 'aluminium five-core ground scheme continues to selection result');
 }
 
 /* Case 1: ПУЭ, XLPE, воздух, 3 жилы, 40 м, k по умолчанию — авто (143). */
