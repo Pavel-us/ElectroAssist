@@ -8,6 +8,7 @@ assert(cat.items.some(x=>String(x.referenceMethod).includes('E')),'IEC catalogue
 for(const m of ["'E','E —", "'F','F —", "'G','G —"])assert(core.includes(m),`base IEC method selector must expose ${m}`);
 assert(db.iec,'ampacity DB must have an IEC section');
 assert(audit.includes('fullNormativeDatabase:false'),'audit must not falsely declare the current data complete');
+assert(cat.items.every(x=>x.currentTableStatus&&x.currentTableStatus!=='requires-normative-table-check'),'audit catalog statuses are reconciled, not blanket placeholders');
 assert(audit.includes('requiresOfficialLicensedSources:true'),'audit must identify the source/licensing gate');
 for(const p of ['PUE','IEC'])assert(audit.includes(`${p}:`),`audit profile missing: ${p}`);
 console.log('Normative audit coverage and IEC E/F/G selector: PASS (full database correctly remains unverified)');

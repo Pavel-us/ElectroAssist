@@ -24,6 +24,19 @@ assert.equal(pueRow('PUE-1.3.11','1')[0],20,'ПУЭ 1.3.11: 1 мм² Cu пров
 assert.equal(pueRow('PUE-1.3.11','10')[0],90,'ПУЭ 1.3.11: 10 мм² Cu = 90 А');
 assert.equal(pueRow('PUE-1.3.11','95')[0],340,'ПУЭ 1.3.11: 95 мм² Cu = 340 А');
 assert.equal(pueRow('PUE-1.3.11','350')[0],745,'ПУЭ 1.3.11: 350 мм² Cu = 745 А');
+/* Every resolved IEC catalogue variant maps to a non-empty table for a suitable context. */
+N.save({profile:'iec',mode:'database'});
+const iecVariants=require('../data/normative/legacy-extra-tables.json').iecVariants.map(x=>x[0]);
+for(const id of iecVariants){
+ if(/UNSUPPORTED/.test(id))continue;
+ const parts=id.split('-'),method=parts.find(x=>/^(A1|A2|B1|B2|C|D1|D2|E|F|G)$/.test(x));
+ assert.ok(method,`${id}: resolves a reference method`);
+ const single=method==='F'||method==='G';
+ const arrangement=/trefoil/.test(id)?'trefoil':/G-V/.test(id)?'vertical':/G-H/.test(id)?'horizontal':/F-touch/.test(id)?'flat':undefined;
+ const mapped=N.ampacityTable('cu',{installMethod:method,install:/D[12]/.test(method)?'ground':/^[EFG]$/.test(method)?'tray':undefined,coreCount:single?1:3,loadedConductors:3,insulation:'XLPE',cableArrangement:arrangement,ph:3});
+ assert.ok(mapped&&Object.keys(mapped).length>0,`${id}: resolved variant has a non-empty IEC table lookup`);
+}
+N.save({profile:'pue',mode:'database'});
 
 // --- 2. every profile exposes the new selectable methods
 const counts={};

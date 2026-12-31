@@ -9,6 +9,17 @@ assert.doesNotMatch(cat.standard,/AC1:2011/,'catalogue does not use the incorrec
 assert(cat.items.length>=50,'installation catalogue should include the main numbered IEC installation cases');
 const ids=new Set(cat.items.map(x=>x.id));for(const id of [1,2,3,4,5,10,11,20,30,31,32,33,34,35,36,40,50,59,60,70,71,72,73,80])assert(ids.has(id),`missing IEC item ${id}`);
 for(const x of cat.items){assert(x.description&&x.referenceMethod,`incomplete catalogue item ${x.id}`)}
+const statuses=cat.items.reduce((acc,x)=>{const k=x.currentTableStatus||'not-mapped';acc[k]=(acc[k]||0)+1;return acc;},{});
+assert.equal(statuses['requires-normative-table-check'],undefined,'catalogue must not keep blanket requires-check placeholders');
+assert.equal(statuses['unsupported-water'],1,'only item 80 (water) is unsupported for the transferred IEC table set');
+assert.equal(statuses.mapped+statuses['mapped-resolved'],56,'all other catalogue items are mapped to transferred tables or resolved variants');
+for(const x of cat.items){
+ if(x.currentTableStatus==='unsupported-water'){assert.equal(x.id,80);assert.equal(x.resolvedVariants.length,0);continue;}
+ assert.match(x.currentTableStatus,/^mapped(?:-resolved)?$/);
+ assert.ok(Array.isArray(x.resolvedVariants)&&x.resolvedVariants.length>0,`${x.id}: resolvedVariants present`);
+ assert.ok(x.tableRef&&/B\.52\./.test(x.tableRef),`${x.id}: tableRef names the source tables`);
+}
+for(const id of [7,9,13,14])assert(cat.items.find(x=>x.id===id).resolvedVariants.length===1,`item ${id} has an explicit resolved variant after stage 2`);
 const ui=fs.readFileSync('src/ui.js','utf8');assert(ui.includes('window.EAIecInstallationCatalog.items.map'),'UI must render catalogue choices dynamically');
 assert(ui.includes("!['install','method','variant'].includes(k)"),'cable UI must hide legacy generic and IEC-only selectors beside the profile-specific normative method selector');
 assert(ui.includes("k==='normMethod'"),'all normative profiles must use the profile-specific installation-method selector');
