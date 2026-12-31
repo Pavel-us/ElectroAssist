@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "iec-60853-1",
+  "profile": "iec",
+  "label": "IEC 60853-1:1985",
+  "revision": "1985 (Part 1)",
+  "status": "transcribed",
+  "verificationDate": "2026-12-31",
+  "priority": 70,
+  "tables": [],
+  "templates": [],
+  "rules": [
+    "rules/cyclic-rating.json"
+  ],
+  "extraTables": [],
+  "notes": "IEC 60853-1:1985, Part 1 — циклический фактор нагрузки для кабелей до 18/30 (36) кВ. Реализованы методы 3.1.1 (24 часовых тока цикла) и 3.1.4 (только коэффициент загрузки потерь μ) для одиночной изолированной цепи без учёта теплоёмкости кабеля; группы кабелей и часть 2 (послеаварийные режимы) не реализованы.",
+  "metadata": {
+    "objectScope": [
+      "cable"
+    ],
+    "verificationDate": "2026-12-31"
+  }
+}
