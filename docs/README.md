@@ -8,6 +8,7 @@
 
 - [`../README.md`](../README.md) — краткое описание и возможности приложения.
 - [`BUILD.md`](BUILD.md) — сборка, тестирование, базы данных и релизы.
+- [`MANUAL_CHECKS.md`](MANUAL_CHECKS.md) — ручная проверка расчётных инструментов: `проверено` / `требует проверки`.
 - [`../data/cable/README.md`](../data/cable/README.md) — кабельный каталог: база, источники, сборка и проверки.
 - [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) — сводка реестра инструментов и эталонных примеров.
 - [`PROTECTION_DEVICES.md`](PROTECTION_DEVICES.md) — база аппаратов защиты: состав, API и ограничения.
