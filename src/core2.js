@@ -1816,19 +1816,31 @@ t:[[{type:'hollow',size:'100x10',mat:'cu',ta:25},1,7700,0.001],[{type:'hollow',s
 
 // ПУЭ, главы 2.4 и 2.5: overhead lines.
 T.push({id:'vl_min_section_pue',s:'cab',w:1,n:'Воздушная линия: наименьшее сечение проводов',
-y:'воздушная линия вл провода наименьшее сечение механическая прочность гололёд изолированные провода вли ас ан аж сталеалюминиевые пуэ 2.4.1 2.4.2 2.4.3 2.5.5 пролёт us en 50341',
-show:{kind:{field:'normProfile',equals:'pue'},ice:{field:'normProfile',equals:'pue'},
- wire:{field:'normProfile',equals:'pue'},cross:{field:'normProfile',equals:'pue'},
- S:{field:'normProfile',equals:'pue'},iecVoltage:{field:'normProfile',equals:'iec'},
- iecMaterial:{field:'normProfile',equals:'iec'}},
+y:'воздушная линия вл провода наименьшее сечение механическая прочность гололёд изолированные провода вли ас ан аж сталеалюминиевые пуэ 2.4.1 2.4.2 2.4.3 2.5.5 2.5.79 грозозащитный трос грозотрос канат 3062 3063 3064 пролёт us en 50341',
+show:{kind:{field:'normProfile',equals:'pue'},
+ ice:[{field:'normProfile',equals:'pue'},{field:'kind',notEquals:'lightning-rope'}],
+ wire:[{field:'normProfile',equals:'pue'},{field:'kind',notEquals:'lightning-rope'}],
+ cross:[{field:'normProfile',equals:'pue'},{field:'kind',notEquals:'lightning-rope'}],
+ S:[{field:'normProfile',equals:'pue'},{field:'kind',notEquals:'lightning-rope'}],
+ iecVoltage:{field:'normProfile',equals:'iec'},iecMaterial:{field:'normProfile',equals:'iec'},
+ ropeVoltage:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'lightning-rope'}],
+ ropeCross:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'lightning-rope'}],
+ ropeMulti:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'lightning-rope'}],
+ ropeGost:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'lightning-rope'}],
+ ropeDia:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'lightning-rope'}]},
 kindKey:'kind',
 kindOptions:{'vli-1kv':{ice:[['10','ВЛ до 1 кВ: bэ = 10 мм'],['15','ВЛ до 1 кВ: bэ = 15 мм и более']],wire:[['A','алюминий (А), нетермообработанный алюминиевый сплав (АН)'],['AC','сталеалюминий (АС)'],['AJ','термообработанный алюминиевый сплав (АЖ)'],['M','медь (М)']]},'above':{ice:[['II','ВЛ > 1 кВ: до II'],['III','ВЛ > 1 кВ: III–IV'],['V','ВЛ > 1 кВ: V и более']]},'vli-1kv-stress':{wire:[['SIP','самонесущий изолированный провод (СИП)'],['Al','алюминий (А)'],['AlAlloy','термообработанный и нетермообработанный алюминиевый сплав (АЖ, АН)'],['ACSR','сталеалюминий (АС)']]},'bus-rect':{size:[['15x3','15×3 мм'],['20x3','20×3 мм'],['25x3','25×3 мм'],['30x4','30×4 мм'],['40x4','40×4 мм'],['40x5','40×5 мм'],['50x5','50×5 мм'],['50x6','50×6 мм'],['60x6','60×6 мм'],['60x8','60×8 мм'],['80x6','80×6 мм'],['80x8','80×8 мм'],['100x6','100×6 мм'],['100x8','100×8 мм'],['100x10','100×10 мм'],['120x8','120×8 мм']],strips:[['1','1 полоса'],['2','2 полосы'],['3','3 полосы'],['4','4 полосы']]}},
 kindDefaults:{'vli-1kv':{wire:'A'},'vli-1kv-stress':{wire:'SIP'},'bus-rect':{size:'15x3',strips:'1',mat:'cu'}},
-f:[['kind','Линия','above','',[['vli-main','ВЛИ до 1 кВ: несущая жила на магистрали и линейном ответвлении (2.4.1)'],['vli-branch','ВЛИ до 1 кВ: жила на ответвлениях к вводам (2.4.1)'],['vli-1kv','ВЛ до 1 кВ: неизолированные и изолированные провода (2.4.2)'],['vli-1kv-stress','ВЛ до 1 кВ: допустимое напряжение (2.4.3)'],['above','ВЛ выше 1 кВ: провода по механической прочности (2.5.5)']]],
+f:[['kind','Линия','above','',[['vli-main','ВЛИ до 1 кВ: несущая жила на магистрали и линейном ответвлении (2.4.1)'],['vli-branch','ВЛИ до 1 кВ: жила на ответвлениях к вводам (2.4.1)'],['vli-1kv','ВЛ до 1 кВ: неизолированные и изолированные провода (2.4.2)'],['vli-1kv-stress','ВЛ до 1 кВ: допустимое напряжение (2.4.3)'],['above','ВЛ выше 1 кВ: провода по механической прочности (2.5.5)'],['lightning-rope','Грозозащитный трос ВЛ: наименьшее сечение и сортамент (2.5.79)']]],
  ['ice','Район по гололёду / толщина стенки гололёда','II','',[['10','ВЛИ: bэ = 10 мм'],['15','ВЛИ: bэ = 15 мм и более'],['II','ВЛ > 1 кВ: до II'],['III','ВЛ > 1 кВ: III–IV'],['V','ВЛ > 1 кВ: V и более']]],
  ['wire','Материал (для ВЛ > 1 кВ)','AC','',[['A','алюминиевые и из нетермообработанного алюминиевого сплава (А, АН)'],['AJ','из термообработанного алюминиевого сплава (АЖ)'],['AC','сталеалюминиевые (АС)'],['steel','стальные']]],
  ['cross','Условия ВЛ > 1 кВ','none','',[['none','без пересечений'],['cross','пересечение с судоходными реками и инженерными сооружениями'],['multi20','многоцепные опоры до 20 кВ'],['multi35','многоцепные опоры 35 кВ и выше']]],
  ['S','Принятое сечение (алюминия, для АС — по алюминию)',0,'мм²'],
+ ['ropeVoltage','Класс напряжения ВЛ для грозотроса','35','',[['35','35 кВ'],['110-150','110–150 кВ'],['220+','220 кВ и выше']]],
+ ['ropeCross','Условия трассы для ВЛ 35 кВ','none','',[['none','без пересечений'],['rail-ice','пересечение с ж/д общего пользования и электрифицированными в районах гололеда I–II'],['other','остальные условия / прочие пересечения']]],
+ ['ropeMulti','Двухцепные или многоцепные опоры','no','',[['no','нет'],['yes','да']]],
+ ['ropeGost','Сортамент стального каната','gost3064','',[['gost3062','ГОСТ 3062-80 — ЛК-О 1×7 (1+6)'],['gost3063','ГОСТ 3063-80 — ТК 1×19 (1+6+12)'],['gost3064','ГОСТ 3064-80 — ТК 1×37 (1+6+12+18)']]],
+ ['ropeDia','Принятый диаметр каната по сортаменту (0 — показать минимальный)',0,'мм'],
  ['iecVoltage','Класс напряжения Us (кВ)','55','',[['24','Us ≤ 24 кВ'],['55','24 < Us ≤ 55 кВ'],['84','55 < Us ≤ 84 кВ'],['above84','Us > 84 кВ']]],
  ['iecMaterial','Материал проводника по EN 50341','al-steel','',[['al-steel','Алюминиевый со стальным сердечником'],['al-alloy','Алюминиевый сплав'],['al','Алюминий без стального сердечника'],['steel','Сталь'],['copper','Медь']]]],
 fn(v){
@@ -1930,6 +1942,55 @@ fn(v){
   rows.push(['Причина/определяющее ограничение',`Допустимый ток определён по таблице {{pue.rectBars.number}} для ${n} полос(ы) ${mat==='al'?'алюминия':'меди'} сечением ${area} мм²: ${val} А для воздуха +25 °C; затем применены поправки: расположение ${position==='flat'?'плашмя':'на ребро'} k=${k} и температура воздуха ${ta} °C kt=${kt}; итог ${fm(I,2)} А.`,'',(+v.I>0?(+v.I<=I?'ok':'bad'):'warn')]);
   return rows;
  }
+ else if(v.kind==='lightning-rope'){
+  const rule=O.lightningRope2_5_79||{},condBy=rule.minimumByCondition||{};
+  const ropeVoltage=String(v.ropeVoltage||'35'),ropeCross=String(v.ropeCross||'none'),ropeMulti=String(v.ropeMulti||'no'),ropeGost=String(v.ropeGost||'gost3064');
+  let need=null,cond='';
+  if(ropeVoltage==='220+'){need=Number(condBy['220+'])||70;cond='ВЛ 220 кВ и выше';}
+  else if(ropeVoltage==='110-150'){need=Number(condBy['110-150'])||50;cond='ВЛ 110–150 кВ';}
+  else if(ropeVoltage==='35'){
+   const c=condBy['35']||{};
+   if(ropeMulti==='yes'){need=Number(c.otherOrMultiCircuit)||50;cond='ВЛ 35 кВ на двухцепных или многоцепных опорах';}
+   else if(ropeCross==='none'){need=Number(c.noCrossing)||35;cond='ВЛ 35 кВ без пересечений';}
+   else if(ropeCross==='rail-ice'){need=Number(c.specialRailCrossing)||35;cond='ВЛ 35 кВ, пересечение с железными дорогами общего пользования и электрифицированными в районах гололеда I–II';}
+   else if(ropeCross==='other'){need=Number(c.otherOrMultiCircuit)||50;cond='ВЛ 35 кВ, остальные условия или прочие пересечения';}
+   else return[['Проверка исходных данных','Выберите условия трассы для ВЛ 35 кВ','','bad']];
+  }else return[['Проверка исходных данных','Выберите класс напряжения ВЛ для грозотроса','','bad']];
+  const assortment=(rule.assortment&&rule.assortment[ropeGost]),N=normativeApi();
+  if(!assortment)return[['Проверка исходных данных','Выберите сортамент каната по ГОСТ 3062-80, ГОСТ 3063-80 или ГОСТ 3064-80','','bad']];
+  const loaded=N&&typeof N.extraTableById==='function'?N.extraTableById(assortment.tableId):null;
+  if(!loaded||!loaded.rows)return[['Данные недоступны','Таблица сортамента '+assortment.standard+' не загружена','','bad']];
+  const entries=Object.values(loaded.rows).map(r=>Array.isArray(r)?{dia:Number(r[0]),area:Number(r[1]),mass:Number(r[2])}:null).filter(x=>x&&Number.isFinite(x.dia)&&Number.isFinite(x.area)&&Number.isFinite(x.mass)).sort((a,b)=>a.area-b.area||a.dia-b.dia);
+  const minimum=entries.find(e=>e.area+1e-9>=need);
+  const rows=[
+   ['Наименьшее допустимое сечение грозозащитного троса',need,'мм²','ok'],
+   ['Условие по ПУЭ 2.5.79',cond,''],
+   ['Требование к тросу','Стальной канат из оцинкованной проволоки для особо жёстких агрессивных условий (ОЖ), нераскручивающийся (Н)',''],
+   ['Сортамент',assortment.standard+' — '+assortment.construction,'']
+  ];
+  if(minimum)rows.push(['Минимальный диаметр по сортаменту',minimum.dia,'мм','ok'],['Расчётная площадь сечения',minimum.area,'мм²'],['Ориентировочная масса 1000 м',minimum.mass,'кг']);
+  else rows.push(['Минимальный размер по сортаменту','В сортаменте нет каната расчётной площадью не менее '+need+' мм²','','bad']);
+  const compare=[];
+  for(const item of Object.values(rule.assortment||{})){
+   const tab=N&&typeof N.extraTableById==='function'?N.extraTableById(item.tableId):null;
+   if(!tab||!tab.rows)continue;
+   const list=Object.values(tab.rows).map(r=>Array.isArray(r)?{dia:Number(r[0]),area:Number(r[1])}:null).filter(x=>x&&Number.isFinite(x.dia)&&Number.isFinite(x.area)).sort((a,b)=>a.area-b.area||a.dia-b.dia);
+   const hit=list.find(e=>e.area+1e-9>=need);
+   if(hit)compare.push(`${item.standard} (${item.construction}): Ø ${String(hit.dia).replace('.',',')} мм, ${String(hit.area).replace('.',',')} мм²`);
+  }
+  if(compare.length)rows.push(['Минимальный подходящий размер по ГОСТ 3062/3063/3064',compare.join('; '),'']);
+  const rawDia=v.ropeDia===null||v.ropeDia===undefined||v.ropeDia===''?0:Number(v.ropeDia);
+  if(!Number.isFinite(rawDia)||rawDia<0)return[['Проверка исходных данных','Диаметр каната должен быть неотрицательным числом (0 — показать минимальный размер)','','bad']];
+  if(rawDia>0){
+   const picked=entries.find(e=>Math.abs(e.dia-rawDia)<1e-6);
+   if(!picked)return rows.concat([['Нет значения','Диаметра '+String(v.ropeDia)+' мм нет в сортаменте '+assortment.standard+'; выберите стандартный диаметр из таблицы.','','bad']]);
+   const pass=picked.area+1e-9>=need;
+   rows.push(['Принятый диаметр каната',picked.dia,'мм'],['Фактическая расчётная площадь',picked.area,'мм²',pass?'ok':'bad'],['Проверка по ПУЭ 2.5.79',pass?'Выполняется: площадь не меньше '+need+' мм²':'Не выполняется: площадь '+picked.area+' мм² меньше '+need+' мм²','',pass?'ok':'bad']);
+  }else rows.push(['Принятый диаметр каната','не задан — показан минимальный подходящий размер','','warn']);
+  rows.push(['Основание','ПУЭ 2.5.79; сортамент '+assortment.standard+' ('+assortment.construction+').','']);
+  rows.push(['Примечание','ПУЭ 2.5.79 требует оцинкованную проволоку ОЖ и нераскручивающийся канат (Н); марка проволоки, покрытие и конструкция каната проверяются по ГОСТ 3062-80/3063-80/3064-80 и ГОСТ 3241. Разрывное усилие в расчёте не проверяется.','','warn']);
+  return rows;
+ }
  else{
   const R=O.mechanicalMin2_5_5||{};
   src='ПУЭ, таблица 2.5.5';
@@ -1944,7 +2005,7 @@ fn(v){
  rows.push(['Отклонённые меньшие сечения',`Сечения ниже нормативного минимума (${label}) не проходят по механической прочности согласно ${src}.`,''],['Причина выбора наименьшего сечения',`Определяющее ограничение — механическая прочность: ${kindText}. Норматив задаёт минимум ${label} по ${src}. ${acceptedText}`,'',(+v.S>0&&+v.S<need)?'bad':'warn']);
  rows.push(['Основание',src+'. Для пересечений с автомобильными дорогами, троллейбусными и трамвайными линиями допускаются сечения как для ВЛ без пересечений (примечание к 2.5.5).','']);
  return rows},
-th:'Наименьшее сечение проводов ВЛ задаётся видом линии, районом по гололёду и материалом провода: для ВЛИ — таблицы 2.4.1, для ВЛ до 1 кВ — таблица 2.4.2, для ВЛ выше 1 кВ — таблица 2.5.5. Допустимое механическое напряжение — по таблице 2.4.3.',
+th:'Наименьшее сечение проводов ВЛ задаётся видом линии, районом по гололёду и материалом провода: для ВЛИ — таблицы 2.4.1, для ВЛ до 1 кВ — таблица 2.4.2, для ВЛ выше 1 кВ — таблица 2.5.5. Допустимое механическое напряжение — по таблице 2.4.3. Для грозозащитных тросов ПУЭ 2.5.79 задаёт минимум 35/50/70 мм² по напряжению и условиям; подбор стандартного диаметра выполняется по сортаменту ГОСТ 3062-80 (ЛК-О 1×7), ГОСТ 3063-80 (ТК 1×19) или ГОСТ 3064-80 (ТК 1×37).',
 t:[[{kind:'above',ice:'III',wire:'A',cross:'none'},1,95,0.001],[{kind:'above',ice:'II',wire:'AC',cross:'cross'},1,50,0.001],[{kind:'vli-main',ice:'15'},1,50,0.001]]});
 
 T.push({id:'vl_earthing_limit_pue',s:'prot',w:1,n:'Опоры ВЛ: наибольшее сопротивление заземляющего устройства',

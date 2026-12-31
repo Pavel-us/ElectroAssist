@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gost-3062-80",
+  "profile": "pue",
+  "label": "ГОСТ 3062-80",
+  "revision": "80 (Изм. 1, 2)",
+  "status": "transcribed",
+  "verificationDate": "2026-12-31",
+  "priority": 85,
+  "tables": [],
+  "templates": [],
+  "rules": [],
+  "extraTables": [
+    "tables/ropes.json"
+  ],
+  "notes": "ГОСТ 3062-80: сортамент стальных канатов одинарной свивки. Перенесены диаметр каната, расчётная площадь сечения всех проволок и ориентировочная масса 1000 м смазанного каната; разрывное усилие по маркировочным группам в расчёт не входит.",
+  "metadata": {
+    "objectScope": [
+      "overhead-line"
+    ],
+    "verificationDate": "2026-12-31"
+  }
+}

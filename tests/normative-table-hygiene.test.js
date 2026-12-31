@@ -19,7 +19,7 @@ const standards = global.EANormativeStandards;
 const mainIds = Object.keys(main).sort();
 const extraIds = Object.keys(extra).sort();
 assert.equal(mainIds.length, 72, 'основной реестр содержит 72 числовые таблицы');
-assert.equal(extraIds.length, 34, 'extra-фасад содержит 34 таблицы не-ПУЭ профилей');
+assert.equal(extraIds.length, 37, 'extra-фасад содержит 37 таблиц стандартов вне legacy-слоя');
 assert.equal(Object.keys(main).filter(id => Object.prototype.hasOwnProperty.call(extra, id)).length, 0, 'ID таблиц не пересекаются между фасадами');
 const numericCount = table => {
   if (!table) return 0;

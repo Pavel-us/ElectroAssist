@@ -176,7 +176,7 @@ assert.equal(N.standardRule('iec', 'mccb-calibration').rules.trippingFactor, 1.3
 assert.equal(N.standardRule('pue', 'mccb-calibration').standardId, 'gost-iec-60947-2');
 assert.equal(N.standardRule('pue', 'power-quality').standardId, 'gost-32144');
 assert.equal(N.standardRule('pue', 'power-quality').rules.unbalancePct.limit100, 4);
-assert.equal(N.standardsForProfile('pue').length, 28, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
+assert.equal(N.standardsForProfile('pue').length, 31, 'профиль pue видит ПУЭ и ГОСТ-стандарты');
 assert.equal(N.standardRule('pue', 'scale-verification').standardId, 'gost-8-453-82');
 assert.equal(N.standardRule('pue', 'modular-breaker').standardId, 'gost-iec-60898-1');
 assert.equal(N.standardRule('pue', 'optical-losses').standardId, 'gost-r-53245-2008');
