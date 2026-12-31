@@ -1964,14 +1964,119 @@ fn(v){
 th:'Наибольшее сопротивление определяется интервалом удельного сопротивления грунта; при ρ свыше 5000 Ом·м — 6·10⁻³·ρ.',
 t:[[{rho:100},0,10,0.001],[{rho:101},0,15,0.001],[{rho:800},0,20,0.001],[{rho:6000},0,36,0.001]]});
 
+function coronaIecSolve(A,b){
+ const n=b.length,M=A.map((row,i)=>[...row,b[i]]);
+ for(let i=0;i<n;i++){
+  let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;
+  if(!Number.isFinite(M[p][i])||Math.abs(M[p][i])<1e-18)return null;
+  if(p!==i){const tmp=M[i];M[i]=M[p];M[p]=tmp;}
+  const piv=M[i][i];for(let j=i;j<=n;j++)M[i][j]/=piv;
+  for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];if(f!==0)for(let j=i;j<=n;j++)M[r][j]-=f*M[i][j];}
+ }
+ return M.map(row=>row[n]);
+}
+function coronaIecField(U,n,dMm,bundleGapMm,phaseGapM,heightM,layout){
+ if(![U,n,dMm,phaseGapM,heightM].every(Number.isFinite))return null;
+ if(!(U>0&&Number.isInteger(n)&&n>=1&&n<=12&&dMm>0&&phaseGapM>0&&heightM>0))return null;
+ const d=dMm/1000;
+ let b=0,req=d/2;
+ if(n>1){
+  if(!Number.isFinite(bundleGapMm)||!(bundleGapMm>dMm))return null;
+  const gap=bundleGapMm/1000;
+  b=gap/Math.sin(Math.PI/n);
+  if(!(b>d))return null;
+  req=(b/2)*Math.pow(n*d/b,1/n);
+ }
+ let pos;
+ if(layout==='triangle'){
+  const low=heightM-Math.sqrt(3)/6*phaseGapM,top=heightM+Math.sqrt(3)/3*phaseGapM;
+  if(!(low>0))return null;
+  pos=[[-phaseGapM/2,low],[phaseGapM/2,low],[0,top]];
+ }else pos=[[-phaseGapM,heightM],[0,heightM],[phaseGapM,heightM]];
+ const eps0=1/(36*Math.PI*1e9),k=1/(2*Math.PI*eps0),P=Array.from({length:3},()=>[0,0,0]);
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+  if(i===j)P[i][j]=k*Math.log(2*pos[i][1]/req);
+  else{
+   const dx=pos[i][0]-pos[j][0],dy=pos[i][1]-pos[j][1],D=Math.hypot(dx,dy),Di=Math.hypot(dx,pos[i][1]+pos[j][1]);
+   if(!(D>0&&Di>0))return null;
+   P[i][j]=k*Math.log(Di/D);
+  }
+ }
+ const Uph=U*1000/Math.sqrt(3),re=[Uph,-Uph/2,-Uph/2],im=[0,-Uph*Math.sqrt(3)/2,Uph*Math.sqrt(3)/2];
+ const qr=coronaIecSolve(P,re),qi=coronaIecSolve(P,im);if(!qr||!qi)return null;
+ const perPhase=[];
+ for(let i=0;i<3;i++){
+  const qmag=Math.hypot(qr[i],qi[i]),gav=qmag/(Math.PI*eps0*n*d)/1e5;
+  const gmax=n===1?gav:gav*(1+(n-1)*d/b);
+  if(!Number.isFinite(gmax))return null;
+  perPhase.push(gmax);
+ }
+ return {gmax:Math.max(...perPhase),perPhase:perPhase,b,req};
+}
+function coronaIecPeek(dMm,delta){const r=dMm/20;return 31*delta*(1+0.308/(delta*r));}
+function coronaIecPeekMin(U,n,bundleGapMm,phaseGapM,heightM,layout,delta){
+ const hi=n>1?Math.min(200,0.95*bundleGapMm):200;
+ const ok=d=>{const f=coronaIecField(U,n,d,bundleGapMm,phaseGapM,heightM,layout);return f?Math.SQRT2*f.gmax<=coronaIecPeek(d,delta):null;};
+ const lo0=0.1,o0=ok(lo0);if(o0===null)return null;if(o0)return lo0;
+ const oHi=ok(hi);if(oHi===null||!oHi)return null;
+ let lo=lo0,high=hi;
+ for(let i=0;i<45;i++){const mid=(lo+high)/2,o=ok(mid);if(o===null)return null;if(o)high=mid;else lo=mid;}
+ return high;
+}
+function coronaIecRi(U,n,dMm,bundleGapMm,phaseGapM,heightM,layout){
+ const f=coronaIecField(U,n,dMm,bundleGapMm,phaseGapM,heightM,layout);if(!f)return null;
+ return 3.5*f.gmax+12*(dMm/20)-30;
+}
+function coronaIecRiMin(U,n,bundleGapMm,phaseGapM,heightM,layout,limit){
+ const hi=n>1?Math.min(200,0.95*bundleGapMm):200;
+ for(let d=0.5;d<=hi+1e-9;d+=0.25){const e=coronaIecRi(U,n,d,bundleGapMm,phaseGapM,heightM,layout);if(e!==null&&e<=limit)return d;}
+ return null;
+}
 T.push({id:'vl_corona_diameter_pue',s:'cab',w:1,n:'ВЛ выше 1 кВ: наименьший диаметр проводов по условиям короны',
-y:'воздушная линия корона радиопомехи наименьший диаметр провода 110 150 220 330 500 750 кв расщеплённая фаза пуэ 2.5.6',
-f:[['U','Напряжение ВЛ','110','кВ',[['110','110'],['150','150'],['220','220'],['330','330'],['500','500'],['750','750']]],
- ['n','Число проводов в фазе','1','',[['1','1'],['2','2'],['3','3'],['4','4'],['5','5']]],['d','Принятый диаметр провода',0,'мм']],
+y:'воздушная линия корона радиопомехи наименьший диаметр провода 110 150 220 330 500 750 кв расщеплённая фаза пуэ 2.5.6 cirsp 18 18-1 18-2 18-3 cigre peek напряжённость поля',
+show:{layout:{profile:['iec']},height:{profile:['iec']},phaseGap:{profile:['iec']},bundleGap:[{profile:['iec']},{field:'n',notEquals:'1'}],airDensity:{profile:['iec']},riLimit:{profile:['iec']}},
+f:[['U','Напряжение ВЛ','110','кВ',[['110','110'],['150','150'],['220','220'],['330','330'],['500','500'],['750','750'],['1050','1050']]],
+ ['n','Число проводов в фазе','1','',[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['8','8']]],
+ ['d','Принятый диаметр провода',30,'мм'],
+ ['layout','Расположение фаз (IEC)','flat','',[['flat','Горизонтальное (фазы в одной плоскости)'],['triangle','Треугольное (одна фаза сверху)']]],
+ ['height','Средняя высота проводов над землёй (IEC)',20,'м'],
+ ['phaseGap','Расстояние между фазами (IEC)',10,'м'],
+ ['bundleGap','Расстояние между соседними проводами в пучке (IEC)',400,'мм'],
+ ['airDensity','Относительная плотность воздуха δ (IEC)',1,''],
+ ['riLimit','Предельный уровень радиопомех на 20 м, дБ(мкВ/м) (IEC; 0 — не проверять)',0,'дБ(мкВ/м)']],
 fn(v){
  const norm=String(v.normProfile||'pue');
-
- if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных таблиц диаметра по короне. Данные другого стандарта не подставляются. Доступен только ПУЭ.','','bad']];
+ if(norm==='iec'){
+  const U=Number(v.U),n=Number(v.n),d=Number(v.d),height=Number(v.height),phaseGap=Number(v.phaseGap),bundleGap=Number(v.bundleGap),delta=Number(v.airDensity);
+  const riRaw=v.riLimit===null||v.riLimit===undefined||v.riLimit===''?0:Number(v.riLimit),riLimit=riRaw;
+  const layout=String(v.layout||'flat');
+  const empty=[v.U,v.n,v.d,v.height,v.phaseGap,v.airDensity].some(x=>x===null||x===undefined||x==='')||(n>1&&(v.bundleGap===null||v.bundleGap===undefined||v.bundleGap===''));
+  if(empty||![U,n,d,height,phaseGap,delta,riLimit].every(Number.isFinite)||!['flat','triangle'].includes(layout)||!(U>0&&Number.isInteger(n)&&n>=1&&n<=12&&d>0&&height>0&&phaseGap>0&&delta>0&&riLimit>=0)||(n>1&&!(Number.isFinite(bundleGap)&&bundleGap>0)))return[['Проверка исходных данных','Для IEC-расчёта задайте положительные напряжение, диаметр, высоту, расстояние между фазами и плотность воздуха; число проводов в фазе — целое 1…12; для пучка из двух и более проводов нужно положительное расстояние между соседними проводами; предел радиопомех ≥ 0 (0 — не проверять).','','bad']];
+  const field=coronaIecField(U,n,d,bundleGap,phaseGap,height,layout);
+  if(!field)return[['Проверка исходных данных','Геометрические параметры не позволяют рассчитать напряжённость поля: проверьте высоту, расстояния между фазами и проводами в пучке (провод не должен пересекать соседний, фазы должны быть выше земли).','','bad']];
+  const gmax=field.gmax,peakGmax=Math.SQRT2*gmax,peakG=coronaIecPeek(d,delta),dMinPeek=coronaIecPeekMin(U,n,bundleGap,phaseGap,height,layout,delta);
+  const rows=[
+   ['Расположение фаз',layout==='flat'?'Горизонтальное (фазы в одной плоскости)':'Треугольное (одна фаза сверху)',''],
+   ['Максимальная напряжённость поля на поверхности провода g_max (RMS)',gmax,'кВ/см'],
+   ['Напряжённость поля по фазам (RMS)',field.perPhase.map(x=>fm(x,2)).join(' / '),'кВ/см'],
+   ['Начальная напряжённость короны по Пику g_c',peakG,'кВ/см'],
+   ['Пиковое значение g_max',peakGmax,'кВ/см'],
+   ['Минимальный диаметр по Пику (идеально гладкий провод)',dMinPeek===null?'не найден в диапазоне до 200 мм':dMinPeek,'мм',dMinPeek===null?'warn':'ok'],
+   ['Проверка принятого диаметра по Пику',dMinPeek===null?'Не определена':(peakGmax<=peakG?'Выполняется':'Не выполняется: напряжённость выше критической по Пику'),'',dMinPeek===null?'warn':(peakGmax<=peakG?'ok':'bad')]
+  ];
+  const ri=3.5*gmax+12*(d/20)-30,riValid=U>=200&&U<=765&&gmax>=12&&gmax<=20;
+  rows.push(['Прогноз радиопомех на 20 м (CIGRÉ, 500 кГц)',ri,'дБ(мкВ/м)',riValid?'ok':'warn']);
+  if(!riValid)rows.push(['Область применимости CIGRÉ','Формула CIGRÉ из CISPR TR 18-3:2017, п. 5.3, получена для 200–765 кВ и g_max 12–20 кВ/см; результат вне этой области — справочный.','','warn']);
+  if(riLimit>0){
+   const riPass=ri<=riLimit,dMinRi=coronaIecRiMin(U,n,bundleGap,phaseGap,height,layout,riLimit);
+   rows.push(['Проверка по пределу радиопомех',riPass?`Выполняется: ${fm(ri,2)} ≤ ${riLimit}`:`Не выполняется: ${fm(ri,2)} > ${riLimit}`,'',riPass?'ok':'bad']);
+   rows.push(['Минимальный диаметр по пределу радиопомех',dMinRi===null?'не найден в допустимом диапазоне диаметров':dMinRi,'мм',dMinRi===null?'warn':'ok']);
+  }
+  rows.push(['Примечание','CISPR TR 18-1:2017, п. 4.2.3: для витых проводов и неблагоприятной погоды критическая напряжённость может быть примерно вдвое ниже идеальной по Пику; для проектных решений проверьте запас. Грозозащитные тросы и арматура не учитываются (тросы могут повысить g_max на 1–3 %).','','warn']);
+  rows.push(['Основание','CISPR TR 18-1:2017, приложение A (расчёт g_max) и п. 4.2.3 (формула Пика); CISPR TR 18-3:2017, п. 5.3 (формула CIGRÉ) и п. 7.2 (функция возбуждения); CISPR TR 18-2:2017 не задаёт единый числовой предел — предел задаётся проектом.','']);
+  return rows;
+ }
+ if(norm!=='pue')return[['Норматив не реализован','Для профиля '+norm+' в этом расчёте таблица не реализована: нет проверенных таблиц диаметра по короне. Данные другого стандарта не подставляются. Доступны ПУЭ и IEC.','','bad']];
  const T6=((standardRules('pue','overhead-lines')||{}).corona)||{};
  const e=(T6[String(v.U)]||{})[+v.n];
  if(!e)return[['Нет значения','Для выбранного напряжения и числа проводов в фазе таблица 2.5.6 значения не содержит','','bad']];
@@ -1981,7 +2086,7 @@ fn(v){
  if(+v.d>0)rows.push(['Проверка принятого диаметра',+v.d>=e[0]?'Выполняется':'Не выполняется: диаметр меньше наименьшего','',+v.d>=e[0]?'ok':'bad']);
  rows.push(['Основание','ПУЭ, таблица 2.5.6.','']);
  return rows},
-th:'Наименьший диаметр провода зависит от напряжения ВЛ и числа проводов в фазе.',
+th:'ПУЭ: наименьший диаметр провода зависит от напряжения ВЛ и числа проводов в фазе (табл. 2.5.6). IEC: по CISPR TR 18-1:2017 приложение A рассчитывается максимальная напряжённость поля на поверхности провода/расщеплённой фазы, по формуле Пика — начальная напряжённость короны, по CISPR TR 18-3:2017 п. 5.3 — прогноз радиопомех на 20 м на 500 кГц (формула CIGRÉ, действительна для 200–765 кВ и g_max 12–20 кВ/см). CISPR TR 18-2:2017 не задаёт единый числовой предел; при необходимости пользователь задаёт допустимый уровень радиопомех.',
 t:[[{U:'110',n:'1'},0,11.4,0.001],[{U:'500',n:'3'},0,24.0,0.001],[{U:'750',n:'4'},0,29.1,0.001]]});
 
 T.push({id:'fire_zone_ip_pue',s:'prot',w:1,n:'Пожароопасные зоны: требования к электрооборудованию',

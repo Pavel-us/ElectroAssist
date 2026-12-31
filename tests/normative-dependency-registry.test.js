@@ -52,6 +52,10 @@ for(const id of perTool){
  assert.ok(refs.length&&!refs[0].missing,`${id} has a reference for its native profile ${profile}`);
  assert.equal(TP.defaultProfile(t),N.selectableProfiles[N.state.profile]?N.state.profile:'iec',`${id} follows the selected IEC/PUE profile instead of silently switching to ${profile}`);
 }
+const coronaIecRefs=N.applicableStandardsFor({id:'vl_corona_diameter_pue'},'iec');
+assert.ok(coronaIecRefs.some(r=>/CISPR TR 18-1/.test(r.standard)&&/CISPR TR 18-3/.test(r.standard)&&!r.missing),'corona IEC is linked to CISPR TR 18-1/18-3');
+const coronaPueRefs=N.applicableStandardsFor({id:'vl_corona_diameter_pue'},'pue');
+assert.ok(coronaPueRefs.some(r=>/ПУЭ/.test(r.standard)&&/2\.5\.6/.test(r.clauses)&&!r.missing),'corona PUE references table 2.5.6');
 assert.equal(typeof N.selectableProfiles,'object','selectable profiles object exists');
 assert.ok(N.selectableProfiles.iec,'IEC is selectable');
 assert.ok(N.selectableProfiles.pue,'PUE is selectable');
