@@ -691,8 +691,10 @@ function ensureDialog(){
     const id = dlg.querySelector('#protoTemplate').value;
     const bytes = C() ? C().exportDocx(id) : D().templateBytes(id);
     if (!bytes) return;
-    const blob = new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    const url = URL.createObjectURL(blob), a = root.document.createElement('a'); a.href = url; a.download = id + '.docx'; root.document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const status = dlg.querySelector('#protoStatus');
+    saveProtocolFile(id + '.docx', bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+      .then(saved => { if (status) status.textContent = savedFileText(saved, 'Шаблон DOCX'); })
+      .catch(err => { if (status) status.textContent = 'Не удалось сохранить шаблон: ' + (err && err.message || err); });
   });
   dlg.querySelector('#protoZipTpl').addEventListener('click', () => {
     const id = dlg.querySelector('#protoTemplate').value;
@@ -706,8 +708,10 @@ function ensureDialog(){
       } catch (e) { bytes = null; }
     }
     if (!bytes) { alert('Не удалось сформировать ZIP шаблона.'); return; }
-    const blob = new Blob([bytes], {type: 'application/zip'});
-    const url = URL.createObjectURL(blob), a = root.document.createElement('a'); a.href = url; a.download = id + '-template.zip'; root.document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const status = dlg.querySelector('#protoStatus');
+    saveProtocolFile(id + '-template.zip', bytes, 'application/zip')
+      .then(saved => { if (status) status.textContent = savedFileText(saved, 'Шаблон ZIP'); })
+      .catch(err => { if (status) status.textContent = 'Не удалось сохранить ZIP: ' + (err && err.message || err); });
   });
   dlg.querySelector('#protoImportTpl').addEventListener('click', () => dlg.querySelector('#protoImportFile').click());
   dlg.querySelector('#protoImportFile').addEventListener('change', async e => {
@@ -781,7 +785,7 @@ function ensurePreviewDialog(){
   pvdlg.id = 'protoPreviewDialog'; pvdlg.className = 'proto-dialog';
   pvdlg.innerHTML = '<div class="proto-shell no-toolbar"><div class="proto-head"><h2>Предпросмотр документа</h2><button type="button" data-pvclose aria-label="Закрыть">✕</button></div>'
     + '<div class="proto-body" id="pvBody" style="background:#e5e7eb"></div>'
-    + '<div class="proto-actions"><span class="pv-print-opts"><label><input type="checkbox" id="pvPageNumbers"> Номера страниц</label><label><input type="checkbox" id="pvDocNumber"> Номер документа</label><label title="Снятый флажок — штамп только на последней странице в блоке подписи"><input type="checkbox" id="pvStampAllPages"> Штамп на всех страницах</label></span><span class="sp" id="pvNote"></span><button type="button" id="pvPrint" class="p">Печать / сохранить PDF</button><button type="button" data-pvclose>Закрыть</button></div></div>';
+    + '<div class="proto-actions"><span class="pv-print-opts"><label><input type="checkbox" id="pvPageNumbers"> Номера страниц</label><label><input type="checkbox" id="pvDocNumber"> Номер документа</label><label title="Снятый флажок — штамп только на последней странице в блоке подписи"><input type="checkbox" id="pvStampAllPages"> Штамп на всех страницах</label></span><span class="sp" id="pvNote"></span><button type="button" id="pvPng">Сохранить PNG</button><button type="button" id="pvPrint" class="p">Печать / сохранить PDF</button><button type="button" data-pvclose>Закрыть</button></div></div>';
   root.document.body.appendChild(pvdlg);
   pvdlg.addEventListener('click', e => { if (e.target === pvdlg || (e.target.closest && e.target.closest('[data-pvclose]'))) closeModal(pvdlg); });
   pvdlg.addEventListener('close', () => { if (!(edlg && edlg.open)) root.document.body.classList.remove('proto-preview-open'); });
@@ -802,7 +806,13 @@ function ensurePreviewDialog(){
   if (cbPage) cbPage.addEventListener('change', onPrefsChange);
   if (cbDoc) cbDoc.addEventListener('change', onPrefsChange);
   if (cbStamp) cbStamp.addEventListener('change', onPrefsChange);
-  pvdlg.querySelector('#pvPrint').addEventListener('click', () => {
+  const pvPngBtn = pvdlg.querySelector('#pvPng'), pvPrintBtn = pvdlg.querySelector('#pvPrint');
+  if (ANDROID_APP()) {
+    if (pvPrintBtn) pvPrintBtn.hidden = true;
+    if (pvPngBtn) pvPngBtn.classList.add('p');
+  }
+  pvPngBtn.addEventListener('click', savePreviewPng);
+  pvPrintBtn.addEventListener('click', () => {
     if (root.document.getElementById('protoPrintPageStyle')) {
       // стиль уже задан под ориентацию шаблона
     }
@@ -1543,7 +1553,9 @@ async function openPreviewForCurrent(){
   if (cbDoc) cbDoc.checked = prefs.docNumber !== false;
   if (cbStamp) { cbStamp.checked = prefs.stampAllPages !== false; cbStamp.disabled = !stampSpec; }
   await renderPreviewDocument({tpl, fields, prefs, previewHtml, stampSpec});
-  if (note) note.textContent = 'Печать или «Сохранить как PDF» в диалоге печати. Ориентация: A4 ' + (tpl.orientation === 'landscape' ? 'альбомная' : 'портретная') + '. В диалоге печати браузера отключите его собственные верхние/нижние колонтитулы.';
+  if (note) note.textContent = ANDROID_APP()
+    ? 'Сохраните страницы в PNG или сформируйте DOCX. Ориентация: A4 ' + (tpl.orientation === 'landscape' ? 'альбомная' : 'портретная') + '. Файлы сохраняются в папку Download.'
+    : 'Печать или «Сохранить как PDF» в диалоге печати; также доступно сохранение PNG. Ориентация: A4 ' + (tpl.orientation === 'landscape' ? 'альбомная' : 'портретная') + '. В диалоге печати браузера отключите его собственные верхние/нижние колонтитулы.';
 }
 let editState = null, editTimer = null, editComposing = false;
 function ensureEditDialog(){
@@ -1553,7 +1565,7 @@ function ensureEditDialog(){
   edlg.id = 'protoEditDialog'; edlg.className = 'proto-dialog';
   edlg.innerHTML = '<div class="proto-shell no-toolbar"><div class="proto-head"><h2>Просмотр и редактирование</h2><button type="button" data-peclose aria-label="Закрыть">✕</button></div>'
     + '<div class="proto-body" id="peBody" style="background:#e5e7eb"></div>'
-    + '<div class="proto-actions"><span class="sp" id="peNote">Кликните по значению поля или ячейке и введите текст. Правки применяются к форме кнопкой «Применить».</span><button type="button" id="peCancel">Отмена</button><button type="button" id="peApply" class="p">Применить</button><button type="button" id="pePrint">Печать / сохранить PDF</button><button type="button" id="peDocx">Сформировать DOCX</button></div></div>';
+    + '<div class="proto-actions"><span class="sp" id="peNote">Кликните по значению поля или ячейке и введите текст. Правки применяются к форме кнопкой «Применить».</span><button type="button" id="peCancel">Отмена</button><button type="button" id="peApply" class="p">Применить</button><button type="button" id="pePng">Сохранить PNG</button><button type="button" id="pePrint">Печать / сохранить PDF</button><button type="button" id="peDocx">Сформировать DOCX</button></div></div>';
   root.document.body.appendChild(edlg);
   edlg.addEventListener('click', e => { if (e.target === edlg || (e.target.closest && e.target.closest('[data-peclose]'))) cancelEdit(); });
   edlg.addEventListener('close', () => {
@@ -1596,7 +1608,13 @@ function ensureEditDialog(){
   });
   edlg.querySelector('#peCancel').addEventListener('click', cancelEdit);
   edlg.querySelector('#peApply').addEventListener('click', applyEdit);
-  edlg.querySelector('#pePrint').addEventListener('click', printEditDocument);
+  const pePngBtn = edlg.querySelector('#pePng'), pePrintBtn = edlg.querySelector('#pePrint');
+  if (ANDROID_APP()) {
+    if (pePrintBtn) pePrintBtn.hidden = true;
+    if (pePngBtn) pePngBtn.classList.add('p');
+  }
+  pePngBtn.addEventListener('click', saveEditPng);
+  pePrintBtn.addEventListener('click', printEditDocument);
   edlg.querySelector('#peDocx').addEventListener('click', generateEditDocx);
   return edlg;
 }
@@ -2088,13 +2106,93 @@ function warningsFor(tpl, fields, tables){
   for (const spec of tpl.tables || []) for (const row of (tables[spec.key] || [])) for (const c of spec.columns || []) if (row[c]) checkUnit(row[c], fieldDef(c).label || c);
   return w;
 }
-function downloadBlobFallback(bytes, fileName){
+function downloadBlobFallback(bytes, fileName, mime){
   try {
-    const blob = new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const blob = new Blob([bytes], {type: mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     const url = URL.createObjectURL(blob), a = root.document.createElement('a');
     a.href = url; a.download = fileName; root.document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   } catch (e) { console.error(e); }
+}
+function protocolFileNameBase(tpl, fields){
+  const f = fields || {};
+  const base = tpl && tpl.kind === 'memo' ? (f.document_number || f.protocol_number || f.report_number || 'document')
+    : tpl && tpl.kind === 'report' ? (f.report_number || f.protocol_number || f.document_number || 'document')
+    : (f.protocol_number || f.report_number || f.document_number || 'document');
+  return String(base || 'document').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120) || 'document';
+}
+function saveProtocolFile(fileName, bytes, mime){
+  const api = root.EAPagePng;
+  if (api && typeof api.saveBytes === 'function') return api.saveBytes(fileName, bytes, mime);
+  return new Promise(function(resolve){
+    downloadBlobFallback(bytes, fileName, mime);
+    resolve({mode: 'download', path: '', fileName: fileName});
+  });
+}
+function savedFileText(result, label){
+  const api = root.EAPagePng;
+  if (api && typeof api.describeSaved === 'function') return api.describeSaved(Array.isArray(result) ? result : [result], label);
+  if (result && result.mode === 'native') return (label || 'Файл') + ' сохранён: ' + (result.path || result.fileName || '');
+  return (label || 'Файл') + ' отправлен в загрузки браузера.';
+}
+function styleTextForPng(){
+  const el = root.document && root.document.getElementById('protoPrintPageStyle');
+  return el ? String(el.textContent || '') : '';
+}
+function prepareEditPageClone(clone, st){
+  clone.querySelectorAll('[data-edit-field="protocol_custom_title"]').forEach(el => { if (!editableText(el).trim()) el.textContent = st.tpl.title || ''; });
+  clone.querySelectorAll('[data-edit-field="document_date"]').forEach(el => { if (!editableText(el).trim()) el.textContent = '«___» ______________ 20__ г.'; });
+  clone.querySelectorAll('[data-edit-field="document_number"]').forEach(el => { if (!editableText(el).trim()) el.textContent = '__________'; });
+  clone.querySelectorAll('[contenteditable]').forEach(el => { el.removeAttribute('contenteditable'); el.removeAttribute('data-placeholder'); });
+  return clone;
+}
+async function savePreviewPng(){
+  if (!previewState || !pvdlg) return;
+  const body = pvdlg.querySelector('#pvBody');
+  const note = pvdlg.querySelector('#pvNote');
+  const pages = body ? Array.from(body.querySelectorAll('.proto-print-page')) : [];
+  const api = root.EAPagePng;
+  if (!pages.length || !api || typeof api.saveElementsAsPng !== 'function') {
+    if (note) note.textContent = 'Сохранение PNG недоступно: страницы предпросмотра не сформированы.';
+    return;
+  }
+  try {
+    if (note) note.textContent = 'Формирование PNG…';
+    const saved = await api.saveElementsAsPng(pages, {
+      fileNameBase: protocolFileNameBase(previewState.tpl, previewState.fields),
+      css: styleTextForPng(),
+      onProgress: (index, total) => { if (note) note.textContent = 'Формирование PNG: страница ' + index + ' из ' + total + '…'; }
+    });
+    if (note) note.textContent = savedFileText(saved, 'PNG');
+  } catch (error) {
+    if (note) note.textContent = 'Не удалось сохранить PNG: ' + (error && error.message || error);
+  }
+}
+async function saveEditPng(){
+  if (!editState || !edlg) return;
+  if (editTimer) { clearTimeout(editTimer); editTimer = null; await rerenderEditDocument(false); }
+  syncEditDraftFromDom();
+  const st = editState;
+  const body = edlg.querySelector('#peBody');
+  const note = edlg.querySelector('#peNote');
+  const pages = body ? Array.from(body.querySelectorAll('.proto-print-page')) : [];
+  const api = root.EAPagePng;
+  if (!pages.length || !api || typeof api.saveElementsAsPng !== 'function') {
+    if (note) note.textContent = 'Сохранение PNG недоступно: страницы документа не сформированы.';
+    return;
+  }
+  try {
+    if (note) note.textContent = 'Формирование PNG…';
+    const saved = await api.saveElementsAsPng(pages, {
+      fileNameBase: protocolFileNameBase(st.tpl, st.fields),
+      css: styleTextForPng(),
+      transformClone: clone => prepareEditPageClone(clone, st),
+      onProgress: (index, total) => { if (note) note.textContent = 'Формирование PNG: страница ' + index + ' из ' + total + '…'; }
+    });
+    if (note) note.textContent = savedFileText(saved, 'PNG');
+  } catch (error) {
+    if (note) note.textContent = 'Не удалось сохранить PNG: ' + (error && error.message || error);
+  }
 }
 let autoNumberKind = 'protocol';
 function prepareDocxData(tpl, fieldsIn, tablesIn, profile, pressureUnit){
@@ -2125,25 +2223,16 @@ async function exportPreparedDocx(tpl, prepared, calcImages, status){
     return null;
   }
   const bytes = result.bytes;
-  const baseName = tpl.kind === 'memo' ? (fields.document_number || fields.protocol_number || fields.report_number || 'document')
-    : tpl.kind === 'report' ? (fields.report_number || fields.protocol_number || fields.document_number || 'document')
-    : (fields.protocol_number || fields.report_number || fields.document_number || 'document');
-  const fileName = (baseName + '.docx').replace(/[\\/:*?"<>|]+/g, '_');
+  const fileName = protocolFileNameBase(tpl, fields) + '.docx';
   const warnings = prepared.warnings || [];
   const warningsHtml = warnings.length ? `<div class="proto-warn"><b>Предупреждения (не блокируют формирование):</b><br>${warnings.slice(0, 12).map(esc).join('<br>')}${warnings.length > 12 ? '<br>… ещё ' + (warnings.length - 12) : ''}</div>` : '';
   const showOk = savedPath => {
     if (!status) return;
     status.innerHTML = `<div class="proto-ok">${savedPath ? 'DOCX сохранён: <b>' + esc(savedPath) + '</b>' : 'DOCX сформирован: <b>' + esc(fileName) + '</b>'}. Проверьте предупреждения и при необходимости отредактируйте документ в Word/LibreOffice.</div>${warningsHtml}`;
   };
-  const tauriInvoke = root.__TAURI__ && root.__TAURI__.core && typeof root.__TAURI__.core.invoke === 'function' ? root.__TAURI__.core.invoke : null;
-  if (tauriInvoke) {
-    Promise.resolve(tauriInvoke('save_protocol_file', {filename: fileName, data: Array.from(bytes)}))
-      .then(path => showOk(path || fileName))
-      .catch(() => { downloadBlobFallback(bytes, fileName); showOk(''); });
-  } else {
-    downloadBlobFallback(bytes, fileName);
-    showOk('');
-  }
+  Promise.resolve(saveProtocolFile(fileName, bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
+    .then(saved => showOk(saved && saved.mode === 'native' ? (saved.path || fileName) : ''))
+    .catch(() => { downloadBlobFallback(bytes, fileName); showOk(''); });
   return {fileName, bytes, warnings};
 }
 async function generateDocx(){
@@ -2158,7 +2247,6 @@ async function generateDocx(){
   await exportPreparedDocx(tpl, prepared, calcImages, status);
 }
 function open(opts){
-  if (ANDROID_APP()) return;
   const o = opts || {};
   ensureTemplateDataThen(() => {
     ensureDialog();
@@ -2334,7 +2422,6 @@ function saveMainProfileForm(){
   const st = mpdlg.querySelector('#mpStatus'); if (st) st.textContent = 'Профиль сохранён';
 }
 function openMainProfile(){
-  if (ANDROID_APP()) return;
   ensureMainProfileDialog(); renderMainProfileForm();
   if (!mpdlg.open) { try { mpdlg.showModal(); } catch (e) { mpdlg.setAttribute('open', ''); } }
 }
@@ -2362,8 +2449,11 @@ function ensureProfileDialog(){
     renderProfileForm();
   });
   pdlg.querySelector('#ppExport').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(P().exportData(), null, 2)], {type: 'application/json'});
-    const url = URL.createObjectURL(blob), a = root.document.createElement('a'); a.href = url; a.download = 'electroassist-protocol-profiles.json'; root.document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const status = pdlg.querySelector('#ppStatus');
+    const bytes = new TextEncoder().encode(JSON.stringify(P().exportData(), null, 2));
+    saveProtocolFile('electroassist-protocol-profiles.json', bytes, 'application/json')
+      .then(saved => { if (status) status.textContent = savedFileText(saved, 'Профили JSON'); })
+      .catch(err => { if (status) status.textContent = 'Не удалось сохранить JSON: ' + (err && err.message || err); });
   });
   pdlg.querySelector('#ppImport').addEventListener('click', () => pdlg.querySelector('#ppFile').click());
   pdlg.querySelector('#ppFile').addEventListener('change', async e => {
@@ -2536,7 +2626,6 @@ function renderLibraryBody(){
   body.innerHTML = html; body.scrollTop = 0;
 }
 function openLibrary(opts){
-  if (ANDROID_APP()) return;
   const o = opts || {};
   ensureTemplateDataThen(() => {
     ensureLibraryDialog();
@@ -2546,7 +2635,6 @@ function openLibrary(opts){
   });
 }
 function openProfiles(){
-  if (ANDROID_APP()) return;
   ensureTemplateDataThen(() => {
     ensureProfileDialog(); renderProfileForm();
     if (!pdlg.open) { try { pdlg.showModal(); } catch (e) { pdlg.setAttribute('open', ''); } }
@@ -2554,7 +2642,7 @@ function openProfiles(){
 }
 function closeAll(){ closeModal(dlg); closeModal(pdlg); closeModal(mpdlg); closeModal(pvdlg); closeModal(edlg); closeModal(libdlg); }
 function openTemperatureRecord(record){
-  if (!record || ANDROID_APP()) return;
+  if (!record) return;
   closeAll();
   open({entries: [temperatureEntry(record)], templateId: 'temperaturnye_ispytaniya'});
 }
