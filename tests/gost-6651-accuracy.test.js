@@ -22,7 +22,7 @@ const row = (rows, prefix) => rows.find(r => String(r[0]).startsWith(prefix));
 const close = (actual, expected, eps, message) => assert.ok(Math.abs(Number(actual) - expected) <= eps, `${message}: ${actual} != ${expected}`);
 const setPue = () => N.save({ profile: 'pue' });
 const setIec = () => N.save({ profile: 'iec' });
-const run = (input, profile) => { if (profile === 'iec') setIec(); else setPue(); return rtd.fn(Object.assign({ s: 'pt100', m: 'tr', T: 100, R: 138.51, Rl: 0, acc: 'none', accType: 'wire' }, input)); };
+const run = (input, profile) => { if (profile === 'iec') setIec(); else setPue(); return rtd.fn(Object.assign({ s: 'pt100', m: 'tr', T: 100, R: 138.51, Rl: 0, U: 0.2, wires: '3', insR: 100, selfRise: 0, I: 0, Rint: 0, acc: 'none', accType: 'wire' }, input)); };
 
 /* Rules loaded from data/normative/standards/gost-6651/rules/rtd.json. */
 const rules = N.standardRule('pue', 'rtd').rules;
@@ -138,6 +138,110 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   assert.ok(!row(iecA, 'Класс точности ГОСТ 6651-2009'));
   const iecCu = run({ s: 'cu100', T: 100, acc: 'A' }, 'iec');
   assert.ok(!row(iecCu, 'Допуск класса при температуре'));
+}
+
+/* Appendix V: acceptance/rejection with expanded uncertainty. */
+{
+  const ptR = t => 100 * (1 + 3.9083e-3 * t - 5.775e-7 * t * t);
+  const verdictRow = rows => row(rows, 'Вердикт по ГОСТ 6651-2009, приложение В');
+  const accepted = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.2), U: 0.1, acc: 'A', accType: 'wire' });
+  close(row(accepted, 'Отклонение от НСХ ΔT')[1], 0.2, 1e-4, 'ΔT of measured Pt100 at 100.2 °C');
+  assert.match(verdictRow(accepted)[1], /Годен/);
+  assert.equal(verdictRow(accepted)[3], 'ok');
+  assert.match(row(accepted, 'Основание вердикта')[1], /приложение В/);
+  assert.match(row(accepted, 'Интервал отклонения ΔT − U … ΔT + U')[1], /^0\.100…0\.300$/);
+
+  const rejected = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.5), U: 0.1, acc: 'A', accType: 'wire' });
+  assert.match(verdictRow(rejected)[1], /Брак/);
+  assert.equal(verdictRow(rejected)[3], 'bad');
+
+  const grey = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.3), U: 0.1, acc: 'A', accType: 'wire' });
+  assert.match(verdictRow(grey)[1], /Неопределённость/);
+  assert.equal(verdictRow(grey)[3], 'warn');
+
+  const noClass = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.2), U: 0.1, acc: 'none' });
+  assert.match(verdictRow(noClass)[1], /Выберите класс точности/);
+  assert.equal(verdictRow(noClass)[3], 'warn');
+
+  const badClass = run({ m: 'verify', s: 'cu100', T: 100, R: 142.8, U: 0.1, acc: 'AA' });
+  assert.match(verdictRow(badClass)[1], /не применим/);
+  assert.equal(verdictRow(badClass)[3], 'warn');
+
+  const outRange = run({ m: 'verify', s: 'pt100', T: 200, R: ptR(200.2), U: 0.1, acc: 'AA', accType: 'film' });
+  assert.match(verdictRow(outRange)[1], /вне диапазона действия класса/);
+
+  const badU = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.2), U: -0.1, acc: 'A' });
+  assert.equal(badU[0][0], 'Ошибка ввода');
+  assert.match(String(badU[0][1]), /Расширенная неопределённость/);
+
+  setIec();
+  const iecVerify = rtd.fn({ s: 'pt100', m: 'verify', T: 100, R: ptR(100.2), Rl: 0, U: 0.1, acc: 'A', accType: 'wire' });
+  assert.match(row(iecVerify, 'Вердикт по допуску с учётом расширенной неопределённости')[1], /Годен/);
+  setPue();
+}
+
+/* Insulation resistance, self-heating, measuring current and wiring checks. */
+{
+  const ins25 = run({ m: 'req', s: 'pt100', T: 25, insR: 50, acc: 'none' });
+  assert.equal(row(ins25, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], '100 МОм (15…35 °C)');
+  assert.equal(row(ins25, 'Проверка сопротивления изоляции')[1], 'Не выполняется');
+  assert.equal(row(ins25, 'Проверка сопротивления изоляции')[3], 'bad');
+  assert.match(row(ins25, 'Напряжение измерения сопротивления изоляции')[1], /100 В DC/);
+
+  const ins200 = run({ m: 'req', s: 'pt100', T: 200, insR: 20, acc: 'none' });
+  assert.equal(row(ins200, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], '20 МОм (100…250 °C)');
+  assert.equal(row(ins200, 'Проверка сопротивления изоляции')[3], 'ok');
+  assert.match(row(ins200, 'Напряжение измерения сопротивления изоляции')[1], /10…50 В DC/);
+
+  const ins300 = run({ m: 'req', s: 'pt100', T: 300, insR: 1.9, acc: 'none' });
+  assert.equal(row(ins300, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], '2 МОм (251…450 °C)');
+  assert.equal(row(ins300, 'Проверка сопротивления изоляции')[3], 'bad');
+
+  const ins500 = run({ m: 'req', s: 'pt100', T: 500, insR: 0.4, acc: 'none' });
+  assert.equal(row(ins500, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], '0.5 МОм (451…650 °C)');
+  assert.equal(row(ins500, 'Проверка сопротивления изоляции')[3], 'bad');
+
+  const ins700 = run({ m: 'req', s: 'pt100', T: 700, insR: 0.2, acc: 'none' });
+  assert.equal(row(ins700, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], '0.2 МОм (651…850 °C)');
+  assert.equal(row(ins700, 'Проверка сопротивления изоляции')[3], 'ok');
+
+  const insGap = run({ m: 'req', s: 'pt100', T: 50, insR: 100, acc: 'none' });
+  assert.match(row(insGap, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], /норму не задаёт/);
+  assert.equal(row(insGap, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[3], 'warn');
+  assert.ok(!row(insGap, 'Проверка сопротивления изоляции'));
+
+  const selfOk = run({ m: 'req', s: 'pt100', T: 100, acc: 'A', selfRise: 0.02, wires: '3' });
+  close(row(selfOk, 'Допустимый прирост сопротивления от самонагрева (20 % допуска класса)')[1], 0.0265496, 1e-5, '20 % of class A tolerance at 100 °C');
+  assert.equal(row(selfOk, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[1], 'Выполняется');
+  assert.ok(row(selfOk, 'Прирост температуры от самонагрева')[1] > 0);
+
+  const selfFail = run({ m: 'req', s: 'pt100', T: 100, acc: 'A', selfRise: 0.05, wires: '3' });
+  assert.equal(row(selfFail, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[1], 'Не выполняется');
+  assert.equal(row(selfFail, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[3], 'bad');
+
+  const selfNoClass = run({ m: 'req', s: 'pt100', T: 100, acc: 'none', selfRise: 0.05 });
+  assert.match(row(selfNoClass, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[1], /Выберите класс точности/);
+
+  const cur2 = run({ m: 'req', s: 'pt100', T: 25, acc: 'none', I: 2 });
+  assert.equal(row(cur2, 'Измерительный ток датчика')[3], 'warn');
+  assert.ok(row(cur2, 'Рекомендация по измерительному току'));
+  const cur1 = run({ m: 'req', s: 'pt100', T: 25, acc: 'none', I: 1 });
+  assert.ok(!row(cur1, 'Рекомендация по измерительному току'));
+  const cur1000 = run({ m: 'req', s: 'pt1000', T: 25, acc: 'none', I: 2 });
+  assert.ok(!row(cur1000, 'Рекомендация по измерительному току'), '1 mA recommendation is specific to 100 Ω sensors');
+
+  const wire2 = run({ m: 'req', s: 'pt100', T: 25, acc: 'A', wires: '2' });
+  assert.equal(row(wire2, 'Двухпроводная схема для классов AA/A')[1], 'Не допускается по ГОСТ 6651-2009, п. 6.2.');
+  assert.equal(row(wire2, 'Двухпроводная схема для классов AA/A')[3], 'bad');
+  const wire3 = run({ m: 'req', s: 'pt100', T: 25, acc: 'A', wires: '3' });
+  assert.ok(!row(wire3, 'Двухпроводная схема для классов AA/A'));
+
+  const rintBad = run({ m: 'req', s: 'pt100', T: 25, acc: 'B', wires: '2', Rint: 0.15 });
+  assert.equal(row(rintBad, 'Допустимое сопротивление внутренних проводов (0,1 % R0)')[1], 0.1);
+  assert.equal(row(rintBad, 'Проверка сопротивления внутренних проводов')[3], 'bad');
+  const rintOk = run({ m: 'req', s: 'pt100', T: 25, acc: 'B', wires: '2', Rint: 0.05 });
+  assert.equal(row(rintOk, 'Проверка сопротивления внутренних проводов')[3], 'ok');
+  assert.ok(row(rintOk, 'Электрическая прочность изоляции по ГОСТ 6651-2009, 6.9'));
 }
 
 /* Reference and help no longer claim 100П is only an old graduation. */
