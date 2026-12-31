@@ -19,7 +19,13 @@
   }
   function number(value, digits){
     const precision = digits == null ? 2 : digits;
-    if (typeof value === 'number' && Number.isFinite(value)) return numberFormat(precision).format(value);
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      if (value !== 0 && precision >= 0 && Math.abs(value) < Math.pow(10, -precision)) {
+        const decimals = Math.min(100, Math.max(precision, -Math.floor(Math.log10(Math.abs(value))) + 2));
+        return numberFormat(decimals).format(value);
+      }
+      return numberFormat(precision).format(value);
+    }
     if (typeof value === 'number') return '—';
     return String(value);
   }
