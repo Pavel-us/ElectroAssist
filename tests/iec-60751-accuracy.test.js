@@ -69,8 +69,10 @@ assert.match(row(old, 'Класс точности IEC 60751')[1], /α = 0,00385
 
 N.save({ profile: 'pue' });
 const pue = rtd.fn({ s: 'pt100', m: 'tr', T: 100, R: 138.51, Rl: 0, acc: 'A', accType: 'wire' });
-assert.ok(!row(pue, 'Допуск класса'), 'PUE profile does not show an IEC 60751 tolerance');
-assert.match(row(pue, 'Класс точности IEC 60751')[1], /только в профиле IEC/);
+assert.ok(!row(pue, 'Класс точности IEC 60751'), 'PUE profile does not show IEC 60751 class rows');
+assert.equal(row(pue, 'Класс точности ГОСТ 6651-2009')[1], 'A');
+assert.equal(row(pue, 'Допуск класса при температуре 100.00 °C')[1], '±0.350');
+assert.equal(row(pue, 'Допустимый диапазон класса')[1], '-100…450 °C');
 assert.ok(row(pue, 'Сопротивление датчика'), 'the physical RTD conversion still works under PUE');
 assert.ok(Math.abs(row(pue, 'Сопротивление датчика')[1] - 138.5055) < 0.001, 'PUE does not change the resistance-temperature result');
 

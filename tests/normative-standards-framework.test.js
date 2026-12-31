@@ -180,7 +180,9 @@ assert.equal(mod.standards['gost-iec-61643'].rulesData.spd.rules.minUcFactor, 1.
 assert.equal(mod.standards['gost-r-59789'].rulesData.lightning.rules.ki.III, 0.04);
 assert.equal(mod.standards['gost-r-59789'].rulesData.lightning.rules.sphereRadii.III, 45);
 assert.equal(mod.standards['gost-6651'].rulesData.rtd.rules.sensors.pt100.R0, 100);
-assert.equal(mod.standards['gost-6651'].rulesData.rtd.rules.sensors.cu100.alphaKey, 'alpha428');
+assert.equal(mod.standards['gost-6651'].rulesData.rtd.rules.sensors.cu100.type, 'm');
+assert.equal(mod.standards['gost-6651'].rulesData.rtd.rules.sensors.ni100.type, 'n');
+assert.equal(mod.standards['gost-6651'].rulesData.rtd.rules.accuracyClasses.C.nickel[1], 180);
 assert.equal(mod.standards['gost-183-74'].rulesData['winding-temperature'].rules.materials[0].value, 234.5);
 assert.equal(mod.standards['gost-iec-61800-3'].rulesData['vfd-filter'].rules.currentMarginMin, 1.1);
 assert.equal(mod.standards['gost-iec-60062'].rulesData.marking.rules.rcColors.length, 12);
