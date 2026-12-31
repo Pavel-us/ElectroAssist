@@ -19,6 +19,7 @@
 - [`PUBLIC_DATA_AUDIT.md`](PUBLIC_DATA_AUDIT.md) — аудит данных публичной сборки 1.2.12.
 - [`METHOD_SOURCES.md`](METHOD_SOURCES.md) — краткий реестр источников методик расчётов.
 - [`NORMATIVE_COVERAGE_PLAN.md`](NORMATIVE_COVERAGE_PLAN.md) — покрытие нормативной базы и границы области.
+- [`NORMATIVE_BACKLOG.md`](NORMATIVE_BACKLOG.md) — этап 0: реестр остатков нормативного блока и блокеры.
 - [`DIAGNOSTICS_DATA.md`](DIAGNOSTICS_DATA.md) — диагностические коды: источник, схема и проверки.
 - [`PROTOCOLS.md`](PROTOCOLS.md) — протоколы, шаблоны DOCX и печатные документы.
 - [`RESULT_BLOCKS.md`](RESULT_BLOCKS.md) — блоки под результатами расчётов.

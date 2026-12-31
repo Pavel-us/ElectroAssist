@@ -15,6 +15,7 @@
     "audit": "node scripts/audit-project.js",
     "norm-matrix": "node scripts/gen-normative-matrix.js",
     "norm-audit": "node scripts/normative-audit.js",
+    "norm:backlog": "node scripts/normative-backlog.js",
     "calc-audit": "node scripts/calculation-function-audit-r65.js",
     "component-audit": "node tests/passive-component-network.test.js",
     "diagnostics-coverage": "node scripts/diagnostics-coverage.js && node scripts/diagnostics-random-check.js",
