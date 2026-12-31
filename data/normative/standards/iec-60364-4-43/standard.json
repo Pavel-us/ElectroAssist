@@ -11,8 +11,10 @@
     "tables/conductor-k.json"
   ],
   "templates": [],
-  "rules": [],
-  "notes": "Таблица коэффициентов k для фазных проводников перенесена из legacy-таблиц в модуль стандарта.",
+  "rules": [
+    "rules/overload-protection.json"
+  ],
+  "notes": "Таблица коэффициентов k для фазных проводников и правила защиты от перегрузки по п. 433.1 перенесены в модуль стандарта.",
   "metadata": {
     "objectScope": [
       "protective"

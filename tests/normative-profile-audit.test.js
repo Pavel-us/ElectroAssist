@@ -34,8 +34,6 @@ const single = Object.entries(TP.tools)
   .sort();
 assert.deepEqual(single, [
   ['busbar_package_box_pue', 'pue'],
-  ['cable_overload_pue', 'pue'],
-  ['fire_zone_ip_pue', 'pue'],
   ['vl_earthing_limit_pue', 'pue']
 ], 'список однопрофильных расчётов зафиксирован: только ПУЭ/ГОСТ, IEC-only нет');
 for (const [id] of single) {

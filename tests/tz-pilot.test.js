@@ -266,8 +266,9 @@ for (const id of PILOT){
   for (const id of ['cable_overload_pue', 'resistance_tcr_two_point', 'selectivity_check']){
     const current = tool(id);
     assert.ok(current.show && Object.keys(current.show).length, id + ' declares conditional fields');
-    for (const [key, spec] of Object.entries(current.show)){
-      assert.ok(spec.field !== undefined || spec.profile !== undefined || spec.always === false,
+    for (const [key, rawSpec] of Object.entries(current.show)){
+      const specs = Array.isArray(rawSpec) ? rawSpec : [rawSpec];
+      for (const spec of specs) assert.ok(spec && (spec.field !== undefined || spec.profile !== undefined || spec.always === false),
         id + ': the condition of ' + key + ' is explicit');
     }
   }
@@ -309,13 +310,15 @@ for (const id of PILOT){
 }
 
 /* ------------------------------------------ 8. The normative profile rule */
-/* The overload method exists only for the PUE profile: another profile must
- * say so instead of silently using the tables. The profile is carried by the
- * input, because the normative wrapper injects it before the calculation. */
+/* The PUE profile uses its overload tables; the IEC profile checks protection
+ * against overload by IEC 60364-4-43 §433.1 and never substitutes PUE tables. */
 {
   const withProfile = rows('cable_overload_pue', { normProfile: 'iec' });
-  assert.equal(conclusion(withProfile), methods.CONCLUSION.notApplicable);
-  assert.ok(withProfile.some(r => r[0] === 'Норматив не реализован'), 'IEC does not silently use the PUE overload table');
+  assert.ok(withProfile.some(r => /IEC 60364-4-43/.test(String(r[1]))), 'IEC profile uses IEC 60364-4-43');
+  assert.ok(!withProfile.some(r => r[0] === 'Норматив не реализован'), 'IEC overload protection is calculated');
+  assert.ok(withProfile.some(r => r[0] === 'Условие Ib ≤ In' && r[3] === 'ok'), 'IEC checks Ib ≤ In');
+  assert.ok(withProfile.some(r => r[0] === 'Условие In ≤ Iz' && r[3] === 'ok'), 'IEC checks In ≤ Iz');
+  assert.ok(withProfile.some(r => /I2 ≤ 1,45·Iz/.test(String(r[0])) && r[3] === 'ok'), 'IEC checks I2 ≤ 1.45·Iz');
   const pue = rows('cable_overload_pue', { normProfile: 'pue' });
   assert.equal(rowValue(pue, 'Допустимая перегрузка (отношение к номинальному)'), 1.35);
 }

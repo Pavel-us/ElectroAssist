@@ -36,13 +36,17 @@ for(const id of registered){
 // has no table for it. It must not silently fall back to its native standard.
 const pueTool=T.find(t=>t.id==='vl_min_section_pue');
 const overloadTool=T.find(t=>t.id==='cable_overload_pue');
-assert.equal(TP.nativeProfile(overloadTool),'pue','cable overload uses only the implemented PUE tables');
-assert.deepEqual(TP.configFor(overloadTool).supported,['pue'],'unsupported overload standards are not advertised');
+assert.equal(TP.nativeProfile(overloadTool),'pue','cable overload keeps PUE as its native table branch');
+assert.deepEqual(TP.configFor(overloadTool).supported,['pue','iec'],'IEC overload protection is advertised');
 const overloadIecStatus=TP.statusFor(overloadTool,{normProfile:'iec'});
-assert.equal(overloadIecStatus.available,false,'IEC overload protection is not implemented in this calculation');
-assert.ok(overloadTool.fn({normProfile:'iec'}).some(r=>r[3]==='bad'),'IEC overload selection refuses instead of using PUE tables');
+assert.equal(overloadIecStatus.available,true,'IEC overload protection is implemented in this calculation');
+const overloadIec=overloadTool.fn(vals(overloadTool,{normProfile:'iec'}));
+assert.ok(!overloadIec.some(r=>r[3]==='bad'),'IEC overload selection calculates by 433.1 instead of using PUE tables');
+assert.ok(overloadIec.some(r=>/IEC 60364-4-43/.test(String(r[1]))),'IEC overload branch cites IEC 60364-4-43');
 const fireZoneTool=T.find(t=>t.id==='fire_zone_ip_pue');
-assert.equal(TP.statusFor(fireZoneTool,{normProfile:'iec'}).available,false,'IEC zone/EPL checks are not implemented in this calculation');
+assert.equal(TP.statusFor(fireZoneTool,{normProfile:'iec'}).available,true,'IEC fire-protection checks are implemented in this calculation');
+const fireIec=fireZoneTool.fn(vals(fireZoneTool,{normProfile:'iec'}));
+assert.ok(fireIec.some(r=>/ГОСТ Р 50571\.17-2000/.test(String(r[1]))),'IEC fire branch cites ГОСТ Р 50571.17-2000');
 assert.equal(TP.defaultProfile(pueTool),'iec','PUE-only section follows the global IEC selection');
 assert.equal(TP.nativeProfile(pueTool),'pue','PUE remains the native profile of the section');
 const dutyTool=T.find(t=>t.id==='motor_duty_cycle_iec_60034_1');
