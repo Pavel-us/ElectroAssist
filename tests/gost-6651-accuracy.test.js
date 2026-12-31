@@ -142,14 +142,23 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
 
 /* Appendix V: acceptance/rejection with expanded uncertainty. */
 {
-  const ptR = t => 100 * (1 + 3.9083e-3 * t - 5.775e-7 * t * t);
+  const ptR = t => 100 * (1 + 3.9083e-3 * t - 5.775e-7 * t * t + (t < 0 ? -4.183e-12 * (t - 100) * t ** 3 : 0));
   const verdictRow = rows => row(rows, 'Вердикт по ГОСТ 6651-2009, приложение В');
   const accepted = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.2), U: 0.1, acc: 'A', accType: 'wire' });
   close(row(accepted, 'Отклонение от НСХ ΔT')[1], 0.2, 1e-4, 'ΔT of measured Pt100 at 100.2 °C');
   assert.match(verdictRow(accepted)[1], /Годен/);
   assert.equal(verdictRow(accepted)[3], 'ok');
-  assert.match(row(accepted, 'Основание вердикта')[1], /приложение В/);
+  assert.match(row(accepted, 'Основание вердикта')[1], /приложение В \(справочное\)/);
   assert.match(row(accepted, 'Интервал отклонения ΔT − U … ΔT + U')[1], /^0\.100…0\.300$/);
+  const uSide = row(accepted, 'Примечание к неопределённости U');
+  assert.ok(uSide, 'single U field is explained as the deciding party uncertainty');
+  assert.match(uSide[1], /приёмка — неопределённость изготовителя\/поверителя/);
+  assert.match(uSide[1], /браковка — неопределённость потребителя/);
+  assert.equal(uSide[4].kind, 'note');
+  const blocks = require('../src/result-blocks.js');
+  const acceptedStatus = blocks.resultStatus(accepted);
+  assert.equal(acceptedStatus.status, 'ok', 'side-of-decision note does not turn the verdict into a warning');
+  assert.equal(acceptedStatus.warnings, 0);
 
   const rejected = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.5), U: 0.1, acc: 'A', accType: 'wire' });
   assert.match(verdictRow(rejected)[1], /Брак/);
@@ -173,6 +182,49 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   const badU = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(100.2), U: -0.1, acc: 'A' });
   assert.equal(badU[0][0], 'Ошибка ввода');
   assert.match(String(badU[0][1]), /Расширенная неопределённость/);
+
+  /* Figure V.1 example: class AA at 0 °C, tolerance ±0.10 °C, U = 0.03 °C. */
+  const figCase = delta => run({ m: 'verify', s: 'pt100', T: 0, R: ptR(delta), U: 0.03, acc: 'AA', accType: 'wire' });
+  assert.equal(verdictRow(figCase(-0.04))[3], 'ok', 'figure V.1: −0.04 °C accepted');
+  assert.equal(verdictRow(figCase(0.09))[3], 'warn', 'figure V.1: 0.09 °C indeterminate');
+  assert.equal(verdictRow(figCase(0.12))[3], 'warn', 'figure V.1: 0.12 °C indeterminate');
+  assert.equal(verdictRow(figCase(0.15))[3], 'bad', 'figure V.1: 0.15 °C rejected');
+  /* Exact boundary convention: acceptance inclusive, rejection strictly outside. */
+  assert.equal(verdictRow(figCase(0.07))[3], 'ok', 'acceptance boundary |ΔT| + U = tolerance is inclusive');
+  assert.equal(verdictRow(figCase(-0.07))[3], 'ok', 'negative acceptance boundary is inclusive');
+  assert.equal(verdictRow(figCase(0.13))[3], 'warn', 'rejection boundary |ΔT| − U = tolerance is not a rejection');
+  assert.equal(verdictRow(figCase(0.14))[3], 'bad', 'deviation fully outside tolerance is rejected');
+
+  /* Negative branch of the Callendar–Van Dusen curve and inverse. */
+  close(R100('pt100', ptR(-50)), -50, 1e-6, 'Pt100 inverse at −50 °C uses the quartic branch');
+  close(R100('pt100', 80.3063), -50, 0.001, 'rounded Pt100 value at −50 °C is not shifted by the quadratic approximation');
+  close(R100('pt100', ptR(-200)), -200, 1e-6, 'Pt100 inverse at −200 °C');
+  const negVerify = run({ m: 'verify', s: 'pt100', T: -50, R: ptR(-50), U: 0.1, acc: 'AA', accType: 'wire' });
+  close(row(negVerify, 'Температура по НСХ (из измеренного сопротивления)')[1], -50, 1e-6, 'negative verification temperature');
+  assert.equal(row(negVerify, 'Допуск класса при температуре -50.00 °C')[1], '±0.185');
+  assert.equal(verdictRow(negVerify)[3], 'ok');
+
+  /* Nonzero line resistance shifts the result into the indeterminate zone. */
+  const withLine = run({ m: 'verify', s: 'pt100', T: 100, R: 138.51, Rl: 0.1, U: 0.2, acc: 'AA', accType: 'wire' });
+  close(row(withLine, 'Отклонение от НСХ ΔT')[1], -0.25178, 1e-4, 'line drop ΔT');
+  assert.equal(verdictRow(withLine)[3], 'warn');
+  assert.match(verdictRow(withLine)[1], /Неопределённость/);
+
+  /* Resistance without line outside the standard range is an input error, not a verdict. */
+  const below = run({ m: 'verify', s: 'pt100', T: 100, R: 10, Rl: 0, U: 0.2, acc: 'AA' });
+  assert.equal(below[0][0], 'Ошибка ввода');
+  assert.equal(below[0][4].code, 'rtd.error.resistance_range');
+  assert.match(String(below[0][1]), /вне диапазона НСХ/);
+  const belowByLine = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(-200) + 0.05, Rl: 0.1, U: 0.2, acc: 'AA' });
+  assert.equal(belowByLine[0][0], 'Ошибка ввода');
+  const above = run({ m: 'verify', s: 'pt100', T: 100, R: ptR(850) + 1, Rl: 0, U: 0.2, acc: 'AA' });
+  assert.equal(above[0][0], 'Ошибка ввода');
+  const belowRt = run({ m: 'rt', s: 'pt100', R: 10, Rl: 0, U: 0.2, acc: 'none' });
+  assert.equal(belowRt[0][0], 'Ошибка ввода');
+  assert.equal(belowRt[0][4].code, 'rtd.error.resistance_range');
+  const atMin = run({ m: 'rt', s: 'pt100', R: ptR(-200), Rl: 0, U: 0.2, acc: 'none' });
+  assert.ok(!atMin.some(r => r[0] === 'Ошибка ввода'), 'the exact lower standard boundary remains valid');
+  close(row(atMin, 'Температура')[1], -200, 1e-6, 'Pt100 inverse at the lower standard boundary');
 
   setIec();
   const iecVerify = rtd.fn({ s: 'pt100', m: 'verify', T: 100, R: ptR(100.2), Rl: 0, U: 0.1, acc: 'A', accType: 'wire' });
