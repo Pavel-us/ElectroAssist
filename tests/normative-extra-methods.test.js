@@ -20,6 +20,10 @@ assert.equal(pueRow('PUE-1.3.5','16')[0],75,'ПУЭ 1.3.5: 16 мм² Al откр
 assert.equal(pueRow('PUE-1.3.13','35')[2],190,'ПУЭ 1.3.13: 35 мм² Cu 3-жильный до 3 кВ в земле = 190 А');
 assert.equal(pueRow('PUE-1.3.18','70')[2],155,'ПУЭ 1.3.18: 70 мм² Al 3-жильный до 3 кВ в воздухе = 155 А');
 assert.equal(pueRow('PUE-1.3.14','50')[1],255,'ПУЭ 1.3.14: 50 мм² Cu 6 кВ в воде = 255 А');
+assert.equal(pueRow('PUE-1.3.11','1')[0],20,'ПУЭ 1.3.11: 1 мм² Cu провод электрифицированного транспорта = 20 А');
+assert.equal(pueRow('PUE-1.3.11','10')[0],90,'ПУЭ 1.3.11: 10 мм² Cu = 90 А');
+assert.equal(pueRow('PUE-1.3.11','95')[0],340,'ПУЭ 1.3.11: 95 мм² Cu = 340 А');
+assert.equal(pueRow('PUE-1.3.11','350')[0],745,'ПУЭ 1.3.11: 350 мм² Cu = 745 А');
 
 // --- 2. every profile exposes the new selectable methods
 const counts={};
@@ -32,6 +36,12 @@ N.save({profile:'pue',mode:'database'});
 assert.equal(N.ampacityTable('cu',{installMethod:'pue-wire-pipe-3x1',coreCount:1,loadedConductors:3})['10'],60);
 assert.equal(N.ampacityOrigin('cu',{installMethod:'pue-wire-pipe-3x1',coreCount:1,loadedConductors:3}),'extra-table');
 assert.equal(N.ampacityOrigin('cu',{installMethod:'pue-wire-pipe-3x1',coreCount:3,loadedConductors:3}),'unsupported','core count mismatch is never guessed');
+assert.ok(N.installationChoices('pue').choices.some(c=>c.id==='pue-transport-wire'),'PUE 1.3.11 is exposed as a selectable transport-wire method');
+assert.equal(N.ampacityTable('cu',{installMethod:'pue-transport-wire',coreCount:1,loadedConductors:1})['10'],90,'PUE 1.3.11 transport wire lookup');
+assert.match(N.ampacitySourceLabel({material:'cu',installMethod:'pue-transport-wire',coreCount:1,loadedConductors:1}),/табл\. 1\.3\.11/,'PUE 1.3.11 source label names the table');
+assert.equal(N.ampacityOrigin('al',{installMethod:'pue-transport-wire',coreCount:1,loadedConductors:1}),'unsupported','PUE 1.3.11 is copper-only and does not accept aluminium');
+const cableForTables=T.find(x=>x.id==='cable_sizing_full');
+assert.ok(L.linksFor(cableForTables).some(x=>x.kind==='ampacity-list'&&x.items.some(i=>i.id==='PUE-1.3.11')),'numeric table list includes PUE 1.3.11');
 assert.match(N.ampacitySourceLabel({material:'cu',installMethod:'pue-wire-pipe-3x1',coreCount:3,loadedConductors:3}),/числом жил/,'mismatch is explained');
 assert.match(N.ampacitySourceLabel({material:'cu',installMethod:'pue-paper-ground-3c-3kv',coreCount:3,loadedConductors:3}),/ПУЭ, гл\. 1\.3, табл\. 1\.3\.13/,'source label names the table');
 assert.ok(!/требует проверки/.test(N.ampacitySourceLabel({material:'cu',installMethod:'pue-paper-ground-3c-3kv',coreCount:3,loadedConductors:3})),'no review marker in source label');
@@ -48,7 +58,7 @@ assert.equal(N.validateCableContext({installMethod:'pue-wire-open',coreCount:1,l
 // --- 5. end-to-end calculation
 const base={I:32,U:400,ph:'3',L:40,du:3,cos:.9,currentType:'ac',xkm:.08,mat:'cu',install:'',normMethod:'',method:'B2',variant:'',cores:3,loaded:3,insulation:'PVC',ambientC:25,soilRho:2.5,group:1,parallel:1,kt:1,kg:1,Ik:6,t:.2,k:115,kother:1};
 function run(profile,over){N.save({profile,mode:'database'});return cable.fn(vals(cable,{...base,...over}))}
-for(const [profile,over] of [['pue',{normMethod:'pue-wire-pipe-3x1',cores:1}],['pue',{normMethod:'pue-paper-ground-3c-3kv',ambientC:15,pueSoilRho:200,group:2,groundSpacing:200}]]){
+for(const [profile,over] of [['pue',{normMethod:'pue-wire-pipe-3x1',cores:1}],['pue',{normMethod:'pue-transport-wire',cores:1,loaded:1}],['pue',{normMethod:'pue-paper-ground-3c-3kv',ambientC:15,pueSoilRho:200,group:2,groundSpacing:200}]]){
   const r=run(profile,over);const src=r.find(x=>x[0]==='Источник таблицы допустимого тока');
   assert.ok(src&&src[3]==='ok',`${profile}/${over.normMethod}: table source resolved`);
   assert.ok(r.some(x=>x[0]==='Статус данных'&&x[3]==='ok'&&!/требует проверки/.test(x[1])),`${profile}/${over.normMethod}: factual data status row`);

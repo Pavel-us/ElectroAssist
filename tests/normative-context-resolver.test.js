@@ -223,6 +223,8 @@ assert.equal(CIT.resolveString('табл. {{pue.cableCu.number}}/{{pue.cableAl.n
 assert.equal(CIT.resolveString('{{iec.b52_14.number}}–{{iec.b52_15.number}}'), 'B.52.14–B.52.15');
 assert.equal(CIT.resolveString('неизвестно {{pue.missing.number}}'), 'неизвестно {{pue.missing.number}}');
 assert.equal(CIT.tableByAlias('pue', 'bareWires').table, '1.3.29');
+assert.equal(CIT.tableByAlias('pue', 'transportWires').table, '1.3.11');
+assert.equal(CIT.citation('pue', 'transportWires', 'number'), '1.3.11');
 assert.ok(!String(core2.T.find(t => t.id === 'cable_sizing_full').th || '').includes('{{'), 'статические подсказки раскрываются при загрузке');
 const sizingRows = core2.T.find(t => t.id === 'cable_sizing_full').fn(core2.vals(core2.T.find(t => t.id === 'cable_sizing_full'), { I: 32, U: 400, ph: '3', L: 40, du: 3, cos: 0.9, mat: 'cu', normMethod: 'pue-air-three-core', cores: 3, loaded: 3, insulation: 'PVC', ambientC: 30 }));
 assert.ok(!JSON.stringify(sizingRows).includes('{{'), 'строки результата не содержат нераскрытых ссылок');

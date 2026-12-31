@@ -18,7 +18,7 @@ const extra = global.EAExtraTablesData.tables;
 const standards = global.EANormativeStandards;
 const mainIds = Object.keys(main).sort();
 const extraIds = Object.keys(extra).sort();
-assert.equal(mainIds.length, 72, 'основной реестр содержит 72 числовые таблицы');
+assert.equal(mainIds.length, 73, 'основной реестр содержит 73 числовые таблицы');
 assert.equal(extraIds.length, 37, 'extra-фасад содержит 37 таблиц стандартов вне legacy-слоя');
 assert.equal(Object.keys(main).filter(id => Object.prototype.hasOwnProperty.call(extra, id)).length, 0, 'ID таблиц не пересекаются между фасадами');
 const numericCount = table => {
@@ -46,4 +46,4 @@ assert.equal(main['IEC-C.52.2'].rows.find(row => row[0] === 'Медь: 10 мм²
 assert.equal(main['IEC-G.52.1'].rows[1][1], 6, 'Annex G.52.1 перенесена из IEC 60364-5-52:2009');
 assert.equal(main['IEC-60947-7-1-T1'].rows.length, 22, 'таблица 1 IEC 60947-7-1 перенесена');
 assert.equal(main['IEC-60947-7-1-T4'].rows.find(row => row[0] === 300)[1], 520, 'таблица 4 IEC 60947-7-1 перенесена');
-console.log('Гигиена нормативных таблиц: 72 канонические таблицы, 0 пересечений и пустых заглушек — PASS');
+console.log('Гигиена нормативных таблиц: 73 канонические таблицы, 0 пересечений и пустых заглушек — PASS');

@@ -8,6 +8,10 @@ require('../src/pue-normative-data.js');
 require('../src/normative.js');
 const N=global.EANormative;
 assert.equal(N.pueNormativeData.tableIndex.length,208,'PUE table index is comprehensive for extracted source');
+assert.equal(N.pueNormativeData.tableIndex.find(x=>x.id==='1.3.11').implementation,'transcribed','PUE table 1.3.11 is transcribed in pue-7');
+for(const item of N.pueNormativeData.tableIndex.filter(x=>/^1\.3\./.test(x.id))){
+ assert.notEqual(item.implementation,'indexed_not_fully_implemented',`PUE table ${item.id} has a pue-7 table and must not be marked as indexed-only`);
+}
 assert.ok(N.pueNormativeData.chapters.length>=40,'PUE chapters are mapped');
 assert.ok(N.pueChaptersForCalculation({id:'cablemulti'}).some(x=>x.id==='1.3'),'cable sizing is linked to PUE chapter 1.3');
 assert.equal(N.pueNormativeData.tables['1.3.12'].multilayer.multicore[0].factor,1,'PUE table 1.3.12 multicore 1–4 factor');

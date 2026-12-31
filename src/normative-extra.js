@@ -2,7 +2,7 @@
  *
  * Adds selectable cable / wire installation methods that were present in the
  * standards but absent from the executable tables:
- *   ПУЭ  — tables 1.3.4/1.3.5 (wires), 1.3.8, 1.3.10 (portable/mobile), 1.3.13–1.3.18 (paper-insulated
+ *   ПУЭ  — tables 1.3.4/1.3.5 (wires), 1.3.8, 1.3.10 (portable/mobile), 1.3.11 (electrified transport), 1.3.13–1.3.18 (paper-insulated
  *          cables in ground / water / air), 1.3.23 (soil resistivity), 1.3.26 (cables side by side in ground)
  *   IEC  — resolved IEC 60364-5-52 Table A.52.3 catalogue variants (the "†" / combined entries)
  *
@@ -42,6 +42,12 @@ function build(){
  ['3kv','6kv'].forEach((c,i)=>push({id:'pue-mobile-'+c,profile:'pue',group:'ПУЭ: переносные и передвижные',
   label:`Шланговые кабели для передвижных электроприёмников, Cu, ${i?'6':'3'} кВ (табл. 1.3.10)`,values:()=>column(pueTable('PUE-1.3.10'),i),
   source:()=>`ПУЭ, гл. 1.3, табл. 1.3.10, медь, кабель ${i?'6':'3'} кВ; жилы +65 °C, воздух +25 °C`}));
+ // ---- ПУЭ 1.3.11: wires for electrified transport 1, 3 and 4 kV
+ push({id:'pue-transport-wire',profile:'pue',mats:['cu'],group:'ПУЭ: электрифицированный транспорт',kind:'air',baseAmbient:25,conductorTempC:65,installFamily:'air',
+  label:'Провод с медной жилой с резиновой изоляцией для электрифицированного транспорта 1, 3 и 4 кВ (табл. 1.3.11)',req:{cores:[1],loaded:[1]},
+  values:()=>column(pueTable('PUE-1.3.11'),0),
+  source:()=>'ПУЭ, гл. 1.3, табл. 1.3.11, медь, провод электрифицированного транспорта 1, 3 и 4 кВ; жилы +65 °C, воздух +25 °C',
+  note:'Таблица относится к проводам электрифицированного транспорта; не применяйте её к обычным кабельным линиям. Температурные базы приняты по п. 1.3.10: жилы +65 °C, воздух +25 °C.'});
  // ---- ПУЭ: paper-insulated cables, ground / water / air
  const media={ground:{cu:'PUE-1.3.13',al:'PUE-1.3.16',txt:'в земле',base:15},water:{cu:'PUE-1.3.14',al:'PUE-1.3.17',txt:'в воде',base:15},air:{cu:'PUE-1.3.15',al:'PUE-1.3.18',txt:'в воздухе',base:25}};
  const paperCols=[['1c','одножильный до 1 кВ',{cores:[1],loaded:[1,2,3]},80],['2c','двухжильный до 1 кВ',{cores:[2],loaded:[2]},80],['3c-3kv','трёхжильный до 3 кВ',{cores:[3],loaded:[3]},80],['3c-6kv','трёхжильный 6 кВ',{cores:[3],loaded:[3]},65],['3c-10kv','трёхжильный 10 кВ',{cores:[3],loaded:[3]},60],['4c','четырёхжильный до 1 кВ',{cores:[4],loaded:[3,4]},80]];
@@ -87,7 +93,7 @@ function table(profile,material,ctx={}){const m=find(profile,ctx.installMethod);
 function label(profile,material,ctx={}){const m=find(profile,ctx.installMethod);if(!m)return '';const mat=material==='al'?'al':'cu';return `${m.source(mat,ctx)}.${m.note?' '+m.note:''}`}
 function tableIds(m,mat){const id=m.id;let r=[];
  if(/^pue-wire-/.test(id))r=[mat==='al'?'PUE-1.3.5':'PUE-1.3.4'];
- else if(/^pue-portable-/.test(id))r=['PUE-1.3.8'];else if(/^pue-mobile-/.test(id))r=['PUE-1.3.10'];
+ else if(/^pue-portable-/.test(id))r=['PUE-1.3.8'];else if(/^pue-mobile-/.test(id))r=['PUE-1.3.10'];else if(/^pue-transport-/.test(id))r=['PUE-1.3.11'];
  else if(/^pue-paper-lean6-/.test(id)){r=[mat==='al'?'PUE-1.3.20':'PUE-1.3.19'];if(/ground$/.test(id))r.push('PUE-1.3.23','PUE-1.3.26')}
  else if(/^pue-paper-sep-/.test(id)){r=[mat==='al'?'PUE-1.3.22':'PUE-1.3.21'];if(/ground$/.test(id))r.push('PUE-1.3.23','PUE-1.3.26')}
  else if(/^pue-paper-single-/.test(id))r=[mat==='al'?'PUE-1.3.25':'PUE-1.3.24'];

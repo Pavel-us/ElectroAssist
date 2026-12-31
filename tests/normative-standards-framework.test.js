@@ -50,7 +50,7 @@ assert.ok(mod.tableIndex && typeof mod.tableIndex === 'object', 'индекс т
 
 /* Этап 2: таблицы ПУЭ перенесены в стандарт pue-7; legacy-файл хранит только IEC. */
 const pue = mod.standards['pue-7'];
-assert.equal(Object.keys(pue.tablesData).length, 57, 'pue-7 содержит 57 числовых таблиц ПУЭ после объединения дублей и удаления пустых заглушек');
+assert.equal(Object.keys(pue.tablesData).length, 58, 'pue-7 содержит 58 числовых таблиц ПУЭ после объединения дублей и удаления пустых заглушек');
 assert.equal(mod.tableIndex['PUE-1.3.6'], 'pue-7', 'PUE-1.3.6 принадлежит pue-7');
 assert.equal(pue.tablesData['PUE-1.3.6'].status, 'transcribed', 'рабочая таблица имеет статус transcribed');
 assert.equal(pue.tablesData['PUE-1.3.6'].sourceKey, 'pue-7', 'рабочая таблица ссылается на стандарт-источник');
