@@ -58,6 +58,24 @@ assert.ok(!iecResult.some(r=>r[3]==='bad'),'explicit normProfile=iec does not re
 assert.equal(iecResult.find(r=>r[0]==='Наименьшее допустимое сечение')?.[1],62,'reinforced aluminium conductor requires 62 mm² in the selected voltage class');
 assert.match(String(iecResult.find(r=>r[0]==='Основание')?.[1]),/BS EN 50341-2-18:2016.*9\.1\/SE\.1/);
 
+// Complete tables 9.1/SE.1–9.3/SE.1 of the Swedish NNA checked against the source copy.
+const nnaTables={
+ 'al-steel':{'24':[62,'9.1/SE.1'],'55':[62,'9.1/SE.1'],'84':[99,'9.1/SE.1'],above84:[157,'9.1/SE.1']},
+ 'al-alloy':{'24':[99,'9.1/SE.1'],'55':[99,'9.1/SE.1'],'84':[157,'9.1/SE.1'],above84:[241,'9.1/SE.1']},
+ al:{'24':[157,'9.1/SE.1'],'55':[157,'9.1/SE.1'],'84':[241,'9.1/SE.1'],above84:[329,'9.1/SE.1']},
+ steel:{'24':[33,'9.2/SE.1'],'55':[33,'9.2/SE.1'],'84':[33,'9.2/SE.1'],above84:[52,'9.2/SE.1']},
+ copper:{'24':[25,'9.3/SE.1'],'55':[35,'9.3/SE.1'],'84':[50,'9.3/SE.1'],above84:[120,'9.3/SE.1']}
+};
+for(const [iecMaterial,voltageRows] of Object.entries(nnaTables)){
+ for(const [iecVoltage,[area,table]] of Object.entries(voltageRows)){
+  const result=pueTool.fn({normProfile:'iec',iecVoltage,iecMaterial});
+  assert.equal(result.find(r=>r[0]==='Наименьшее допустимое сечение')?.[1],area,`${iecMaterial}/${iecVoltage}: minimum section`);
+  assert.match(String(result.find(r=>r[0]==='Основание')?.[1]),new RegExp('9\\.\\d/SE\\.1'),`${iecMaterial}/${iecVoltage}: source table`);
+  assert.match(String(result.find(r=>r[0]==='Основание')?.[1]),new RegExp(table.replace('/','\\/')),`${iecMaterial}/${iecVoltage}: table ${table}`);
+  assert.match(String(result.find(r=>r[0]==='Статус данных')?.[1]),/сверены с таблицами 9\.1\/SE\.1–9\.3\/SE\.1/,'source verification status');
+ }
+}
+
 // Global IEC without an explicit per-section override: the calculation now runs
 // the IEC branch instead of producing a silent fallback.
 const autoRun=pueTool.fn({});
