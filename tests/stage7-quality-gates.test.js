@@ -86,7 +86,7 @@ for (const rel of ['data/pue', 'data/pteep', 'data/standards', 'src/pue-assets',
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
 assert.ok(!/pue-reader|pteep-reader|standards-reader|pue-index|pteep-index|standards-index/.test(html), 'index.html не подключает удалённые читалки');
 const standards = global.EANormativeStandards && global.EANormativeStandards.standards ? Object.keys(global.EANormativeStandards.standards) : [];
-assert.equal(standards.length, 52, 'модульный реестр содержит 52 стандарта');
+assert.equal(standards.length, 53, 'модульный реестр содержит 53 стандарта');
 assert.ok(standards.some(id => id.startsWith('gost-')) && standards.some(id => id.startsWith('iec-')), 'реестр содержит ГОСТ и IEC стандарты');
 
 console.log(`Этап 7: ${checkedCases} проверенных запусков (260 инструментов × 2 профиля + 654 примера), 0 структурных долгов, shadow 654, публичная сборка чиста — PASS`);

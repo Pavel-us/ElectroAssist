@@ -89,7 +89,7 @@ const {collectStats, checkDocs} = require('../scripts/project-stats.js');
   assert.equal(stats.normative.gap, 0);
   assert.equal(stats.normative.unclassified, 0);
   assert.equal(stats.normative.tables, 73);
-  assert.equal(stats.normative.standards, 52);
+  assert.equal(stats.normative.standards, 53);
   assert.deepEqual(checkDocs(stats), []);
 }
 

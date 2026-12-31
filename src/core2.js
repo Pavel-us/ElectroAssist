@@ -419,10 +419,10 @@ function spdSelect(v){
 /* Методики пилотных инструментов (п. 5.1 и 9 ТЗ): формула, нормативная основа,
  * область применимости и источники, по которым значения сверены. */
 const METHODS={
- cable_overload_pue:{formula:'k = I_overload / I_nominal',
-  basis:'ПУЭ, гл. 1.3, п. {{pue.wireAl.number}}–{{pue.cableCu.number}}, табл. {{pue.overloadShort.number}} и {{pue.overloadEmergency.number}}',
-  domain:'Методика применима только к кабелям напряжением до 10 кВ с бумажной пропитанной изоляцией.',
-  sources:['ПУЭ-{{pue.overloadShort.number}}','ПУЭ-{{pue.overloadEmergency.number}}','topeng-pue-1.3','elars-pue-1.3']},
+ cable_overload_pue:{formula:'ПУЭ: k = I_overload / I_nominal; IEC 60853-1: M по формулам (7)/(15) и (8)–(12); IEC 60853-2: I₂ по формуле (8-1)',
+  basis:'ПУЭ, гл. 1.3, п. {{pue.cableCu.number}}, табл. {{pue.overloadShort.number}} и {{pue.overloadEmergency.number}}; IEC 60364-4-43, п. 433.1; IEC 60853-1:1985; IEC 60853-2:1989',
+  domain:'ПУЭ: кабели до 10 кВ с бумажной пропитанной изоляцией (табл. {{pue.overloadShort.number}}/{{pue.overloadEmergency.number}}), полимерная изоляция (п. {{pue.cableCu.number}}) с ограничениями по напряжению, сроку эксплуатации и числу суток; IEC: защита от перегрузки, циклический фактор для одиночной цепи и групп по IEC 60853-1 без учёта теплоёмкости, послеаварийный ток по IEC 60853-2 при заданном отношении θR(t)/θR(∞). Полная тепловая сеть кабеля по IEC 60853-2 не моделируется.',
+  sources:['ПУЭ-{{pue.overloadShort.number}}','ПУЭ-{{pue.overloadEmergency.number}}','topeng-pue-1.3','elars-pue-1.3','gost-r-50571-4-43-2012-overload','iec-60853-1-1985','iec-60853-2-1989']},
  winding_temperature_resistance:{formula:'T₂ = (R₂/R₁)·(K + T₁) − K',
   basis:'IEC 60034-1, п. 8.6.2.2; ГОСТ 183-74 (метод сопротивления и предельные превышения температуры обмоток электрических машин)',
   domain:'Метод даёт среднюю температуру обмотки; надбавка до наиболее горячей точки задаётся отдельно (10 K).',
@@ -3055,16 +3055,21 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   ['base','Коэффициент предварительной нагрузки','0.6','',[['0.6','0,6'],['0.8','0,8']]],
   ['t','Длительность перегрузки, ч','0.5','',[['0.5','0,5 ч'],['1','1 ч'],['3','3 ч'],['6','6 ч']]],
   ['mode','Режим расчёта','ratio','',[['ratio','Только допустимое отношение'],['check','Проверка фактической перегрузки']]],
+  ['voltageClass','Класс напряжения кабельной линии (ПУЭ)','upTo10','',[['upTo10','До 10 кВ включительно'],['20-35','20–35 кВ — перегрузка не допускается']]],
+  ['serviceLife','Срок эксплуатации кабельной линии (ПУЭ)','upTo15','',[['upTo15','До 15 лет'],['over15','Более 15 лет — перегрузка снижается на 10 %']]],
+  ['restLoad','Нагрузка в остальные периоды суток (полимерная изоляция)','notAbove','',[['notAbove','Не превышает номинальную'],['above','Превышает номинальную — перегрузка не допускается']]],
+  ['regimeDays','Число суток режима перегрузки (не более 5)',5,'сут'],
   ['Irated','Номинальный ток кабеля',100,'А'],
   ['kover','Кратность фактической перегрузки',1.5,''],
-  ['iecTask','Задача IEC','protection','',[['protection','Защита от перегрузки (IEC 60364-4-43, п. 433.1)'],['cyclic','Циклическая нагрузка: фактор M (IEC 60853-1)']]],
+  ['iecTask','Задача IEC','protection','',[['protection','Защита от перегрузки (IEC 60364-4-43, п. 433.1)'],['cyclic','Циклическая нагрузка: фактор M (IEC 60853-1)'],['emergency','Послеаварийная перегрузка: ток I2 (IEC 60853-2, п. 8.1)']]],
   ['iecIb','Ток нагрузки Ib (IEC)',16,'А'],
   ['iecIn','Номинальный ток защитного аппарата In (IEC)',20,'А'],
   ['iecIz','Длительно допустимый ток кабеля Iz (IEC)',25,'А'],
   ['iecDevice','Тип защитного аппарата (IEC)','mcb','',[['mcb','Автоматический выключатель по IEC 60898-1 (I2 = 1,45·In)'],['custom','Аппарат с заданным I2 (паспорт/кривая)']]],
   ['iecI2','Ток отключения защитного аппарата I2 (IEC)',0,'А'],
   ['cycleVoltage','Класс напряжения кабеля (IEC 60853-1)','lv','',[['lv','До 18/30 (36) кВ включительно'],['hv','Выше 18/30 (36) кВ — не поддерживается']]],
-  ['cycleCase','Тип цикла IEC 60853-1','lossFactor','',[['lossFactor','Известен только коэффициент загрузки потерь μ (п. 3.1.4)'],['knownCycle','24 часовых тока цикла (п. 3.1.1)']]],
+  ['cycleGroup','Состав цепи IEC 60853-1','single','',[['single','Одиночная изолированная цепь'],['groupNotTouching','Группа N кабелей/труб без соприкосновения (п. 3.2)'],['groupTouching3','Группы по 3 соприкасающихся одножильных кабеля (п. 3.3)']]],
+  ['cycleCase','Тип цикла IEC 60853-1','lossFactor','',[['lossFactor','Известен только коэффициент загрузки потерь μ (п. 3.1.4 / 3.2.2)'],['knownCycle','24 часовых тока цикла (п. 3.1.1)']]],
   ['mu','Коэффициент загрузки потерь μ',0.504,''],
   ['cycleCurrents','24 часовых значения тока нагрузки, А (через пробел или ;)','151 124 114 116 118 123 145 300 500 475 470 455 446 385 386 400 427 498 427 395 370 370 361 300','А','t'],
   ['Wloss','Потери в кабеле W при максимальной температуре',48.13,'Вт/м'],
@@ -3072,16 +3077,32 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   ['thetaInf','Превышение температуры жилы θ(∞) от джоулевых потерь',55,'К'],
   ['De','Наружный диаметр кабеля/трубы De',0.06,'м'],
   ['L','Глубина прокладки L',1,'м'],
-  ['delta','Температуропроводность грунта δ × 10⁶',0.5,'']],
+  ['delta','Температуропроводность грунта δ × 10⁶',0.5,''],
+  ['groupN','Число кабелей/трасс N в группе',3,''],
+  ['groupSpacing','Шаг между осями соседних кабелей/трасс в плоском ряду s',0.2,'м'],
+  ['rhoT','Удельное тепловое сопротивление грунта ρT',1.2,'К·м/Вт'],
+  ['emIr','Длительно допустимый ток IR (нагрев до θR(∞))',1580,'А'],
+  ['emI1','Ток перед послеаварийной нагрузкой I1',1195,'А'],
+  ['emR1','Сопротивление жилы до перегрузки R1',11.625,'мкОм/м'],
+  ['emRR','Сопротивление жилы при длительно допустимом токе RR',12.612,'мкОм/м'],
+  ['emRmax','Сопротивление жилы при максимальной температуре Rmax',12.612,'мкОм/м'],
+  ['emThetaRt','Превышение температуры жилы θR(t) после вычета диэлектрических потерь',16.9,'К'],
+  ['emThetaInf','Превышение температуры θR(∞) после вычета диэлектрических потерь',55.7,'К'],
+  ['emR','Отношение r = θmax/θR(∞)',1,'']],
  show:{
   Irated:{field:'mode',equals:'check'},kover:{field:'mode',equals:'check'},base:{field:'insulation',equals:'paper'},
+  voltageClass:{field:'normProfile',equals:'pue'},
+  serviceLife:{field:'normProfile',equals:'pue'},
+  restLoad:[{field:'normProfile',equals:'pue'},{field:'insulation',notEquals:'paper'}],
+  regimeDays:[{field:'normProfile',equals:'pue'},{field:'kind',equals:'emergency'}],
   iecTask:{field:'normProfile',equals:'iec'},
   iecIb:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'protection'}],
   iecIn:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'protection'}],
-  iecIz:{field:'normProfile',equals:'iec'},
+  iecIz:[{field:'normProfile',equals:'iec'},{field:'iecTask',notEquals:'emergency'}],
   iecDevice:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'protection'}],
   iecI2:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'protection'},{field:'iecDevice',equals:'custom'}],
   cycleVoltage:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
+  cycleGroup:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
   cycleCase:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
   mu:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'},{field:'cycleCase',equals:'lossFactor'}],
   cycleCurrents:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'},{field:'cycleCase',equals:'knownCycle'}],
@@ -3090,48 +3111,121 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   thetaInf:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
   De:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
   L:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
-  delta:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}]
+  delta:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'}],
+  groupN:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'},{field:'cycleGroup',notEquals:'single'}],
+  groupSpacing:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'},{field:'cycleGroup',notEquals:'single'}],
+  rhoT:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'cyclic'},{field:'cycleGroup',notEquals:'single'}],
+  emIr:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emI1:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emR1:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emRR:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emRmax:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emThetaRt:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emThetaInf:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}],
+  emR:[{field:'normProfile',equals:'iec'},{field:'iecTask',equals:'emergency'}]
  },
  fn(v){
   const norm=String(v.normProfile||'pue');
   const iecTask=String(v.iecTask||'protection');
   if(v.normProfile!=='pue'){
-   if(!['protection','cyclic'].includes(iecTask))return[['Ошибка ввода','Выберите задачу IEC: защита от перегрузки или циклическая нагрузка.','','bad']];
-   const zCheck=Number(v.iecIz);
-   if(!Number.isFinite(zCheck)||!(zCheck>0&&zCheck<=1e6))return[['Ошибка ввода','Задайте положительный длительно допустимый ток кабеля Iz в диапазоне до 1000 кА.','','bad']];
-   if(iecTask==='protection'){
-    const checkIb=Number(v.iecIb),checkIn=Number(v.iecIn),checkDev=String(v.iecDevice||'mcb');
-    const checkI2=checkDev==='mcb'?1.45*checkIn:Number(v.iecI2);
-    if(!['mcb','custom'].includes(checkDev)||![checkIb,checkIn,checkI2].every(Number.isFinite)||![checkIb,checkIn,checkI2].every(x=>x>0&&x<=1e6))return[['Ошибка ввода','Для IEC-проверки защиты от перегрузки задайте положительные Ib, In и Iz в диапазоне до 1000 кА; для аппарата с заданным I2 укажите положительный I2.','','bad']];
+   if(!['protection','cyclic','emergency'].includes(iecTask))return[['Ошибка ввода','Выберите задачу IEC: защита от перегрузки, циклическая нагрузка или послеаварийная перегрузка.','','bad']];
+   if(iecTask==='emergency'){
+    const [a,b,r1,rr,rmax,tr,ti,rf]=['emIr','emI1','emR1','emRR','emRmax','emThetaRt','emThetaInf','emR'].map(k=>Number(v[k]));
+    if(![a,b,r1,rr,rmax,tr,ti,rf].every(Number.isFinite)||![a,b,r1,rr,rmax,tr,ti,rf].every(x=>x>0))return[['Ошибка ввода','Для расчёта IEC 60853-2 задайте положительные IR, I1, R1, RR, Rmax, θR(t), θR(∞) и r.','','bad']];
+    if(b>a+1e-9)return[['Ошибка ввода','Ток перед послеаварийной нагрузкой I1 не должен превышать длительно допустимый ток IR.','','bad']];
+    const trRatio=tr/ti;
+    if(!(trRatio>0&&trRatio<=1))return[['Ошибка ввода','Отношение θR(t)/θR(∞) должно быть в диапазоне (0; 1].','','bad']];
+    const h1=b/a,rad=h1*h1*(r1/rmax)+(rr/rmax)*(rf-h1*h1*(r1/rr))/trRatio;
+    if(!Number.isFinite(rad)||rad<=0)return[['Ошибка ввода','Подкоренное выражение формулы (8-1) не положительно: проверьте r, сопротивления и θR(t)/θR(∞).','','bad']];
    }else{
-    const cCase=String(v.cycleCase||'lossFactor');
-    if(!['lossFactor','knownCycle'].includes(cCase))return[['Ошибка ввода','Выберите тип цикла IEC 60853-1.','','bad']];
-    const cVolt=String(v.cycleVoltage||'lv');
-    if(!['lv','hv'].includes(cVolt))return[['Ошибка ввода','Выберите класс напряжения кабеля для IEC 60853-1.','','bad']];
-    if(cVolt==='hv')return[['Не поддерживается','IEC 60853-1:1985, Part 1 применим к кабелям с номинальным напряжением до 18/30 (36) кВ включительно. Для более высоких напряжений нужны критерии п. 6 и полный метод с учётом теплоёмкости кабеля (Part 2), которые не реализованы.','','bad']];
-    const cw=Number(v.Wloss),ct4=Number(v.T4),cth=Number(v.thetaInf),cde=Number(v.De),cl=Number(v.L),cd=Number(v.delta);
-    if(![cw,ct4,cth,cde,cl,cd].every(Number.isFinite)||![cw,ct4,cth,cde,cl,cd].every(x=>x>0))return[['Ошибка ввода','Для циклического расчёта IEC 60853-1 задайте положительные W, T4, θ(∞), De, L и δ.','','bad']];
-    const kk=cw*ct4/cth;
-    if(!Number.isFinite(kk)||!(kk>0&&kk<1))return[['Ошибка ввода','Отношение k = W·T4/θ(∞) должно быть в диапазоне (0; 1): проверьте тепловые параметры кабеля.','','bad']];
-    if(cCase==='lossFactor'){
-     const cmu=Number(v.mu);
-     if(!Number.isFinite(cmu)||!(cmu>0&&cmu<=1))return[['Ошибка ввода','Коэффициент загрузки потерь μ должен быть в диапазоне (0; 1].','','bad']];
+    const zCheck=Number(v.iecIz);
+    if(!Number.isFinite(zCheck)||!(zCheck>0&&zCheck<=1e6))return[['Ошибка ввода','Задайте положительный длительно допустимый ток кабеля Iz в диапазоне до 1000 кА.','','bad']];
+    if(iecTask==='protection'){
+     const checkIb=Number(v.iecIb),checkIn=Number(v.iecIn),checkDev=String(v.iecDevice||'mcb');
+     const checkI2=checkDev==='mcb'?1.45*checkIn:Number(v.iecI2);
+     if(!['mcb','custom'].includes(checkDev)||![checkIb,checkIn,checkI2].every(Number.isFinite)||![checkIb,checkIn,checkI2].every(x=>x>0&&x<=1e6))return[['Ошибка ввода','Для IEC-проверки защиты от перегрузки задайте положительные Ib, In и Iz в диапазоне до 1000 кА; для аппарата с заданным I2 укажите положительный I2.','','bad']];
     }else{
-     const nums=String(v.cycleCurrents||'').trim().split(/[\s;]+/).filter(Boolean).map(x=>Number(x.replace(',','.')));
-     if(nums.length!==24||nums.some(x=>!Number.isFinite(x)||x<0)||Math.max(...nums)<=0)return[['Ошибка ввода','Введите ровно 24 неотрицательных часовых значения тока нагрузки (через пробел или ;), хотя бы одно больше нуля.','','bad']];
+     const cCase=String(v.cycleCase||'lossFactor');
+     if(!['lossFactor','knownCycle'].includes(cCase))return[['Ошибка ввода','Выберите тип цикла IEC 60853-1.','','bad']];
+     const cVolt=String(v.cycleVoltage||'lv');
+     if(!['lv','hv'].includes(cVolt))return[['Ошибка ввода','Выберите класс напряжения кабеля для IEC 60853-1.','','bad']];
+     if(cVolt==='hv')return[['Не поддерживается','IEC 60853-1:1985, Part 1 применим к кабелям с номинальным напряжением до 18/30 (36) кВ включительно. Для более высоких напряжений нужны критерии п. 6 и полный метод с учётом теплоёмкости кабеля (Part 2), которые не реализованы.','','bad']];
+     const cGroup=String(v.cycleGroup||'single');
+     if(!['single','groupNotTouching','groupTouching3'].includes(cGroup))return[['Ошибка ввода','Выберите состав цепи IEC 60853-1 из списка.','','bad']];
+     if(cGroup!=='single'&&cCase==='knownCycle')return[['Не поддерживается','Для группы кабелей по IEC 60853-1 реализован плоский цикл с известным коэффициентом загрузки потерь μ (п. 3.2.2); расчёт произвольного 24-часового цикла по п. 3.2.1 не реализован. Выберите тип цикла μ или одиночную цепь.','','bad']];
+     if(cGroup!=='single'){
+      const gn=Number(v.groupN),gs=Number(v.groupSpacing),rt=Number(v.rhoT);
+      if(!Number.isInteger(gn)||gn<2||gn>20)return[['Ошибка ввода','Число кабелей/трасс N в группе должно быть целым числом от 2 до 20.','','bad']];
+      if(!Number.isFinite(gs)||!(gs>0)||!Number.isFinite(rt)||!(rt>0))return[['Ошибка ввода','Шаг между осями s и тепловое сопротивление грунта ρT должны быть положительными числами.','','bad']];
+     }
+     const cw=Number(v.Wloss),ct4=Number(v.T4),cth=Number(v.thetaInf),cde=Number(v.De),cl=Number(v.L),cd=Number(v.delta);
+     if(![cw,ct4,cth,cde,cl,cd].every(Number.isFinite)||![cw,ct4,cth,cde,cl,cd].every(x=>x>0))return[['Ошибка ввода','Для циклического расчёта IEC 60853-1 задайте положительные W, T4, θ(∞), De, L и δ.','','bad']];
+     const kk=cw*ct4/cth;
+     if(!Number.isFinite(kk)||!(kk>0&&kk<1))return[['Ошибка ввода','Отношение k = W·T4/θ(∞) должно быть в диапазоне (0; 1): проверьте тепловые параметры кабеля.','','bad']];
+     if(cCase==='lossFactor'){
+      const cmu=Number(v.mu);
+      if(!Number.isFinite(cmu)||!(cmu>0&&cmu<=1))return[['Ошибка ввода','Коэффициент загрузки потерь μ должен быть в диапазоне (0; 1].','','bad']];
+     }else{
+      const nums=String(v.cycleCurrents||'').trim().split(/[\s;]+/).filter(Boolean).map(x=>Number(x.replace(',','.')));
+      if(nums.length!==24||nums.some(x=>!Number.isFinite(x)||x<0)||Math.max(...nums)<=0)return[['Ошибка ввода','Введите ровно 24 неотрицательных часовых значения тока нагрузки (через пробел или ;), хотя бы одно больше нуля.','','bad']];
+     }
     }
    }
   }
   if(norm==='iec'&&iecTask==='cyclic'){
    const rules=standardRules('iec','cyclic-rating')||{};
    const Iz=Number(v.iecIz),W=Number(v.Wloss),T4v=Number(v.T4),thetaInf=Number(v.thetaInf),De=Number(v.De),L=Number(v.L),delta=Number(v.delta)*1e-6;
+   const cCase=String(v.cycleCase||'lossFactor'),cGroup=String(v.cycleGroup||'single');
+   if(cGroup!=='single'){
+    const N=Number(v.groupN),s=Number(v.groupSpacing),rhoT=Number(v.rhoT);
+    const p=Math.floor((N-1)/2);
+    let logF=0;
+    for(let k=0;k<N;k++){if(k===p)continue;const dp=Math.abs(k-p)*s,dimg=Math.sqrt(dp*dp+4*L*L);logF+=Math.log(dimg/dp);}
+    const F=Math.exp(logF),df=4*L/Math.pow(F,1/(N-1)),denom=2*Math.log(4*L*F/De);
+    if(!(F>1)||!Number.isFinite(F)||!(df>0)||!(denom>0))return[['Ошибка ввода','Не удалось вычислить геометрический фактор группы F: проверьте N, шаг s, De и L.','','bad']];
+    const x1=De*De/(16*3600*6*delta),x2=df*df/(16*3600*6*delta);
+    const gamma6=(cyclicE1(x1)+(N-1)*cyclicE1(x2))/denom;
+    const factorT=cGroup==='groupTouching3'?3:1;
+    const deltaT4=factorT*rhoT*Math.log(F)/(2*Math.PI);
+    const k1=W*(T4v+deltaT4)/thetaInf;
+    if(!Number.isFinite(k1)||!(k1>0&&k1<1))return[['Ошибка ввода','Коэффициент k1 = W·(T4 + ΔT4)/θ(∞) должен быть в диапазоне (0; 1): проверьте тепловые параметры группы.','','bad']];
+    const thetaRatio=1-k1+k1*gamma6,muVal=Number(v.mu),M=1/Math.sqrt(thetaRatio+muVal*(1-thetaRatio));
+    if(!Number.isFinite(M)||M<=0)return[['Ошибка ввода','Не удалось вычислить циклический фактор M: проверьте исходные данные группы.','','bad']];
+    const groupLabel=cGroup==='groupTouching3'?'Группы по 3 соприкасающихся одножильных кабеля (п. 3.3)':'Группа N кабелей/труб без соприкосновения (п. 3.2)';
+    const rows=[
+     ['Задача IEC','Циклическая нагрузка группы: фактор M по IEC 60853-1'],
+     ['Состав цепи IEC',groupLabel,''],
+     ['Тип цикла','Известен коэффициент загрузки потерь μ (п. 3.2.2)',''],
+     ['Класс напряжения кабеля','До 18/30 (36) кВ включительно',''],
+     ['Длительно допустимый ток Iz',Iz,'А'],
+     ['Число кабелей/трасс N',N,''],
+     ['Шаг между осями соседних кабелей/трасс s',s,'м'],
+     ['Удельное тепловое сопротивление грунта ρT',rhoT,'К·м/Вт'],
+     ['Геометрия группы','Плоский ряд с равным шагом s; наиболее нагретый — центральный кабель/трасса; при чётном N — один из двух центральных. Изображения не учитываются (примечание к формуле (10) для t ≤ 6 ч).',''],
+     ['Коэффициент группы F',F,''],
+     ['Приведённое расстояние df',df,'м'],
+     ['Функция γ(6)',gamma6,''],
+     ['Приращение внешнего сопротивления ΔT4',deltaT4,'К·м/Вт'],
+     ['Внешнее сопротивление T4 изолированного кабеля',T4v,'К·м/Вт'],
+     ['Коэффициент k1 = W·(T4 + ΔT4)/θ(∞)',k1,''],
+     ['Отношение θR(6)/θR(∞)',thetaRatio,''],
+     ['Коэффициент загрузки потерь μ',muVal,''],
+     ['Формула','M = 1 / sqrt(θR(6)/θR(∞) + μ·(1 − θR(6)/θR(∞))), где θR(i)/θR(∞) = 1 − k1 + k1·γ(i)',''],
+     ['Циклический фактор M',M,'','ok'],
+     ['Допустимый пиковый ток цикла M·Iz',M*Iz,'А','ok'],
+     ['Область применения',String(rules.scope||'Одиночная изолированная цепь или группа кабелей в однородном грунте; напряжение до 18/30 (36) кВ включительно; теплоёмкость кабеля не учитывается.'),'','warn']
+    ];
+    if(rules.limitations)rows.push(['Ограничения',String(rules.limitations),'','warn']);
+    rows.push(['Основание','IEC 60853-1:1985, Part 1, '+(cGroup==='groupTouching3'?'п. 3.3 (метод п. 3.2, ΔT4 по п. 3.3 iii))':'п. 3.2.2')+', формулы (9)–(15).','']);
+    return rows;
+   }
    const k=W*T4v/thetaInf,logDen=2*Math.log(4*L/De);
    if(!(logDen>0))return[['Ошибка ввода','Для формул IEC 60853-1 требуется 4L/De > 1: проверьте De и L.','','bad']];
    const beta=[];for(let i=1;i<=6;i++){const x=De*De/(16*3600*i*delta);beta.push(cyclicE1(x)/logDen);}
    const theta=[beta[0],beta[1]-beta[0],beta[2]-beta[1],beta[3]-beta[2],beta[4]-beta[3],beta[5]-beta[4]],beta6=beta[5];
-   const cCase=String(v.cycleCase||'lossFactor');
    const baseRows=[
     ['Задача IEC','Циклическая нагрузка: фактор M по IEC 60853-1'],
+    ['Состав цепи IEC','Одиночная изолированная цепь',''],
     ['Тип цикла',cCase==='lossFactor'?'Известен только коэффициент загрузки потерь μ (п. 3.1.4)':'24 часовых тока цикла (п. 3.1.1)',''],
     ['Класс напряжения кабеля','До 18/30 (36) кВ включительно',''],
     ['Длительно допустимый ток Iz',Iz,'А'],
@@ -3165,6 +3259,34 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
    rows.push(['Основание',String(rules.standard||'IEC 60853-1:1985, Part 1, п. 3.1.1 и 3.1.4')+'.','']);
    return rows;
   }
+  if(norm==='iec'&&iecTask==='emergency'){
+   const rules=standardRules('iec','emergency-rating')||{};
+   const IR=Number(v.emIr),I1=Number(v.emI1),R1=Number(v.emR1),RR=Number(v.emRR),Rmax=Number(v.emRmax),TRt=Number(v.emThetaRt),TRinf=Number(v.emThetaInf),r=Number(v.emR);
+   const h1=I1/IR,ratio=TRt/TRinf,numTerm=r-h1*h1*(R1/RR);
+   if(!Number.isFinite(numTerm)||numTerm<0)return[['Ошибка ввода','Отношение r = θmax/θR(∞) должно быть не меньше h1²·R1/RR: иначе температура перед послеаварийной нагрузкой уже выше допустимой.','','bad']];
+   const rad=h1*h1*(R1/Rmax)+(RR/Rmax)*numTerm/ratio;
+   if(!Number.isFinite(rad)||rad<=0)return[['Ошибка ввода','Подкоренное выражение формулы (8-1) не положительно: проверьте исходные данные.','','bad']];
+   const I2=IR*Math.sqrt(rad),outside=I2>2.5*IR+1e-9;
+   const rows=[
+    ['Задача IEC','Послеаварийная перегрузка: ток I2 по IEC 60853-2, п. 8.1'],
+    ['Длительно допустимый ток IR',IR,'А'],
+    ['Ток перед перегрузкой I1',I1,'А'],
+    ['h1 = I1/IR',h1,''],
+    ['Сопротивление жилы R1',R1,'мкОм/м'],
+    ['Сопротивление жилы RR',RR,'мкОм/м'],
+    ['Сопротивление жилы Rmax',Rmax,'мкОм/м'],
+    ['Отношение r = θmax/θR(∞)',r,''],
+    ['Отношение θR(t)/θR(∞)',ratio,''],
+    ['Послеаварийный ток I2',I2,'А',outside?'warn':'ok'],
+    ['Кратность I2/IR',I2/IR,'',''],
+    ['Диэлектрические потери','Входные θmax, θR(t) и θR(∞) должны быть заданы после вычитания θΔd = Wd·[T1 + n(T2 + T3 + T4)] по формуле (8-2); сопротивления R1, Rmax, RR при этом не изменяются.','',''],
+    ['Проверка области применимости',outside?`Не выполняется: I2 = ${fm(I2,1)} А > 2,5·IR = ${fm(2.5*IR,1)} А — метод п. 8.1 применим при I2 ≤ 2,5·IR`:'Выполняется: I2 ≤ 2,5·IR','',outside?'bad':'ok'],
+    ['Область применения',String(rules.scope||'Термически изолированная цепь; кратковременная послеаварийная нагрузка; θR(t)/θR(∞) задаётся из расчёта переходного теплового процесса по IEC 60853-2, раздел 4 (в программе не вычисляется).'),'','warn'],
+    ['Ограничения',String(rules.limitations||'Полная тепловая модель кабеля и группы цепей по IEC 60853-2 не реализованы; для групп по п. 8.2 требуется отдельный расчёт взаимного нагрева.'),'','warn'],
+    ['Основание','IEC 60853-2:1989, п. 8.1, формула (8-1); диэлектрические потери — формула (8-2).','']
+   ];
+   return rows;
+  }
   if(norm==='iec'){
    const rules=standardRules('iec','overload-protection')||{},conditions=rules.conditions||{},factor=Number(conditions.i2Factor)||1.45;
    const Ib=Number(v.iecIb),In=Number(v.iecIn),Iz=Number(v.iecIz),device=String(v.iecDevice||'mcb');
@@ -3193,18 +3315,27 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
   const baseOk=insulationField!=='paper'||['0.6','0.8'].includes(String(v.base));
   if(!['short','emergency'].includes(String(v.kind))||!['paper','pe','pvc'].includes(insulationField)||!['ground','air','pipe'].includes(String(v.place))||!baseOk||!['0.5','1','3','6'].includes(String(v.t))||!['ratio','check'].includes(mode))return[['Ошибка ввода','Выберите тип перегрузки, тип изоляции, способ прокладки, коэффициент предварительной нагрузки и длительность из доступных вариантов.','','bad'],...CM.conclusion('missing','не все условия выбраны')];
   const kind=String(v.kind),insulation=String(v.insulation),place=String(v.place),base=String(v.base),dur=String(v.t);
+  const pueFieldsActive=String(v.normProfile||toolProfile(v)||'pue')==='pue';
+  const voltageClass=pueFieldsActive?String(v.voltageClass||'upTo10'):'upTo10',serviceLife=pueFieldsActive?String(v.serviceLife||'upTo15'):'upTo15',restLoad=pueFieldsActive?String(v.restLoad||'notAbove'):'notAbove';
   const rated=Number(v.Irated),overload=Number(v.kover);
   /* Допустимый диапазон (п. 4.4 ТЗ): номинальный ток кабеля до 1000 кА и кратность
    * перегрузки до 1000 — физически осмысленные пределы. */
   if(mode==='check'&&(!Number.isFinite(rated)||rated<=0||rated>1e6||!Number.isFinite(overload)||overload<=0||overload>1e3))return[['Ошибка ввода','Номинальный ток кабеля и кратность перегрузки должны быть положительными числами в допустимом диапазоне.','','bad'],...CM.conclusion('missing','не заданы номинальный ток кабеля и кратность перегрузки')];
   const methodRows=CM.methodRows(METHODS.cable_overload_pue);
+  if(!['upTo10','20-35'].includes(voltageClass)||!['upTo15','over15'].includes(serviceLife)||!['notAbove','above'].includes(restLoad))return[['Ошибка ввода','Выберите класс напряжения, срок эксплуатации и условие нагрузки в остальные периоды из доступных вариантов.','','bad'],...CM.conclusion('missing','не все условия выбраны')];
+  if(voltageClass==='20-35')return[['Перегрузка не допускается','ПУЭ, гл. 1.3, п. {{pue.cableCu.number}}: перегрузка кабельных линий напряжением 20–35 кВ не допускается.','','bad'],...methodRows,...CM.conclusion('notApplicable','перегрузка кабельных линий 20–35 кВ не допускается')];
+  const rules=standardRules('pue','cable-overload-1.3')||{},polymer=rules.polymer||{},paperTables=rules.paperTableIds||{},maxDays=Number(polymer.maxDays)||5,lifeFactor=Number((rules.serviceLife||{}).over15RatioFactor)||0.9;
+  if(kind==='emergency'){
+   const days=Number(v.regimeDays);
+   if(!Number.isInteger(days)||days<1||days>maxDays)return[['Ошибка ввода','Число суток режима перегрузки должно быть целым числом от 1 до '+maxDays+': ПУЭ, гл. 1.3, п. {{pue.cableCu.number}} допускает такой режим не более '+maxDays+' суток.','','bad'],...methodRows,...CM.conclusion('notApplicable','режим перегрузки более '+maxDays+' суток не допускается')];
+  }
   /* ПУЭ {{pue.cableCu.number}}: для полиэтиленовой и поливинилхлоридной изоляции кратковременная
    * перегрузка по табл. {{pue.overloadShort.number}} не предусмотрена. */
   if(insulation!=='paper'&&kind==='short'){
     return[['Кратковременная перегрузка по табл. {{pue.overloadShort.number}} не применяется','Таблица {{pue.overloadShort.number}} относится только к кабелям с бумажной пропитанной изоляцией. Для полиэтиленовой и поливинилхлоридной изоляции ПУЭ {{pue.cableCu.number}} допускает только послеаварийную перегрузку.','','bad'],...methodRows,...CM.conclusion('notApplicable','тип изоляции вне области табл. {{pue.overloadShort.number}}')];
   }
-  const rules=standardRules('pue','cable-overload-1.3')||{},polymer=rules.polymer||{},paperTables=rules.paperTableIds||{};
-  let ratio=null,basisNote='',limitNote='';
+  if(insulation!=='paper'&&restLoad==='above')return[['Перегрузка не допускается','ПУЭ, гл. 1.3, п. {{pue.cableCu.number}}: для полимерной изоляции перегрузка допускается только если в остальные периоды суток нагрузка не превышает номинальной.','','bad'],...methodRows,...CM.conclusion('notApplicable','нагрузка в остальные периоды суток превышает номинальную')];
+  let ratio=null,basisNote='',limitNote='',lifeNote='';
   if(insulation==='paper'){
     const N0=normativeApi(),tableId=kind==='short'?String(paperTables.short||''):String(paperTables.emergency||'');
     const t=N0&&typeof N0.extraTableById==='function'?N0.extraTableById(tableId):null;
@@ -3218,15 +3349,24 @@ T.push({id:'cable_overload_pue',s:'cab',w:1,n:'Перегрузка кабеля
     basisNote='ПУЭ, гл. 1.3, таблица '+(kind==='short'?'{{pue.overloadShort.number}}':'{{pue.overloadEmergency.number}}')+'. '+(kind==='short'?'Допустимая кратковременная перегрузка для кабелей напряжением до 10 кВ с бумажной пропитанной изоляцией':'Допустимая перегрузка на период ликвидации послеаварийного режима для кабелей напряжением до 10 кВ с бумажной изоляцией')+'.';
   }else{
     ratio=Number(insulation==='pe'?polymer.peRatio:polymer.pvcRatio);
-    const pct=Math.round((ratio-1)*100),maxHours=Number(polymer.maxHours);
+  }
+  if(serviceLife==='over15'){
+    ratio=insulation==='paper'?ratio*lifeFactor:1+(ratio-1)*lifeFactor;
+    lifeNote='ПУЭ, гл. 1.3, п. {{pue.cableCu.number}}: для кабельных линий, находящихся в эксплуатации более 15 лет, перегрузка снижена на 10 % (коэффициент '+String(lifeFactor).replace('.',',')+').';
+  }
+  if(insulation!=='paper'){
+    const pct=Number(((ratio-1)*100).toFixed(2)),maxHours=Number(polymer.maxHours);
     basisNote='ПУЭ, гл. 1.3, п. {{pue.cableCu.number}}: перегрузка до '+pct+' % номинального тока не более '+maxHours+' ч в сутки в течение 5 суток, если в остальные периоды суток нагрузка не превышает номинальной.';
     limitNote=kind==='emergency'&&Number(dur)>maxHours?'Пункт {{pue.cableCu.number}} допускает перегрузку не более '+maxHours+' ч в сутки; при большей длительности режим неприменим.':null;
   }
-  const rows=[['Допустимая перегрузка (отношение к номинальному)',ratio,'','ok']];
+  const rows=[['Допустимая перегрузка (отношение к номинальному)',ratio,'',serviceLife==='over15'?'warn':'ok']];
   /* Коэффициент предварительной нагрузки выбирает строку таблицы только для
    * бумажной изоляции; правило п. {{pue.cableCu.number}} от него не зависит. */
   if(insulation==='paper')rows.push(['Коэффициент предварительной нагрузки',base,'']);
+  rows.push(['Класс напряжения кабельной линии',voltageClass==='upTo10'?'До 10 кВ включительно':'20–35 кВ','']);
   rows.push(['Длительность перегрузки',dur+' ч','']);
+  if(kind==='emergency')rows.push(['Число суток режима перегрузки',Number(v.regimeDays),'сут']);
+  if(lifeNote)rows.push(['Снижение за срок эксплуатации более 15 лет',lifeNote,'','warn']);
   if(limitNote)rows.push(['Ограничение по п. {{pue.cableCu.number}}',limitNote,'','warn']);
   rows.push(['Применённое правило',basisNote,'']);
   rows.push(...methodRows);
