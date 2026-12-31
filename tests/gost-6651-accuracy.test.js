@@ -206,9 +206,12 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   assert.equal(row(ins700, 'Проверка сопротивления изоляции')[3], 'ok');
 
   const insGap = run({ m: 'req', s: 'pt100', T: 50, insR: 100, acc: 'none' });
-  assert.match(row(insGap, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], /норму не задаёт/);
+  assert.match(row(insGap, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[1], /100 МОм .*норму не задаёт.*консервативно/);
   assert.equal(row(insGap, 'Минимальное сопротивление изоляции по ГОСТ 6651-2009, таблица 4')[3], 'warn');
-  assert.ok(!row(insGap, 'Проверка сопротивления изоляции'));
+  assert.match(row(insGap, 'Оговорка по таблице 4 ГОСТ 6651-2009')[1], /35 < t < 100/);
+  assert.equal(row(insGap, 'Проверка сопротивления изоляции')[3], 'ok');
+  const insGapFail = run({ m: 'req', s: 'pt100', T: 50, insR: 50, acc: 'none' });
+  assert.equal(row(insGapFail, 'Проверка сопротивления изоляции')[3], 'bad');
 
   const selfOk = run({ m: 'req', s: 'pt100', T: 100, acc: 'A', selfRise: 0.02, wires: '3' });
   close(row(selfOk, 'Допустимый прирост сопротивления от самонагрева (20 % допуска класса)')[1], 0.0265496, 1e-5, '20 % of class A tolerance at 100 °C');
@@ -218,6 +221,8 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   const selfFail = run({ m: 'req', s: 'pt100', T: 100, acc: 'A', selfRise: 0.05, wires: '3' });
   assert.equal(row(selfFail, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[1], 'Не выполняется');
   assert.equal(row(selfFail, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[3], 'bad');
+  assert.match(row(selfFail, 'Примечание к проверке самонагрева')[1], /3\.17/);
+  assert.match(row(selfFail, 'Примечание к проверке самонагрева')[1], /20 % допуска/);
 
   const selfNoClass = run({ m: 'req', s: 'pt100', T: 100, acc: 'none', selfRise: 0.05 });
   assert.match(row(selfNoClass, 'Проверка самонагрева по ГОСТ 6651-2009, 6.1')[1], /Выберите класс точности/);
@@ -225,6 +230,8 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   const cur2 = run({ m: 'req', s: 'pt100', T: 25, acc: 'none', I: 2 });
   assert.equal(row(cur2, 'Измерительный ток датчика')[3], 'warn');
   assert.ok(row(cur2, 'Рекомендация по измерительному току'));
+  assert.match(row(cur2, 'Рекомендация по измерительному току')[1], /4–20 мА/);
+  assert.match(row(cur2, 'Рекомендация по измерительному току')[1], /через чувствительный элемент/);
   const cur1 = run({ m: 'req', s: 'pt100', T: 25, acc: 'none', I: 1 });
   assert.ok(!row(cur1, 'Рекомендация по измерительному току'));
   const cur1000 = run({ m: 'req', s: 'pt1000', T: 25, acc: 'none', I: 2 });
@@ -241,7 +248,7 @@ close(R100('pt100o', 139.1059), 100, 0.001, 'inverse 100П at 100 °C');
   assert.equal(row(rintBad, 'Проверка сопротивления внутренних проводов')[3], 'bad');
   const rintOk = run({ m: 'req', s: 'pt100', T: 25, acc: 'B', wires: '2', Rint: 0.05 });
   assert.equal(row(rintOk, 'Проверка сопротивления внутренних проводов')[3], 'ok');
-  assert.ok(row(rintOk, 'Электрическая прочность изоляции по ГОСТ 6651-2009, 6.9'));
+  assert.match(row(rintOk, 'Электрическая прочность изоляции по ГОСТ 6651-2009, 6.9')[1], /наземного и водного транспорта/);
 }
 
 /* Reference and help no longer claim 100П is only an old graduation. */
