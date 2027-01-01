@@ -198,13 +198,17 @@
       return {id:id, title:r.t, t:r.t, summary:m.summary, group:m.group};
     }).filter(Boolean);
   }
+  function availableInCurrentProfile(id){
+    const E = root && root.EAEstimate;
+    return !E || typeof E.isAvailable !== 'function' || E.isAvailable(id);
+  }
   function toolsForRef(refId){
     const m = meta(refId);
     const list = toolList();
     if (!list.length) return (m.tools || []).map(function(id){ return {id:id, name:id}; });
     return (m.tools || []).map(function(id){
       const t = list.find(function(x){ return x && x.id === id; });
-      return t ? {id:t.id, name:t.n} : null;
+      return t && availableInCurrentProfile(t.id) ? {id:t.id, name:t.n} : null;
     }).filter(Boolean);
   }
   function refSearchText(id){

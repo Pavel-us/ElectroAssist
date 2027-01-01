@@ -86,11 +86,12 @@ function refsForTool(t){
  return lines.length?lines:refsFor(t.s);
 }
 function getTool(id){return (typeof T!=='undefined'?T:[]).find(t=>t.id===id)}
+function availableInCurrentProfile(id){const E=window.EAEstimate;return !E||typeof E.isAvailable!=='function'||E.isAvailable(id)}
 function getSectionForTool(t){return t&&t.s||'sil'}
 function relatedTools(t){
  if(!t)return[];
  const out=[],seen=new Set([t.id]);
- const add=id=>{const x=getTool(id);if(x&&!seen.has(id)){seen.add(id);out.push(x)}};
+ const add=id=>{const x=getTool(id);if(x&&!seen.has(id)&&availableInCurrentProfile(id)){seen.add(id);out.push(x)}};
  if(window.EACatalogRelations)window.EACatalogRelations.related(t.id).forEach(add);
  if(window.EACatalogStructure)window.EACatalogStructure.subsectionIds(t.s,window.EACatalogStructure.subsectionOf(t.id)||'').forEach(add);
  const tokens=(t.n+' '+(t.y||'')).toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w=>w.length>4);
@@ -114,7 +115,7 @@ const workflows={
  faults:{title:'От кода аварии к подтверждённой причине',steps:[['fault_vfd','Диагностика частотного привода','Сохраните код и журнал до сброса; сопоставьте модель, серию и версию ПО.'],['fault_plc','Диагностика ПЛК и I/O','Проверьте CPU, конфигурацию, питание и состояние конкретного канала.'],['fault_kip','Диагностика КИПиА','Разделите проверку на датчик, петлю/барьер, входной канал и масштабирование.'],['fault_network','Диагностика промышленной сети','Проверьте адресацию, физический уровень, топологию и счётчики ошибок.']] }
 };
 const workflowForTool=id=>Object.values(workflows).find(w=>w.steps.some(x=>x[0]===id));
-function workflowHtml(w){if(!w)return '';return `<h3>Последовательность связанных расчётов: ${esc(w.title)}</h3><p>Переход к следующему инструменту открывает его форму. Если приложение явно не подставило значения, перенесите их вручную и проверьте единицы: расчёты не должны автоматически передавать неподтверждённые допущения.</p><ol>${w.steps.map(([id,name,desc],i)=>{const t=getTool(id);return `<li><b>${esc(name)}</b> — ${esc(desc)} ${t?`<button data-wiki-open="${esc(id)}">Открыть шаг ${i+1}</button>`:''}</li>`}).join('')}</ol>`}
+function workflowHtml(w){if(!w)return '';return `<h3>Последовательность связанных расчётов: ${esc(w.title)}</h3><p>Переход к следующему инструменту открывает его форму. Если приложение явно не подставило значения, перенесите их вручную и проверьте единицы: расчёты не должны автоматически передавать неподтверждённые допущения.</p><ol>${w.steps.map(([id,name,desc],i)=>{const t=getTool(id),canOpen=t&&availableInCurrentProfile(id);return `<li><b>${esc(name)}</b> — ${esc(desc)} ${canOpen?`<button data-wiki-open="${esc(id)}">Открыть шаг ${i+1}</button>`:''}</li>`}).join('')}</ol>`}
 function genericFormula(t){const s=getSectionForTool(t);const sec=sectionText[s]||sectionText.el;if(formulaById[t.id])return formulaById[t.id]+(t.th?'\n\nОписание алгоритма этого калькулятора: '+t.th:'');if(t.th&&String(t.th).trim())return t.th;if(/кабел|сечен|проводник|падение напряжен|допустим.*ток/i.test(t.n))return sectionText.cab.formula+' Конкретная реализация зависит от выбранного калькулятора.';if(/двигател|пуск|мотор|оборот/i.test(t.n))return sectionText.mot.formula+' Для данного инструмента уточните, какие из этих величин реально участвуют в расчёте.';if(/трансформатор|обмотк/i.test(t.n))return sectionText.trafo.formula+' Это общие соотношения; не все они обязательно используются в выбранном инструменте.';if(/4.?20|масштаб|аналогов|датчик|расход|уровень/i.test(t.n))return sectionText.kip.formula+' Проверьте, соответствует ли модель датчика/измерительного канала линейному преобразованию.';if(/погреш|точност|мультиметр|измерени/i.test(t.n))return sectionText.met.formula+' Уточните спецификацию и режим прибора.';return sec.formula+' Это общая теоретическая основа раздела, а не обещание, что каждая формула применяется в этом калькуляторе. Для точного алгоритма ориентируйтесь на описание инструмента и отображаемые промежуточные результаты.'}
 function tagLabelsFor(id){const G=window.EAToolTags;return G?G.labelsFor(id):[]}
 function toolTagsHtml(t){const labels=tagLabelsFor(t.id);return labels.length?`<div class="wiki-actions"><span class="wiki-small">Теги:</span>${labels.map(label=>`<span class="tag-chip static">${esc(label)}</span>`).join('')}</div>`:''}

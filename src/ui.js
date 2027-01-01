@@ -13,8 +13,9 @@ let compareState={aId:'',bId:'',onlyDiff:false};
 try{const A=window.EAToolAliases;if(A){const f=A.migrateFavorites(favs),j=A.migrateJournal(JR);if(JSON.stringify(f)!==JSON.stringify(favs)){favs=f;saveFav()}if(JSON.stringify(j)!==JSON.stringify(JR)){JR=j;saveJr()}}}catch(e){}
 const ESTIMATE_MODE_KEY='ea.estimateMode.v1';
 let estimateModeGlobal=false;try{estimateModeGlobal=localStorage.getItem(ESTIMATE_MODE_KEY)==='1'}catch(e){}
+if(typeof window!=='undefined')window.EAEstimateProfileActive=estimateModeGlobal;
 function estimateModeEnabled(){return estimateModeGlobal}
-function setEstimateModeEnabled(value){estimateModeGlobal=!!value;try{localStorage.setItem(ESTIMATE_MODE_KEY,estimateModeGlobal?'1':'0')}catch(e){}}
+function setEstimateModeEnabled(value){estimateModeGlobal=!!value;if(typeof window!=='undefined')window.EAEstimateProfileActive=estimateModeGlobal;try{localStorage.setItem(ESTIMATE_MODE_KEY,estimateModeGlobal?'1':'0')}catch(e){}}
 const RECENT_KEY='ea.recentTools.v1',RECENT_LIMIT_KEY='ea.recentToolsLimit.v1',RECENT_DEFAULT_LIMIT=12,RECENT_HISTORY_LIMIT=300;
 function normalizeRecentLimit(value){const n=Math.floor(Number(value));return Number.isFinite(n)&&n>=1?Math.min(n,RECENT_HISTORY_LIMIT):RECENT_DEFAULT_LIMIT}
 let recentTools=[];try{recentTools=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]')}catch(e){recentTools=[]}
@@ -67,7 +68,7 @@ function updateNormButton(){
  b.textContent='Норматив '+short;
  b.title='Сейчас для расчётов выбран: '+(p.label||short)+'. Нажмите, чтобы выбрать другую систему норм.';
 }
-function refreshAfterNormChange(){if(cur&&cur.v)delete cur.v.normProfile;updateNormButton();if(cur)render();else list()}
+function refreshAfterNormChange(){if(cur&&cur.v)delete cur.v.normProfile;updateNormButton();if(cur)render();else{list();const P=$('#panel');if(P&&P.querySelector('.home-page'))renderHome()}}
 function goHome(){
  if(window.EARefHub&&typeof window.EARefHub.reset==='function')window.EARefHub.reset();
  cur=null;favoritesOnly=false;searchSnapshot=null;lastQuery='';catalogFilters={section:'',subsection:'',tags:[]};accordionState={};
@@ -148,10 +149,10 @@ function startPageHtml(){
  const recent=[];
  for(const id of recentTools){
   const t=resolveTool(id);
-  if(t&&!recent.some(x=>x.id===t.id))recent.push(t);
+  if(t&&toolAvailableInCurrentProfile(t)&&!recent.some(x=>x.id===t.id))recent.push(t);
   if(recent.length>=recentLimit)break;
  }
- const favorites=T.filter(t=>favs.includes(t.id));
+ const favorites=T.filter(t=>favs.includes(t.id)&&toolAvailableInCurrentProfile(t));
  let html='<div class="home-page">';
  html+='<div class="home-head"><div><h2>Последние и избранное</h2><p>Быстрый доступ к расчётам без поиска по каталогу.</p></div></div>';
  html+='<div class="home-panels">';
@@ -220,6 +221,27 @@ function menuFooterHtml(){
  if(backup)return `<div class="menu-footer"><span class="menu-footer-hint">Показаны все разделы</span><button type="button" class="menu-footer-btn" data-menu-action="restore-menu">Вернуть как было${backup.tools?' ('+backup.tools+')':''}</button></div>`;
  return '';
 }
+function menuTreeForCurrentProfile(M){
+ if(!M||typeof M.tree!=='function')return[];
+ const stateFor=list=>{const total=list.length;let visible=0;for(const t of list)if(M.isVisible(t.id))visible++;return{total,visible,checked:total>0&&visible===total,indeterminate:visible>0&&visible<total,hidden:total>0&&visible===0}};
+ return M.tree().map(sec=>{
+  const subsections=(sec.subsections||[]).map(sub=>{
+   const tools=(sub.tools||[]).filter(t=>toolAvailableInCurrentProfile(t.id));
+   if(!tools.length)return null;
+   return Object.assign({},sub,{tools},stateFor(tools));
+  }).filter(Boolean);
+  if(!subsections.length)return null;
+  const all=subsections.reduce((list,sub)=>list.concat(sub.tools),[]);
+  return Object.assign({},sec,{subsections},stateFor(all));
+ }).filter(Boolean);
+}
+function menuTreeIdsForNode(M,kind,key,sub){
+ const tree=menuTreeForCurrentProfile(M);
+ if(kind==='tool')return [key];
+ if(kind==='section'){const sec=tree.find(x=>x.key===key);return sec?sec.subsections.reduce((ids,x)=>ids.concat(x.tools.map(t=>t.id)),[]):[]}
+ if(kind==='subsection'){const sec=tree.find(x=>x.key===key);const item=sec&&sec.subsections.find(x=>x.name===sub);return item?item.tools.map(t=>t.id):[]}
+ return [];
+}
 function menuTreeHtml(filter){
  const M=menuSettings();if(!M)return'';
  const norm=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е');
@@ -229,34 +251,36 @@ function menuTreeHtml(filter){
  const mobileFilters=typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(max-width:760px), (max-height:560px) and (max-width:1024px) and (orientation:landscape)').matches;
  const filtersOn=!M.filtersHidden();
  if(!mobileFilters&&(!query||matches('фильтры раздел подраздел теги фильтр')))out+=`<details class="menu-tree-section menu-tree-ui-section" data-menu-section="filters" open><summary><span class="menu-tree-label"><input type="checkbox" data-menu-kind="filters"${filtersOn?' checked':''}><span>Фильтры</span></span><span class="menu-tree-count" data-menu-count-kind="filters">${filtersOn?'показаны':'скрыты'}</span></summary><div class="menu-tree-body"><p class="menu-settings-hint" style="margin:4px 0 2px">Панель над списком: раздел, подраздел, теги.</p></div></details>`;
- for(const sec of M.tree()){
+ for(const sec of menuTreeForCurrentProfile(M)){
   const secMatch=matches(sec.title+' '+sec.key);
   const blocks=[];
   for(const sub of sec.subsections){
    const subMatch=secMatch||matches(sub.name);
    const tools=subMatch?sub.tools:sub.tools.filter(t=>matches(t.title+' '+t.id));
    if(!tools.length)continue;
-   const st=M.subsectionState(sec.key,sub.name);
+   const st=sub;
    blocks.push(`<div class="menu-tree-subhead"><label><input type="checkbox" data-menu-kind="subsection" data-menu-key="${normEsc(sec.key)}" data-menu-sub="${normEsc(sub.name)}"${st.checked?' checked':''}${st.indeterminate?' data-indeterminate="1"':''}><span>${normEsc(sub.name)}</span></label><span class="menu-tree-count" data-menu-count-kind="subsection" data-menu-count-key="${normEsc(sec.key)}" data-menu-count-sub="${normEsc(sub.name)}">${st.visible}/${st.total}</span></div><div class="menu-tree-tools">${tools.map(t=>`<label class="menu-tree-tool"><input type="checkbox" data-menu-kind="tool" data-menu-key="${normEsc(t.id)}"${t.visible?' checked':''}><span>${normEsc(t.title)}</span></label>`).join('')}</div>`);
   }
   if(!blocks.length)continue;
-  const st=M.sectionState(sec.key);
+  const st=sec;
   out+=`<details class="menu-tree-section" data-menu-section="${normEsc(sec.key)}"${query?' open':''}><summary><span class="menu-tree-label"><input type="checkbox" data-menu-kind="section" data-menu-key="${normEsc(sec.key)}"${st.checked?' checked':''}${st.indeterminate?' data-indeterminate="1"':''}><span>${normEsc(sec.title)}</span></span><span class="menu-tree-count" data-menu-count-kind="section" data-menu-count-key="${normEsc(sec.key)}">${st.visible}/${st.total}</span></summary><div class="menu-tree-body">${blocks.join('')}</div></details>`;
  }
  return out||'<p class="th">Ничего не найдено.</p>';
 }
 function syncMenuTreeStates(d){
  const M=menuSettings();if(!M||!d)return;
+ const tree=menuTreeForCurrentProfile(M),sections=new Map(tree.map(sec=>[sec.key,sec]));
+ const findSub=(key,sub)=>{const sec=sections.get(key);return sec&&sec.subsections.find(x=>x.name===sub)};
  d.querySelectorAll('input[data-menu-kind]').forEach(inp=>{
   const kind=inp.dataset.menuKind,key=inp.dataset.menuKey||'',sub=inp.dataset.menuSub||'';
-  const st=kind==='filters'?{checked:!M.filtersHidden(),indeterminate:false}:kind==='section'?M.sectionState(key):kind==='subsection'?M.subsectionState(key,sub):M.toolState(key);
+  const st=kind==='filters'?{checked:!M.filtersHidden(),indeterminate:false}:kind==='section'?(sections.get(key)||{checked:false,indeterminate:false}):kind==='subsection'?(findSub(key,sub)||{checked:false,indeterminate:false}):M.toolState(key);
   inp.checked=!!st.checked;inp.indeterminate=!!st.indeterminate;
  });
  d.querySelectorAll('[data-menu-count-kind]').forEach(el=>{
   const kind=el.dataset.menuCountKind,key=el.dataset.menuCountKey||'',sub=el.dataset.menuCountSub||'';
   if(kind==='filters'){el.textContent=M.filtersHidden()?'скрыты':'показаны';return}
-  const st=kind==='section'?M.sectionState(key):M.subsectionState(key,sub);
-  el.textContent=st.visible+'/'+st.total;
+  const st=kind==='section'?sections.get(key):findSub(key,sub);
+  el.textContent=st?st.visible+'/'+st.total:'0/0';
  });
  const counter=d.querySelector('#menuHiddenCount');
  if(counter)counter.textContent=M.hiddenCount()?'Скрыто инструментов: '+M.hiddenCount():'Все разделы показаны';
@@ -266,9 +290,8 @@ function syncMenuTreeStates(d){
 function setMenuNodeFromCheckbox(M,inp){
  const kind=inp.dataset.menuKind,key=inp.dataset.menuKey||'',sub=inp.dataset.menuSub||'',hide=!inp.checked;
  if(kind==='filters'){M.setFiltersHidden(hide);if(hide)catalogFilters={section:'',subsection:'',tags:[]}}
- else if(kind==='section')M.setSectionHidden(key,hide);
- else if(kind==='subsection')M.setSubsectionHidden(key,sub,hide);
- else M.setToolHidden(key,hide);
+ else if(kind==='tool')M.setToolHidden(key,hide);
+ else menuTreeIdsForNode(M,kind,key,sub).forEach(id=>M.setToolHidden(id,hide));
 }
 function refreshHeaderVisibility(){
  const M=menuSettings();
@@ -406,21 +429,22 @@ function list(){
  const MS=menuSettings();
  const showHiddenSearch=!!q||catalogFilterActive();
  const hideForMenu=!!MS&&!favoritesOnly&&!showHiddenSearch;
- const menuVisible=t=>!hideForMenu||MS.isVisible(t.id);
+ const profileVisible=t=>toolAvailableInCurrentProfile(t);
+ const menuVisible=t=>profileVisible(t)&&(!hideForMenu||MS.isVisible(t.id));
  const hiddenBadge=id=>(MS&&!MS.isVisible(id)&&(q||catalogFilterActive()||favoritesOnly))?' <em class="menu-hidden-badge">скрыт</em>':'';
  const m=q.match(/(\d+(?:[.,]\d+)?)\s*(?:квт|kw)\D*?(\d{2,3})\s*(?:в|v)?/i);
  if(m&&!favoritesOnly){const t=T[0],U=N(m[2]),v=vals(t,{P:N(m[1]),U,ph:U>=380?3:1}),r=t.fn(v);h+=`<div class="quick"><b>Быстрый ответ:</b> ${r.map(x=>x[0]+' '+fm(x[1])+' '+x[2]).join(' · ')}<br><button class="p" data-o="quick" data-P="${m[1]}" data-U="${U}">Открыть расчёт</button></div>`}
  const match=t=>{const S=window.EACatalogSearch;return S?S.matches(t,q,catalogFilters):(!q||(t.n+' '+t.y+' '+SEC[t.s][0]+' '+subgroup(t)).toLowerCase().includes(q))};
  const matchMenu=t=>match(t)&&menuVisible(t);
  const card=t=>{const tags=catalogTagSummary(t.id);return `<button class="card ${cur&&cur.id===t.id?'on':''}" style="--c:${SEC[t.s][1]}" data-o="${t.id}"><span>${favs.includes(t.id)?'★ ':''}${t.n}${hiddenBadge(t.id)}<small>${subgroup(t)}${tags?' · '+tags:''}</small></span></button>`};
- if(favoritesOnly){const fv=T.filter(t=>favs.includes(t.id));h+=`<details class="category" data-ak="fav" open><summary>★ Избранное <span>${fv.length}</span></summary>${fv.map(card).join('')||'<p class="th" style="padding:12px">Пока пусто. Откройте расчёт и нажмите ☆, чтобы добавить его сюда.</p>'}</details>`+menuFooterHtml();L.innerHTML=h;return}
- const fv=T.filter(t=>favs.includes(t.id)&&match(t));if(fv.length&&!q)h+='<details class="category" data-ak="fav" open><summary>★ Избранное <span>'+fv.length+'</span></summary>'+fv.map(card).join('')+'</details>';
+ if(favoritesOnly){const fv=T.filter(t=>favs.includes(t.id)&&profileVisible(t));h+=`<details class="category" data-ak="fav" open><summary>★ Избранное <span>${fv.length}</span></summary>${fv.map(card).join('')||'<p class="th" style="padding:12px">Пока пусто. Откройте расчёт и нажмите ☆, чтобы добавить его сюда.</p>'}</details>`+menuFooterHtml();L.innerHTML=h;return}
+ const fv=T.filter(t=>favs.includes(t.id)&&profileVisible(t)&&match(t));if(fv.length&&!q)h+='<details class="category" data-ak="fav" open><summary>★ Избранное <span>'+fv.length+'</span></summary>'+fv.map(card).join('')+'</details>';
  const renderToolGroups=(ts,s)=>{const groups={};for(const t of ts){const g=subgroup(t);(groups[g]||(groups[g]=[])).push(t)}let out='';const order=window.EACatalogStructure?window.EACatalogStructure.subsectionNames(s):[];const rank=g=>{const i=order.indexOf(g);return i<0?1e9:i};const gnames=Object.keys(groups).sort((a,b)=>rank(a)-rank(b));for(const g of gnames){const cards=groups[g].map(card).join('');if(gnames.length===1){out+=cards}else{out+=`<details class="subcategory" data-ak="sub:${s}:${g.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"><summary>${g}<span>${groups[g].length}</span></summary>${cards}</details>`}}return out};
  const sectionKeys=window.EACatalogStructure?(window.EACatalogStructure.ALL||window.EACatalogStructure.SECTIONS).map(x=>x.key):Object.keys(SEC);for(const s of sectionKeys){if(SEC[s][2])continue;const own=T.filter(t=>t.s===s&&matchMenu(t)).sort((a,b)=>(a.w||50)-(b.w||50)||a.n.localeCompare(b.n,'ru'));const children=Object.keys(SEC).filter(k=>SEC[k][2]===s).map(k=>({key:k,tools:T.filter(t=>t.s===k&&matchMenu(t)).sort((a,b)=>(a.w||50)-(b.w||50)||a.n.localeCompare(b.n,'ru'))})).filter(x=>x.tools.length);const count=own.length+children.reduce((n,x)=>n+x.tools.length,0);if(!count)continue;const open=q?' open':'';const secHidden=MS&&MS.sectionState(s).hidden&&(q||catalogFilterActive())?' <em class="menu-hidden-badge">скрыт</em>':'';h+=`<details class="category" data-ak="cat:${s}"${open} style="--c:${SEC[s][1]}"><summary>${SEC[s][0]}${secHidden} <span>${count}</span></summary>${renderToolGroups(own,s)}`;for(const child of children){h+=`<details class="subcategory" data-ak="subcat:${child.key}"${open}><summary>${SEC[child.key][0]}<span>${child.tools.length}</span></summary>${renderToolGroups(child.tools,child.key)}</details>`}h+='</details>'}
  const refs=!catalogFilterActive()&&typeof refList==='function'?refList(q):'';
  const refCount=typeof window.refCount==='function'?window.refCount(q):(window.REF||[]).filter(r=>!q||(r.t+' '+r.y).toLowerCase().includes(q)).length;
  if(refs)h+=`<details class="category references" data-ak="refs"${q?' open':''}><summary>Справочники <span>${refCount}</span></summary>${refs.replace('<div class="sec">Справочник</div>','')}</details>`;
- const visibleCount=MS?T.filter(t=>MS.isVisible(t.id)).length:T.length;
+ const visibleCount=MS?T.filter(t=>profileVisible(t)&&MS.isVisible(t.id)).length:T.filter(profileVisible).length;
  if(MS&&!favoritesOnly&&!q&&!catalogFilterActive()&&visibleCount===0)h+='<div class="menu-empty-note">В меню не выбрано ни одного раздела.<br><button type="button" class="menu-footer-btn" data-menu-action="show-all">Показать все разделы</button></div>';
  else if(MS&&!favoritesOnly&&visibleCount>0)h+=menuFooterHtml();
  L.innerHTML=h||'<p class="th">Ничего не найдено.</p><p><button id="ms">Сообщить, что тема нужна</button></p>';
@@ -481,7 +505,7 @@ function toolTransferNotice(t){
 function phaseTransitionHtml(t,v){
  if(!t||t.id!=='power')return '';
  const L=window.EAToolLinks;
- const links=L&&typeof L.forSource==='function'?L.forSource(t.id,v||{},{tool:t,resultRows:[]}):[];
+ const links=L&&typeof L.forSource==='function'?L.forSource(t.id,v||{},{tool:t,resultRows:[]}).filter(x=>toolAvailableInCurrentProfile(x.to)):[];
  const link=links.find(x=>x.to==='phasebalance');
  if(!link)return '';
  return `<div class="phase-transition" role="note"><div><b>Несимметричная нагрузка?</b><span>P, Q, S этого расчёта — для симметричной трёхфазной нагрузки. Если токи, cosφ или напряжения по фазам различаются, откройте расчёт по фазам: равные значения подставятся как стартовая точка.</span></div><button type="button" class="transfer-link" data-transfer-to="${normEsc(link.to)}" data-transfer-from="${normEsc(t.id)}" title="${normEsc(link.note)}">${normEsc(link.label)} →</button></div>`;
@@ -489,10 +513,10 @@ function phaseTransitionHtml(t,v){
 function refreshPhaseTransition(t,v){const host=$('#phaseTransitionHost');if(host)host.innerHTML=phaseTransitionHtml(t,v);}
 function transferLinksHtml(t,v,rows){
  const L=window.EAToolLinks;
- const links=L&&typeof L.forSource==='function'?L.forSource(t.id,v||{},{resultRows:rows||[],tool:t}):[];
+ const links=(L&&typeof L.forSource==='function'?L.forSource(t.id,v||{},{resultRows:rows||[],tool:t}):[]).filter(x=>toolAvailableInCurrentProfile(x.to));
  const transferred=links.map(x=>x.to);
  const R=window.EACatalogRelations;
- const related=R&&typeof R.related==='function'?R.related(t.id).map(id=>resolveTool(id)).filter(x=>x&&x.id!==t.id&&!transferred.includes(x.id)):[];
+ const related=R&&typeof R.related==='function'?R.related(t.id).map(id=>resolveTool(id)).filter(x=>x&&x.id!==t.id&&!transferred.includes(x.id)&&toolAvailableInCurrentProfile(x.id)):[];
  const parts=[];
  if(links.length)parts.push('<div class="result-transfer" aria-label="Связанные расчёты"><b>Связанные расчёты</b>'+links.map(x=>`<button type="button" class="transfer-link" data-transfer-to="${normEsc(x.to)}" data-transfer-from="${normEsc(t.id)}">${normEsc(x.label)} →</button><span class="transfer-note">${normEsc(x.note)}</span>`).join('')+'</div>');
  const RH=window.EARefHub;const refs=RH&&typeof RH.refsForTool==='function'?RH.refsForTool(t.id):[];
@@ -2084,6 +2108,10 @@ function estimateAppliesToTool(t){
 function estimateModeActive(t){
  return !!(estimateAppliesToTool(t)&&estimateModeEnabled());
 }
+function toolAvailableInCurrentProfile(tOrId){
+ const E=window.EAEstimate;
+ return !E||typeof E.isAvailable!=='function'||E.isAvailable(tOrId);
+}
 function advFieldsAvailable(t){
  if(!t)return false;
  const keys=(Array.isArray(t.adv)?t.adv:[]).concat(estimateModeActive(t)&&Array.isArray(t.estimateAdvanced)?t.estimateAdvanced:[]);
@@ -2092,6 +2120,10 @@ function advFieldsAvailable(t){
  try{return keys.some(key=>fieldVisible(t,key));}finally{t.advOpen=previous;}
 }
 function estimateUnavailableHtml(t){
+ if(t&&t.estimateRefusal){
+  const reason=String(t.estimateRefusal);
+  return `<div class="estimate-unavailable" role="note"><b>Расчёт недоступен в оценочном профиле.</b> ${normEsc(reason.charAt(0).toUpperCase()+reason.slice(1))}. Переключитесь на IEC или ПУЭ/ГОСТ в «Настройках расчётов».</div>`;
+ }
  return '<div class="estimate-unavailable" role="note"><b>Оценочный профиль для этого расчёта пока не реализован.</b> Поля ввода скрыты, чтобы не использовать нормативные таблицы. Выберите профиль IEC или ПУЭ/ГОСТ либо один из поддерживаемых оценочных расчётов: «Быстрый расчёт», «Кабель по автомату», «Кабель по падению напряжения».</div>';
 }
 function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEMP_UI.deferTcrMaterialSelector=true;
@@ -2578,14 +2610,14 @@ document.addEventListener('click',e=>{
   if(!cur)return;
   const L=window.EAToolLinks,links=L&&typeof L.forSource==='function'?L.forSource(b.dataset.transferFrom,cur.v||{},{resultRows:cur.lastResultRows||[],tool:cur}):[];
   const link=links.find(x=>x.to===b.dataset.transferTo);
-  if(link){const chain=cloneTransferChain(cur.transferChain)||[];chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations,chain});}
+  if(link&&toolAvailableInCurrentProfile(link.to)){const chain=cloneTransferChain(cur.transferChain)||[];chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});openTool(link.to,link.prefill,{from:cur.n,fromId:cur.id,note:link.note,transferred:link.transferred,attention:link.attention,limitations:link.limitations,chain});}
  }
  else if(b.hasAttribute('data-transfer-back')){
   if(!toolReturnStack.length)return;
   const snapshot=toolReturnStack.pop();
   openTool(snapshot.id,snapshot.v,{restore:true,snapshot});
  }
- else if(b.dataset.relatedTool)openTool(b.dataset.relatedTool,{});
+ else if(b.dataset.relatedTool){if(toolAvailableInCurrentProfile(b.dataset.relatedTool))openTool(b.dataset.relatedTool,{})}
  else if(b.dataset.o)openTool(b.dataset.o,b.dataset.p?{P:N(b.dataset.p),U:N(b.dataset.u),ph:N(b.dataset.u)>=380?3:1}:{});
  else if(b.id==='diagAll'){if(cur&&cur.s==='faults'&&cur.v.maker&&cur.v.model){cur.v.catalog='all';cur.v.catalogDismissed=false;render()} }
  else if(b.id==='diagBack'){if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=true;render()}}

@@ -4316,17 +4316,70 @@ if(typeof window!=='undefined')window.EAAdvancedFields={changed:advancedFieldsCh
  * Список охватывает инструменты, обращающиеся к EANormative/standardRules;
  * формульные инструменты без таблиц (например, motor или pump) работают как обычно. */
 
-if(typeof window!=='undefined')window.EAEstimate={tableTools:[...ESTIMATE_TABLE_TOOLS],isTableTool:id=>ESTIMATE_TABLE_TOOLS.has(String(id))};
-else if(typeof globalThis!=='undefined')globalThis.EAEstimate={tableTools:[...ESTIMATE_TABLE_TOOLS],isTableTool:id=>ESTIMATE_TABLE_TOOLS.has(String(id))};
+const ESTIMATE_REFUSAL={
+ cable_overload_pue:'требуется нормативная проверка по таблицам стандарта',
+ cable_catalog:'нужна таблица допустимого тока или каталог стандарта',
+ vl_min_section_pue:'требуется нормативная проверка по таблицам стандарта',
+ vl_earthing_limit_pue:'требуется нормативная проверка по таблицам стандарта',
+ vl_corona_diameter_pue:'требуется нормативная проверка по таблицам стандарта',
+ fire_zone_ip_pue:'требуется нормативная проверка по таблицам стандарта',
+ earth_electrode_min_pue:'требуется нормативная проверка по таблицам стандарта',
+ nec_egc_250_122:'требуется нормативная проверка по таблицам стандарта',
+ selectivity_check:'требуется нормативная проверка по таблицам стандарта',
+ spd_check:'требуется нормативная проверка по таблицам стандарта',
+ lightning_protection_screen:'требуется нормативная проверка по таблицам стандарта',
+ vfd_filter_select:'требуется нормативная проверка по таблицам стандарта',
+ luminaire_check:'требуется нормативная проверка по таблицам стандарта',
+ motor_duty_cycle_iec_60034_1:'требуется нормативная проверка по таблицам стандарта',
+ motor_temp_rise_iec_60034_1:'требуется нормативная проверка по таблицам стандарта',
+ contactor_test_iec_60947_4:'требуется нормативная проверка по таблицам стандарта',
+ overload_relay_iec_60947_4_1:'требуется нормативная проверка по таблицам стандарта',
+ mccb_calibration_csa_5_16:'требуется нормативная проверка по таблицам стандарта',
+ rtd:'нужны паспортные данные и таблицы стандарта',
+ tc:'нужны паспортные данные и таблицы стандарта',
+ load_cell_verify:'нужны паспортные данные и таблицы стандарта',
+ load_cell_select:'нужны паспортные данные и таблицы стандарта',
+ weighing_scales_r76:'нужны паспортные данные и таблицы стандарта',
+ scale_verification_check:'нужны паспортные данные и таблицы стандарта',
+ bare_wire_ampacity_pue:'нужна таблица допустимого тока или каталог стандарта',
+ bare_round_misc_ampacity_pue:'нужна таблица допустимого тока или каталог стандарта',
+ busbar:'нужна таблица допустимого тока или каталог стандарта',
+ busbarcalc:'нужна таблица допустимого тока или каталог стандарта',
+ busbar_package_box_pue:'нужна таблица допустимого тока или каталог стандарта'
+};
+for(const [id,reason] of Object.entries(ESTIMATE_REFUSAL)){
+ const target=T.find(tool=>tool.id===id);
+ if(target&&!target.estimate)target.estimateRefusal=reason;
+}
+function estimateProfileIsOn(){
+ try{if(typeof localStorage!=='undefined'&&localStorage.getItem('ea.estimateMode.v1')==='1')return true}catch(_){}
+ return !!(typeof window!=='undefined'&&window.EAEstimateProfileActive===true);
+}
+function estimateRefusalReason(toolOrId){
+ const tool=typeof toolOrId==='string'?T.find(item=>item.id===toolOrId):toolOrId;
+ return tool&&tool.estimateRefusal?String(tool.estimateRefusal):'';
+}
+function estimateIsAvailable(toolOrId){
+ const tool=typeof toolOrId==='string'?T.find(item=>item.id===toolOrId):toolOrId;
+ if(!tool)return false;
+ if(!estimateProfileIsOn())return true;
+ return !tool.estimateRefusal;
+}
+const estimateApi={tableTools:[...ESTIMATE_TABLE_TOOLS],isTableTool:id=>ESTIMATE_TABLE_TOOLS.has(String(id)),refusalReason:estimateRefusalReason,isAvailable:estimateIsAvailable,isProfileActive:estimateProfileIsOn};
+if(typeof window!=='undefined')window.EAEstimate=estimateApi;
+if(typeof globalThis!=='undefined')globalThis.EAEstimate=estimateApi;
 for(const tool of T){
  if(typeof tool.fn!=='function'||tool.__estimateGuard)continue;
  const base=tool.fn;
  Object.defineProperty(tool,'__estimateGuard',{value:true,enumerable:false});
  tool.fn=function(v){
   if(v&&v.calcMode==='estimate'&&!tool.estimate&&tool.s!=='faults'&&ESTIMATE_TABLE_TOOLS.has(tool.id)){
+   const refusal=tool.estimateRefusal
+    ?[ROW.limitation('Недоступно в оценочном профиле',`Этот расчёт недоступен в оценочном профиле: ${tool.estimateRefusal}. Переключитесь на IEC или ПУЭ/ГОСТ.`,'','estimate.not_available',{limitationText:'расчёт недоступен в оценочном профиле: '+tool.estimateRefusal})]
+    :[ROW.limitation('Граница оценочного расчёта','Для этого инструмента оценочная ветка без нормативных таблиц пока не реализована. Расчёт остановлен, чтобы не подставить нормативные таблицы в оценочный режим.','','estimate.not_implemented',{limitationText:'оценочная ветка без нормативных таблиц для этого инструмента пока не реализована'})];
    return normalizeToolRows(String(tool.id||''),[
     ROW.result('Режим расчёта','Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены','','warn','estimate.mode'),
-    ROW.limitation('Граница оценочного расчёта','Для этого инструмента оценочная ветка без нормативных таблиц пока не реализована. Расчёт остановлен, чтобы не подставить нормативные таблицы в оценочный режим.','','estimate.not_implemented',{limitationText:'оценочная ветка без нормативных таблиц для этого инструмента пока не реализована'})
+    ...refusal
    ]);
   }
   return base.apply(this,arguments);

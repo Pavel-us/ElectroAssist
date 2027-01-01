@@ -107,6 +107,10 @@ for (const id of IDS) {
   assert.ok(!/id="normEstimateMode"/.test(ui), 'отдельного чекбокса в настройках нет');
   assert.ok(!/\.norm-estimate-option/.test(html), 'стиль чекбокса удалён');
   assert.match(ui, /estimateUnavailableHtml/);
+  assert.match(ui, /Расчёт недоступен в оценочном профиле/);
+  assert.match(ui, /toolAvailableInCurrentProfile/);
+  assert.match(ui, /menuTreeForCurrentProfile/);
+  assert.match(ui, /profileVisible/);
   assert.match(ui, /estimateFields\.includes\(k\)/);
   assert.match(ui, /estimateAdvanced\.includes\(k\)/);
   assert.match(ui, /isTableTool\(t\.id\)/);
@@ -120,6 +124,29 @@ for (const id of IDS) {
   assert.match(block.html, /нормативные таблицы IEC\/ПУЭ не применены/i);
   assert.equal(blocks.normativeForJournal(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
   assert.equal(blocks.normativeFor(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
+}
+
+/* Явный отказ: 29 нормативных инструментов скрываются в оценочном профиле и доступны в IEC/ПУЭ. */
+{
+  const refused = core.T.filter(t => t.estimateRefusal);
+  assert.equal(refused.length, 29, '29 инструментов имеют явный отказ в оценочном профиле');
+  assert.ok(global.EAEstimate && typeof global.EAEstimate.isAvailable === 'function');
+  localStorage.removeItem('ea.estimateMode.v1');
+  window.EAEstimateProfileActive = false;
+  assert.equal(global.EAEstimate.isAvailable('rtd'), true, 'в IEC/ПУЭ инструмент доступен');
+  localStorage.setItem('ea.estimateMode.v1', '1');
+  window.EAEstimateProfileActive = true;
+  assert.equal(global.EAEstimate.isAvailable('rtd'), false, 'в оценочном профиле отказ скрыт');
+  assert.equal(global.EAEstimate.isAvailable('quick'), true, 'поддерживаемая оценка остаётся доступной');
+  assert.equal(global.EAEstimate.isAvailable('cable_sizing_full'), true, 'запланированный к оценке инструмент пока не скрыт');
+  assert.match(global.EAEstimate.refusalReason('rtd'), /паспортные данные/);
+  const rtd = core.T.find(t => t.id === 'rtd');
+  const refusalRows = rtd.fn(core.vals(rtd, { calcMode: 'estimate' }));
+  assert.ok(refusalRows.some(r => /недоступен в оценочном профиле/i.test(String(r[1]))), 'прямое открытие отказа объясняет причину');
+  assert.match(refusalRows.map(r => String(r[1])).join(' '), /Переключитесь на IEC или ПУЭ\/ГОСТ/);
+  assert.equal(core2.applicableFields(rtd, { ...core.vals(rtd), calcMode: 'estimate' }).length, 0, 'поля отказа скрыты');
+  localStorage.removeItem('ea.estimateMode.v1');
+  window.EAEstimateProfileActive = false;
 }
 
 /* В оценочном профиле у поддерживаемых инструментов скрыты лишние поля. */

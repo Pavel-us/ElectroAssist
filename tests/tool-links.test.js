@@ -78,7 +78,7 @@ assert.ok(html.includes('.transfer-back{'), 'return button has styling');
 // Thematic links without data transfer come from EACatalogRelations.
 assert.ok(relations.related('spd_select').includes('spd_check'), 'catalog relations expose thematic pairs');
 assert.ok(ui.includes("R.related(t.id)") && ui.includes('data-related-tool="${normEsc(x.id)}"') && ui.includes('Открыть по теме ('), 'result renders a collapsible thematic related-tools block');
-assert.ok(ui.includes('else if(b.dataset.relatedTool)openTool(b.dataset.relatedTool,{})'), 'thematic related button opens the tool without prefill');
+assert.ok(ui.includes('else if(b.dataset.relatedTool){if(toolAvailableInCurrentProfile(b.dataset.relatedTool))openTool(b.dataset.relatedTool,{})}'), 'thematic related button opens the tool without prefill and respects the active profile');
 assert.ok(html.includes('.result-related{') && html.includes('.result-related-buttons{') && html.includes('.result-related-link{'), 'thematic related block has styles');
 
 // Cable cluster: cable_sizing_full → protect / mcb / loop.
