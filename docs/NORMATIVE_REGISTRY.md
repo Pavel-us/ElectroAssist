@@ -74,3 +74,12 @@
    `tests/profile-symmetry-stage10.test.js`. Actionable-открытых инструментов
    этапа 10 нет (PUE-only остаются `busbar_package_box_pue` и
    `vl_earthing_limit_pue`, оба закрыты принятыми границами IEC).
+8. Этап 11: в `schema.json` добавлено явное `reference.implemented`
+   (fallback на текст `embedded` сохранён); решение по AMD1:2024 зафиксировано
+   как принятая граница без блокировки приёмки (редакция 2009/COR1:2011
+   актуальна). 12 инструментов переведены в `accepted-boundary`, два
+   инструмента по неизолированным проводам/шинам — в `mapped`; добавлены
+   citation aliases для таблиц, используемых через группы/правила, и подключены
+   таблицы IEC 60204-1 Al/PE, IEC 61439-1 K.2/H.2, IS 3961 Table 31/32.
+   Actionable-открытых инструментов 0; тест —
+   `tests/normative-acceptance-stage11.test.js`.
