@@ -40,6 +40,7 @@ assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"norms"}\''), 'Wi
 assert.ok(wiki.includes('data-wiki-page=\'{"type":"guide","id":"schemes"}\''), 'Wiki home links to the schemes guide');
 assert.ok(wiki.includes('function schemesGuidePage()')&&wiki.includes("id==='schemes'")&&wiki.includes('Однолинейные схемы щитов'), 'Wiki has a schemes guide');
 assert.ok(wiki.includes('function normsGuidePage()')&&wiki.includes("id==='norms'")&&wiki.includes('Нормы и нормативные профили'), 'Wiki has a norms guide');
+for(const x of ['Оценочный расчёт (без таблиц)','Оценка без таблиц','ea.estimateMode.v1','нормативные таблицы IEC/ПУЭ не применены','Расширенные поля','ea.hiddenTools.v1','estimateToolNote(t)'])assert.ok(wiki.includes(x),'wiki norms guide missing estimate profile description: '+x);
 assert.ok(wiki.includes("id==='library'?libraryGuidePage():id==='updates'?updatesGuidePage():id==='templates'?templatesGuidePage():id==='compare'?compareGuidePage():id==='norms'?normsGuidePage():id==='schemes'?schemesGuidePage()"), 'Wiki routes all new guide pages');
 assert.ok(wiki.includes('Проверить перекос фаз') && wiki.includes('kz ≥ 1'), 'Wiki reflects phase transition and loop safety factor');
 assert.ok(html.includes('.wiki-pinout-card .ea-pinout'), 'Wiki pinout cards are styled');
