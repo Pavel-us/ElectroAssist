@@ -105,9 +105,13 @@ for (const id of gapIds) {
 {
   const t = tool('motor_losses_iec_60034_2_2');
   const rows = t.fn(vals(t, {normProfile: 'pue'}));
-  assert.ok(!rows.some(r => r[3] === 'bad'), 'Motor losses: PUE/GOST branch passes with auxiliary source');
-  assert.match(sourceText(rows), /вспомогательный международный источник/);
+  assert.ok(!rows.some(r => r[3] === 'bad'), 'Motor losses: PUE/GOST branch passes');
+  assert.match(sourceText(rows), /ГОСТ IEC 60034-2-2/);
   assert.match(sourceText(rows), /IEC 60034-2-2:2010/);
+  assert.ok(rows.some(r => r[0] === 'Источник' && /ГОСТ IEC 60034-2-2/.test(String(r[1]))), 'Motor losses: PUE source cites the GOST card');
+  const iecRows = t.fn(vals(t, {normProfile: 'iec'}));
+  assert.match(sourceText(iecRows), /IEC 60034-2-2:2010/);
+  assert.ok(!iecRows.some(r => r[0] === 'Источник' && /ГОСТ/.test(String(r[1]))), 'Motor losses: IEC source does not cite GOST');
 }
 
 console.log('Пробелы ПУЭ/ГОСТ: PE, автоматы, режимы и нагрев двигателей, контакторы, реле и потери — PASS');
