@@ -106,6 +106,11 @@ for (const id of IDS) {
   assert.ok(!/\.estimate-banner/.test(html), 'стиль баннера удалён');
   assert.ok(!/id="normEstimateMode"/.test(ui), 'отдельного чекбокса в настройках нет');
   assert.ok(!/\.norm-estimate-option/.test(html), 'стиль чекбокса удалён');
+  assert.match(ui, /estimateUnavailableHtml/);
+  assert.match(ui, /estimateFields\.includes\(k\)/);
+  assert.match(ui, /isTableTool\(t\.id\)/);
+  assert.match(ui, /advFieldsAvailable/);
+  assert.match(html, /\.estimate-unavailable/);
 
   const estTool = { id: 'quick', s: 'sil', v: { calcMode: 'estimate' } };
   assert.equal(blocks.resultSource(estTool, null).text, 'Оценка без таблиц');
@@ -114,6 +119,36 @@ for (const id of IDS) {
   assert.match(block.html, /нормативные таблицы IEC\/ПУЭ не применены/i);
   assert.equal(blocks.normativeForJournal(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
   assert.equal(blocks.normativeFor(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
+}
+
+/* В оценочном профиле у поддерживаемых инструментов скрыты лишние поля. */
+{
+  const quick = byId('quick');
+  assert.deepEqual(quick.estimateFields, ['P', 'U', 'ph', 'cos', 'L', 'mat', 'insul', 'kt']);
+  for (const key of quick.estimateFields) {
+    assert.equal(core2.fieldApplicable(quick, { ...core.vals(quick), calcMode: 'estimate' }, key), true, 'quick estimate field visible: ' + key);
+  }
+  const cb = byId('cablebybreaker');
+  assert.ok(cb.estimateFields.includes('install') && !cb.estimateFields.includes('std'), 'cablebybreaker keeps estimate fields and drops std');
+  const cbEstimate = { ...core.vals(cb), calcMode: 'estimate', advOpen: true };
+  assert.equal(core2.fieldApplicable(cb, cbEstimate, 'std'), false, 'std hidden in estimate mode even with advanced open');
+  assert.equal(core2.fieldApplicable(cb, { ...core.vals(cb), advOpen: true }, 'std'), true, 'std still available in normative mode');
+  for (const key of cb.estimateFields) {
+    const state = { ...core.vals(cb), calcMode: 'estimate', advOpen: true };
+    if (key === 'condT') state.insul = 'custom';
+    assert.equal(core2.fieldApplicable(cb, state, key), true, 'cablebybreaker estimate field visible: ' + key);
+  }
+  const drop = byId('cablebydrop');
+  for (const field of drop.f) {
+    const state = { ...core.vals(drop), calcMode: 'estimate', advOpen: true };
+    if (field[0] === 'T') state.insul = 'custom';
+    assert.equal(core2.fieldApplicable(drop, state, field[0]), drop.estimateFields.includes(field[0]), 'cablebydrop field visibility in estimate: ' + field[0]);
+  }
+  const blocked = byId('cable_sizing_full');
+  assert.equal(core2.applicableFields(blocked, { ...core.vals(blocked), calcMode: 'estimate' }).length, 0, 'unsupported table tool hides all input fields in estimate profile');
+  assert.ok(core2.applicableFields(blocked, core.vals(blocked)).length > 0, 'unsupported table tool fields return in normative mode');
+  const motor = byId('motor');
+  assert.equal(core2.applicableFields(motor, { ...core.vals(motor), calcMode: 'estimate' }).length, core2.applicableFields(motor, core.vals(motor)).length, 'formula tool fields do not change');
 }
 
 /* Прочие расчёты с нормативными таблицами не подставляют их в оценочном профиле. */
