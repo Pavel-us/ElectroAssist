@@ -108,6 +108,7 @@ for (const id of IDS) {
   assert.ok(!/\.norm-estimate-option/.test(html), 'стиль чекбокса удалён');
   assert.match(ui, /estimateUnavailableHtml/);
   assert.match(ui, /estimateFields\.includes\(k\)/);
+  assert.match(ui, /estimateAdvanced\.includes\(k\)/);
   assert.match(ui, /isTableTool\(t\.id\)/);
   assert.match(ui, /advFieldsAvailable/);
   assert.match(html, /\.estimate-unavailable/);
@@ -138,6 +139,19 @@ for (const id of IDS) {
     if (key === 'condT') state.insul = 'custom';
     assert.equal(core2.fieldApplicable(cb, state, key), true, 'cablebybreaker estimate field visible: ' + key);
   }
+  assert.deepEqual(cb.estimateAdvanced, ['curve', 'cos', 'temp', 'insul', 'condT', 'xkm', 'group', 'install']);
+  assert.deepEqual(cb.f.map(field => field[0]).filter(key => core2.fieldApplicable(cb, { ...core.vals(cb), calcMode: 'estimate' }, key)), ['In', 'U', 'ph', 'mat', 'L', 'du'], 'cablebybreaker estimate main fields are minimal');
+  for (const key of cb.estimateAdvanced) {
+    assert.equal(core2.fieldApplicable(cb, { ...core.vals(cb), calcMode: 'estimate' }, key), false, 'estimate advanced field hidden by default: ' + key);
+    const openState = { ...core.vals(cb), calcMode: 'estimate', advOpen: true };
+    if (key === 'condT') openState.insul = 'custom';
+    assert.equal(core2.fieldApplicable(cb, openState, key), true, 'estimate advanced field opens: ' + key);
+    const normState = { ...core.vals(cb) };
+    if (key === 'condT') normState.insul = 'custom';
+    assert.equal(core2.fieldApplicable(cb, normState, key), true, 'normative mode still shows field: ' + key);
+  }
+  assert.equal(core2.advancedFieldsChanged(cb, { ...core.vals(cb), calcMode: 'estimate' }), false, 'estimate defaults do not mark advanced fields');
+  assert.equal(core2.advancedFieldsChanged(cb, { ...core.vals(cb), calcMode: 'estimate', xkm: 0.08 }), true, 'changed estimate advanced field is marked');
   const drop = byId('cablebydrop');
   for (const field of drop.f) {
     const state = { ...core.vals(drop), calcMode: 'estimate', advOpen: true };

@@ -1113,7 +1113,7 @@ const NEW=[
  f:[['m','Что считаем','ro','',[['ro','Сопротивление → код'],['or','Код → сопротивление и температура']]],['Rmax','Верхний предел диапазона модуля (150, 300, 600 Ом и др.)',150,'Ом'],['R','Сопротивление',75,'Ом'],['code','Код модуля',1000,'']],
  fn(v){if(v.m==='ro'){const c=v.R/v.Rmax*27648;return[['Код модуля',c,'',c>32511?'bad':c>27648?'warn':'ok'],['Номинальный максимум',27648,'(100 % диапазона)']]}return[['Сопротивление',v.code/27648*v.Rmax,'Ом'],['Pt100/Ni, стандартный диапазон (0,1 °C на единицу)',v.code/10,'°C'],['Климатический диапазон (0,01 °C на единицу)',v.code/100,'°C']]},
  th:'Для измерения сопротивления 27648 соответствует верхнему пределу диапазона (выход за него допускается до 32511). Для датчиков температуры RTD код в стандартном диапазоне равен температуре в 0,1 °C, в климатическом 0,01 °C; диапазон и формат уточняйте в документации модуля.',t:[[{},0,13824,1e-6],[{m:'or'},1,100,1e-9]]}
-,{id:'cablebybreaker',estimate:true,estimateFields:['In','curve','U','ph','mat','L','cos','du','temp','insul','condT','xkm','group','install'],s:'cab',w:2,n:'Кабель по автомату',y:'автомат номинал ток срабатывания подбор сечения кабеля проводника медь алюминий однофазный трехфазный постоянный ток DC мощность напряжение',adv:['std'],
+,{id:'cablebybreaker',estimate:true,estimateFields:['In','curve','U','ph','mat','L','cos','du','temp','insul','condT','xkm','group','install'],estimateAdvanced:['curve','cos','temp','insul','condT','xkm','group','install'],s:'cab',w:2,n:'Кабель по автомату',y:'автомат номинал ток срабатывания подбор сечения кабеля проводника медь алюминий однофазный трехфазный постоянный ток DC мощность напряжение',adv:['std'],
  f:[['In','Номинал автомата',16,'А'],['curve','Характеристика автомата','C','',[['B','B (3–5 × In)'],['C','C (5–10 × In)'],['D','D (10–20 × In)'],['K','K (8–14 × In)'],['Z','Z (2–3 × In)']]],['std','Стандарт/тип аппарата для проверки перегрузки','auto','',[['auto','Авто: по выбранному профилю'],['iec60898','Модульный автомат ГОСТ IEC 60898-1 (I2 = 1,45·In)'],['iec60947-2','Автомат по IEC 60947-2 (I2 по документации изготовителя)'],['pue-thermal','ПУЭ 3.1.11 — тепловой расцепитель/обратнозависимая характеристика']]],['U','Напряжение сети',230,'В'],['ph','Сеть',1,'',[[1,'Однофазная AC'],[3,'Трёхфазная AC'],[0,'Постоянный ток']]],['mat','Материал проводника','cu','',[['cu','Медь'],['al','Алюминий']]],['L','Длина линии в одну сторону',30,'м'],['cos','cosφ (для DC = 1)',.95,''],['du','Допустимое падение напряжения',3,'%'],['temp','Температура окружающей среды',30,'°C'],['insul','Изоляция жилы (рабочая температура)','pvc','',[['pvc','ПВХ (70 °C IEC / 65 °C ПУЭ)'],['xlpe','Сшитый полиэтилен, 90 °C'],['custom','Задать температуру вручную']]],['condT','Температура жилы для падения напряжения (если выбрано «вручную»)',20,'°C'],['xkm','Реактивное сопротивление кабеля',0,'Ом/км'],['group','Количество нагруженных кабелей рядом',1,''],['install','Способ прокладки (оценочный)','air','',[['air','На воздухе'],['tray','В лотке / группой'],['pipe','В трубе'],['ground','В земле']]]],show:{condT:{field:'insul',equals:'custom'}},
  fn(v){
   if(v.calcMode==='estimate')return estimateCableBreaker(v);
@@ -2929,6 +2929,7 @@ function fieldStaticActive(tool, v, key) {
   if (String(val.calcMode || '') === 'estimate') {
     if (tool.estimate) {
       if (Array.isArray(tool.estimateFields) && !tool.estimateFields.includes(key)) return false;
+      if (Array.isArray(tool.estimateAdvanced) && tool.estimateAdvanced.includes(key) && !(tool.advOpen || val.advOpen)) return false;
     } else if (tool.s !== 'faults' && ESTIMATE_TABLE_TOOLS.has(tool.id)) return false;
   }
   if (Array.isArray(tool.adv) && tool.adv.includes(key) && !(tool.advOpen || val.advOpen)) return false;
@@ -4279,9 +4280,11 @@ if(Citations){
  * скрытые второстепенные поля влияют на расчёт, поэтому пользователь должен видеть,
  * что они отличаются от исходных, даже когда блок свёрнут. */
 function advancedFieldsChanged(tool, v) {
-  if (!tool || !Array.isArray(tool.adv) || !tool.adv.length) return false;
+  if (!tool) return false;
   const values = v || {};
-  for (const key of tool.adv) {
+  const keys = (Array.isArray(tool.adv) ? tool.adv : []).concat(String(values.calcMode || '') === 'estimate' && Array.isArray(tool.estimateAdvanced) ? tool.estimateAdvanced : []);
+  if (!keys.length) return false;
+  for (const key of keys) {
     const field = (tool.f || []).find(item => item[0] === key);
     if (!field) continue;
     const def = field[2], op = field[4], current = values[key];

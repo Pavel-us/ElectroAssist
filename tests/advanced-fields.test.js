@@ -101,7 +101,8 @@ for (const [id, keys] of Object.entries(expected)) {
 /* The shared UI renders the toggle for any tool declaring adv. */
 const fs = require('node:fs');
 const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
-assert.match(ui, /Array\.isArray\(t\.adv\)&&t\.adv\.length/, 'UI exposes the advanced-fields toggle when tool.adv is present');
+assert.match(ui, /advFieldsAvailable\(t\)/, 'UI exposes the advanced-fields toggle when tool.adv or estimateAdvanced is present');
+assert.match(ui, /Array\.isArray\(t\.adv\)/, 'advanced-fields availability uses tool.adv');
 assert.match(ui, /Расширенные поля/, 'UI uses the expected advanced-fields label');
 assert.match(ui, /advToggleHtml/, 'UI renders advanced-fields toggle via helper');
 assert.match(ui, /· изменены/, 'collapsed toggle shows that advanced fields are changed');
