@@ -141,6 +141,37 @@ const near = (actual, expected, tol, msg) => {
   }
 }
 
+/* ---------- ПУЭ: таблицы главы 2.5 сверены с изданием 6/7 ---------- */
+{
+  const T = global.EANormativeTables && global.EANormativeTables.tables;
+  assert.ok(T, 'numeric tables are loaded');
+  const rows = id => T[id].rows;
+  assert.deepEqual(rows('PUE-2.5.1')[0], ['I', 400, 25], '2.5.1: wind district I = 400 Pa (25 m/s)');
+  assert.deepEqual(rows('PUE-2.5.1')[7], ['Особый', '>1500', '>49'], '2.5.1: special wind district');
+  assert.deepEqual(T['PUE-2.5.2'].columns.slice(1), ['Тип А', 'Тип В', 'Тип С'], '2.5.2: terrain types A/B/C');
+  assert.deepEqual(rows('PUE-2.5.2')[0], ['До 15', 1, 0.65, 0.4], '2.5.2: first row');
+  assert.deepEqual(rows('PUE-2.5.3')[0], ['I', 10], '2.5.3: ice district I = 10 mm');
+  assert.deepEqual(rows('PUE-2.5.3')[7], ['Особый', '>40'], '2.5.3: special ice district');
+  assert.deepEqual(rows('PUE-2.5.4')[0], [25, 1, 10, 1], '2.5.4: Ki(25 m)=1.0, Kd(10 mm)=1.0');
+  assert.deepEqual(rows('PUE-2.5.4')[4], [100, 2, 70, 0.6], '2.5.4: Ki(100 m)=2.0, Kd(70 mm)=0.6');
+  const minSections = rows('PUE-2.5.5');
+  assert.equal(minSections.length, 8, '2.5.5: eight rows of minimum sections');
+  assert.deepEqual(minSections[0].slice(1), ['70', '50', '35/6,2', '35'], '2.5.5: no crossing, ice up to II');
+  assert.deepEqual(minSections[6].slice(1), ['—', '—', '70/11', '—'], '2.5.5: multi-circuit up to 20 kV');
+  const O = global.EANormativeStandards.standards['pue-7'].rulesData['overhead-lines'].rules;
+  assert.equal(Number(minSections[0][3].split('/')[0]), O.mechanicalMin2_5_5.none.II.AC.split('/').map(Number)[0], '2.5.5 table agrees with calculation rule');
+  assert.deepEqual(rows('PUE-2.5.6')[0], [110, '11,4 (АС 70/11)', '—'], '2.5.6: 110 kV single conductor');
+  assert.deepEqual(rows('PUE-2.5.6')[5], [750, '—', '4 × 29,1 (4 × АС 400/93); 5 × 21,6 (5 × АС 240/32)'], '2.5.6: 750 kV split phase');
+  assert.equal(rows('PUE-2.5.7').length, 23, '2.5.7: all mechanical stress rows');
+  assert.deepEqual(rows('PUE-2.5.7')[0], ['Алюминиевые, 70–95 мм²', 35, 30, 56, 48], '2.5.7: aluminium 70–95 mm²');
+  assert.deepEqual(rows('PUE-2.5.7')[20], ['Стальные провода', 50, 35, 310, 216], '2.5.7: steel wires');
+  assert.equal(rows('PUE-2.5.8').length, 18, '2.5.8: all physical-mechanical rows');
+  assert.deepEqual(rows('PUE-2.5.8')[0], ['Алюминиевые', 6.3, 23, 16], '2.5.8: aluminium');
+  assert.deepEqual(rows('PUE-2.5.9')[0], ['Сталеалюминиевые, из термообработанного алюминиевого сплава со стальным сердечником и без него', '35–95', 80, 95], '2.5.9: vibration span');
+  assert.deepEqual(rows('PUE-2.5.10')[0], ['Сталеалюминиевые марок АС при А/С 0,65–0,95', 'Более 70', 'Более 85'], '2.5.10: single conductor stress');
+  assert.deepEqual(rows('PUE-2.5.11')[7], ['Стальные всех марок', 'Более 195', 'Более 215'], '2.5.11: split conductor steel stress');
+}
+
 /* ---------- Profile registry statuses and documented boundaries ---------- */
 {
   const statusOf = id => {
