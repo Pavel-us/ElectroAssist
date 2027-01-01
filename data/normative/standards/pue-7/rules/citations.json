@@ -115,6 +115,15 @@
       },
       "roundTubesBars": {
         "tableId": "PUE-1.3.30"
+      },
+      "blockCables": {
+        "tableId": "PUE-1.3.27"
+      },
+      "blockSectionFactor": {
+        "tableId": "PUE-1.3.28"
+      },
+      "blockCablesClause": {
+        "number": "1.3.20"
       }
     }
   }

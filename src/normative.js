@@ -276,6 +276,7 @@ function pueTemperatureFactor(ambientC,base,conductorTempC){const i=PUE_TEMP_C.i
 function pueExtraCorrections(m,context={}){
  const ex=EX(),kind=m.kind,base=m.baseAmbient,requested=Number(context.ambientC??base),src=`ПУЭ гл. 1.3, табл. 1.3.3 (${m.conductorTempC} °C, база ${base} °C)`;
  const meta={requestedAmbientC:requested,usedAmbientC:requested,temperatureNearest:false,temperatureReason:'',baseAmbientC:base,conductorTempC:m.conductorTempC,kind};
+ if(kind==='block')return {valid:true,temperature:1,grouping:1,soil:1,total:1,source:'ПУЭ, гл. 1.3, п. 1.3.20, табл. 1.3.27 и 1.3.28 — коэффициенты a, b и c учтены в базовом токе; температурная и грунтовая поправки не наслаиваются',reason:'',groupingSupported:true,...meta,baseAmbientC:null,conductorTempC:null};
  const row=PUE_TABLE_13_3.find(r=>r.base===base&&r.conductor===m.conductorTempC);
  if(!row)return {valid:false,temperature:null,grouping:null,total:null,source:'ПУЭ гл. 1.3, табл. 1.3.3',reason:`Нет строки табл. 1.3.3 для температуры жилы ${m.conductorTempC} °C и базы ${base} °C.`,groupingSupported:false,...meta,usedAmbientC:null};
  let i=PUE_TEMP_C.indexOf(requested);

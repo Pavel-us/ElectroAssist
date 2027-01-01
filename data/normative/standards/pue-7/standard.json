@@ -29,7 +29,8 @@
     "rules/fire-zones.json",
     "rules/conduit-fill.json",
     "rules/cable-overload-1.3.json",
-    "rules/citations.json"
+    "rules/citations.json",
+    "rules/block-cables.json"
   ],
   "notes": "Таблицы ПУЭ перенесены из data/normative/tables.json; исходные ID сохранены для совместимости.",
   "metadata": {
@@ -68,7 +69,8 @@
       "pue-tray-air",
       "pue-wire-open",
       "pue-wire-pipe-1x2c",
-      "pue-wire-pipe-1x3c"
+      "pue-wire-pipe-1x3c",
+      "pue-block-10kv"
     ]
   }
 }

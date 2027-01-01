@@ -24,6 +24,52 @@ let cache=null;
 function column(table,idx){const out={};if(!table)return null;for(const [s,v] of Object.entries(rowsOf(table))){const x=v[idx];if(Number.isFinite(x)&&x>0)out[s]=x}return Object.keys(out).length?out:null}
 const oneOf=(list,x)=>!list||list.includes(Number(x));
 
+// ---- ПУЭ 1.3.20: cables in blocks — I = a·b·c·I0 (tables 1.3.27 and 1.3.28)
+function blockRules(){
+ const S=root.EANormativeStandards,std=S&&S.standards&&S.standards['pue-7'];
+ const doc=std&&std.rulesData&&std.rulesData['block-cables'];
+ return doc&&doc.rules?doc.rules:null;
+}
+function blockParams(material,ctx={}){
+ const mat=material==='al'?'al':'cu',rules=blockRules();
+ if(!rules)return {valid:false,reason:'Правила ПУЭ п. 1.3.20 (block-cables) не загружены.'};
+ const t27=pueTable(rules.baseTableId||'PUE-1.3.27'),t28=pueTable(rules.sectionTableId||'PUE-1.3.28');
+ if(!t27||!t28||!Array.isArray(t27.rows)||!Array.isArray(t28.rows))return {valid:false,reason:'Таблицы ПУЭ 1.3.27/1.3.28 не загружены.'};
+ const group=String(ctx.blockGroup||'I').toUpperCase();
+ const channel=Number(ctx.blockChannel??1);
+ const voltageKv=Number(ctx.blockVoltageKv??rules.baseVoltageKv??10);
+ const loadRatio=Number(ctx.blockDailyLoad??ctx.blockLoadRatio??1);
+ const loadKey=String(loadRatio);
+ if(!/^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI)$/.test(group))return {valid:false,reason:'Группа конфигурации блока должна быть I–XI по табл. 1.3.27.'};
+ if(![1,2,3,4].includes(channel))return {valid:false,reason:'Номер канала должен быть 1–4 по табл. 1.3.28.'};
+ const row=t27.rows.find(x=>String(x[0])===group&&Number(x[1])===channel);
+ if(!row)return {valid:false,reason:`Для группы ${group} и канала ${channel} строка в табл. 1.3.27 отсутствует.`};
+ const I0=Number(mat==='al'?row[3]:row[2]);
+ if(!(I0>0))return {valid:false,reason:'Для выбранного материала в табл. 1.3.27 нет значения I0.'};
+ const bMap=rules.bByVoltageKv||{};
+ if(!Object.prototype.hasOwnProperty.call(bMap,String(voltageKv)))return {valid:false,reason:'Напряжение кабеля должно быть 3, 6 или 10 кВ (коэффициент b по п. 1.3.20).'};
+ const b=Number(bMap[String(voltageKv)]);
+ const cMap=rules.cByDailyLoadRatio||{};
+ if(!Object.prototype.hasOwnProperty.call(cMap,loadKey))return {valid:false,reason:'Среднесуточная загрузка блока должна быть 1; 0,85 или 0,7 (коэффициент c по п. 1.3.20).'};
+ const c=Number(cMap[loadKey]);
+ const aBySection={};
+ for(const r of t28.rows){const S=Number(r[0]),a=Number(r[channel]);if(S>0&&Number.isFinite(a)&&a>0)aBySection[String(S)]=a;}
+ if(!Number.isFinite(b)||!Number.isFinite(c)||!Object.keys(aBySection).length)return {valid:false,reason:'Не удалось прочитать коэффициенты a, b или c по таблицам 1.3.27/1.3.28.'};
+ return {valid:true,mat,group,channel,voltageKv,loadRatio,I0,b,c,aBySection};
+}
+function blockValues(material,ctx){
+ const p=blockParams(material,ctx);if(!p.valid)return null;
+ const out={};
+ for(const [S,a] of Object.entries(p.aBySection)){const val=a*p.b*p.c*p.I0;if(Number.isFinite(val)&&val>0)out[S]=Number(val.toFixed(3));}
+ return Object.keys(out).length?out:null;
+}
+function blockSource(material,ctx){
+ const p=blockParams(material,ctx),matLabel=material==='al'?'алюминий':'медь';
+ if(!p.valid)return `ПУЭ, гл. 1.3, п. 1.3.20, табл. 1.3.27/1.3.28: ${p.reason}`;
+ return `ПУЭ, гл. 1.3, п. 1.3.20, формула I = a·b·c·I0; табл. 1.3.27 — группа ${p.group}, канал ${p.channel}, ${matLabel}, I0 = ${p.I0} А; табл. 1.3.28 — a по сечению и каналу ${p.channel}; b = ${String(p.b).replace('.',',')} (${p.voltageKv} кВ); c = ${String(p.c).replace('.',',')} (загрузка ${String(p.loadRatio).replace('.',',')})`;
+}
+function blockWhy(ctx){const p=blockParams(ctx.material==='al'?'al':'cu',ctx);return p.valid?'':p.reason;}
+
 function build(){
  const D=data();if(!D)return [];
  const M=[];
@@ -77,6 +123,13 @@ function build(){
    label:`Одножильный кабель ${volt==='3kv'?'до 3 кВ':volt.replace('kv',' кВ')} в свинцовой оболочке в воздухе, ${arr==='spaced'?'в одной плоскости с просветом 35–125 мм':'вплотную треугольником'} (табл. 1.3.24 Cu / 1.3.25 Al)`,req:{cores:[1],loaded:[1,2,3]},
    values:mat=>vals(mat),source:mat=>`ПУЭ, гл. 1.3, табл. ${mat==='al'?'1.3.25':'1.3.24'}, ${mat==='al'?'алюминий':'медь'}, одножильные кабели в воздухе, ${arr==='spaced'?'в плоскости':'треугольником'}; жилы +${volt==='3kv'?80:50} °C, воздух +25 °C`,
    note:'Токи даны на один кабель; температура жил принята +80 °C (до 3 кВ) и +50 °C (20, 35 кВ) для поправок по табл. 1.3.3.'})}
+ // ---- ПУЭ 1.3.20: cables in blocks (formula I = a·b·c·I0)
+ push({id:'pue-block-10kv',profile:'pue',mats:['cu','al'],group:'ПУЭ: кабели в блоках',kind:'block',baseAmbient:25,conductorTempC:70,installFamily:'air',
+  label:'Кабели в блоках по ПУЭ п. 1.3.20: I = a·b·c·I0 (табл. 1.3.27 — I0, табл. 1.3.28 — коэффициент a; напряжение 3/6/10 кВ)',
+  req:{cores:[3],loaded:[3]},
+  values:(mat,ctx)=>blockValues(mat,ctx),
+  source:(mat,ctx)=>blockSource(mat,ctx),
+  note:'Трёхжильный кабель; базовая таблица 1.3.27 — кабель 10 кВ 95 мм², I0 по группе блока I–XI и каналу 1–4; a — табл. 1.3.28 по сечению и номеру канала; b — по напряжению кабеля (до 3 кВ 1,09; 6 кВ 1,05; 10 кВ 1,0); c — по среднесуточной загрузке блока (1,0 — 1; 0,85 — 1,07; 0,7 — 1,16). Температурные и грунтовые поправки к формуле п. 1.3.20 не добавляются.'});
  // ---- IEC resolved catalogue variants (A.52.3 combined / † entries)
  const iv=D.iecVariants||[];
  iv.forEach(([id,label])=>{if(/UNSUPPORTED/.test(id))return;const m=id.split('-').find(x=>/^(A1|A2|B1|B2|C|D1|D2|E|F|G)$/.test(x));push({id,profile:'iec',review:false,group:'IEC 60364-5-52 Table A.52.3: каталог способов',label,catalogOnly:true,iecMethod:m,values:()=>null,source:()=>''})});
@@ -87,12 +140,13 @@ function find(profile,id){id=String(id||'');return methods().find(m=>m.profile==
 function isExtra(profile,id){return !!find(profile,id)}
 function choices(profile){return methods().filter(m=>m.profile===profile).map(m=>({id:m.id,label:m.label,supported:true,extra:!m.catalogOnly,review:!!m.review,group:m.group,note:m.note||''}))}
 function reqError(m,ctx){const cores=Number(ctx.coreCount??ctx.cores),loaded=Number(ctx.loadedConductors??ctx.loaded);if(m.req.cores&&!oneOf(m.req.cores,cores))return `Выбранный способ рассчитан на кабель/провод с числом жил: ${m.req.cores.join(' / ')}; указано ${cores}.`;if(m.req.loaded&&!oneOf(m.req.loaded,loaded))return `Выбранный способ рассчитан на число нагруженных проводников: ${m.req.loaded.join(' / ')}; указано ${loaded}.`;return ''}
-function why(profile,ctx){const m=find(profile,ctx.installMethod);if(!m)return '';const mat=ctx.material==='al'?'al':'cu';if(!m.mats.includes(mat))return `Для способа «${m.label}» в нормативной таблице нет данных по ${mat==='al'?'алюминию':'меди'}.`;const e=reqError(m,ctx);if(e)return e;return 'Для выбранных условий в таблице нет значений (проверьте изоляцию, температуру окружающей среды и число цепей).'}
+function why(profile,ctx){const m=find(profile,ctx.installMethod);if(!m)return '';const mat=ctx.material==='al'?'al':'cu';if(!m.mats.includes(mat))return `Для способа «${m.label}» в нормативной таблице нет данных по ${mat==='al'?'алюминию':'меди'}.`;const e=reqError(m,ctx);if(e)return e;if(m.id==='pue-block-10kv')return blockWhy(ctx);return 'Для выбранных условий в таблице нет значений (проверьте изоляцию, температуру окружающей среды и число цепей).'}
 /** undefined: not an extra method; null: extra method but conditions not satisfied; object: ampacity map. */
 function table(profile,material,ctx={}){const m=find(profile,ctx.installMethod);if(!m)return undefined;const mat=material==='al'?'al':'cu';if(!m.mats.includes(mat)||reqError(m,ctx))return null;return m.values(mat,ctx)||null}
 function label(profile,material,ctx={}){const m=find(profile,ctx.installMethod);if(!m)return '';const mat=material==='al'?'al':'cu';return `${m.source(mat,ctx)}.${m.note?' '+m.note:''}`}
 function tableIds(m,mat){const id=m.id;let r=[];
- if(/^pue-wire-/.test(id))r=[mat==='al'?'PUE-1.3.5':'PUE-1.3.4'];
+ if(id==='pue-block-10kv')r=['PUE-1.3.27','PUE-1.3.28'];
+ else if(/^pue-wire-/.test(id))r=[mat==='al'?'PUE-1.3.5':'PUE-1.3.4'];
  else if(/^pue-portable-/.test(id))r=['PUE-1.3.8'];else if(/^pue-mobile-/.test(id))r=['PUE-1.3.10'];else if(/^pue-transport-/.test(id))r=['PUE-1.3.11'];
  else if(/^pue-paper-lean6-/.test(id)){r=[mat==='al'?'PUE-1.3.20':'PUE-1.3.19'];if(/ground$/.test(id))r.push('PUE-1.3.23','PUE-1.3.26')}
  else if(/^pue-paper-sep-/.test(id)){r=[mat==='al'?'PUE-1.3.22':'PUE-1.3.21'];if(/ground$/.test(id))r.push('PUE-1.3.23','PUE-1.3.26')}
