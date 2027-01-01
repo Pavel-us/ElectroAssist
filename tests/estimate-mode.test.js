@@ -186,6 +186,20 @@ for (const id of IDS) {
   window.EAEstimateProfileActive = false;
 }
 
+/* Формульные инструменты под глобальным оценочным профилем тоже не показывают норму. */
+{
+  localStorage.setItem('ea.estimateMode.v1', '1');
+  window.EAEstimateProfileActive = true;
+  const formulaTool = core.T.find(t => t.id === 'motor_measurements');
+  const formulaBlock = blocks.normativeBlock(formulaTool, core.vals(formulaTool));
+  assert.equal(formulaBlock.cls, 'estimate', 'формульный расчёт под оценочным профилем не показывает нормативный блок');
+  assert.equal(blocks.resultSource(formulaTool, { relevant: true, available: true, profile: { short: 'IEC' }, profileId: 'iec' }).text, 'Оценка без таблиц');
+  assert.equal(blocks.normativeForJournal(formulaTool, core.vals(formulaTool)).profileId, 'estimate');
+  localStorage.removeItem('ea.estimateMode.v1');
+  window.EAEstimateProfileActive = false;
+  assert.equal(blocks.normativeBlock(formulaTool, core.vals(formulaTool)).cls === 'estimate', false, 'в IEC/ПУЭ нормативный блок возвращается');
+}
+
 /* В оценочном профиле у поддерживаемых инструментов скрыты лишние поля. */
 {
   const quick = byId('quick');

@@ -146,7 +146,10 @@
     return label ? (v ? label + ': ' + v : label) : v;
   }
   function estimateMode(t, v){
-    return !!(v && v.calcMode === 'estimate') || !!(t && t.v && t.v.calcMode === 'estimate');
+    if ((v && v.calcMode === 'estimate') || (t && t.v && t.v.calcMode === 'estimate')) return true;
+    if (t && t.s === 'faults') return false;
+    try { if (root && root.localStorage && root.localStorage.getItem('ea.estimateMode.v1') === '1') return true; } catch (_) {}
+    return !!(root && root.EAEstimateProfileActive === true);
   }
   function resultSource(t, normStatus){
     if (estimateMode(t, t && t.v)) {

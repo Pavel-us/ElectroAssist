@@ -2105,7 +2105,7 @@ function estimateAppliesToTool(t){
  return !!(t&&t.s!=='faults'&&(t.estimate||(window.EAEstimate&&typeof window.EAEstimate.isTableTool==='function'&&window.EAEstimate.isTableTool(t.id))));
 }
 function estimateModeActive(t){
- return !!(estimateAppliesToTool(t)&&estimateModeEnabled());
+ return !!(t&&t.s!=='faults'&&estimateModeEnabled());
 }
 function toolAvailableInCurrentProfile(tOrId){
  const E=window.EAEstimate;
@@ -2127,7 +2127,7 @@ function estimateUnavailableHtml(t){
 }
 function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEMP_UI.deferTcrMaterialSelector=true;
  if(t&&t.v){if(estimateAppliesToTool(t)&&estimateModeEnabled())t.v.calcMode='estimate';else delete t.v.calcMode;}
- const estimateBlocked=!!(t&&estimateModeActive(t)&&!t.estimate);
+ const estimateBlocked=!!(t&&estimateModeEnabled()&&!t.estimate&&window.EAEstimate&&typeof window.EAEstimate.isTableTool==='function'&&window.EAEstimate.isTableTool(t.id));
  /* Набор вариантов поля может зависеть от выбранного норматива:
   * tool.profileOptions[профиль][поле] заменяет общий список вариантов, а
   * tool.profileDefaults[профиль][поле] — значение поля для этого профиля
