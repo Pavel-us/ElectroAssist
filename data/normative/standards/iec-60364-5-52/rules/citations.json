@@ -64,6 +64,21 @@
       },
       "b52_21": {
         "number": "B.52.21"
+      },
+      "annexC521": {
+        "tableId": "IEC-C.52.1"
+      },
+      "annexC522": {
+        "tableId": "IEC-C.52.2"
+      },
+      "annexC523": {
+        "tableId": "IEC-C.52.3"
+      },
+      "annexG521": {
+        "tableId": "IEC-G.52.1"
+      },
+      "neutralSection": {
+        "tableId": "IEC-NEUTRAL"
       }
     }
   }

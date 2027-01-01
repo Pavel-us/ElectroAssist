@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "citations",
+  "kind": "citations",
+  "description": "Централизованные ссылки на таблицы 1, 2, 4 и 5 IEC 60947-7-1:2009.",
+  "rules": {
+    "tables": {
+      "terminalT1": {
+        "tableId": "IEC-60947-7-1-T1"
+      },
+      "terminalT2": {
+        "tableId": "IEC-60947-7-1-T2"
+      },
+      "terminalT4": {
+        "tableId": "IEC-60947-7-1-T4"
+      },
+      "terminalT5": {
+        "tableId": "IEC-60947-7-1-T5"
+      }
+    }
+  }
+}

@@ -326,10 +326,80 @@ function vdeCorrectionFactors(context={}){
   return {factor:factor,source:'DIN VDE 0100, табл. 12-2, '+tempKey};
 }
 // IEC 60204-1:2016+AMD1:2021 — Electrical equipment of machines, conductor current-carrying capacity
-function iec60204Table(material,context={}){const mat=material==='al'?'al':'cu';const method=String(context.installMethod||'').replace('iec60204-','');const tKey={'1c-tube':'IEC-60204-1-Conductors','1c-tray':'IEC-60204-1-Conductors','1c-air':'IEC-60204-1-Conductors','3c-tube':'IEC-60204-1-Conductors','3c-tray':'IEC-60204-1-Conductors','3c-air':'IEC-60204-1-Conductors'}[method];if(!tKey)return null;const t=extraTableById(tKey);if(!t)return null;const colMap={'PVC-70C-tube':0,'PVC-70C-tray':1,'PVC-70C-air':2,'XLPE-90C-tube':3,'XLPE-90C-tray':4,'XLPE-90C-air':5};const ins=String(context.insulation||'PVC').toUpperCase();const insKey=ins==='PVC'?('PVC-70C'):(ins==='XLPE'||ins==='EPR'?('XLPE-90C'):null);if(!insKey)return null;const m=String(context.installMethod||'').toLowerCase();const locMap={'tube':'tube','tray':'tray','air':'air','pipe':'tube','conduit':'tube','canal':'tube','open':'air','free-air':'air','свободно':'air'};const loc=locMap[m]||'tube';const colKey=insKey+'-'+loc;const col=colMap[colKey];if(col===undefined)return null;const rows=t.rows[mat]||t.rows;const row=rows[String(context.section||context.size||context.S||'')];if(!row)return null;const val=row[col];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,source:'IEC 60204-1:2016+AMD1:2021, раздел 12, токопроводники электрооборудования машин, изоляция '+insKey+', прокладка '+loc};
+function iec60204Table(material,context={}){
+ const mat=material==='al'?'al':'cu';
+ const method=String(context.installMethod||'').replace('iec60204-','');
+ const tKey={'1c-tube':1,'1c-tray':1,'1c-air':1,'3c-tube':1,'3c-tray':1,'3c-air':1}[method]?(mat==='al'?'IEC-60204-1-Conductors-Al':'IEC-60204-1-Conductors'):null;
+ if(!tKey)return null;
+ const t=extraTableById(tKey);if(!t)return null;
+ const colMap={'PVC-70C-tube':0,'PVC-70C-tray':1,'PVC-70C-air':2,'XLPE-90C-tube':3,'XLPE-90C-tray':4,'XLPE-90C-air':5};
+ const ins=String(context.insulation||'PVC').toUpperCase();
+ const insKey=ins==='PVC'?('PVC-70C'):(ins==='XLPE'||ins==='EPR'?('XLPE-90C'):null);if(!insKey)return null;
+ const locMap={'1c-tube':'tube','1c-tray':'tray','1c-air':'air','3c-tube':'tube','3c-tray':'tray','3c-air':'air','tube':'tube','tray':'tray','air':'air','pipe':'tube','conduit':'tube','canal':'tube','open':'air','free-air':'air','свободно':'air'};
+ const loc=locMap[method]||'tube';
+ const col=colMap[insKey+'-'+loc];if(col===undefined)return null;
+ const rows=t.rows[mat]||t.rows;
+ const size=context.section||context.size||context.S;
+ const row=rows[String(size)];if(!row)return null;
+ const val=row[col];if(val==null)return null;
+ return {size,current:val,material:mat,tableId:tKey,source:`IEC 60204-1:2016+AMD1:2021, раздел 12, ${mat==='al'?'алюминиевые проводники (Clause 12 Al)':'медные проводники'}, изоляция ${insKey}, прокладка ${loc}`};
+}
+// IEC 60204-1:2016+AMD1:2021 — k for protective conductors from IEC-60204-1-PE.
+function iec60204PeK(insulation,material,lineInsulation){
+ const t=extraTableById('IEC-60204-1-PE');if(!t)return null;
+ const ins=String(insulation||'PVC').toUpperCase().replace(/[\s_-]/g,'');
+ const rowKey=ins==='PVC'||ins==='PVC70C'?'PVC-70C':ins==='XLPE'||ins==='XLPE90C'?'XLPE-90C':ins==='EPR'||ins==='EPR90C'?'EPR-90C':ins==='RUBBER'||ins==='RUBBER60C'||ins==='КАУЧУК'?'Rubber-60C':null;
+ const mat=material==='al'?'Al':'Cu';
+ const line=String(lineInsulation||'PVC').toUpperCase().replace(/[\s_-]/g,'');
+ const lineKey=line==='PVC'||line==='PVC70C'?'PVC-70C':line==='XLPE'||line==='XLPE90C'||line==='EPR'||line==='EPR90C'||line==='XLPE/EPR'?'XLPE-90C':null;
+ if(!rowKey||!lineKey)return null;
+ const colName=`${mat}-${lineKey}`;
+ const cols=Array.isArray(t.columns)?t.columns:Object.keys(t.columns||{});
+ const col=cols.indexOf(colName);
+ const row=t.rows&&t.rows[rowKey];if(!row||col<0)return null;
+ const val=row[col];if(val==null)return null;
+ return {k:Number(val),value:Number(val),insulation:rowKey,material:mat==='Al'?'al':'cu',lineInsulation:lineKey,column:colName,source:`IEC 60204-1:2016+AMD1:2021, раздел 12 (PE), ${rowKey}, ${colName}`};
 }
 // IEC 61439-1:2020 — Low-voltage switchgear assemblies, busbars and cables inside assemblies
-function iec61439Table(material,context={}){const mat=material==='al'?'al':'cu';const im=String(context.installMethod||'').toLowerCase();const isBusbar=im.includes('busbar')||im.includes('шина');const tKey=isBusbar?'IEC-61439-1-Busbars-Cu':(im.includes('cable')||im.includes('кабел')?'IEC-61439-1-Cables-Cu':null);if(!tKey)return null;const t=extraTableById(tKey);if(!t)return null;if(mat==='al')return null;const rows=t.rows[mat]||t.rows;const row=rows[String(context.section||context.size||context.S||'')];if(!row)return null;if(isBusbar){const val=row[3];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,width:row[0],thickness:row[1],area:row[2],twoBarsCurrent:row[6],source:'IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex K, Table K.1, медные шины, 55°C внутри сборки, 70°C проводник'};}else{const val=row[2];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,resistance20:row[1],freeAirCurrent:row[4],spacedCurrent:row[6],source:'IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex H, Table H.1, одножильные медные кабели, 55°C внутри сборки, 70°C проводник'};};}
+function iec61439Table(material,context={}){
+ const mat=material==='al'?'al':'cu';
+ const im=String(context.installMethod||'').toLowerCase();
+ const isBusbar=im.includes('busbar')||im.includes('шина');
+ const isCable=!isBusbar&&(im.includes('cable')||im.includes('кабел'));
+ if(!isBusbar&&!isCable)return null;
+ if(mat==='al')return null;
+ const tKey=isBusbar?'IEC-61439-1-Busbars-Cu':'IEC-61439-1-Cables-Cu';
+ const t=extraTableById(tKey);if(!t)return null;
+ const size=context.section||context.size||context.S;
+ const row=t.rows[String(size)];if(!row)return null;
+ const ambientRaw=context.ambientC??context.airTempC??context.insideAirC??context.tempC;
+ const ambient=ambientRaw==null||ambientRaw===''?55:Number(ambientRaw);
+ if(!Number.isFinite(ambient))return null;
+ if(isBusbar){
+  const base=row[3];if(base==null)return null;
+  const conductor=Number(context.conductorTempC??70)===90?90:70;
+  let factor=1,source='IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex K, Table K.1, медные шины, 55°C внутри сборки, 70°C проводник';
+  if(ambient!==55||conductor!==70){
+   const k2=extraTableById('IEC-61439-1-K2');
+   const krow=k2&&k2.rows&&k2.rows[String(ambient)];
+   if(!krow)return null;
+   factor=Number(conductor===90?krow[2]:krow[1]);if(!Number.isFinite(factor))return null;
+   source=`IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex K, Tables K.1 и K.2, медные шины, воздух внутри сборки ${ambient}°C, проводник ${conductor}°C`;
+  }
+  return {size,current:base*factor,baseCurrent:base,ambientC:ambient,conductorTempC:conductor,temperatureFactor:factor,width:row[0],thickness:row[1],area:row[2],twoBarsCurrent:row[6],source};
+ }
+ const base=row[2];if(base==null)return null;
+ let factor=1,source='IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex H, Table H.1, одножильные медные кабели, 55°C внутри сборки, 70°C проводник';
+ if(ambient!==55){
+  const h2=extraTableById('IEC-61439-1-H2');
+  const refRow=h2&&h2.rows&&h2.rows['55'];
+  const aRow=h2&&h2.rows&&h2.rows[String(ambient)];
+  if(!refRow||!aRow||!(Number(refRow[1])>0))return null;
+  factor=Number(aRow[1])/Number(refRow[1]);if(!Number.isFinite(factor))return null;
+  source=`IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024, Annex H, Tables H.1 и H.2, одножильные медные кабели, воздух внутри сборки ${ambient}°C (приведено к базе 55°C), проводник 70°C`;
+ }
+ return {size,current:base*factor,baseCurrent:base,ambientC:ambient,temperatureFactor:factor,resistance20:row[1],freeAirCurrent:row[4],spacedCurrent:row[6],source};
+}
 // HD 60364-5-52 — European harmonised document, equivalent to IEC 60364-5-52
 function hd60364Table(material,context={}){const mat=material==='al'?'al':'cu';const im=String(context.installMethod||'').toLowerCase();const method=im.replace('hd60364-','');const tKey={'b52-2':'HD-60364-5-52-B52-2'}[method];if(!tKey)return null;const t=extraTableById(tKey);if(!t)return null;const colMap={'method-A1':0,'method-A2':1,'method-B1':2,'method-B2':3,'method-C':4,'method-D1':5,'method-D2':6,'method-E':7,'method-F':8,'method-G':9};const nm=String(context.normMethod||'method-C');const col=colMap[nm];if(col===undefined)return null;const rows=t.rows[mat]||t.rows;const row=rows[String(context.section||context.size||context.S||'')];if(!row)return null;const val=row[col];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,source:'HD 60364-5-52:2011+A1:2025, таблица B.52.2, евроэквивалент IEC 60364-5-52, колонка '+nm};
 }
@@ -337,7 +407,42 @@ function bs7671Table(material,context={}){const mat=material==='al'?'al':'cu';co
 }
 function asnzsTable(material,context={}){const mat=material==='al'?'al':'cu';const method=String(context.installMethod||'').replace('asnzs-','');const tKey={'t13':'ASNZS-3008-T13','t14':'ASNZS-3008-T14','t15':'ASNZS-3008-T15'}[method];if(!tKey)return null;const t=extraTableById(tKey);if(!t)return null;const colMap={'col6-conduit':0,'col9-clipped':1,'col13-perf-tray':2,'col17-free-air':3,'col-unespaced-air':0,'col-conduit-air':1,'col-underground-duct':2};const defaultMethod={'t13':'col6-conduit','t14':'col6-conduit','t15':'col-unespaced-air'}[method];const nm=String(context.normMethod||defaultMethod||'');const col=colMap[nm||'col6-conduit'];if(col===undefined)return null;const rows=t.rows[mat]||t.rows;const row=rows[String(context.section||context.size||context.S||'')];if(!row)return null;const val=row[col];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,source:'AS/NZS 3008.1.1:2017, таблица '+tKey.replace('ASNZS-3008-','')+', колонка '+(nm||'col6-conduit')};
 }
-function isTable(material,context={}){const mat=material==='al'?'al':'cu';const method=String(context.installMethod||'').replace('is-','');const tKey={'3961-cu':'IS-3961-CU','3961-al':'IS-3961-AL'}[method];if(!tKey)return null;const t=extraTableById(tKey);if(!t)return null;const colMap={'1c-air':0,'1c-conduit':1,'2c-air':2,'2c-conduit':3,'3/4c-air':4,'3/4c-conduit':5};const defaultMethod={'3961-cu':'1c-air','3961-al':'1c-air'}[method];const nm=String(context.normMethod||defaultMethod||'');const col=colMap[nm||'1c-air'];if(col===undefined)return null;const rows=t.rows[mat]||t.rows;const row=rows[String(context.section||context.size||context.S||'')];if(!row)return null;const val=row[col];if(val==null)return null;return {size:context.section||context.size||context.S,current:val,source:'IS 3961:2024, Bureau of Indian Standards, таблица IS 3961, колонка '+(nm||'1c-air')};
+function isTable(material,context={}){
+ const mat=material==='al'?'al':'cu';
+ const method=String(context.installMethod||'').replace('is-','');
+ const tKey={'3961-cu':'IS-3961-CU','3961-al':'IS-3961-AL'}[method];if(!tKey)return null;
+ const t=extraTableById(tKey);if(!t)return null;
+ const colMap={'1c-air':0,'1c-conduit':1,'2c-air':2,'2c-conduit':3,'3/4c-air':4,'3/4c-conduit':5};
+ const defaultMethod={'3961-cu':'1c-air','3961-al':'1c-air'}[method];
+ const nm=String(context.normMethod||defaultMethod||'');
+ const col=colMap[nm||'1c-air'];if(col===undefined)return null;
+ const rows=t.rows[mat]||t.rows;
+ const size=context.section||context.size||context.S;
+ const row=rows[String(size)];if(!row)return null;
+ const base=row[col];if(base==null)return null;
+ let tf=1,gf=1,usedAmbient=null,usedCount=1;
+ const ambientRaw=context.ambientC??context.ta??context.temperatureC;
+ if(ambientRaw!=null&&ambientRaw!==''){
+  const ambient=Number(ambientRaw);if(!Number.isFinite(ambient))return null;
+  const tempTable=extraTableById('IS-3961-TEMP');
+  const trow=tempTable&&Array.isArray(tempTable.rows)?tempTable.rows.find(r=>Number(r.ambient)===ambient):null;
+  if(!trow)return null;
+  const ins=String(context.insulation||'PVC').toUpperCase();
+  tf=Number((ins==='XLPE'||ins==='EPR'||ins==='XLPE/EPR')?trow.xlpe:trow.pvc);
+  if(!Number.isFinite(tf))return null;usedAmbient=ambient;
+ }
+ const countRaw=context.circuits??context.groupCount??context.groups;
+ if(countRaw!=null&&countRaw!==''){
+  const count=Math.floor(Number(countRaw));if(!(count>=1))return null;
+  const groupTable=extraTableById('IS-3961-GROUP');
+  const grow=groupTable&&Array.isArray(groupTable.rows)?groupTable.rows.find(r=>Number(r.count)===count):null;
+  if(!grow)return null;
+  gf=Number(grow.factor);if(!Number.isFinite(gf))return null;usedCount=count;
+ }
+ const source='IS 3961:2024, Bureau of Indian Standards, таблица IS 3961, колонка '+(nm||'1c-air')
+  +(usedAmbient!=null?`, табл. 31 (температура ${usedAmbient} °C)`: '')
+  +(usedCount>1?`, табл. 32 (группировка ${usedCount})`: '');
+ return {size,current:base*tf*gf,baseCurrent:base,temperatureFactor:tf,groupingFactor:gf,ambientC:usedAmbient,circuits:usedCount,source};
 }
 // IEC TR 61597:2021 — Overhead electrical conductors, calculation methods for stranded bare conductors.
 // Current carrying capacity by heat balance: Pj + Psol = Prad + Pconv.
@@ -599,17 +704,17 @@ const NORM_FREE=Object.fromEntries(Object.entries(REG.tools).filter(([,rec])=>re
 // Known normative dependence whose verified source is not embedded. The UI must
 // say so explicitly instead of showing a value from another standard.
 const NORMATIVE_GAPS=Object.fromEntries(Object.entries(REG.tools).filter(([,rec])=>rec.gap).map(([id,rec])=>[id,rec.gap]));
-function implementedFlag(embedded){return !/(частично|не реализован|не включ|только|не полн|ограничен|выборочн)/i.test(String(embedded||''))}
+function implementedFlag(embedded,explicit){return typeof explicit==='boolean'?explicit:!/(частично|не реализован|не включ|только|не полн|ограничен|выборочн)/i.test(String(embedded||''))}
 function missingReference(profileId,topic,topicLabel){const p=PROFILES[profileId]||{label:profileId};return {standard:'Норматив не реализован',clauses:'—',scope:topicLabel||'Профиль расчёта',embedded:`Для профиля «${p.label}» в этом расчёте нет проверенной таблицы. Данные другого стандарта не подставляются.`,topic,topicLabel,profileId,missing:true,implemented:false}}
 function applicableStandardsFor(t,profileId=state.profile){
  const id=t&&t.id||'';
  const toolRefs=TOOL_REFERENCES[id];
- if(toolRefs){const ref=toolRefs[profileId];return ref?[{...ref,topic:'tool',topicLabel:'Профиль расчёта',profileId,implemented:implementedFlag(ref.embedded)}]:[missingReference(profileId,'tool','Профиль расчёта')]}
+ if(toolRefs){const ref=toolRefs[profileId];return ref?[{...ref,topic:'tool',topicLabel:'Профиль расчёта',profileId,implemented:implementedFlag(ref.embedded,ref.implemented)}]:[missingReference(profileId,'tool','Профиль расчёта')]}
  const refs=[];
  for(const req of requirementsFor(t)){
   const group=NORMATIVE_REFERENCES[req.key];
   const ref=group&&group[profileId];
-  if(ref&&!refs.some(x=>x.standard===ref.standard&&x.scope===ref.scope))refs.push({...ref,topic:req.key,topicLabel:req.label,profileId,implemented:implementedFlag(ref.embedded)});
+  if(ref&&!refs.some(x=>x.standard===ref.standard&&x.scope===ref.scope))refs.push({...ref,topic:req.key,topicLabel:req.label,profileId,implemented:implementedFlag(ref.embedded,ref.implemented)});
   else if(group&&!ref)refs.push(missingReference(profileId,req.key,req.label));
  }
  return refs;
@@ -861,7 +966,7 @@ function status(t){
  const revision=tempCorr?'':(state.revision||(state.profile==='pue'?(hasPueTable?'ПУЭ, гл. 1.3, табл. 1.3.6/1.3.7':'ПУЭ (действующие главы 6/7 изд.) и применимые ГОСТ; редакции документов — в нормативных карточках'):state.profile==='iec'?(cableTables?'IEC 60364-5-52:2009, таблицы B.52.2–B.52.21 Приложения B (только поддержанные методы и условия; AMD1:2024 не включена)':'IEC — применимые стандарты профиля; редакции документов — в нормативных карточках'):'не указана'));
  const message=tempCorr?(state.profile==='pue'?'Нормативные ориентиры для температурной поправки: ПУЭ гл. 1.8 (п. 1.8.4–1.8.5), ПТЭЭП, ГОСТ 183-74, ГОСТ 6651-2009, ГОСТ 8.050-73, ГОСТ Р 55596-2013, СП 50.13330.2024. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.':'Нормативные ориентиры: IEC 60034-1, IEC 60751 / ГОСТ 6651-2009, JCGM 100 (GUM), IEC 60051-1, ISO 1. Числовые таблицы поправок и КЛТР не встроены: коэффициент, источник и применимый стандарт проверяет пользователь.'):state.profile==='pue'&&hasPueTable?'Для подбора кабеля встроены таблицы ПУЭ 1.3.6/1.3.7 (5 токовых граф: 1/2/3 жилы в воздухе и в земле; кабели с резиновой/пластиковой изоляцией по указанным в таблицах конструкциям). Для ПВХ/XLPE консервативно принята температура жилы 65 °C: в табл. 1.3.3 нет колонки 90 °C. Остальные таблицы и случаи главы 1.3 доступны как справочные или отдельные методы и не подставляются к неподходящим условиям.':state.mode==='database'?`Профиль «${profile().label}»: используются только реализованные таблицы и методы; если условия или документ не охвачены, результат не подменяется данными другого стандарта.`:state.mode==='manual'?'Используются введённые вручную значения. Проверьте их перед практическим применением.':'Используются доступные данные и ваши значения. Если данных не хватает, результат предварительный.';
  return {relevant:true,requirements:reqs,standards:applicableStandardsFor(t,state.profile),profile:profile(),profileId:state.profile,mode:state.mode,revision,region:state.region||'не указан',manualTable:hasManualTable,pueTable:hasPueTable,manualCriteria:!!(maxVoltageDrop()||tripMultiplier()||Object.keys(c).length),criteria:c,usedCriteria,message}}
-const EXPORT_API={installationProfiles:INSTALLATION_PROFILES,installationChoices,recommendCableAlternatives,validateCableContext,coverageAudit,normativeReferences:SELECTABLE_NORMATIVE_REFERENCES,toolReferences:SELECTABLE_TOOL_REFERENCES,normFree,normFreeReasons:NORM_FREE_REASONS,normativeGaps:NORMATIVE_GAPS,normativeClass,applicableStandardsFor,isExtraMethod,extraInstallFamily,extraReviewStatus,standardFor:resolverStandardFor,standardsForProfile,standardRule,tableById,extraTableById,standardDataset,tableSource,protectiveConductorK,protectiveConductorMinSection,protectiveConductorMechanicalMinimum,earthElectrodeMinimum,pueTemperatureFactor,pueOverload131,pueOverload132,extraMethods:()=>(EX()?EX().methods():[]),pueExtraCorrections,iecInstallationCatalog:(typeof window!=='undefined'&&window.EAIecInstallationCatalog)||null,profiles:SELECTABLE_PROFILES,selectableProfiles:SELECTABLE_PROFILES,criteriaDefinitions:CRITERIA,topics:TOPICS,requirementsFor,ampacitySourceLabel,ampacityOrigin,resolveAmpacityContext,pueTableRefFor,pueTableIdFor,iecCorrectionFactors,pueCorrectionFactors,pueGroupingFactor,nfCorrectionFactors,nfModeInfo,nfTable,vdeTable,vdeCorrectionFactors,iec61597Table,pueNormativeData:(typeof window!=='undefined'&&window.EAPueNormativeData)||null,pueChaptersForCalculation,iecHarmonicFactors,iecHarmonicMatrix:IEC_HARMONIC_TABLE,iecSpecialGroupingFactors,iecSpecialGroupingMatrices:IEC_SPECIAL_GROUPING,iecCorrectionMatrices:IEC_CORRECTIONS,get state(){return {...state,profileData:{...state.profileData}}},get profile(){return profile()},save,settingsFor,saveForProfile,exportData,importData,validate,table,ampacityTable,maxVoltageDrop,tripMultiplier,criteria,criterion,relevant,status,openSettings:null};
+const EXPORT_API={installationProfiles:INSTALLATION_PROFILES,installationChoices,recommendCableAlternatives,validateCableContext,coverageAudit,normativeReferences:SELECTABLE_NORMATIVE_REFERENCES,toolReferences:SELECTABLE_TOOL_REFERENCES,normFree,normFreeReasons:NORM_FREE_REASONS,normativeGaps:NORMATIVE_GAPS,normativeClass,applicableStandardsFor,isExtraMethod,extraInstallFamily,extraReviewStatus,standardFor:resolverStandardFor,standardsForProfile,standardRule,tableById,extraTableById,standardDataset,tableSource,protectiveConductorK,protectiveConductorMinSection,protectiveConductorMechanicalMinimum,earthElectrodeMinimum,pueTemperatureFactor,pueOverload131,pueOverload132,extraMethods:()=>(EX()?EX().methods():[]),pueExtraCorrections,iecInstallationCatalog:(typeof window!=='undefined'&&window.EAIecInstallationCatalog)||null,profiles:SELECTABLE_PROFILES,selectableProfiles:SELECTABLE_PROFILES,criteriaDefinitions:CRITERIA,topics:TOPICS,requirementsFor,ampacitySourceLabel,ampacityOrigin,resolveAmpacityContext,pueTableRefFor,pueTableIdFor,iecCorrectionFactors,pueCorrectionFactors,pueGroupingFactor,nfCorrectionFactors,nfModeInfo,nfTable,vdeTable,vdeCorrectionFactors,iec61597Table,iec60204PeK,pueNormativeData:(typeof window!=='undefined'&&window.EAPueNormativeData)||null,pueChaptersForCalculation,iecHarmonicFactors,iecHarmonicMatrix:IEC_HARMONIC_TABLE,iecSpecialGroupingFactors,iecSpecialGroupingMatrices:IEC_SPECIAL_GROUPING,iecCorrectionMatrices:IEC_CORRECTIONS,get state(){return {...state,profileData:{...state.profileData}}},get profile(){return profile()},save,settingsFor,saveForProfile,exportData,importData,validate,table,ampacityTable,maxVoltageDrop,tripMultiplier,criteria,criterion,relevant,status,openSettings:null};
 root.EANormative=EXPORT_API;
 if(typeof module!=='undefined'&&module.exports)module.exports=EXPORT_API;
 })();

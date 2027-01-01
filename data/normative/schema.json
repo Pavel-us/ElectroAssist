@@ -75,7 +75,8 @@
         "standard": { "type": "string", "minLength": 1 },
         "clauses": { "type": "string", "minLength": 1 },
         "scope": { "type": "string", "minLength": 1 },
-        "embedded": { "type": "string", "minLength": 1 }
+        "embedded": { "type": "string", "minLength": 1 },
+        "implemented": { "type": "boolean" }
       }
     },
     "methodVariant": {

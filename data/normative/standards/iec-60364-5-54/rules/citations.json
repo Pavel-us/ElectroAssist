@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "citations",
+  "kind": "citations",
+  "description": "Централизованные ссылки на таблицы коэффициентов k защитных проводников IEC 60364-5-54.",
+  "rules": {
+    "tables": {
+      "peKOuter": {
+        "tableId": "IEC-K-PE-OUT"
+      },
+      "peKInner": {
+        "tableId": "IEC-K-PE-IN"
+      }
+    }
+  }
+}

@@ -12,7 +12,8 @@
   ],
   "templates": [],
   "rules": [
-    "rules/protective-conductor.json"
+    "rules/protective-conductor.json",
+    "rules/citations.json"
   ],
   "notes": "Таблицы коэффициентов k и минимального сечения PE, а также правила/минимальные размеры заземлителей перенесены из расчётного кода и legacy-таблиц.",
   "metadata": {

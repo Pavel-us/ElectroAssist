@@ -11,7 +11,9 @@
     "tables/iec-60947-7-1.json"
   ],
   "templates": [],
-  "rules": [],
+  "rules": [
+    "rules/citations.json"
+  ],
   "notes": "Клеммные колодки для медных проводников: таблицы 1, 2, 4 и 5 перенесены из IEC 60947-7-1:2009 (Ed. 3.0).",
   "metadata": {
     "objectScope": [

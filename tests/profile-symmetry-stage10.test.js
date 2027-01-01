@@ -169,15 +169,20 @@ assert.deepEqual(single, [
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'normative-backlog.js')], { stdio: 'pipe' });
   const report = JSON.parse(fs.readFileSync(path.join(ROOT, '.local-reports', 'normative-backlog.json'), 'utf8'));
   assert.equal(report.counts.openStages[10] || 0, 0, 'stage 10 has no actionable open tools');
-  assert.equal(report.counts.openTools, 14, 'actionable open tools decreased to 14');
-  assert.equal(report.counts.acceptedTools, 52, 'accepted tools count includes busbar IEC refusal');
-  assert.equal(report.counts.statuses.partial, 14, 'partial tool count');
-  assert.equal(report.counts.statuses.mapped, 67, 'mapped tool count');
+  assert.equal(report.counts.openTools, 0, 'stage 11 closes all actionable open tools');
+  assert.equal(report.counts.acceptedTools, 64, 'accepted tools include stage 11 boundaries and busbar IEC refusal');
+  assert.equal(report.counts.statuses.partial || 0, 0, 'no partial tools remain');
+  assert.equal(report.counts.statuses.mapped, 69, 'mapped tool count');
   assert.equal(report.counts.statuses['accepted-refusal'], 2, 'accepted-refusal tool count');
+  assert.equal(report.counts.statuses['accepted-boundary'], 62, 'accepted-boundary tool count');
   assert.equal(report.counts.profiles.iec.refusal || 0, 0, 'no refusal statuses remain in IEC profiles');
   assert.equal(report.counts.profiles.iec['accepted-refusal'], 2, 'two IEC accepted-refusal profiles');
-  assert.equal(report.counts.profiles.pue.partial, 8, 'PUE partial profile count');
-  assert.equal(report.counts.profiles.pue.mapped, 91, 'PUE mapped profile count');
+  assert.equal(report.counts.profiles.iec['accepted-boundary'], 59, 'IEC accepted-boundary profile count');
+  assert.equal(report.counts.profiles.iec.mapped, 72, 'IEC mapped profile count');
+  assert.equal(report.counts.profiles.iec.partial || 0, 0, 'IEC has no partial profiles');
+  assert.equal(report.counts.profiles.pue.partial || 0, 0, 'PUE has no partial profiles');
+  assert.equal(report.counts.profiles.pue['accepted-boundary'], 39, 'PUE accepted-boundary profile count');
+  assert.equal(report.counts.profiles.pue.mapped, 94, 'PUE mapped profile count');
 
   const item = report.tools.find(entry => entry.id === 'busbar_package_box_pue');
   assert.equal(item.status, 'accepted-refusal');
