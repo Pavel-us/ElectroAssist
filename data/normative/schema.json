@@ -99,6 +99,19 @@
           "propertyNames": { "enum": ["iec", "pue"] },
           "additionalProperties": { "$ref": "#/definitions/reference" }
         },
+        "acceptedBoundaries": {
+          "type": "object",
+          "propertyNames": { "enum": ["iec", "pue"] },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["kind", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["accepted-refusal", "accepted-boundary", "blocked"] },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "methodByProfile": {
           "type": "object",
           "minProperties": 1,

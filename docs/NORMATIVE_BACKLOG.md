@@ -7,6 +7,9 @@
 Полный машиночитаемый реестр по каждому инструменту формируется командой
 `npm run norm:backlog` в `.local-reports/normative-backlog.json` и
 `.local-reports/normative-backlog.md` (локальные отчёты, в git не входят).
+Отчёт разделяет actionable-открытые долги и официально принятые границы/отказы
+(`accepted-refusal`, `accepted-boundary`, `blocked`); принятые записи имеют
+причину в `registry.json` и не считаются actionable-долгом.
 
 ## Сводка этапа 0
 
@@ -201,3 +204,23 @@
 - Проверки: новый тест `tests/overhead-lines-stage4.test.js`, полный
   `npm test`, `normative:check`, `norm:usage`, `norm-audit`, `stats:check`,
   `meta:check`.
+
+### Закрытие остатков этапа 4 (принятые границы, 2026-12-31)
+
+- В `registry.json` добавлены явные `acceptedBoundaries` для двух остатков IEC;
+  они валидируются схемой `data/normative/schema.json` и попадают в отчёт
+  `npm run norm:backlog`.
+- `vl_earthing_limit_pue` / IEC → `accepted-refusal`: EN 50341-2-18 (NNA
+  Sweden, §6.2/§6.4) и EN 50341-2-8 (NNA France, §6.4) не задают единую
+  таблицу наибольшего сопротивления заземления опор; нормируются размеры
+  электродов/проводников и проектный расчёт напряжений прикосновения/шага.
+  Подстановка ПУЭ запрещена, для IEC нужен отдельный проектный расчёт.
+- `vl_corona_diameter_pue` / IEC → `accepted-boundary`: реализованы
+  CISPR TR 18-1 приложение A, формула Пика и прогноз CIGRÉ по CISPR TR 18-3
+  п. 5.3 с пользовательским пределом; вне области и зафиксированы CISPR
+  TR 18-2 (нет единого числового предела), погодные поправки, тросы/арматура
+  и справочный характер CIGRÉ вне 200–765 кВ / g_max 12–20 кВ/см. Локальный
+  первоисточник для погодных/тросовых поправок отсутствует.
+- `scripts/normative-backlog.js` теперь разделяет actionable-открытые долги и
+  принятые границы/отказы; этап 4 не имеет actionable-открытых инструментов.
+  Добавлен тест `tests/normative-boundaries.test.js`.

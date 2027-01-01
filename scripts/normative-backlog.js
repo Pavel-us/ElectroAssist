@@ -104,10 +104,11 @@ function stagesFor(t, item, cfg, topics) {
   return [...stages].sort((a, b) => a - b);
 }
 
-function profileState(t, profile, N, TP) {
+function profileState(t, profile, N, TP, boundary) {
   const cfg = TP.configFor(t);
+  const accepted = boundary && boundary.kind ? boundary : null;
   if (cfg && Array.isArray(cfg.supported) && !cfg.supported.includes(profile)) {
-    return { supported: false, status: 'refusal', refs: [] };
+    return { supported: false, status: accepted ? accepted.kind : 'refusal', refs: [], boundary: accepted };
   }
   const seenRefs = new Set();
   const refs = (N.applicableStandardsFor(t, profile) || []).map(ref => {
@@ -133,7 +134,8 @@ function profileState(t, profile, N, TP) {
   if (!refs.length || refs.some(ref => ref.status === 'missing-reference')) status = 'missing-reference';
   else if (refs.some(ref => ref.status === 'refusal')) status = 'refusal';
   else if (refs.some(ref => ref.status === 'partial')) status = 'partial';
-  return { supported: true, status, refs };
+  if (accepted) status = accepted.kind;
+  return { supported: true, status, refs, boundary: accepted };
 }
 
 function build() {
@@ -160,6 +162,7 @@ function build() {
       topics: [...topics],
       profiles: {},
       open: [],
+      accepted: [],
       stages: []
     };
     if (cls === 'norm-free') {
@@ -169,14 +172,28 @@ function build() {
       item.status = 'gap';
     } else if (cls === 'linked') {
       linkedCount++;
+      const acceptedBoundaries = ((registry.tools || {})[t.id] || {}).acceptedBoundaries || {};
       for (const profile of profileIds) {
-        const state = profileState(t, profile, N, TP);
+        const state = profileState(t, profile, N, TP, acceptedBoundaries[profile]);
         item.profiles[profile] = state;
         const bucket = profileStatusCounts[profile];
         bucket[state.status] = (bucket[state.status] || 0) + 1;
-        if (state.status !== 'mapped') item.open.push(`${profile}:${state.status}`);
+        if (state.status === 'accepted-refusal' || state.status === 'accepted-boundary' || state.status === 'blocked') {
+          item.accepted.push({
+            profile,
+            status: state.status,
+            kind: state.boundary && state.boundary.kind || state.status,
+            reason: state.boundary && state.boundary.reason || ''
+          });
+        } else if (state.status !== 'mapped') item.open.push(`${profile}:${state.status}`);
       }
-      item.status = item.open.length ? (item.open.every(entry => /:refusal$/.test(entry)) ? 'refusal' : 'partial') : 'mapped';
+      if (item.open.length) {
+        item.status = item.open.every(entry => /:refusal$/.test(entry)) ? 'refusal' : 'partial';
+      } else if (item.accepted.length) {
+        item.status = item.accepted.every(entry => entry.kind === 'accepted-refusal') ? 'accepted-refusal' : 'accepted-boundary';
+      } else {
+        item.status = 'mapped';
+      }
       item.stages = stagesFor(t, item, cfg, topics);
       for (const stage of item.stages) stageCounts[stage] = (stageCounts[stage] || 0) + 1;
     } else {
@@ -184,6 +201,11 @@ function build() {
     }
     statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
     tools.push(item);
+  }
+  const openStageCounts = {};
+  for (const tool of tools) {
+    if (!tool.open.length) continue;
+    for (const stage of tool.stages) openStageCounts[stage] = (openStageCounts[stage] || 0) + 1;
   }
 
   const standardDirs = fs.readdirSync(path.join(DATA, 'standards'))
@@ -206,6 +228,9 @@ function build() {
       statuses: statusCounts,
       profiles: profileStatusCounts,
       stages: stageCounts,
+      openStages: openStageCounts,
+      openTools: tools.filter(tool => tool.open.length).length,
+      acceptedTools: tools.filter(tool => tool.accepted.length).length,
       standardCards: standardDirs.length,
       referencedStandardsDocs: referencedDocs.size,
       standardsDocsWithoutExactCard: docsWithoutCard.length,
@@ -236,6 +261,7 @@ function markdown(report) {
     '## Сводка',
     '',
     `- Инструментов: ${report.counts.tools}; связано с нормативом: ${report.counts.linked}; normFree: ${report.counts.normFree}; gap: ${report.counts.gap}.`,
+    `- Actionable-открытых инструментов: ${report.counts.openTools}; с принятыми границами/отказами: ${report.counts.acceptedTools}.`,
     `- Статусы инструментов: ${Object.entries(report.counts.statuses).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     `- Статусы профилей IEC: ${Object.entries(report.counts.profiles.iec).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     `- Статусы профилей ПУЭ: ${Object.entries(report.counts.profiles.pue).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
@@ -244,25 +270,32 @@ function markdown(report) {
     `- PUE гл. 1.3: таблиц в pue-7 — ${report.counts.pueChapter13.present}; отсутствуют номера: ${report.counts.pueChapter13.missing.join(', ') || 'нет'}.`,
     `- IEC каталог способов прокладки: ${report.counts.iecCatalog.total}; статусы: ${Object.entries(report.counts.iecCatalog.counts).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     '',
-    '## Открытые инструменты по этапам',
+    '## Actionable-открытые инструменты по этапам',
     '',
     '| Этап | Инструментов |',
     '|---|---:|',
-    ...Object.entries(report.counts.stages).sort((a, b) => Number(a[0]) - Number(b[0]))
+    ...Object.entries(report.counts.openStages).sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([stage, count]) => `| ${report.stageLabels[stage] || stage} | ${count} |`),
     '',
-    '## Открытые инструменты',
+    '## Actionable-открытые инструменты',
     '',
     '| ID | Название | Статус | Этапы | IEC | ПУЭ |',
     '|---|---|---|---|---|---|',
     ...report.tools.filter(tool => tool.open.length)
       .map(tool => `| \`${tool.id}\` | ${String(tool.name).replace(/\|/g, '\\|')} | ${tool.status} | ${tool.stages.join(', ') || '—'} | ${profileCell(tool.profiles.iec)} | ${profileCell(tool.profiles.pue)} |`),
     '',
+    '## Принятые границы и отказы',
+    '',
+    '| ID | Название | Этапы | Профиль | Статус | Причина |',
+    '|---|---|---|---|---|---|',
+    ...report.tools.filter(tool => tool.accepted.length).flatMap(tool => tool.accepted.map(entry =>
+      `| \`${tool.id}\` | ${String(tool.name).replace(/\|/g, '\\|')} | ${tool.stages.join(', ') || '—'} | ${entry.profile} | ${entry.status} | ${String(entry.reason || '').replace(/\|/g, '\\|')} |`)),
+    '',
     '## Все инструменты',
     '',
-    '| ID | Класс | Статус | Этапы | Открытые профили |',
-    '|---|---|---|---|---|',
-    ...report.tools.map(tool => `| \`${tool.id}\` | ${tool.classification} | ${tool.status} | ${tool.stages.join(', ') || '—'} | ${tool.open.join(', ') || '—'} |`)
+    '| ID | Класс | Статус | Этапы | Actionable-открытые профили | Принятые границы |',
+    '|---|---|---|---|---|---|',
+    ...report.tools.map(tool => `| \`${tool.id}\` | ${tool.classification} | ${tool.status} | ${tool.stages.join(', ') || '—'} | ${tool.open.join(', ') || '—'} | ${tool.accepted.map(entry => `${entry.profile}:${entry.status}`).join(', ') || '—'} |`)
   ];
   return lines.join('\n') + '\n';
 }
@@ -271,4 +304,4 @@ const report = build();
 fs.mkdirSync(REPORTS, { recursive: true });
 fs.writeFileSync(path.join(REPORTS, 'normative-backlog.json'), JSON.stringify(report, null, 2) + '\n');
 fs.writeFileSync(path.join(REPORTS, 'normative-backlog.md'), markdown(report));
-console.log(`Normative backlog: tools ${report.counts.tools}, linked ${report.counts.linked}, normFree ${report.counts.normFree}, open ${report.tools.filter(t => t.open.length).length}, stages ${Object.keys(report.counts.stages).length}`);
+console.log(`Normative backlog: tools ${report.counts.tools}, linked ${report.counts.linked}, normFree ${report.counts.normFree}, actionable open ${report.counts.openTools}, accepted boundaries ${report.counts.acceptedTools}, open stages ${Object.keys(report.counts.openStages).length}`);

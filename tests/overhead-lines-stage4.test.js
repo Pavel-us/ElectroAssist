@@ -156,7 +156,8 @@ const near = (actual, expected, tol, msg) => {
   assert.deepEqual(earthStatus.cfg.supported, ['pue'], 'IEC earthing profile remains unsupported');
   const coronaStatus = statusOf('vl_corona_diameter_pue');
   assert.equal(coronaStatus.pue?.implemented, true, 'PUE corona table + altitude handling are fully covered');
-  assert.equal(coronaStatus.iec?.implemented, false, 'IEC corona still discloses its CIGRÉ/CISPR boundaries');
+  assert.equal(coronaStatus.iec?.implemented, true, 'IEC corona in-scope CISPR method is implemented');
+  assert.match(String(coronaStatus.iec?.embedded || ''), /Вне области \(принятая граница\)/, 'IEC corona discloses the accepted boundary');
 }
 
 console.log('Этап 4: воздушные линии (ПУЭ 2.5.129, 2.5.6/2.5.81, EN 50341-2-18) — PASS');
