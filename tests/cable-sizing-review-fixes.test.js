@@ -282,12 +282,20 @@ setPue();
 /* Common field applicability filters protocol/print/copy inputs for cable_sizing_full. */
 setPue();
 {
-  const state = Object.assign({}, base, { normMethod: 'pue-air-three-core' });
+  const state = Object.assign({}, base, { normMethod: 'pue-air-three-core', advOpen: true });
   const keys = core2.applicableFields(tool, state).map(f => f[0]);
   const mustInclude = ['I', 'U', 'ph', 'L', 'du', 'cos', 'xkm', 'mat', 'normMethod', 'cores', 'loaded', 'insulation', 'ambientC', 'group', 'pueMinUse', 'parallel', 'kother', 'Ik', 't', 'k', 'objectType'];
   for (const key of mustInclude) assert.ok(keys.includes(key), 'applicable field includes ' + key);
   const mustHide = ['install', 'method', 'variant', 'currentType', 'cableRatedVoltage', 'mineralSheathTempC', 'mineralBareExposedTouch', 'groupLayout', 'groupSpacing', 'trayCount', 'cablesPerTray', 'trayType', 'cableArrangement', 'thirdHarmonicPct', 'soilRho', 'kt', 'kg', 'pueSoilRho', 'groundSpacing', 'pueGroupLayout', 'utilization', 'parallelCurrentSharingConfirmed'];
   for (const key of mustHide) assert.ok(!keys.includes(key), 'irrelevant field is filtered out: ' + key);
+  const closedState = Object.assign({}, state, { advOpen: false });
+  const closedKeys = core2.applicableFields(tool, closedState).map(f => f[0]);
+  for (const key of ['xkm', 'pueMinUse', 'kother', 'kt', 'kg', 'soilRho', 'thirdHarmonicPct']) {
+    assert.ok(!closedKeys.includes(key), key + ' is hidden in the collapsed advanced block');
+  }
+  for (const key of ['I', 'U', 'ph', 'L', 'du', 'cos', 'mat', 'normMethod', 'cores', 'loaded', 'insulation', 'ambientC', 'group', 'parallel', 'Ik', 't', 'k', 'objectType']) {
+    assert.ok(closedKeys.includes(key), key + ' remains a main field');
+  }
   assert.equal(core2.fieldDisplayValue(tool, state, 'normMethod'), 'Табл. 1.3.6/1.3.7 — «трёхжильный кабель в воздухе» (токовая графа 4)', 'protocol display value is human-readable');
   assert.match(String(core2.fieldDisplayValue(tool, state, 'k')), /авто \(143/, 'auto k is displayed with its resolved value');
   assert.equal(core2.fieldApplicable(tool, state, 'install'), false, 'generic installation field is hidden beside the normative selector');
