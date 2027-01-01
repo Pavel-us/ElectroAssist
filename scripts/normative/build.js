@@ -62,6 +62,7 @@ function resolveRef(rootSchema, ref) {
 }
 
 function typeMatches(value, type) {
+  if (type === 'null') return value === null;
   if (type === 'object') return value !== null && typeof value === 'object' && !Array.isArray(value);
   if (type === 'array') return Array.isArray(value);
   if (type === 'integer') return Number.isInteger(value);
@@ -142,6 +143,60 @@ function checkNoUrls(value, where) {
   }
   if (value && typeof value === 'object') {
     for (const [key, item] of Object.entries(value)) checkNoUrls(item, where + '.' + key);
+  }
+}
+
+function validateStandardsMap(registry, standards) {
+  const rel = 'data/normative/standards-map.json';
+  if (!fs.existsSync(path.join(ROOT, rel))) {
+    fail(rel + ': файл не найден');
+    return;
+  }
+  const map = readJson(rel);
+  const schema = readJson('data/normative/schema/standards-map.schema.json');
+  validateSchema(map, schema, schema, 'standardsMap');
+  checkNoUrls(map, 'standardsMap');
+  if (process.exitCode) return;
+  const entries = map.entries || {};
+  const cards = new Set(Object.keys(standards.standards || {}));
+  const referenced = new Set();
+  for (const tool of Object.values(registry.tools || {})) {
+    for (const doc of tool.standardsDocs || []) referenced.add(doc);
+  }
+  for (const doc of [...referenced].sort()) {
+    if (!Object.prototype.hasOwnProperty.call(entries, doc)) fail('standardsMap: нет записи для standardsDocs ' + doc);
+  }
+  for (const doc of Object.keys(entries).sort()) {
+    if (!referenced.has(doc)) fail('standardsMap: лишняя запись ' + doc + ' (не входит в standardsDocs)');
+  }
+  for (const [doc, entry] of Object.entries(entries)) {
+    const where = 'standardsMap.' + doc;
+    if (entry.resolution === 'exact-card') {
+      if (entry.card !== doc) fail(where + ': exact-card должен ссылаться на карточку с тем же id');
+      if (!cards.has(entry.card)) fail(where + ': карточка ' + entry.card + ' отсутствует');
+    } else if (entry.resolution === 'alias') {
+      if (!entry.card) fail(where + ': alias должен указывать на существующую карточку');
+      else if (entry.card === doc) fail(where + ': alias не должен ссылаться на самого себя');
+      else if (!cards.has(entry.card)) fail(where + ': целевая карточка ' + entry.card + ' отсутствует');
+    } else if (entry.resolution === 'missing-card') {
+      if (entry.card !== null) fail(where + ': missing-card должен иметь card: null');
+    }
+    if (entry.kind === 'gost' && entry.gostAnalog) {
+      fail(where + ': у ГОСТ-документа не может быть gostAnalog');
+    }
+    if (entry.gostAnalog) {
+      if (!['iec', 'iso'].includes(entry.kind)) fail(where + ': gostAnalog допустим только для IEC/ISO');
+      const analog = entry.gostAnalog;
+      if (analog.card !== null && !cards.has(analog.card)) {
+        fail(where + ': карточка ГОСТ-аналога ' + analog.card + ' отсутствует');
+      }
+      const analogEntry = entries[analog.id];
+      if (!analogEntry) {
+        fail(where + ': gostAnalog.id ' + analog.id + ' не входит в standardsDocs');
+      } else if ((analogEntry.card || null) !== (analog.card || null)) {
+        fail(where + ': gostAnalog.card не совпадает с карточкой записи ' + analog.id);
+      }
+    }
   }
 }
 
@@ -397,6 +452,7 @@ function main() {
   checkNoUrls(registry, 'registry');
   checkNoUrls(tables, 'tables');
   checkNoUrls(extraTables, 'extraTables');
+  validateStandardsMap(registry, standards);
 
   const tools = toolRegistry();
   const toolIds = new Set(tools.map(t => t.id));

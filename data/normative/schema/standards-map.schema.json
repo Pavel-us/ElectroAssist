@@ -1,0 +1,128 @@
+{
+  "title": "ElectroAssist — таблица соответствий standardsDocs",
+  "description": "Машиночитаемая таблица этапа 9: одноимённые карточки, реальные алиасы и подтверждённые ГОСТ-аналоги IEC/ISO для всех standardsDocs из registry.json.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/entry"
+      }
+    }
+  },
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "designation",
+        "kind",
+        "card",
+        "resolution",
+        "gostAnalog"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "designation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "gost",
+            "iec",
+            "iso",
+            "en",
+            "dstu",
+            "other"
+          ]
+        },
+        "card": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "exact-card",
+            "alias",
+            "missing-card"
+          ]
+        },
+        "gostAnalog": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "id",
+            "designation",
+            "card",
+            "relation",
+            "edition",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "designation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "card": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "IDT",
+                "MOD",
+                "NEQ",
+                "unspecified"
+              ]
+            },
+            "edition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

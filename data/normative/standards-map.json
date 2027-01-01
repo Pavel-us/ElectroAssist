@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 1,
+  "description": "Таблица соответствий standardsDocs: одноимённые карточки, реальные алиасы и подтверждённые ГОСТ-аналоги IEC/ISO. Источник правды для этапа 9; проверяется scripts/normative/build.js.",
+  "entries": {
+    "cispr-tr-18-1-2017": {
+      "designation": "CISPR TR 18-1:2017",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "cispr-tr-18-3-2017": {
+      "designation": "CISPR TR 18-3:2017",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "dstu-iso-iec-11801-1-2018": {
+      "designation": "ДСТУ ISO/IEC 11801-1:2018 (ISO/IEC 11801-1:2017, IDT)",
+      "kind": "dstu",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ДСТУ ISO/IEC 11801-1:2018 является IDT-принятием ISO/IEC 11801-1:2017; подтверждённого ГОСТ-аналога нет."
+    },
+    "en-12464-1-2021": {
+      "designation": "EN 12464-1:2021",
+      "kind": "en",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "en-50341-2-18-2016": {
+      "designation": "BS EN 50341-2-18:2016",
+      "kind": "en",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-24940-2016": {
+      "designation": "ГОСТ 24940-2016",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-29322-2014": {
+      "designation": "ГОСТ 29322-2014",
+      "kind": "gost",
+      "card": "gost-29322-2014",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-30012-1-2002": {
+      "designation": "ГОСТ 30012.1-2002",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ 30012.1-2002 в реестре сопоставлен с IEC 60051-1:1997; отдельная карточка отсутствует."
+    },
+    "gost-3062-80": {
+      "designation": "ГОСТ 3062-80",
+      "kind": "gost",
+      "card": "gost-3062-80",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-3063-80": {
+      "designation": "ГОСТ 3063-80",
+      "kind": "gost",
+      "card": "gost-3063-80",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-3064-80": {
+      "designation": "ГОСТ 3064-80",
+      "kind": "gost",
+      "card": "gost-3064-80",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-30804-4-7-2013": {
+      "designation": "ГОСТ 30804.4.7-2013",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-31610-0-2019": {
+      "designation": "ГОСТ 31610.0-2019",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-31610-10-1-2022": {
+      "designation": "ГОСТ 31610.10.1-2022",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-31610-11-2014": {
+      "designation": "ГОСТ 31610.11-2014",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-32144-2013": {
+      "designation": "ГОСТ 32144-2013",
+      "kind": "gost",
+      "card": "gost-32144",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-32144 (обозначение и редакция совпадают)."
+    },
+    "gost-3241-91": {
+      "designation": "ГОСТ 3241-91",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-34100-3-2017": {
+      "designation": "ГОСТ 34100.3-2017",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ 34100.3-2017 сопоставлен с ISO/IEC Guide 98-3:2008 / JCGM 100:2008; отдельная карточка отсутствует."
+    },
+    "gost-34819-2021": {
+      "designation": "ГОСТ 34819-2021",
+      "kind": "gost",
+      "card": "gost-34819-2021",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-6651": {
+      "designation": "ГОСТ 6651-2009",
+      "kind": "gost",
+      "card": "gost-6651",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-8-586-1-2005": {
+      "designation": "ГОСТ 8.586.1-2005",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "Подтверждённый ГОСТ-аналог ISO 5167-1:2003; отдельная карточка отсутствует."
+    },
+    "gost-8-586-2-2005": {
+      "designation": "ГОСТ 8.586.2-2005",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-8-586-5-2005": {
+      "designation": "ГОСТ 8.586.5-2005",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-iec-60034-1-2024": {
+      "designation": "ГОСТ IEC 60034-1-2024",
+      "kind": "gost",
+      "card": "gost-iec-60034-1",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-iec-60034-1 (обозначение и редакция совпадают)."
+    },
+    "gost-iec-60034-2-2": {
+      "designation": "ГОСТ IEC 60034-2-2",
+      "kind": "gost",
+      "card": "gost-iec-60034-2-2",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-iec-60079-14-2013": {
+      "designation": "ГОСТ IEC 60079-14-2013",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-iec-60079-17-2013": {
+      "designation": "ГОСТ IEC 60079-17-2013",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-iec-60947-2-2021": {
+      "designation": "ГОСТ IEC 60947-2-2021",
+      "kind": "gost",
+      "card": "gost-iec-60947-2",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-iec-60947-2 (обозначение и редакция совпадают)."
+    },
+    "gost-iec-60947-4-1-2021": {
+      "designation": "ГОСТ IEC 60947-4-1-2021",
+      "kind": "gost",
+      "card": "gost-iec-60947-4-1",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-iec-60947-4-1 (обозначение и редакция совпадают)."
+    },
+    "gost-iec-60947-7-1-2016": {
+      "designation": "ГОСТ IEC 60947-7-1-2016",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 60947-7-1-2016 соответствует IEC 60947-7-1:2009; отдельная карточка отсутствует."
+    },
+    "gost-iec-61000-4-30-2017": {
+      "designation": "ГОСТ IEC 61000-4-30-2017",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-iec-61439-1-2024": {
+      "designation": "ГОСТ IEC 61439-1-2024",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61439-1-2024 соответствует IEC 61439-1:2020; отдельная карточка отсутствует."
+    },
+    "gost-iec-61643-11-2013": {
+      "designation": "ГОСТ IEC 61643-11-2013",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61643-11-2013 соответствует IEC 61643-11:2011; отдельная карточка отсутствует, данные УЗИП — в карточке gost-iec-61643."
+    },
+    "gost-iec-61643-12-2022": {
+      "designation": "ГОСТ IEC 61643-12-2022",
+      "kind": "gost",
+      "card": "gost-iec-61643",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-iec-61643 (обозначение и редакция совпадают)."
+    },
+    "gost-iec-61643-21-2014": {
+      "designation": "ГОСТ IEC 61643-21-2014",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61643-21-2014 соответствует IEC 61643-21:2009; отдельная карточка отсутствует, данные УЗИП — в карточке gost-iec-61643."
+    },
+    "gost-iec-61643-22-2022": {
+      "designation": "ГОСТ IEC 61643-22-2022",
+      "kind": "gost",
+      "card": "gost-iec-61643",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-iec-61643 (обозначение и редакция совпадают)."
+    },
+    "gost-iec-61643-31-2023": {
+      "designation": "ГОСТ IEC 61643-31-2023",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61643-31-2023 соответствует IEC 61643-31:2018; отдельная карточка отсутствует, данные УЗИП — в карточке gost-iec-61643."
+    },
+    "gost-iec-61643-32-2021": {
+      "designation": "ГОСТ IEC 61643-32-2021",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61643-32-2021 соответствует IEC 61643-32:2017; отдельная карточка отсутствует, данные УЗИП — в карточке gost-iec-61643."
+    },
+    "gost-iso-20958-2015": {
+      "designation": "ГОСТ ISO 20958-2015",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-iso-9906-2015": {
+      "designation": "ГОСТ ISO 9906-2015",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ ISO 9906-2015 соответствует ISO 9906:2012; отдельная карточка отсутствует."
+    },
+    "gost-r-50571-17-2000": {
+      "designation": "ГОСТ Р 50571.17-2000",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-50571-4-43-2012": {
+      "designation": "ГОСТ Р 50571.4.43-2012/МЭК 60364-4-43:2008",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "Подтверждённый ГОСТ-аналог IEC 60364-4-43:2008 (IDT); отдельная карточка отсутствует, правило используется в карточке iec-60364-4-43."
+    },
+    "gost-r-50571-4-44-2019": {
+      "designation": "ГОСТ Р 50571.4.44-2019",
+      "kind": "gost",
+      "card": "gost-r-50571-4-44",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-r-50571-4-44 (обозначение и редакция совпадают)."
+    },
+    "gost-r-50571-5-52-2011": {
+      "designation": "ГОСТ Р 50571.5.52-2011/МЭК 60364-5-52:2009",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "Подтверждённый ГОСТ-аналог IEC 60364-5-52:2009 (IDT); отдельная карточка отсутствует, данные сверены в карточке iec-60364-5-52."
+    },
+    "gost-r-50571-5-54-2024": {
+      "designation": "ГОСТ Р 50571.5.54-2024",
+      "kind": "gost",
+      "card": "gost-r-50571-5-54",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-r-50571-5-54 (обозначение и редакция совпадают)."
+    },
+    "gost-r-52735-2007": {
+      "designation": "ГОСТ Р 52735-2007",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-53245-2008": {
+      "designation": "ГОСТ Р 53245-2008",
+      "kind": "gost",
+      "card": "gost-r-53245-2008",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-r-53246-2008": {
+      "designation": "ГОСТ Р 53246-2008",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-54814-2018": {
+      "designation": "ГОСТ Р 54814-2018",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-55710-2013": {
+      "designation": "ГОСТ Р 55710-2013",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-59789-2021": {
+      "designation": "ГОСТ Р 59789-2021",
+      "kind": "gost",
+      "card": "gost-r-59789",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-r-59789 (обозначение и редакция совпадают)."
+    },
+    "gost-r-70070-2022": {
+      "designation": "ГОСТ Р 70070-2022",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-8-585-2001": {
+      "designation": "ГОСТ Р 8.585-2001",
+      "kind": "gost",
+      "card": "gost-r-8-585-2001",
+      "resolution": "exact-card",
+      "gostAnalog": null
+    },
+    "gost-r-mek-60949-2009": {
+      "designation": "ГОСТ Р МЭК 60949-2009",
+      "kind": "gost",
+      "card": "gost-r-iec-60949",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-r-iec-60949 (обозначение и редакция совпадают)."
+    },
+    "gost-r-mek-62305-1-2010": {
+      "designation": "ГОСТ Р МЭК 62305-1-2010",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-mek-62305-2-2010": {
+      "designation": "ГОСТ Р МЭК 62305-2-2010",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-mek-62305-3-2006": {
+      "designation": "ГОСТ Р МЭК 62305-3-2006",
+      "kind": "gost",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "gost-r-mek-62305-4-2016": {
+      "designation": "ГОСТ Р МЭК 62305-4-2016",
+      "kind": "gost",
+      "card": "gost-r-iec-62305-4",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка gost-r-iec-62305-4 (обозначение и редакция совпадают)."
+    },
+    "iec-60034-1": {
+      "designation": "IEC 60034-1:2022",
+      "kind": "iec",
+      "card": "iec-60034-1",
+      "resolution": "exact-card",
+      "gostAnalog": {
+        "id": "gost-iec-60034-1-2024",
+        "designation": "ГОСТ IEC 60034-1-2024",
+        "card": "gost-iec-60034-1",
+        "relation": "IDT",
+        "edition": "IEC 60034-1:2022",
+        "evidence": "local: gostiec60034-1-2024.pdf — титул «IEC 60034-1:2022, IDT»"
+      }
+    },
+    "iec-60034-2-2-2010": {
+      "designation": "IEC 60034-2-2:2010",
+      "kind": "iec",
+      "card": "iec-60034-2-2",
+      "resolution": "alias",
+      "gostAnalog": {
+        "id": "gost-iec-60034-2-2",
+        "designation": "ГОСТ IEC 60034-2-2",
+        "card": "gost-iec-60034-2-2",
+        "relation": "unspecified",
+        "edition": "IEC 60034-2-2:2010",
+        "evidence": "карточка gost-iec-60034-2-2 (revision IEC 60034-2-2:2010); docs/NORMATIVE_BACKLOG.md, этап 7"
+      },
+      "note": "Тот же документ, что карточка iec-60034-2-2 (обозначение и редакция совпадают)."
+    },
+    "iec-60051-1-2016": {
+      "designation": "IEC 60051-1:2016",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "В реестре ГОСТ 30012.1-2002 привязан к IEC 60051-1:1997; для редакции 2016 подтверждённого ГОСТ-аналога нет."
+    },
+    "iec-60287-1-1-2014": {
+      "designation": "IEC 60287-1-1:2014",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-60364-1-2005": {
+      "designation": "IEC 60364-1:2005",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-60364-4-43-2008": {
+      "designation": "IEC 60364-4-43:2008",
+      "kind": "iec",
+      "card": "iec-60364-4-43",
+      "resolution": "alias",
+      "gostAnalog": {
+        "id": "gost-r-50571-4-43-2012",
+        "designation": "ГОСТ Р 50571.4.43-2012/МЭК 60364-4-43:2008",
+        "card": null,
+        "relation": "IDT",
+        "edition": "IEC 60364-4-43:2008",
+        "evidence": "docs/METHOD_SOURCES.md: gost-r-50571-4-43-2012-overload — «ГОСТ Р 50571.4.43-2012/МЭК 60364-4-43:2008 (IDT)»"
+      },
+      "note": "Тот же документ, что карточка iec-60364-4-43 (базовая редакция 2008 года; в карточке также COR1:2014 + AMD1:2023)."
+    },
+    "iec-60364-4-44-2015": {
+      "designation": "IEC 60364-4-44:2007+AMD1:2015",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": {
+        "id": "gost-r-50571-4-44-2019",
+        "designation": "ГОСТ Р 50571.4.44-2019",
+        "card": "gost-r-50571-4-44",
+        "relation": "MOD",
+        "edition": "IEC 60364-4-44:2007+AMD1:2015+AMD2:2018",
+        "evidence": "docs/NORMATIVE_COVERAGE_PLAN.md: ГОСТ Р 50571.4.44-2019 (МЭК 60364-4-44:2007+Amd1(2015)+Amd2(2018), MOD); registry.tools.spd_select.references.pue"
+      }
+    },
+    "iec-60364-5-52-2009": {
+      "designation": "IEC 60364-5-52:2009",
+      "kind": "iec",
+      "card": "iec-60364-5-52",
+      "resolution": "alias",
+      "gostAnalog": {
+        "id": "gost-r-50571-5-52-2011",
+        "designation": "ГОСТ Р 50571.5.52-2011/МЭК 60364-5-52:2009",
+        "card": null,
+        "relation": "IDT",
+        "edition": "IEC 60364-5-52:2009",
+        "evidence": "local: ГОСТ Р 50571.5.52.pdf — предисловие «Настоящий стандарт идентичен международному стандарту МЭК 60364-5-52:2009»"
+      },
+      "note": "Тот же документ, что карточка iec-60364-5-52 (базовая редакция 2009 года; в карточке также COR1:2011)."
+    },
+    "iec-60364-5-54-2011": {
+      "designation": "IEC 60364-5-54:2011",
+      "kind": "iec",
+      "card": "iec-60364-5-54",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка iec-60364-5-54 (базовая редакция 2011 года; в карточке также AMD1:2021)."
+    },
+    "iec-60529-2013": {
+      "designation": "IEC 60529:2013",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "В локальном корпусе и реестре подтверждённый ГОСТ-аналог не закреплён."
+    },
+    "iec-60534-2-1-2011": {
+      "designation": "IEC 60534-2-1:2011",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-60584-1": {
+      "designation": "IEC 60584-1:2013",
+      "kind": "iec",
+      "card": "iec-60584-1",
+      "resolution": "exact-card",
+      "gostAnalog": null,
+      "note": "ГОСТ Р 8.585-2001 используется как отдельный стандарт профиля ПУЭ/ГОСТ; подтверждённого соответствия редакции IEC 60584-1:2013 нет."
+    },
+    "iec-60751": {
+      "designation": "IEC 60751:2022",
+      "kind": "iec",
+      "card": "iec-60751",
+      "resolution": "exact-card",
+      "gostAnalog": null,
+      "note": "ГОСТ 6651-2009 используется как отдельный стандарт профиля ПУЭ/ГОСТ; подтверждённого соответствия редакции IEC 60751:2022 нет."
+    },
+    "iec-60751-2022-de": {
+      "designation": "EN IEC 60751:2022",
+      "kind": "iec",
+      "card": "iec-60751",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Алиас карточки iec-60751 (редакция IEC 60751:2022); отдельный ГОСТ-аналог редакции 2022 не подтверждён (ГОСТ 6651-2009 — отдельный профиль)."
+    },
+    "iec-60826-2017": {
+      "designation": "IEC 60826:2017 (BS IEC 60826:2017)",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-60853-1-1985": {
+      "designation": "IEC 60853-1:1985",
+      "kind": "iec",
+      "card": "iec-60853-1",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка iec-60853-1 (обозначение и редакция совпадают)."
+    },
+    "iec-60853-2-1989": {
+      "designation": "IEC 60853-2:1989",
+      "kind": "iec",
+      "card": "iec-60853-2",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "Тот же документ, что карточка iec-60853-2 (обозначение и редакция совпадают)."
+    },
+    "iec-60909-0-2016": {
+      "designation": "IEC 60909-0:2016",
+      "kind": "iec",
+      "card": "iec-60909-0",
+      "resolution": "alias",
+      "gostAnalog": null,
+      "note": "ГОСТ Р 52735-2007 не является подтверждённым аналогом IEC 60909-0:2016."
+    },
+    "iec-60909-3-2009": {
+      "designation": "IEC 60909-3:2009",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-60947-2-2016": {
+      "designation": "IEC 60947-2:2016",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "Редакция 2016 не совпадает с карточкой iec-60947-2 (IEC 60947-2:2020) и ГОСТ IEC 60947-2-2021; не алиас."
+    },
+    "iec-60947-4-1-2012": {
+      "designation": "IEC 60947-4-1:2012",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "Редакция 2012 не совпадает с карточкой iec-60947-4-1 (IEC 60947-4-1:2020) и ГОСТ IEC 60947-4-1-2021; не алиас."
+    },
+    "iec-60947-4-3-2014": {
+      "designation": "IEC 60947-4-3:2014",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-61000-4-3-2010": {
+      "designation": "IEC 61000-4-3:2010",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-61000-4-30-2021": {
+      "designation": "IEC 61000-4-30:2021",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61000-4-30-2017 соответствует более ранней редакции; подтверждённого аналога для редакции 2021 нет."
+    },
+    "iec-61131-1-2003": {
+      "designation": "IEC 61131-1:2003",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-61326-1-2012": {
+      "designation": "IEC 61326-1:2012",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iec-61800-3-2017": {
+      "designation": "IEC 61800-3:2017",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ IEC 61800-3-2016 соответствует более ранней редакции; подтверждённого аналога для редакции 2017 нет."
+    },
+    "iec-62305-3-2010": {
+      "designation": "IEC 62305-3:2010",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": {
+        "id": "gost-r-59789-2021",
+        "designation": "ГОСТ Р 59789-2021 (МЭК 62305-3:2010, MOD)",
+        "card": "gost-r-59789",
+        "relation": "MOD",
+        "edition": "IEC 62305-3:2010",
+        "evidence": "docs/METHOD_SOURCES.md: gost-r-59789-2021-6.3 — ГОСТ Р 59789-2021 (МЭК 62305-3:2010, MOD)"
+      },
+      "note": "ГОСТ Р МЭК 62305-3-2006 соответствует редакции 2006; подтверждённый аналог редакции 2010 — ГОСТ Р 59789-2021 (MOD)."
+    },
+    "iec-tr-61597-2021": {
+      "designation": "IEC TR 61597:2021",
+      "kind": "iec",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "iso-5167-1-2003": {
+      "designation": "ISO 5167-1:2003",
+      "kind": "iso",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": {
+        "id": "gost-8-586-1-2005",
+        "designation": "ГОСТ 8.586.1-2005",
+        "card": null,
+        "relation": "unspecified",
+        "edition": "ISO 5167-1:2003",
+        "evidence": "docs/NORMATIVE_COVERAGE_PLAN.md: gost-8-586-1-2005 (ISO 5167-1:2003); отношение IDT/MOD/NEQ в локальном источнике не указано"
+      }
+    },
+    "iso-5167-6-2019": {
+      "designation": "ISO 5167-6:2019",
+      "kind": "iso",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null,
+      "note": "ГОСТ 8.586.5-2005 в реестре указан для ISO 5167-5; подтверждённого аналога для ISO 5167-6:2019 нет."
+    },
+    "iso-cie-8995-1-2002": {
+      "designation": "ISO/CIE 8995-1:2002",
+      "kind": "iso",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "modbus-serial-line-v1-02": {
+      "designation": "Modbus over Serial Line V1.02",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "rd-34-21-122-87": {
+      "designation": "РД 34.21.122-87",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "sanpin-1-2-3685-21": {
+      "designation": "СанПиН 1.2.3685-21",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "so-153-34-21-122-2003": {
+      "designation": "СО 153-34.21.122-2003",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "sp-256-1325800-2016": {
+      "designation": "СП 256.1325800.2016",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "sp-52-13330-2016": {
+      "designation": "СП 52.13330.2016",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    },
+    "tia-eia-485-a-1998": {
+      "designation": "ANSI/TIA/EIA-485-A-1998",
+      "kind": "other",
+      "card": null,
+      "resolution": "missing-card",
+      "gostAnalog": null
+    }
+  }
+}

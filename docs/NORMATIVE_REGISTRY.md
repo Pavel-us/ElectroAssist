@@ -12,6 +12,8 @@
 | `data/normative/schema.json` | JSON-схема реестра |
 | `data/normative/tables.json` | числовые таблицы ПУЭ/IEC и карта соответствий таблиц между профилями |
 | `data/normative/tables.schema.json` | JSON-схема таблиц |
+| `data/normative/standards-map.json` | таблица этапа 9: `standardsDocs` → одноимённая карточка, алиас или `missing-card`, подтверждённые ГОСТ-аналоги IEC/ISO |
+| `data/normative/schema/standards-map.schema.json` | JSON-схема таблицы соответствий `standardsDocs` |
 | `scripts/normative/build.js` | валидатор схем и перекрёстных ссылок; генератор клиентских модулей; режим `--check` |
 | `src/normative-registry.js` | сгенерированный клиентский модуль `EANormativeRegistry` |
 | `src/normative-tables.js` | сгенерированный клиентский модуль `EANormativeTables` |
@@ -41,9 +43,10 @@
 
 1. Измените `data/normative/registry.json` (или `tables.json`).
 2. Выполните `npm run normative:build` — валидатор проверит схемы, допустимые
-   профили, существование инструментов, документов, пунктов, таблиц и отсутствие
-   внешних URL, затем пересоберёт `src/normative-registry.js` и
-   `src/normative-tables.js`.
+   профили, существование инструментов, документов, пунктов, таблиц, покрытие
+   `standardsDocs` таблицей `standards-map.json`, существование карточек-целей
+   алиасов и отсутствие внешних URL, затем пересоберёт
+   `src/normative-registry.js` и `src/normative-tables.js`.
 3. Выполните `npm test`; `tests/normative-registry-build.test.js` проверяет
    актуальность сгенерированных модулей и отсутствие полных текстов в публичной
    сборке. Полные локальные материалы и их читалки в публичную ветку не возвращаются.
@@ -60,3 +63,8 @@
    строят индексы из реестра.
 5. Wiki берёт нормативные строки из реестра; статические списки `standards`
    в `src/wiki.js` удалены.
+6. Этап 9: добавлена таблица `data/normative/standards-map.json` по 97
+   `standardsDocs` (12 exact-card, 19 alias, 66 missing-card, 7 подтверждённых
+   ГОСТ-аналогов IEC/ISO); валидация встроена в `scripts/normative/build.js`,
+   отчёт — в `scripts/normative-backlog.js`, тест —
+   `tests/gost-first-stage9.test.js`.

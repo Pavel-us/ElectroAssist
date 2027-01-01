@@ -214,7 +214,18 @@ function build() {
   for (const tool of Object.values(registry.tools || {})) {
     for (const doc of tool.standardsDocs || []) referencedDocs.add(doc);
   }
-  const docsWithoutCard = [...referencedDocs].filter(doc => !standardDirs.includes(doc)).sort();
+  const standardsMap = readJson(path.join(DATA, 'standards-map.json'));
+  const mapEntries = standardsMap.entries || {};
+  const mapValues = Object.values(mapEntries);
+  const exactCard = mapValues.filter(entry => entry.resolution === 'exact-card').length;
+  const aliases = mapValues.filter(entry => entry.resolution === 'alias').length;
+  const missingCard = mapValues.filter(entry => entry.resolution === 'missing-card').length;
+  const withGostAnalog = mapValues.filter(entry => entry.gostAnalog).length;
+  const missingCardWithGostAnalog = mapValues.filter(entry => entry.resolution === 'missing-card' && entry.gostAnalog).length;
+  const resolvedCards = new Set(mapValues.map(entry => entry.card).filter(Boolean)).size;
+  const docsWithoutCard = Object.keys(mapEntries)
+    .filter(doc => mapEntries[doc].resolution === 'missing-card')
+    .sort();
 
   return {
     schemaVersion: 1,
@@ -233,13 +244,22 @@ function build() {
       acceptedTools: tools.filter(tool => tool.accepted.length).length,
       standardCards: standardDirs.length,
       referencedStandardsDocs: referencedDocs.size,
-      standardsDocsWithoutExactCard: docsWithoutCard.length,
+      standardsDocsExactCard: exactCard,
+      standardsDocsAliases: aliases,
+      standardsDocsMissingCard: missingCard,
+      standardsDocsResolvedCards: resolvedCards,
+      standardsDocsWithGostAnalog: withGostAnalog,
+      standardsDocsMissingCardWithGostAnalog: missingCardWithGostAnalog,
+      standardsDocsWithoutExactCard: missingCard,
       pueTableIndex: pueTableIndex(),
       pueChapter13: pueChapter13State(),
       iecCatalog: iecCatalogState()
     },
     stageLabels: STAGE_LABELS,
     docsWithoutExactCard: docsWithoutCard,
+    gostAnalogs: Object.keys(mapEntries).sort()
+      .filter(doc => mapEntries[doc].gostAnalog)
+      .map(doc => ({ doc, ...mapEntries[doc].gostAnalog })),
     tools
   };
 }
@@ -265,7 +285,7 @@ function markdown(report) {
     `- Статусы инструментов: ${Object.entries(report.counts.statuses).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     `- Статусы профилей IEC: ${Object.entries(report.counts.profiles.iec).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     `- Статусы профилей ПУЭ: ${Object.entries(report.counts.profiles.pue).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
-    `- Карточек стандартов: ${report.counts.standardCards}; уникальных standardsDocs: ${report.counts.referencedStandardsDocs}; без одноимённой карточки: ${report.counts.standardsDocsWithoutExactCard}.`,
+    `- Карточек стандартов: ${report.counts.standardCards}; уникальных standardsDocs: ${report.counts.referencedStandardsDocs}; одноимённые карточки: ${report.counts.standardsDocsExactCard}; алиасы: ${report.counts.standardsDocsAliases}; без карточки: ${report.counts.standardsDocsMissingCard}; подтверждённых ГОСТ-аналогов IEC/ISO: ${report.counts.standardsDocsWithGostAnalog} (из позиций без карточки: ${report.counts.standardsDocsMissingCardWithGostAnalog}).`,
     `- PUE tableIndex: ${report.counts.pueTableIndex.total}; статусы: ${Object.entries(report.counts.pueTableIndex.counts).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
     `- PUE гл. 1.3: таблиц в pue-7 — ${report.counts.pueChapter13.present}; отсутствуют номера: ${report.counts.pueChapter13.missing.join(', ') || 'нет'}.`,
     `- IEC каталог способов прокладки: ${report.counts.iecCatalog.total}; статусы: ${Object.entries(report.counts.iecCatalog.counts).map(([k, v]) => `${k}=${v}`).join(', ')}.`,
@@ -283,6 +303,13 @@ function markdown(report) {
     '|---|---|---|---|---|---|',
     ...report.tools.filter(tool => tool.open.length)
       .map(tool => `| \`${tool.id}\` | ${String(tool.name).replace(/\|/g, '\\|')} | ${tool.status} | ${tool.stages.join(', ') || '—'} | ${profileCell(tool.profiles.iec)} | ${profileCell(tool.profiles.pue)} |`),
+    '',
+    '## ГОСТ-first: подтверждённые аналоги IEC/ISO',
+    '',
+    '| IEC/ISO-документ | ГОСТ-аналог | Отношение | Редакция | Карточка |',
+    '|---|---|---|---|---|',
+    ...report.gostAnalogs.map(entry =>
+      `| \`${entry.doc}\` | ${entry.designation} | ${entry.relation} | ${entry.edition} | ${entry.card ? `\`${entry.card}\`` : '—'} |`),
     '',
     '## Принятые границы и отказы',
     '',
