@@ -916,6 +916,7 @@
     },
     {
       id: 'winding_recalc_voltage',
+      adv: ["w1","d1","n1"],
       s: 'mot',
       w: 4,
       n: 'Обмотка: пересчёт на другое напряжение и частоту',
@@ -994,6 +995,7 @@
     },
     {
       id: 'winding_length_copper_r20',
+      adv: ["hs","y","ns","a","reserve"],
       s: 'mot',
       w: 7,
       n: 'Обмотка: длина провода, масса меди и R₂₀',
@@ -1025,6 +1027,7 @@
     },
     {
       id: 'winding_from_stator_geometry',
+      adv: ["Bd","kw"],
       s: 'mot',
       w: 8,
       n: 'Обмотка: расчёт по размерам железа статора',

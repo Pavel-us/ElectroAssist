@@ -137,4 +137,16 @@ for (const name of destructured[1].split(',').map(item => item.trim()).filter(Bo
     'браузерная заглушка core2.js содержит ' + name);
 }
 
+/* 5. Признак изменённых расширенных полей доступен в браузерном пути. */
+const advMarker = vm.runInContext(`(() => {
+  const tool = T.find(t => t.id === 'spd_select');
+  const v = vals(tool);
+  return {
+    defaults: EAAdvancedFields.changed(tool, v),
+    changed: EAAdvancedFields.changed(tool, Object.assign({}, v, { UT: 5 }))
+  };
+})()`, sandbox);
+assert.equal(advMarker.defaults, false, 'в браузере исходные расширенные поля не помечаются');
+assert.equal(advMarker.changed, true, 'в браузере изменённое расширенное поле помечается');
+
 console.log('Браузерная загрузка core2.js: ' + browserT.length + ' инструментов, заглушка C полная — PASS');
