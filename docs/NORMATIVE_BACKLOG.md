@@ -295,3 +295,48 @@
 - `scripts/normative-backlog.js` показывает по этапу 7 **0 actionable-открытых
   инструментов**. Добавлен тест `tests/motor-transformer-stage7.test.js`;
   обновлены `docs/NORMATIVE_STATUS.md` и `docs/NORMATIVE_COVERAGE_PLAN.md`.
+
+## Статус этапа 8 (выполнено 2027-01-01)
+
+- Переведены в `mapped` (оба профиля) 5 инструментов с уточнёнными
+  профильными привязками:
+  - `rtd` — IEC 60751:2022 (классы AA/A/B/C/2/3B, Table 2) и
+    ГОСТ 6651-2009 (НСХ Pt/П/М/Н/Cu, классы допусков, приёмка/браковка по
+    приложению В, изоляция по таблице 4, самонагрев по п. 6.1, схема
+    включения и 2/3/4-проводная проверка); подключены карточки `iec-60751`
+    и `gost-6651`;
+  - `tc` — IEC 60584-1:2013 и ГОСТ Р 8.585-2001 для типов K/J/N/T/E/S/R/B,
+    прямое/обратное преобразование ЭДС↔температура и холодный спай;
+    подключены карточки `iec-60584-1` и `gost-r-8-585-2001`;
+  - `kip_channel_error` — JCGM 100 / IEC 60051-1 (IEC) и
+    ГОСТ 34100.3-2017 / ГОСТ 30012.1-2002 (ПУЭ/ГОСТ): RSS и worst-case
+    суммирование, перевод в инженерные единицы;
+  - `metrology_error_budget_full` — те же источники: абсолютная,
+    относительная и приведённая погрешность, допуск класса, оценки
+    неопределённости q/√12 и tol/√3, комбинированная `uc` и расширенная
+    `U = k·uc`;
+  - `fire_zone_ip_pue` — ПУЭ гл. 7.4 (таблицы 7.4.1–7.4.3) и
+    ГОСТ Р 50571.17-2000 (МЭК 60364-4-482:82), раздел 482 (BE2 и BD2–BD4);
+    профили не смешиваются.
+- Официально зафиксированы 14 `accepted-boundary` с конкретными причинами в
+  `data/normative/registry.json` (оба профиля): `insul`, `pcal`, `sieres`,
+  `plc_sensor_compat`, `signal_isolator_select`, `instrument_cable_check`,
+  `pipe_sizing_flow`, `emc_coupling_estimate`, `calibration_curve_points`,
+  `gas_standard_conditions_full`, `dpflow_iso5167_equation`,
+  `loop_voltage_budget`, `emc_cable_guidance`, `measurement_circuit_design`.
+  Во всех случаях реализованное подмножество расчёта сохранено, а вне области
+  явно указаны паспортные/изготовительские данные, проектные параметры,
+  корреляции C/ε и допустимые диапазоны ISO 5167/ГОСТ 8.586, свойства
+  реального газа, полный GUM или нормативный порог изоляции.
+- `normative-tool-profiles.js`: добавлены профильные описания для `rtd`, `tc`,
+  `kip_channel_error` и `metrology_error_budget_full`; обновлён счётчик
+  стандартно-специфичных разделов в `tests/normative-tool-profiles.test.js`.
+- `scripts/normative-backlog.js` показывает по этапу 8 **0 actionable-открытых
+  инструментов** (52 инструмента этапа: 38 mapped, 14 accepted-boundary).
+  Текущая сводка: 260 инструментов; actionable-открытых 15 (этапы 1, 2, 3, 10);
+  принятых границ/отказов 51; статусы: 67 mapped, 15 partial, 50
+  accepted-boundary, 1 accepted-refusal, 127 norm-free.
+- Добавлен тест `tests/process-metrology-stage8.test.js`; он входит в общий
+  `npm test`. Проверены профильные привязки, представительные расчёты RTD,
+  термопар, канала и бюджета неопределённости, пожарных зон и отсутствие
+  actionable-открытых записей этапа 8.
