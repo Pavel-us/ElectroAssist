@@ -41,6 +41,24 @@ for (const [id, status] of [['vl_earthing_limit_pue', 'accepted-refusal'], ['vl_
   assert.ok(tool.stages.includes(4), id + ' still records its stage context');
 }
 
+/* Stage 10: busbar package/box PUE is mapped and the IEC profile is an accepted refusal. */
+{
+  const tool = registry.tools.busbar_package_box_pue;
+  const b = tool.acceptedBoundaries && tool.acceptedBoundaries.iec;
+  assert.ok(b, 'busbar_package_box_pue has explicit accepted boundary metadata for iec');
+  assert.equal(b.kind, 'accepted-refusal', 'busbar_package_box_pue/iec boundary kind');
+  assert.ok(String(b.reason || '').trim().length >= 40, 'busbar boundary reason is substantive');
+  const item = report.tools.find(t => t.id === 'busbar_package_box_pue');
+  assert.equal(item.status, 'accepted-refusal', 'busbar tool status');
+  assert.deepEqual(item.open, [], 'busbar has no actionable open entries');
+  assert.equal(item.profiles.pue.status, 'mapped', 'busbar PUE profile is mapped');
+  assert.equal(item.profiles.iec.status, 'accepted-refusal', 'busbar IEC profile is accepted-refusal');
+  assert.equal(item.accepted.length, 1, 'busbar has one accepted boundary entry');
+  assert.equal(item.accepted[0].profile, 'iec', 'busbar accepted entry is for IEC');
+  assert.ok(item.stages.includes(10), 'busbar records its stage 10 context');
+  assert.equal(report.counts.openStages[10] || 0, 0, 'stage 10 has no actionable open tools');
+}
+
 /* Stage 4 has no actionable debt; every open entry belongs to actionable partial/refusal. */
 assert.equal(report.counts.openStages[4] || 0, 0, 'stage 4 has no actionable open tools');
 for (const tool of report.tools) {
@@ -60,9 +78,11 @@ const md = fs.readFileSync(path.join(ROOT, '.local-reports', 'normative-backlog.
 assert.ok(md.includes('## Принятые границы и отказы'), 'markdown contains accepted-boundaries section');
 assert.ok(md.includes('vl_earthing_limit_pue') && md.includes('accepted-refusal'), 'earthing refusal is visible');
 assert.ok(md.includes('vl_corona_diameter_pue') && md.includes('accepted-boundary'), 'corona boundary is visible');
+assert.ok(md.includes('busbar_package_box_pue') && md.includes('accepted-refusal'), 'busbar refusal is visible');
 assert.ok(md.includes('Actionable-открытых инструментов:'), 'markdown summary separates actionable debt');
 const openSection = md.slice(md.indexOf('## Actionable-открытые инструменты'), md.indexOf('## Принятые границы и отказы'));
 assert.ok(!openSection.includes('`vl_earthing_limit_pue`'), 'earthing is not listed as actionable open');
 assert.ok(!openSection.includes('`vl_corona_diameter_pue`'), 'corona is not listed as actionable open');
+assert.ok(!openSection.includes('`busbar_package_box_pue`'), 'busbar is not listed as actionable open');
 
 console.log('Принятые границы нормативного блока: этап 4 без actionable-долга, отказ и граница зафиксированы — PASS');

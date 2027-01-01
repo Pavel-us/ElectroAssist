@@ -19,11 +19,11 @@
 | Связано с нормативом | 133 |
 | Явно `normFree` | 127 |
 | Формальных `gap` | 0 |
-| Actionable-открытых инструментов | 15 |
-| Инструментов с принятыми границами/отказами | 51 |
+| Actionable-открытых инструментов | 14 |
+| Инструментов с принятыми границами/отказами | 52 |
 | Инструментов с покрытыми привязками без открытых флагов (`mapped`) | 67 |
-| Профилей IEC: `partial` / `mapped` / `refusal` / `accepted-boundary` / `accepted-refusal` | 12 / 72 / 1 / 47 / 1 |
-| Профилей ПУЭ: `partial` / `mapped` / `accepted-boundary` | 9 / 90 / 34 |
+| Профилей IEC: `partial` / `mapped` / `refusal` / `accepted-boundary` / `accepted-refusal` | 12 / 72 / 0 / 47 / 2 |
+| Профилей ПУЭ: `partial` / `mapped` / `accepted-boundary` | 8 / 91 / 34 |
 | Карточек стандартов (`standard.json`) | 53 |
 | Уникальных `standardsDocs` в реестре | 97 |
 | `standardsDocs` без карточки после учёта алиасов | 66 (12 exact-card, 19 alias, 66 missing-card) |
@@ -31,7 +31,7 @@
 | PUE `tableIndex`: всего / `transcribed` / `indexed_not_fully_implemented` | 208 / 52 / 152 |
 | PUE гл. 1.3 в `pue-7`: таблиц / отсутствует номеров | 37 / нет (`1.3.1`–`1.3.36`) |
 | IEC каталог способов прокладки: всего / mapped / mapped-resolved / unsupported-water | 57 / 26 / 30 / 1 |
-| PUE-only инструментов | 2 (`busbar_package_box_pue`, `vl_earthing_limit_pue`) |
+| PUE-only инструментов | 2 (`busbar_package_box_pue`, `vl_earthing_limit_pue`); оба закрыты принятыми границами IEC |
 
 Статусы профилей определены по `references.embedded` и `EANormativeToolProfiles`:
 `mapped` — профиль имеет привязку без флага частичности; `partial` — в привязке
@@ -43,17 +43,16 @@
 
 Инструмент может входить в несколько этапов, если затрагивает несколько тем.
 
-Актуально после этапа 9 (только actionable-открытые инструменты):
+Актуально после этапа 10 (только actionable-открытые инструменты):
 
 | Этап | Инструментов |
 |---|---:|
-| 1 — ПУЭ, гл. 1.3: допустимые токи и поправки | 9 |
-| 2 — IEC 60364-5-52: сверка таблиц и каталога методов | 12 |
+| 1 — ПУЭ, гл. 1.3: допустимые токи и поправки | 8 |
+| 2 — IEC 60364-5-52: сверка таблиц и каталога методов | 11 |
 | 3 — перегрузка и тепловой режим кабеля | 1 |
-| 10 — профильная симметрия | 1 |
 
-Этапы 4–9 не имеют actionable-открытых инструментов; принятые границы и отказы
-учтены отдельно (51 инструмент).
+Этапы 4–10 не имеют actionable-открытых инструментов; принятые границы и отказы
+учтены отдельно (52 инструмента).
 
 ## Что выяснено на этапе 0
 
@@ -80,9 +79,13 @@
    (есть только часть 3); ISO/IEC 11801-1; ГОСТ 6651-2009 (PDF);
    ГОСТ 3062/3063/3064-80 и ГОСТ 3241-91 (PDF, при этом правила уже в `pue-7`).
    Это кандидаты для поиска владельцем или фиксации как `blocked`.
-6. **Профильная симметрия:** `busbar_package_box_pue` и
-   `vl_earthing_limit_pue` пока поддерживают только ПУЭ; IEC-ветка явно
-   отказывает. Это не подстановка чужого стандарта, но отдельный пункт этапа 10.
+6. **Профильная симметрия (этап 10, выполнено 2027-01-01):**
+   `busbar_package_box_pue` и `vl_earthing_limit_pue` поддерживают только ПУЭ;
+   IEC-ветка явно отказывает. Для `busbar_package_box_pue` таблицы ПУЭ
+   1.3.34/1.3.35 реализованы полностью (`pue: mapped`), IEC-профиль закрыт
+   принятым отказом (`accepted-refusal`); для `vl_earthing_limit_pue` — тот же
+   статус по IEC. Подстановки чужого стандарта нет, actionable-долга этапа 10
+   нет.
 
 ## Классификация работ
 
@@ -110,7 +113,14 @@
    `data/normative/standards-map.json` по всем 97 `standardsDocs`; 12
    одноимённых карточек, 19 реальных алиасов, 66 позиций без карточки,
    7 подтверждённых ГОСТ-аналогов IEC/ISO.
-5. **Этап 11:** после каждого этапа — `npm test`, `normative:check`,
+5. **Этап 10 (выполнено 2027-01-01):** `busbar_package_box_pue` — таблицы ПУЭ
+   1.3.34/1.3.35 реализованы полностью (`pue: mapped`), IEC 61439-1 Annex K/H и
+   IEC TR 61597 не покрывают полый пакет, коробчатое сечение и алюминиевые шины
+   — принятый отказ (`iec: accepted-refusal`) без подстановки ПУЭ. PUE-only
+   остаются два инструмента (`busbar_package_box_pue`, `vl_earthing_limit_pue`),
+   оба с принятыми границами IEC. Добавлен тест
+   `tests/profile-symmetry-stage10.test.js`.
+6. **Этап 11:** после каждого этапа — `npm test`, `normative:check`,
    `norm:usage --strict`, `norm-audit`, `stats:check`, `meta:check`; обновлять
    `NORMATIVE_STATUS.md`, `NORMATIVE_COVERAGE_PLAN.md`, `METHOD_SOURCES.md` и
    `MANUAL_CHECKS.md`.
@@ -336,9 +346,10 @@
   стандартно-специфичных разделов в `tests/normative-tool-profiles.test.js`.
 - `scripts/normative-backlog.js` показывает по этапу 8 **0 actionable-открытых
   инструментов** (52 инструмента этапа: 38 mapped, 14 accepted-boundary).
-  Текущая сводка: 260 инструментов; actionable-открытых 15 (этапы 1, 2, 3, 10);
-  принятых границ/отказов 51; статусы: 67 mapped, 15 partial, 50
-  accepted-boundary, 1 accepted-refusal, 127 norm-free.
+  Сводка на момент этапа 8: 260 инструментов; actionable-открытых 15 (этапы 1, 2,
+  3, 10); принятых границ/отказов 51; статусы: 67 mapped, 15 partial, 50
+  accepted-boundary, 1 accepted-refusal, 127 norm-free. Актуальная сводка после
+  этапа 10 — в таблице «Сводка этапа 0» выше.
 - Добавлен тест `tests/process-metrology-stage8.test.js`; он входит в общий
   `npm test`. Проверены профильные привязки, представительные расчёты RTD,
   термопар, канала и бюджета неопределённости, пожарных зон и отсутствие
@@ -382,3 +393,37 @@
   `docs/NORMATIVE_COVERAGE_PLAN.md`, `docs/NORMATIVE_STATUS.md`,
   `docs/NORMATIVE_REGISTRY.md`.
 - Проверки: `npm run normative:build`, `npm run normative:check`, `npm test`.
+
+## Статус этапа 10 (выполнено 2027-01-01)
+
+- `busbar_package_box_pue` (`pue: mapped`, `iec: accepted-refusal`): таблицы
+  ПУЭ 1.3.34 (четырёхполосный пакет, 5 строк: 80×8…120×10) и 1.3.35
+  (коробчатое сечение, 11 строк: 75×35×4…250×115×12,5) реализованы полностью
+  для меди и алюминия, включая температурную поправку по таблице 1.3.3 при
+  температуре воздуха, отличной от +25 °C. Прочерки источника (алюминий
+  75×35×4, медь 250×115×12,5) дают явный отказ без подстановки. В
+  `references.pue.embedded` снят флаг частичности, поэтому профиль ПУЭ переведён
+  из `partial` в `mapped`.
+- Для IEC добавлены `references.iec` (IEC 61439-1:2020 / ГОСТ IEC 61439-1-2024,
+  приложения K и H — только медные прямоугольные шины и одножильные медные
+  кабели; IEC TR 61597:2021 — тепловой баланс многопроволочных неизолированных
+  воздушных проводников) и `acceptedBoundaries.iec` с `kind: accepted-refusal`.
+  Полый пакет, коробчатое сечение и алюминиевые шины этими документами не
+  нормируются; подстановка таблиц ПУЭ 1.3.34/1.3.35 в IEC запрещена. Профиль
+  IEC отказывает без выдачи числового результата.
+- `vl_earthing_limit_pue` остаётся без изменений (`pue: mapped`,
+  `iec: accepted-refusal`); оба PUE-only инструмента закрыты принятыми
+  границами IEC, actionable-долга этапа 10 нет (`openStages[10] = 0`).
+- Добавлен тест `tests/profile-symmetry-stage10.test.js`; расширены проверки
+  `tests/normative-boundaries.test.js` (реестр, отчёт, markdown). Тест
+  проверяет все 16 строк таблиц 1.3.34/1.3.35 по обоим материалам, прочерки
+  источника, температурную поправку, отказ IEC без подстановки ПУЭ, отсутствие
+  однопрофильных IEC-only инструментов и счётчики бэклога: actionable-открытых
+  14 (этапы 1, 2, 3), принятых границ/отказов 52; статусы инструментов:
+  `mapped` 67, `partial` 14, `accepted-boundary` 50, `accepted-refusal` 2,
+  `norm-free` 127; профили IEC: `partial` 12 / `mapped` 72 / `refusal` 0 /
+  `accepted-boundary` 47 / `accepted-refusal` 2; профили ПУЭ: `partial` 8 /
+  `mapped` 91 / `accepted-boundary` 34.
+- Проверки: `npm run normative:build`, `npm run normative:check`,
+  `npm run norm:usage --strict`, `npm run norm-audit`, `npm run norm:backlog`,
+  `npm run stats:check`, `npm run meta:check`, полный `npm test`.

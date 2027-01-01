@@ -68,3 +68,9 @@
    ГОСТ-аналогов IEC/ISO); валидация встроена в `scripts/normative/build.js`,
    отчёт — в `scripts/normative-backlog.js`, тест —
    `tests/gost-first-stage9.test.js`.
+7. Этап 10: `busbar_package_box_pue` — профиль ПУЭ переведён в `mapped`
+   (таблицы 1.3.34/1.3.35 реализованы полностью), для IEC добавлены
+   `references.iec` и `acceptedBoundaries.iec` (`accepted-refusal`); тест —
+   `tests/profile-symmetry-stage10.test.js`. Actionable-открытых инструментов
+   этапа 10 нет (PUE-only остаются `busbar_package_box_pue` и
+   `vl_earthing_limit_pue`, оба закрыты принятыми границами IEC).
