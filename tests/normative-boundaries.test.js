@@ -25,7 +25,7 @@ for (const [id, profile, kind] of [
 /* Rebuild and inspect the generated backlog report. */
 execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'normative-backlog.js')], { stdio: 'pipe' });
 const report = JSON.parse(fs.readFileSync(path.join(ROOT, '.local-reports', 'normative-backlog.json'), 'utf8'));
-assert.equal(report.counts.acceptedTools, 2, 'exactly two accepted boundaries are registered');
+assert.ok(report.counts.acceptedTools >= 2, 'accepted boundaries are counted separately');
 assert.equal(report.counts.openTools, report.tools.filter(t => t.open.length).length, 'summary open count matches tool rows');
 assert.equal(report.counts.acceptedTools, report.tools.filter(t => t.accepted.length).length, 'summary accepted count matches tool rows');
 

@@ -2466,16 +2466,22 @@ T.push({id:'nec_egc_250_122',s:'prot',w:1,n:'Защитный проводник
    if(pue)rows.push(['Источник коэффициента k',r.source,'','']);
   }
   let mechMin=null;
-  if(pue&&v.place==='out'){
-   const N=normativeApi(),mm=N&&typeof N.protectiveConductorMechanicalMinimum==='function'?N.protectiveConductorMechanicalMinimum({profile:'pue',material:v.mat,place:v.place,mechanicalProtection:v.mech}):null;
-   if(mm){mechMin=mm.value;rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ {{pue.peMechanical.number}}',mechMin,'мм²','ok']);rows.push(['Основание ПУЭ {{pue.peMechanical.number}}',mm.reason,'','']);}
+  if(v.place==='out'){
+   if(pue){
+    const N=normativeApi(),mm=N&&typeof N.protectiveConductorMechanicalMinimum==='function'?N.protectiveConductorMechanicalMinimum({profile:'pue',material:v.mat,place:v.place,mechanicalProtection:v.mech}):null;
+    if(mm){mechMin=mm.value;rows.push(['Минимальное сечение отдельно проложенного PE по ПУЭ {{pue.peMechanical.number}}',mechMin,'мм²','ok']);rows.push(['Основание ПУЭ {{pue.peMechanical.number}}',mm.reason,'','']);}
+   }else{
+    mechMin=v.mat==='al'?16:(v.mech==='no'?4:2.5);
+    rows.push(['Минимальное сечение отдельно проложенного PE по IEC 60364-5-54, 543.1.3',mechMin,'мм²','ok']);
+    rows.push(['Основание IEC 543.1.3','PE вне кабеля/общей оболочки: не менее 2,5 мм² Cu (4 мм² Cu без механической защиты) или 16 мм² Al.','']);
+   }
   }
   const needed=Math.max(tableMin||0,adiabatic?adiabatic.value:0,mechMin||0);
   rows.push(['Требуемое сечение PE (не менее)',needed,'мм²'],['Ближайшее стандартное сечение не меньше',metricStep(needed),'мм²','ok']);
   const gostPe=standardRules('pue','pe-gost')||{};
   rows.push(['Источник',pue
    ?String(gostPe.source||'ГОСТ Р 50571.5.54-2024, 543.1 и табл. 54.2')
-   :'IEC 60364-5-54: таблица 54.2 (минимальное сечение защитного проводника по сечению фазного проводника) и адиабатическое уравнение S = Ik·√t / k; сечение также не должно быть ниже требуемого по механической прочности.','','ok']);
+   :'IEC 60364-5-54: таблица 54.2 (минимальное сечение защитного проводника по сечению фазного проводника), адиабатическое уравнение S = Ik·√t / k и 543.1.3 (минимальное сечение PE вне кабеля).','','ok']);
   return rows},
 th:'IEC 60364-5-54: минимальное сечение PE по таблице 54.2 (S ≤ 16 — PE = S; 16 < S ≤ 35 — 16 мм²; S > 35 — PE = S/2) и адиабатическая проверка S = Ik·√t / k. ПУЭ {{pue.peSectionClause.number}}/{{pue.earthSection.number}}, коэффициенты k по ПУЭ {{pue.peKOut.number}}/{{pue.peKIn.number}} и минимальное сечение отдельно проложенного PE по ПУЭ {{pue.peMechanical.number}}; значения согласованы с ГОСТ Р 50571.5.54-2024 для того же материала.',
 t:[[{Ik:1000,t:0.2,mat:'cu',place:'out',ins:'PVC'},3,1000*Math.sqrt(0.2)/143,.001],[{Sph:10},0,10,.001],[{Sph:50},0,25,.001]]});
