@@ -299,7 +299,22 @@
           "value": 30
         }
       ],
-      "slopeAbove": 0.006
+      "slopeAbove": 0.006,
+      "heightAbove": 50,
+      "heightFactor": 0.5,
+      "multiCircuitRecommendedFactor": 0.5,
+      "mountainAbove": 700,
+      "mountainFactor": 2,
+      "p2Unpopulated": {
+        "rhoUpTo": 100,
+        "value": 30,
+        "slopeAbove": 0.3
+      },
+      "p3LowVoltageMax": 30
+    },
+    "coronaAltitude": {
+      "maxTableM": 1000,
+      "centerPhaseCheckFromKv": 500
     },
     "corona": {
       "110": {
