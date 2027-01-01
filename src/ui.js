@@ -57,6 +57,11 @@ function motorFieldVisible(t,k){
 // a value saved earlier in the session or in a journal entry.
 function updateNormButton(){
  const N=window.EANormative,b=document.getElementById('norm');if(!N||!b)return;
+ if(estimateModeEnabled()){
+  b.textContent='Профиль Оценка без таблиц';
+  b.title='Сейчас для расчётов выбран оценочный профиль: нормативные таблицы IEC/ПУЭ не применяются. Нажмите, чтобы изменить профиль.';
+  return;
+ }
  const p=N.profile||{};
  const short=p.short||p.label||'не выбрано';
  b.textContent='Норматив '+short;
@@ -84,17 +89,18 @@ function openNormSettings(){
   iec:'Международные стандарты. Подходит как отправная точка для проектов, ориентированных на IEC.',
  pue:'Российский профиль: ПУЭ и применимые ГОСТ. Учитывайте действующие редакции и область применения каждого документа.'
  };
- const profileOptions=Object.entries(profiles).map(([k,v])=>`<option value="${k}"${x.profile===k?' selected':''}>${normEsc(v.label)}</option>`).join('');
- const estimateChecked=estimateModeEnabled();
+ const estimateSelected=estimateModeEnabled();
+ const profileOptions=Object.entries(profiles).map(([k,v])=>`<option value="${k}"${!estimateSelected&&x.profile===k?' selected':''}>${normEsc(v.label)}</option>`).join('')+`<option value="estimate"${estimateSelected?' selected':''}>Оценочный расчёт (без таблиц)</option>`;
+ const activeProfileForDescription=estimateSelected?'estimate':x.profile;
+ profileDescriptions.estimate='Оценочный расчёт без нормативных таблиц IEC/ПУЭ: формулы и явные инженерные допущения. Применяется ко всем расчётам, использующим нормативные таблицы; где оценочная ветка ещё не реализована, расчёт явно остановится без подстановки таблиц.';
  d.innerHTML=`<form method="dialog" id="normForm"><div class="norm-head"><div><h2>Настройки расчётов</h2><p>Выберите систему норм, по которой будут выполняться расчёты.</p></div><div class="norm-head-actions"><button type="button" class="wiki-help norm-help" data-wiki-guide="norms" aria-label="Справка по нормам и профилям" title="Как выбрать систему норм">?</button><button type="button" id="normClose" aria-label="Закрыть">✕</button></div></div>
- <section class="norm-simple"><label class="norm-main-label" for="normProfile">Какие нормы использовать?</label><select name="profile" id="normProfile" class="norm-profile-select">${profileOptions}</select><p id="normProfileDescription" class="norm-friendly-help">${normEsc(profileDescriptions[x.profile]||'Выберите подходящую систему норм.')}</p>
+ <section class="norm-simple"><label class="norm-main-label" for="normProfile">Какие нормы использовать?</label><select name="profile" id="normProfile" class="norm-profile-select">${profileOptions}</select><p id="normProfileDescription" class="norm-friendly-help">${normEsc(profileDescriptions[activeProfileForDescription]||'Выберите подходящую систему норм.')}</p>
  <div class="norm-friendly-note"><b>Важно</b><span>Программа использует доступные данные. Если проверенной таблицы для выбранной нормы нет, она предупредит об этом — выбирать редакцию или искать документы вручную не требуется.</span></div>
- <label class="norm-estimate-option"><input type="checkbox" id="normEstimateMode"${estimateChecked?' checked':''}><span><b>Оценочный расчёт (без таблиц)</b><small>Для поддерживаемых кабельных расчётов (быстрый расчёт, кабель по автомату, кабель по падению напряжения): формулы и явные оценочные допущения вместо нормативных таблиц IEC/ПУЭ. Результат помечается как ориентировочный.</small></span></label>
  <div class="norm-simple-actions"><button type="button" class="p" id="normApply">Применить выбор</button></div></section></form>`;
  if(!d.open)d.showModal();
  const form=d.querySelector('#normForm'),profileSelect=d.querySelector('#normProfile');
  profileSelect.onchange=e=>{const id=e.target.value;d.querySelector('#normProfileDescription').textContent=profileDescriptions[id]||'Выбранный профиль нормативных требований.'};
- d.querySelector('#normApply').onclick=()=>{const profile=profileSelect.value;N.save({profile,...N.settingsFor(profile)});setEstimateModeEnabled(d.querySelector('#normEstimateMode').checked);d.close();refreshAfterNormChange()};
+ d.querySelector('#normApply').onclick=()=>{const profile=profileSelect.value;if(profile==='estimate'){setEstimateModeEnabled(true)}else{setEstimateModeEnabled(false);N.save({profile,...N.settingsFor(profile)})}d.close();refreshAfterNormChange()};
  d.querySelector('#normClose').onclick=()=>d.close();
 }
 if(window.EANormative)window.EANormative.openSettings=openNormSettings;
@@ -2065,12 +2071,11 @@ function syncAdvToggle(t){
  b.textContent=(t.advOpen?'Скрыть дополнительные поля':'Расширенные поля')+(!t.advOpen&&changed?' · изменены':'');
  b.title=advToggleTitle(changed);
 }
-function estimateModeActive(t){
- return !!(t&&t.estimate&&estimateModeEnabled());
+function estimateAppliesToTool(t){
+ return !!(t&&t.s!=='faults'&&(t.estimate||(window.EAEstimate&&typeof window.EAEstimate.isTableTool==='function'&&window.EAEstimate.isTableTool(t.id))));
 }
-function estimateBannerHtml(t){
- if(!estimateModeActive(t))return '';
- return '<div class="estimate-banner" role="note"><b>Оценочный расчёт.</b> Нормативные таблицы IEC/ПУЭ не применены: использованы формулы и явные оценочные допущения. Результат ориентировочный и не заменяет проектный расчёт.</div>';
+function estimateModeActive(t){
+ return !!(estimateAppliesToTool(t)&&estimateModeEnabled());
 }
 function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEMP_UI.deferTcrMaterialSelector=true;
  /* Набор вариантов поля может зависеть от выбранного норматива:
@@ -2113,7 +2118,7 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  }else{
   mainFieldsHtml=allowedFields.map(fieldHtmlFor).join('');
  }
- P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${toolTemplateNotice(t)}<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${Array.isArray(t.adv)&&t.adv.length?advToggleHtml(t):''}${estimateBannerHtml(t)}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
+ P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${toolTemplateNotice(t)}<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${Array.isArray(t.adv)&&t.adv.length?advToggleHtml(t):''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
  EA_TEMP_UI.deferTcrMaterialSelector=false;
  if(t.id==='resistance_temperature_correction'){
   const materialField=[...P.querySelectorAll('.fields>label')].find(field=>field.querySelector('[data-k="material"]'));
@@ -2152,7 +2157,7 @@ function calc(){const t=cur,v={...t.v};
   else{delete v.temperatureUncertaintyInvalid;EA_TEMP_UI.uncertainty=uncertainty;EA_TEMP_UI.uncertaintyMethod=method;EA_TEMP_UI.uncertaintyIterations=iterations;EA_TEMP_UI.uncertaintySeed=seed;EA_TEMP_UI.coverageProbability=coverageProbability;EA_TEMP_UI.distributions=Object.fromEntries(Object.entries(distributions).map(([key,value])=>[key,value.type]));if(Object.keys(uncertainty).some(key=>key!=='coverageFactor'&&uncertainty[key]>0)||Object.keys(covariances).length)v.uncertainty={method,iterations,seed,coverageProbability,distributions,uResistanceOhm:uncertainty.uResistanceOhm||0,uMeasuredCelsius:uncertainty.uMeasuredCelsius||0,uReferenceCelsius:uncertainty.uReferenceCelsius||0,uAlphaPerCelsius:window.EATemperatureResistance.coefficientPerCelsius(uncertainty.uCoefficient||0,v.temperatureMaterialModel?.coefficientUnit||v.tcrUnit),uBeta:uncertainty.uBeta||0,uGamma:uncertainty.uGamma||0,covariances,coverageFactor:uncertainty.coverageFactor||2};else delete v.uncertainty}
  }
  if(t.advOpen)v.advOpen=true;else delete v.advOpen;
- if(t.estimate&&estimateModeEnabled())v.calcMode='estimate';else delete v.calcMode;
+ if(estimateAppliesToTool(t)&&estimateModeEnabled())v.calcMode='estimate';else delete v.calcMode;
  t.v=v;if(t.s==='faults'&&!v.catalogDismissed&&v.searchMode==='maker'&&!String(v.code||'').trim()&&!String(v.symptom||'').trim()&&v.maker&&v.model){v.catalog='all';t.v.catalog='all'}let r;try{
   if(t.id==='resistance_temperature_correction'&&v.temperatureUncertaintyInvalid){t.v.temperatureUncertaintyResult=null;r=[['Некорректная неопределённость','Компоненты неопределённости, seed, число итераций и вероятность охвата должны быть допустимы. Расчёт остановлен.','','bad']]}
   else if(t.id==='resistance_temperature_correction'){

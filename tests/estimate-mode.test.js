@@ -90,23 +90,22 @@ for (const id of IDS) {
   assert.ok(Math.abs(value('Ток') - 7.5 * 1000 / (Math.sqrt(3) * 380)) < 1e-9);
 }
 
-/* UI: переключатель, баннер и результат-блоки переключаются в оценочный режим. */
+/* UI: оценочный профиль выбирается в общем списке «Какие нормы использовать?». */
 {
   const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
   assert.match(ui, /function estimateModeActive/);
-  assert.match(ui, /id="normEstimateMode"/);
+  assert.match(ui, /value="estimate"/);
   assert.match(ui, /Оценочный расчёт \(без таблиц\)/);
   assert.match(ui, /ea\.estimateMode\.v1/);
   assert.match(ui, /setEstimateModeEnabled/);
   assert.match(ui, /estimateModeEnabled\(\)/);
-  assert.match(ui, /estimateBannerHtml/);
-  assert.match(ui, /Нормативные таблицы IEC\/ПУЭ не применены/);
-  assert.ok(!/id="estimateToggle"/.test(ui), 'переключатель перенесён в настройки расчётов и убран из панели инструмента');
+  assert.ok(!/id="estimateToggle"/.test(ui), 'переключателя в панели инструмента нет');
   assert.ok(!/estimateToggleHtml/.test(ui), 'старого переключателя в панели нет');
-  assert.match(html, /\.estimate-banner/);
-  assert.match(html, /\.norm-estimate-option/);
-  assert.ok(!/\.estimate-toggle\b/.test(html), 'стиль старой кнопки в панели удалён');
+  assert.ok(!/estimateBannerHtml/.test(ui), 'лишний баннер над результатом удалён');
+  assert.ok(!/\.estimate-banner/.test(html), 'стиль баннера удалён');
+  assert.ok(!/id="normEstimateMode"/.test(ui), 'отдельного чекбокса в настройках нет');
+  assert.ok(!/\.norm-estimate-option/.test(html), 'стиль чекбокса удалён');
 
   const estTool = { id: 'quick', s: 'sil', v: { calcMode: 'estimate' } };
   assert.equal(blocks.resultSource(estTool, null).text, 'Оценка без таблиц');
@@ -115,6 +114,20 @@ for (const id of IDS) {
   assert.match(block.html, /нормативные таблицы IEC\/ПУЭ не применены/i);
   assert.equal(blocks.normativeForJournal(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
   assert.equal(blocks.normativeFor(estTool, { calcMode: 'estimate' }).profileId, 'estimate');
+}
+
+/* Прочие расчёты с нормативными таблицами не подставляют их в оценочном профиле. */
+{
+  const tableTool = core.T.find(t => t.id === 'cable_sizing_full');
+  const boundary = tableTool.fn(core.vals(tableTool, { calcMode: 'estimate' }));
+  assert.ok(boundary.some(r => r[1] === marker), 'неподдерживаемый табличный расчёт явно помечен как оценка');
+  assert.ok(boundary.some(r => /оценочная ветка без нормативных таблиц пока не реализована/i.test(String(r[1]))), 'явная граница для табличного инструмента');
+  const formulaTool = core.T.find(t => t.id === 'motor');
+  const formulaRows = formulaTool.fn(core.vals(formulaTool, { calcMode: 'estimate' }));
+  assert.ok(!formulaRows.some(r => r[1] === marker), 'формульный расчёт без таблиц продолжает работать');
+  assert.ok(formulaRows.some(r => r[0] === 'Номинальный ток'), 'формульный результат motor на месте');
+  assert.equal(global.EAEstimate.isTableTool('cable_sizing_full'), true);
+  assert.equal(global.EAEstimate.isTableTool('motor'), false, 'формульный motor не входит в табличные расчёты');
 }
 
 console.log('Оценочный режим без нормативных таблиц: 3 инструмента, профили не влияют, маркировка и UI — PASS');

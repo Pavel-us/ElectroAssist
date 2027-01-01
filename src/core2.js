@@ -4302,6 +4302,27 @@ function advancedFieldsChanged(tool, v) {
 }
 const EA_FIELD_API={isActive:fieldApplicable,isStaticActive:fieldStaticActive,activeFields:applicableFields,displayValue:inputDisplayValue,labelFor:inputFieldLabel,autoK:cableAutoKValue,advancedFieldsChanged};
 if(typeof window!=='undefined')window.EAAdvancedFields={changed:advancedFieldsChanged};
+/* Оценочный профиль: инструменты, реально использующие нормативные таблицы,
+ * но не имеющие собственной оценочной ветки, не должны молча считать по таблицам.
+ * Список охватывает инструменты, обращающиеся к EANormative/standardRules;
+ * формульные инструменты без таблиц (например, motor или pump) работают как обычно. */
+const ESTIMATE_TABLE_TOOLS=new Set(['bare_round_misc_ampacity_pue','bare_wire_ampacity_pue','busbar','busbar_package_box_pue','busbarcalc','cable_ampacity_correct','cable_catalog','cable_overload_pue','cable_protect','cable_sizing_full','cablebybreaker','cablebydrop','cablebywire','cablemulti','cablesc','conduitfill','contactor_test_iec_60947_4','current_imbalance','earth_electrode_min_pue','emergency_lighting','fire_zone_ip_pue','harmonics_thd','insnorm','kip_channel_error','lightning_protection_screen','load_cell_select','load_cell_verify','loop','luminaire_check','mcb','mccb_calibration_csa_5_16','metrology_error_budget_full','motor_duty_cycle_iec_60034_1','motor_losses_iec_60034_2_2','motor_nec_430','motor_select','motor_temp_rise_iec_60034_1','nec_egc_250_122','overload_relay_iec_60947_4_1','power_quality_check','quick','rtd','scale_verification_check','selectivity_check','spd_check','tc','vfd_filter_select','vl_corona_diameter_pue','vl_earthing_limit_pue','vl_min_section_pue','voltage_imbalance','weighing_scales_r76']);
+if(typeof window!=='undefined')window.EAEstimate={tableTools:[...ESTIMATE_TABLE_TOOLS],isTableTool:id=>ESTIMATE_TABLE_TOOLS.has(String(id))};
+else if(typeof globalThis!=='undefined')globalThis.EAEstimate={tableTools:[...ESTIMATE_TABLE_TOOLS],isTableTool:id=>ESTIMATE_TABLE_TOOLS.has(String(id))};
+for(const tool of T){
+ if(typeof tool.fn!=='function'||tool.__estimateGuard)continue;
+ const base=tool.fn;
+ Object.defineProperty(tool,'__estimateGuard',{value:true,enumerable:false});
+ tool.fn=function(v){
+  if(v&&v.calcMode==='estimate'&&!tool.estimate&&tool.s!=='faults'&&ESTIMATE_TABLE_TOOLS.has(tool.id)){
+   return normalizeToolRows(String(tool.id||''),[
+    ROW.result('Режим расчёта','Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены','','warn','estimate.mode'),
+    ROW.limitation('Граница оценочного расчёта','Для этого инструмента оценочная ветка без нормативных таблиц пока не реализована. Расчёт остановлен, чтобы не подставить нормативные таблицы в оценочный режим.','','estimate.not_implemented',{limitationText:'оценочная ветка без нормативных таблиц для этого инструмента пока не реализована'})
+   ]);
+  }
+  return base.apply(this,arguments);
+ };
+}
 /* Готовая сводка для принципиальной схемы разделительного расстояния:
  * единый расчёт kc (упрощённо и по приложению C) вместо дублирования таблиц. */
 function lightningSeparationSummary(values){
