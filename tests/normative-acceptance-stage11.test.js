@@ -139,11 +139,10 @@ const near = (actual, expected, tol, message) => assert.ok(Math.abs(actual - exp
   assert.equal(audit.counts.mainEmpty, 0);
   assert.equal(audit.counts.extraEmpty, 0);
   assert.deepEqual(audit.orphanCandidates, [
-    'PUE-1.3.9',
     'PUE-2.5.1', 'PUE-2.5.10', 'PUE-2.5.11', 'PUE-2.5.2', 'PUE-2.5.3',
     'PUE-2.5.4', 'PUE-2.5.7', 'PUE-2.5.8', 'PUE-2.5.9'
   ], 'only documented reference-only PUE tables remain without a calculation branch');
-  for (const id of ['GOST-3062-80-ROPE', 'GOST-3063-80-ROPE', 'GOST-3064-80-ROPE', 'IEC-C.52.1', 'IEC-60947-7-1-T1', 'IEC-K-PE-IN', 'IEC-NEUTRAL', 'PUE-7.4.1', 'PUE-1.6.1', 'PUE-1.3.27', 'PUE-1.3.28']) {
+  for (const id of ['GOST-3062-80-ROPE', 'GOST-3063-80-ROPE', 'GOST-3064-80-ROPE', 'IEC-C.52.1', 'IEC-60947-7-1-T1', 'IEC-K-PE-IN', 'IEC-NEUTRAL', 'PUE-7.4.1', 'PUE-1.6.1', 'PUE-1.3.27', 'PUE-1.3.28', 'PUE-1.3.9']) {
     assert.ok(!audit.orphanCandidates.includes(id), id + ' is discoverable via code or citation alias');
   }
 }

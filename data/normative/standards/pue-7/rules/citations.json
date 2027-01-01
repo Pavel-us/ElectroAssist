@@ -124,6 +124,12 @@
       },
       "blockCablesClause": {
         "number": "1.3.20"
+      },
+      "blockParallelBlocksClause": {
+        "number": "1.3.21"
+      },
+      "peatPortable": {
+        "tableId": "PUE-1.3.9"
       }
     }
   }

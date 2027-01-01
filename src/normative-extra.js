@@ -52,21 +52,25 @@ function blockParams(material,ctx={}){
  const cMap=rules.cByDailyLoadRatio||{};
  if(!Object.prototype.hasOwnProperty.call(cMap,loadKey))return {valid:false,reason:'Среднесуточная загрузка блока должна быть 1; 0,85 или 0,7 (коэффициент c по п. 1.3.20).'};
  const c=Number(cMap[loadKey]);
+ const parallelRaw=ctx.blockParallelDistance??'none';
+ const parallelKey=String(parallelRaw);
+ let parallelFactor=1,parallelDistanceMm=null;
+ if(parallelKey!=='none'&&parallelKey!==''){const pMap=rules.parallelBlockFactorByDistanceMm||{};if(!Object.prototype.hasOwnProperty.call(pMap,parallelKey))return {valid:false,reason:'Расстояние между двумя параллельными блоками должно быть 500, 1000, 1500, 2000, 2500 или 3000 мм (п. 1.3.21).'};parallelFactor=Number(pMap[parallelKey]);parallelDistanceMm=Number(parallelKey);if(!Number.isFinite(parallelFactor)||parallelFactor<=0)return {valid:false,reason:'Не удалось прочитать коэффициент п. 1.3.21 для выбранного расстояния между блоками.'};}
  const aBySection={};
  for(const r of t28.rows){const S=Number(r[0]),a=Number(r[channel]);if(S>0&&Number.isFinite(a)&&a>0)aBySection[String(S)]=a;}
  if(!Number.isFinite(b)||!Number.isFinite(c)||!Object.keys(aBySection).length)return {valid:false,reason:'Не удалось прочитать коэффициенты a, b или c по таблицам 1.3.27/1.3.28.'};
- return {valid:true,mat,group,channel,voltageKv,loadRatio,I0,b,c,aBySection};
+ return {valid:true,mat,group,channel,voltageKv,loadRatio,I0,b,c,parallelFactor,parallelDistanceMm,aBySection};
 }
 function blockValues(material,ctx){
  const p=blockParams(material,ctx);if(!p.valid)return null;
  const out={};
- for(const [S,a] of Object.entries(p.aBySection)){const val=a*p.b*p.c*p.I0;if(Number.isFinite(val)&&val>0)out[S]=Number(val.toFixed(3));}
+ for(const [S,a] of Object.entries(p.aBySection)){const val=a*p.b*p.c*p.I0*p.parallelFactor;if(Number.isFinite(val)&&val>0)out[S]=Number(val.toFixed(3));}
  return Object.keys(out).length?out:null;
 }
 function blockSource(material,ctx){
  const p=blockParams(material,ctx),matLabel=material==='al'?'алюминий':'медь';
  if(!p.valid)return `ПУЭ, гл. 1.3, п. 1.3.20, табл. 1.3.27/1.3.28: ${p.reason}`;
- return `ПУЭ, гл. 1.3, п. 1.3.20, формула I = a·b·c·I0; табл. 1.3.27 — группа ${p.group}, канал ${p.channel}, ${matLabel}, I0 = ${p.I0} А; табл. 1.3.28 — a по сечению и каналу ${p.channel}; b = ${String(p.b).replace('.',',')} (${p.voltageKv} кВ); c = ${String(p.c).replace('.',',')} (загрузка ${String(p.loadRatio).replace('.',',')})`;
+ return `ПУЭ, гл. 1.3, п. 1.3.20, формула I = a·b·c·I0; табл. 1.3.27 — группа ${p.group}, канал ${p.channel}, ${matLabel}, I0 = ${p.I0} А; табл. 1.3.28 — a по сечению и каналу ${p.channel}; b = ${String(p.b).replace('.',',')} (${p.voltageKv} кВ); c = ${String(p.c).replace('.',',')} (загрузка ${String(p.loadRatio).replace('.',',')})${p.parallelDistanceMm!=null?`; п. 1.3.21 — два параллельных блока, расстояние ${p.parallelDistanceMm} мм, коэффициент ${String(p.parallelFactor).replace('.',',')}`:''}`;
 }
 function blockWhy(ctx){const p=blockParams(ctx.material==='al'?'al':'cu',ctx);return p.valid?'':p.reason;}
 
@@ -85,6 +89,12 @@ function build(){
  [['1c','одножильные',[1]],['2c','двухжильные',[2]],['3c','трёхжильные',[3]]].forEach(([c,txt,cores],i)=>push({id:'pue-portable-'+c,profile:'pue',group:'ПУЭ: переносные и передвижные',
   label:`Переносные шланговые шнуры/кабели/провода, Cu, ${txt} (табл. 1.3.8)`,req:{cores},values:()=>column(pueTable('PUE-1.3.8'),i),
   source:()=>`ПУЭ, гл. 1.3, табл. 1.3.8, медь, ${txt}; жилы +65 °C, воздух +25 °C`}));
+ // ---- ПУЭ 1.3.9: portable hose cables for peat enterprises (copper, rubber, 0.5/3/6 kV)
+ [['0_5kv',0,'0,5'],['3kv',1,'3'],['6kv',2,'6']].forEach(([c,idx,kv])=>push({id:'pue-peat-'+c,profile:'pue',mats:['cu'],group:'ПУЭ: переносные и передвижные',kind:'air',baseAmbient:25,conductorTempC:65,installFamily:'air',
+  label:`Переносные шланговые кабели для торфопредприятий, Cu, резиновая изоляция, ${kv} кВ (табл. 1.3.9)`,
+  values:()=>column(pueTable('PUE-1.3.9'),idx),
+  source:()=>`ПУЭ, гл. 1.3, табл. 1.3.9, медь, резиновая изоляция, переносной шланговый кабель для торфопредприятий, ${kv} кВ; жилы +65 °C, воздух +25 °C`,
+  note:'Токи относятся к кабелям с нулевой жилой и без неё; таблица только для переносных шланговых кабелей торфопредприятий, не для стационарных линий.'}));
  ['3kv','6kv'].forEach((c,i)=>push({id:'pue-mobile-'+c,profile:'pue',group:'ПУЭ: переносные и передвижные',
   label:`Шланговые кабели для передвижных электроприёмников, Cu, ${i?'6':'3'} кВ (табл. 1.3.10)`,values:()=>column(pueTable('PUE-1.3.10'),i),
   source:()=>`ПУЭ, гл. 1.3, табл. 1.3.10, медь, кабель ${i?'6':'3'} кВ; жилы +65 °C, воздух +25 °C`}));
@@ -129,7 +139,7 @@ function build(){
   req:{cores:[3],loaded:[3]},
   values:(mat,ctx)=>blockValues(mat,ctx),
   source:(mat,ctx)=>blockSource(mat,ctx),
-  note:'Трёхжильный кабель; базовая таблица 1.3.27 — кабель 10 кВ 95 мм², I0 по группе блока I–XI и каналу 1–4; a — табл. 1.3.28 по сечению и номеру канала; b — по напряжению кабеля (до 3 кВ 1,09; 6 кВ 1,05; 10 кВ 1,0); c — по среднесуточной загрузке блока (1,0 — 1; 0,85 — 1,07; 0,7 — 1,16). Температурные и грунтовые поправки к формуле п. 1.3.20 не добавляются.'});
+  note:'Трёхжильный кабель; базовая таблица 1.3.27 — кабель 10 кВ 95 мм², I0 по группе блока I–XI и каналу 1–4; a — табл. 1.3.28 по сечению и номеру канала; b — по напряжению кабеля (до 3 кВ 1,09; 6 кВ 1,05; 10 кВ 1,0); c — по среднесуточной загрузке блока (1,0 — 1; 0,85 — 1,07; 0,7 — 1,16); при двух параллельных блоках — коэффициент по п. 1.3.21 в зависимости от расстояния между блоками. Температурные и грунтовые поправки к формуле п. 1.3.20 не добавляются.'});
  // ---- IEC resolved catalogue variants (A.52.3 combined / † entries)
  const iv=D.iecVariants||[];
  iv.forEach(([id,label])=>{if(/UNSUPPORTED/.test(id))return;const m=id.split('-').find(x=>/^(A1|A2|B1|B2|C|D1|D2|E|F|G)$/.test(x));push({id,profile:'iec',review:false,group:'IEC 60364-5-52 Table A.52.3: каталог способов',label,catalogOnly:true,iecMethod:m,values:()=>null,source:()=>''})});
@@ -146,6 +156,7 @@ function table(profile,material,ctx={}){const m=find(profile,ctx.installMethod);
 function label(profile,material,ctx={}){const m=find(profile,ctx.installMethod);if(!m)return '';const mat=material==='al'?'al':'cu';return `${m.source(mat,ctx)}.${m.note?' '+m.note:''}`}
 function tableIds(m,mat){const id=m.id;let r=[];
  if(id==='pue-block-10kv')r=['PUE-1.3.27','PUE-1.3.28'];
+ else if(/^pue-peat-/.test(id))r=['PUE-1.3.9'];
  else if(/^pue-wire-/.test(id))r=[mat==='al'?'PUE-1.3.5':'PUE-1.3.4'];
  else if(/^pue-portable-/.test(id))r=['PUE-1.3.8'];else if(/^pue-mobile-/.test(id))r=['PUE-1.3.10'];else if(/^pue-transport-/.test(id))r=['PUE-1.3.11'];
  else if(/^pue-paper-lean6-/.test(id)){r=[mat==='al'?'PUE-1.3.20':'PUE-1.3.19'];if(/ground$/.test(id))r.push('PUE-1.3.23','PUE-1.3.26')}

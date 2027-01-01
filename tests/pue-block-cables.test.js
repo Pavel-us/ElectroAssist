@@ -92,13 +92,23 @@ const SOURCE_1_3_27 = [
   const sixKv = N.ampacityTable('cu', { ...ctx, blockVoltageKv: 6, blockDailyLoad: 0.7 });
   near(sixKv['95'], 131 * 1.05 * 1.16, 1e-3, 'coefficients b = 1.05 and c = 1.16 are applied');
 
-  /* Invalid group/channel, voltage, load and core count refuse instead of substituting. */
+  /* PUE 1.3.21: two parallel blocks of identical configuration reduce the current by distance. */
+  const parallel = N.ampacityTable('cu', { ...ctx, blockParallelDistance: '500' });
+  near(parallel['95'], 131 * 0.85, 1e-3, 'two parallel blocks 500 mm apart use k = 0.85');
+  near(parallel['25'], 0.51 * 131 * 0.85, 1e-3, 'parallel-block factor applies to all sections');
+  for (const [distance, factor] of [['1000', 0.89], ['1500', 0.91], ['2000', 0.93], ['2500', 0.95], ['3000', 0.96]]) {
+    near(N.ampacityTable('cu', { ...ctx, blockParallelDistance: distance })['95'], 131 * factor, 1e-3, `parallel blocks distance ${distance} mm`);
+  }
+  assert.match(N.ampacitySourceLabel({ material: 'cu', ...ctx, blockParallelDistance: '1000' }), /п\. 1\.3\.21.*1000 мм.*0,89/, 'source label records parallel-block factor');
+
+  /* Invalid group/channel, voltage, load, parallel distance and core count refuse instead of substituting. */
   for (const bad of [
     { ...ctx, blockGroup: 'I', blockChannel: 2 },
     { ...ctx, blockGroup: 'XII' },
     { ...ctx, blockChannel: 5 },
     { ...ctx, blockVoltageKv: 20 },
     { ...ctx, blockDailyLoad: 0.5 },
+    { ...ctx, blockParallelDistance: '750' },
     { ...ctx, coreCount: 4 }
   ]) {
     assert.equal(N.ampacityOrigin('cu', bad), 'unsupported', `invalid block context ${JSON.stringify(bad)} is refused`);
@@ -135,6 +145,7 @@ const SOURCE_1_3_27 = [
   assert.equal(fieldApplicable(tool, base, 'blockChannel'), true, 'block channel is visible for block method');
   assert.equal(fieldApplicable(tool, base, 'blockVoltageKv'), true, 'block voltage is visible for block method');
   assert.equal(fieldApplicable(tool, base, 'blockDailyLoad'), true, 'block daily load is visible for block method');
+  assert.equal(fieldApplicable(tool, base, 'blockParallelDistance'), true, 'parallel-block distance is visible for block method');
   const channelField = tool.f.find(f => f[0] === 'blockChannel');
   assert.deepEqual(fieldOptions(tool, base, 'blockChannel', channelField[4]).map(x => String(x[0])), ['1', '2', '3', '4']);
   const rows = tool.fn(base);
@@ -148,9 +159,14 @@ const SOURCE_1_3_27 = [
   assert.equal(row(/^Минимальное сечение по расчёту$/)?.[1], 50, 'cable_sizing_full selects 50 mm² from block ampacity');
   assert.equal(row(/^Допустимый ток после коэффициентов и параллельных жил$/)?.[1], 106.26);
   assert.match(String(row(/^Температурные базы проверок$/)?.[1]), /п\. 1\.3\.20/);
+  const parallelRows = tool.fn(vals(tool, { ...base, blockParallelDistance: '500' }));
+  const parallelSource = parallelRows.find(r => /^Источник таблицы допустимого тока$/.test(String(r[0])));
+  assert.match(String(parallelSource[1]), /п\. 1\.3\.21.*500 мм.*0,85/);
+  assert.equal(parallelRows.find(r => /^Минимальное сечение по расчёту$/.test(String(r[0])))?.[1], 70, 'parallel-block derating moves the selected section to 70 mm²');
+  near(parallelRows.find(r => /^Допустимый ток после коэффициентов и параллельных жил$/.test(String(r[0])))?.[1], 0.84 * 154 * 0.85, 1e-3, 'parallel-block derating applies to the selected 70 mm² row');
   assert.ok(!rows.some(r => /^Справочный k по ПУЭ/.test(String(r[0]))), 'LV protective-conductor references are not substituted into block calculation');
   const noBlock = vals(tool, { normProfile: 'pue', normMethod: 'pue-air-three-core' });
-  for (const key of ['blockGroup', 'blockChannel', 'blockVoltageKv', 'blockDailyLoad']) {
+  for (const key of ['blockGroup', 'blockChannel', 'blockVoltageKv', 'blockDailyLoad', 'blockParallelDistance']) {
     assert.equal(fieldApplicable(tool, noBlock, key), false, `${key} is hidden outside block method`);
   }
   const badCores = tool.fn(vals(tool, { ...base, cores: 4 }));

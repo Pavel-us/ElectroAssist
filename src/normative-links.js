@@ -107,7 +107,7 @@ function extraRows(id,v,res){
  const rows=[],p=activeProfile(),pue=!p||p==='pue',iecLike=IEC_LIKE.includes(p);
  const U0=Number(v.ph)===3?Number(v.U)/Math.sqrt(3):Number(v.U);
  if(id==='cable_sizing_full'&&(pue||iecLike)){
-  if(String(v.normMethod||'')==='pue-block-10kv')return rows;
+  if(String(v.normMethod||'')==='pue-block-10kv'||/^pue-peat-/.test(String(v.normMethod||'')))return rows;
   const ins=v.insulation||'PVC';
   const sr=(res||[]).find(r=>/^(Выбранное сечение|Рекомендуемое сечение|Минимальное сечение)/.test(String(r[0]))&&typeof r[1]==='number'&&r[1]>0);
   const k=pue?kProtectiveInCable(v.mat,ins):kPhaseIEC(v.mat,ins,sr?sr[1]:0),user=Number(v.k);
