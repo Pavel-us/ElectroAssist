@@ -709,9 +709,8 @@ function fieldSpecVisible(t,spec){
      * сохранённого значения расчёта или из общего выбора в «Нормах». */
     let fallback=t.v[spec.field]??'';
     if(spec.field==='normProfile'){
-     const own=String(t.v&&t.v.normProfile||'');
-     const globalProfile=String((window.EANormative&&window.EANormative.state&&window.EANormative.state.profile)||'');
-     fallback=own||globalProfile;
+     if(String(t.v&&t.v.calcMode||'')==='estimate')fallback='iec';
+     else{const own=String(t.v&&t.v.normProfile||'');const globalProfile=String((window.EANormative&&window.EANormative.state&&window.EANormative.state.profile)||'');fallback=own||globalProfile}
     }
     const actual=String(control?control.value:fallback);
     /* The mode was not chosen explicitly: nothing is hidden, because the
