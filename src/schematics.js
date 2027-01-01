@@ -742,8 +742,14 @@
     if (method === 'separation') {
       const sepL = num(v.sepL), sepDowns = Math.max(1, Math.floor(num(v.sepDowns) || 1)), km = v.sepKm === 'solid' ? 0.5 : 1;
       const ki = ({I: .08, II: .06, III: .04, IV: .04})[cls] || .04;
-      const kc = sepDowns >= 3 ? .44 : sepDowns === 2 ? .66 : 1;
-      const s = sepL !== null ? ki * kc * sepL / km : null;
+      const sepMode = String(v.sepMode || 'simplified');
+      const summary = (typeof globalThis !== 'undefined' && typeof globalThis.EALightningSeparationSummary === 'function') ? globalThis.EALightningSeparationSummary(v) : null;
+      const tableKc = sepDowns >= 3 ? .44 : sepDowns === 2 ? .66 : 1;
+      const kc = summary && summary.kc !== null && Number.isFinite(summary.kc) ? summary.kc : tableKc;
+      const s = summary && summary.s !== null && Number.isFinite(summary.s) ? summary.s : (sepL !== null ? ki * kc * sepL / km : null);
+      const kcCaption = sepMode === 'simplified'
+        ? `n = ${sepDowns} токоотвода: kc = ${fmt(kc, 2)}`
+        : `kc (приложение C, ${summary && summary.kcLabel ? summary.kcLabel : sepMode}): ${fmt(kc, 3)}`;
       b += text(W / 2, 28, `Разделительное расстояние · класс ${cls}`, {size: 14, weight: 700});
       // Air termination and down conductor.
       b += wire(210, 74, 210, 298) + dot(210, 74) + `<path d="M210 58 l-8 16 h16 Z" class="schematic-block"/>` +
@@ -764,7 +770,7 @@
       b += `<rect class="schematic-block" x="${px}" y="${py}" width="292" height="224" rx="10"/>` +
         text(px + 18, py + 28, 's = ki · kc · l / km', {size: 13, weight: 700, anchor: 'start'}) +
         text(px + 18, py + 56, `Класс ${cls}: ki = ${fmt(ki, 2)}`, {size: 12, anchor: 'start'}) +
-        text(px + 18, py + 76, `n = ${sepDowns} токоотвода: kc = ${fmt(kc, 2)}`, {size: 12, anchor: 'start'}) +
+        text(px + 18, py + 76, kcCaption, {size: 12, anchor: 'start'}) +
         text(px + 18, py + 96, `km = ${fmt(km, 1)} (${v.sepKm === 'solid' ? 'бетон/кирпич/дерево' : 'воздух'})`, {size: 12, anchor: 'start'}) +
         text(px + 18, py + 116, `l = ${fmt(sepL, 1)} м`, {size: 12, anchor: 'start'}) +
         `<rect class="schematic-block" x="${px + 18}" y="${py + 134}" width="256" height="44" rx="8" style="stroke:${TONES.bad}"/>` +

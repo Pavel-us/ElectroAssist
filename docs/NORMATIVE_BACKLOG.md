@@ -244,3 +244,26 @@
 - `scripts/normative-backlog.js` показывает по этапу 5 **0 actionable-открытых
   инструментов**; все принятые границы видны отдельной таблицей. Добавлен тест
   `tests/protection-grounding-stage5.test.js`.
+
+## Статус этапа 6 (выполнено 2027-01-01)
+
+- `lightning_protection_screen` (`iec: mapped`, `pue: mapped`): добавлен полный
+  расчёт `kc` по приложению C ГОСТ Р 59789-2021 (МЭК 62305-3:2010, MOD) /
+  IEC 62305-3:2010: C.1 — проводная (тросовая) молниеприёмка; C.2 — система
+  множественных токоотводов (с проверкой `n ≥ 4`, `c,h = 3–20 м`); C.3 —
+  таблица C.1 для наклонной крыши (12 схем, линейная интерполяция по `c/h`
+  в диапазоне 0,33–2,00); C.4 — кольцевые проводники на уровнях (`kc1…kc4`,
+  формулы (C.3)–(C.13)); C.5 — молниеприёмная сетка (правила деления тока с
+  минимумом `1/n`). Данные таблицы C.1 вынесены в
+  `data/normative/standards/gost-r-59789/rules/lightning.json`; профиль
+  инструмента зарегистрирован в `normative-tool-profiles.js`.
+- `spd_select` и `spd_check` остаются `accepted-boundary` по двум профилям:
+  реализованные проверки Uc/Up/F/In/Iimp/Isccr/Ifi/UT/TOV и сигнальной линии
+  сохранены; границы уточнены — расчёт риска 62305-2, координация двух и более
+  каскадных УЗИП по IEC 61643-12, 7.5.7 и приложению F (требует кривых
+  Ures(I), Emax и испытаний/данных изготовителя) и параметры передачи.
+- `scripts/normative-backlog.js` показывает по этапу 6 **0 actionable-открытых
+  инструментов**: `lightning_protection_screen` — mapped, `spd_select`/`spd_check`
+  — принятые границы. Добавлен тест `tests/lightning-spd-stage6.test.js`;
+  обновлены `docs/METHOD_SOURCES.md`, `docs/NORMATIVE_COVERAGE_PLAN.md`,
+  `docs/NORMATIVE_STATUS.md`.
