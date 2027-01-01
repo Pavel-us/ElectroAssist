@@ -26,11 +26,12 @@ const setProfile = profile => N.save({
   maxVoltageDrop: '', tripMultiplier: '', region: '', notes: ''
 });
 const byId = id => core.T.find(tool => tool.id === id);
-const IDS = ['quick', 'cablebybreaker', 'cablebydrop', 'cable_sizing_full', 'cablebywire', 'cablemulti', 'cable_protect', 'cable_ampacity_correct', 'cablesc'];
+const IDS = ['quick', 'cablebybreaker', 'cablebydrop', 'cable_sizing_full', 'cablebywire', 'cablemulti', 'cable_protect', 'cable_ampacity_correct', 'cablesc', 'mcb', 'loop', 'conduitfill'];
 const marker = 'Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены';
 const rowsSnapshot = rows => JSON.stringify(rows.map(r => [r[0], typeof r[1] === 'number' ? +r[1].toFixed(9) : r[1], r[2], r[3], r[4] && r[4].code]));
 
 const STAGE1 = ['cable_sizing_full', 'cablebywire', 'cablemulti', 'cable_protect', 'cable_ampacity_correct', 'cablesc'];
+const STAGE2 = ['mcb', 'loop', 'conduitfill'];
 for (const id of IDS) {
   const tool = byId(id);
   assert.equal(tool.estimate, true, id + ': инструмент поддерживает оценочный режим');
@@ -41,9 +42,12 @@ const expectedMain = {
   cablemulti: ['I', 'U', 'ph', 'cos', 'L', 'mat', 'drop'],
   cable_protect: ['Ib', 'In', 'S', 'mat'],
   cable_ampacity_correct: ['Ib', 'In', 'S', 'mat'],
-  cablesc: ['U', 'Zs', 'L', 'S', 'Sn', 'mat', 'ph']
+  cablesc: ['U', 'Zs', 'L', 'S', 'Sn', 'mat', 'ph'],
+  mcb: ['I', 'S', 'mat'],
+  loop: ['U', 'Z', 'In', 'n'],
+  conduitfill: ['n1', 'd1', 'D', 'limit']
 };
-for (const id of STAGE1) {
+for (const id of [...STAGE1, ...STAGE2]) {
   const tool = byId(id);
   const active = core2.applicableFields(tool, { ...core.vals(tool), calcMode: 'estimate' }).map(field => field[0]);
   assert.deepEqual(active, expectedMain[id], id + ': минимальные поля оценочного режима');
@@ -158,7 +162,7 @@ for (const id of IDS) {
   window.EAEstimateProfileActive = true;
   assert.equal(global.EAEstimate.isAvailable('rtd'), false, 'в оценочном профиле отказ скрыт');
   assert.equal(global.EAEstimate.isAvailable('quick'), true, 'поддерживаемая оценка остаётся доступной');
-  assert.equal(global.EAEstimate.isAvailable('cable_sizing_full'), true, 'запланированный к оценке инструмент пока не скрыт');
+  assert.equal(global.EAEstimate.isAvailable('harmonics_thd'), true, 'запланированный к оценке инструмент пока не скрыт');
   assert.match(global.EAEstimate.refusalReason('rtd'), /паспортные данные/);
   const rtd = core.T.find(t => t.id === 'rtd');
   const refusalRows = rtd.fn(core.vals(rtd, { calcMode: 'estimate' }));
@@ -205,7 +209,7 @@ for (const id of IDS) {
     if (field[0] === 'T') state.insul = 'custom';
     assert.equal(core2.fieldApplicable(drop, state, field[0]), drop.estimateFields.includes(field[0]), 'cablebydrop field visibility in estimate: ' + field[0]);
   }
-  const blocked = byId('conduitfill');
+  const blocked = byId('harmonics_thd');
   assert.equal(core2.applicableFields(blocked, { ...core.vals(blocked), calcMode: 'estimate' }).length, 0, 'unsupported table tool hides all input fields in estimate profile');
   assert.ok(core2.applicableFields(blocked, core.vals(blocked)).length > 0, 'unsupported table tool fields return in normative mode');
   const motor = byId('motor');
@@ -214,7 +218,7 @@ for (const id of IDS) {
 
 /* Прочие расчёты с нормативными таблицами не подставляют их в оценочном профиле. */
 {
-  const tableTool = core.T.find(t => t.id === 'conduitfill');
+  const tableTool = core.T.find(t => t.id === 'harmonics_thd');
   const boundary = tableTool.fn(core.vals(tableTool, { calcMode: 'estimate' }));
   assert.ok(boundary.some(r => r[1] === marker), 'неподдерживаемый табличный расчёт явно помечен как оценка');
   assert.ok(boundary.some(r => /оценочная ветка без нормативных таблиц пока не реализована/i.test(String(r[1]))), 'явная граница для табличного инструмента');
