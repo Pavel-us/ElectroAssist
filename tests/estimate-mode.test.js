@@ -95,12 +95,18 @@ for (const id of IDS) {
   const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
   assert.match(ui, /function estimateModeActive/);
-  assert.match(ui, /id="estimateToggle"/);
+  assert.match(ui, /id="normEstimateMode"/);
+  assert.match(ui, /Оценочный расчёт \(без таблиц\)/);
+  assert.match(ui, /ea\.estimateMode\.v1/);
+  assert.match(ui, /setEstimateModeEnabled/);
+  assert.match(ui, /estimateModeEnabled\(\)/);
   assert.match(ui, /estimateBannerHtml/);
   assert.match(ui, /Нормативные таблицы IEC\/ПУЭ не применены/);
-  assert.match(ui, /v\.calcMode='estimate'/);
+  assert.ok(!/id="estimateToggle"/.test(ui), 'переключатель перенесён в настройки расчётов и убран из панели инструмента');
+  assert.ok(!/estimateToggleHtml/.test(ui), 'старого переключателя в панели нет');
   assert.match(html, /\.estimate-banner/);
-  assert.match(html, /\.estimate-toggle/);
+  assert.match(html, /\.norm-estimate-option/);
+  assert.ok(!/\.estimate-toggle\b/.test(html), 'стиль старой кнопки в панели удалён');
 
   const estTool = { id: 'quick', s: 'sil', v: { calcMode: 'estimate' } };
   assert.equal(blocks.resultSource(estTool, null).text, 'Оценка без таблиц');
