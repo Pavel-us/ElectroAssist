@@ -145,7 +145,13 @@
     const v = value.length > 120 ? value.slice(0, 117) + '…' : value;
     return label ? (v ? label + ': ' + v : label) : v;
   }
+  function estimateMode(t, v){
+    return !!(v && v.calcMode === 'estimate') || !!(t && t.v && t.v.calcMode === 'estimate');
+  }
   function resultSource(t, normStatus){
+    if (estimateMode(t, t && t.v)) {
+      return {text: 'Оценка без таблиц', tone: 'warn', title: 'Оценочный расчёт: нормативные таблицы IEC/ПУЭ не применены'};
+    }
     if (normStatus && normStatus.relevant === false && normStatus.gap) {
       return {text: 'Норматив не реализован', tone: 'bad', title: normStatus.message || 'Нормативная зависимость известна, но проверенная таблица не встроена.'};
     }
@@ -361,6 +367,15 @@
   /* Нормативная сводка для блока под результатом и для записи журнала/протокола. */
   function normativeFor(t, v){
     if (!t || t.s === 'faults') return null;
+    if (estimateMode(t, v)) {
+      return {
+        profile: 'Оценочный расчёт', profileId: 'estimate', cls: 'estimate', classLabel: 'оценочный расчёт',
+        normFree: {reason: 'estimate', label: 'Нормативные таблицы IEC/ПУЭ не применены.'},
+        message: 'Оценочный расчёт выполнен по формулам и явным инженерным допущениям; не является нормативной проверкой.',
+        revision: '', mode: 'estimate', manualTable: false, manualCriteria: false, available: true, gap: false,
+        requirements: [], standards: [], tables: [], tableCount: 0
+      };
+    }
     const N = root.EANormative;
     if (!N) return null;
     let status = null;
@@ -406,6 +421,9 @@
   /* Компактная нормативная сводка для журнала и протокола: только статус,
    * редакция, проверки и пункты ПУЭ (без перечня числовых таблиц и описаний). */
   function normativeForJournal(t, v){
+    if (estimateMode(t, v)) {
+      return {version: 2, profile: 'Оценочный расчёт', profileId: 'estimate', classLabel: 'оценочный расчёт', revision: '', requirements: [], manualTable: false, manualCriteria: false, notConfirmed: true, standards: []};
+    }
     const data = normativeFor(t, v);
     if (!data) return null;
     const pue = data.profileId === 'pue';
@@ -433,6 +451,12 @@
     return reader && typeof reader.linkHtml === 'function' ? reader.linkHtml(ref, label) : '';
   }
   function normativeBlock(t, v){
+    if (estimateMode(t, v)) {
+      return {
+        cls: 'estimate', classLabel: 'оценочный расчёт', data: normativeFor(t, v),
+        html: '<div class="rb-norm-statusline"><b>Режим расчёта:</b> оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены</div><details class="rb-block rb-normative"><summary><b>Оценочный расчёт</b></summary><div class="rb-body"><p class="rb-note">Использованы расчётные формулы и явные оценочные допущения. Нормативные таблицы допустимого тока и поправочных коэффициентов IEC/ПУЭ не применялись; результат не является нормативной проверкой и не заменяет проектный расчёт.</p></div></details>'
+      };
+    }
     const data = normativeFor(t, v);
     if (!data) return null;
     const badges = [];
@@ -3426,6 +3450,7 @@
       const norm = normativeBlock(t, v);
       if (norm) wrap.insertAdjacentHTML('beforeend', norm.html);
     } catch (error) { console.error(error); }
+    if (estimateMode(t, v)) return;
     try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendParamBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendCableProtectCatalogBlock(wrap, t, v, rows); } catch (error) { console.error(error); }

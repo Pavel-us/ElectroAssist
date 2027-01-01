@@ -641,10 +641,55 @@ const IND_COLOR_ADVICE=(()=>{
  }).join('')+'<tr><td>без полосы</td><td>—</td><td>—</td><td>±20 % (3 полосы)</td></tr>';
  return `<details class="cap-color-reference" style="margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px"><summary><b>Справочная таблица: цветовая маркировка индуктивностей</b></summary><p class="th">Цветовая маркировка индуктивностей — практическая справочная система; ГОСТ IEC 60062-2014 нормирует цветовой код резисторов и конденсаторов, отдельного ГОСТ для дросселей нет. Обычно 3 или 4 полосы: две первые — значащие цифры, третья — множитель (результат в мкГн), четвёртая — допуск (золотой ±5 %, серебряный ±10 %, чёрный ±20 %); для 3 полос допуск ±20 % без полосы. В большинстве таблиц для дросселей используют множители ×0,01…×10 000 (серебряный…жёлтый), цвета зелёный…белый — только цифры. У части дросселей широкая серебристая полоса в начале обозначает индуктивность и в код не входит. Сверяйте маркировку с паспортом серии.</p><table class="wiki-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th align="left">Цвет</th><th align="left">Цифра</th><th align="left">Множитель</th><th align="left">Допуск</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 })();
+/* Оценочный режим быстрого расчёта: только формулы и явные инженерные
+ * допущения, без обращения к нормативным таблицам IEC/ПУЭ. */
+function quickEstimate(v){
+ if(!['pvc','xlpe'].includes(v.insul))return [ROW.error('Ошибка ввода','Выберите изоляцию жилы: ПВХ или сшитый полиэтилен','','estimate.error_input')];
+ if(!['cu','al'].includes(String(v.mat)))return [ROW.error('Ошибка ввода','Выберите материал жилы: медь или алюминий','','estimate.error_input')];
+ const kt=Number(v.kt);
+ if(!Number.isFinite(kt)||kt<0.1||kt>2)return [ROW.error('Ошибка ввода','Поправочный коэффициент на температуру среды должен быть числом от 0,1 до 2 (1 — без поправки)','','estimate.error_input')];
+ const ph=Number(v.ph)===3?3:Number(v.ph)===0?0:1,P=Number(v.P),U=Number(v.U),cos=ph===0?1:Number(v.cos),L=Number(v.L);
+ if(![P,U,cos,L].every(Number.isFinite)||P<0||U<=0||cos<0||cos>1||L<0)return [ROW.error('Ошибка ввода','Мощность и длина ≥ 0; напряжение > 0; 0 ≤ cosφ ≤ 1','','estimate.error_input')];
+ const I=P*1000/(ph===3?r3*U*cos:(ph===0?U:U*cos)),Tins=v.insul==='xlpe'?90:70,tempLabel=cableTempLabel(v.insul,Tins),rho=earho(v.mat,Tins),rho20=earho(v.mat,20);
+ const jBase=6,matK=v.mat==='al'?0.78:1,insK=v.insul==='xlpe'?1.15:1,j=jBase*matK*insK*kt,breaker=AU.find(a=>a>=I)||null,dropLimit=5;
+ let chosen=null,rejected=[];
+ for(const s of SQ){
+  const iallow=j*s;
+  if(iallow+1e-9<I||(breaker&&iallow+1e-9<breaker))continue;
+  const du=(ph===3?r3:2)*I*rho*L/s*cos/U*100,du20=(ph===3?r3:2)*I*rho20*L/s*cos/U*100,cand={s,iallow,du,du20};
+  if(du>dropLimit){rejected.push(cand);continue}
+  chosen=cand;break;
+ }
+ const rows=[
+  ROW.result('Режим расчёта','Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены','','warn','estimate.mode'),
+  ROW.result('Ток',I,'А','','cable.quick.current'),
+  ROW.assumption('Принятые допущения по току',`ориентировочная плотность тока ${fm(j,2)} А/мм² = ${fm(jBase,0)} × ${matK===1?'1 (медь)':'0,78 (алюминий)'} × ${insK===1?'1 (ПВХ)':'1,15 (XLPE)'} × ${fm(kt,2)} (kт); способ прокладки не учитывается (принята одиночная линия в воздухе). Это инженерное допущение, а не нормативная таблица.`,'','estimate.current_density',{},'warn')
+ ];
+ if(!chosen){
+  rows.push(ROW.result('Сечение (оценка)','не найдено в стандартном ряду 1,5–95 мм²','мм²','bad','cable.quick.estimate_section'),ROW.assumption('Причина отсутствия сечения',`При принятой плотности тока ${fm(j,2)} А/мм² и пределе падения напряжения ${dropLimit} % ни одно сечение стандартного ряда не подошло.`,'','cable.quick.estimate_selection_reason',{},'bad'),ROW.limitation('Граница оценочного расчёта','Нормативные таблицы допустимого тока и поправочных коэффициентов IEC/ПУЭ не применялись. Результат ориентировочный и не заменяет нормативный расчёт.','','estimate.scope',{limitationText:'оценочный расчёт без нормативных таблиц: для проектной проверки нужен нормативный расчёт'}));
+  return rows;
+ }
+ const agreement=I<=chosen.iallow+1e-9&&(!breaker||breaker<=chosen.iallow+1e-9);
+ const reason=`Принято ${fm(chosen.s,2)} мм²: ориентировочный допустимый ток ${fm(chosen.iallow,2)} А (плотность ${fm(j,2)} А/мм²) ${breaker?`≥ автомата ${fm(breaker,2)} А и `:''}≥ тока нагрузки ${fm(I,2)} А; падение напряжения ${fm(chosen.du,2)} % при ${tempLabel} ${chosen.du<=dropLimit?'≤':'>'} ${fm(dropLimit,2)} %`+(rejected.length?`; меньшие сечения отклонены по падению напряжения: ${rejected.map(c=>`${fm(c.s,2)} мм² — ${fm(c.du,2)} %`).join('; ')}`:'')+'.';
+ rows.push(
+  ROW.result('Сечение (оценка)',chosen.s,'мм²','','cable.quick.estimate_section'),
+  ROW.result('Автомат (предварительно)',breaker??'не найден','А','','cable.quick.estimate_breaker'),
+  ROW.result('Оценочный допустимый ток сечения',chosen.iallow,'А','','cable.quick.estimate_allowed_current'),
+  ROW.result('Проверка Iнагр ≤ Iном ≤ Iдоп (оценка)',`${fm(I,2)} ${breaker?'≤ '+fm(breaker,2)+' ≤ ':'≤ '}${fm(chosen.iallow,2)} А — ${agreement?'выполняется':'НЕ выполняется'}`,'',agreement?'ok':'bad','cable.quick.estimate_load_condition'),
+  ROW.result('Падение напряжения при '+tempLabel,chosen.du,'%',chosen.du>dropLimit?'bad':chosen.du>dropLimit*.8?'warn':'ok','cable.quick.voltage_drop'),
+  ...(Math.abs(Tins-20)>1e-9?[ROW.result('Падение напряжения при 20 °C',chosen.du20,'%','','cable.quick.voltage_drop_20')]:[]),
+  ROW.assumption('Принятый предел падения напряжения','5 % — значение по умолчанию для оценочного расчёта; это не универсальная норма для всех линий — уточните допустимое ΔU по проекту.','','estimate.voltage_drop_limit',{},'warn'),
+  ROW.assumption('Модель падения напряжения',`ΔU = ${ph===3?'√3':'2'}·I·ρ(${fm(Tins,0)} °C)·L/S·cosφ / U · 100 %; учтена только активная составляющая сопротивления при ${tempLabel}; реактивное сопротивление не учитывается.`,'','cable.quick.voltage_drop_model',{},'warn'),
+  ROW.assumption('Причина выбора сечения (оценка)',reason,'','cable.quick.estimate_selection_reason',{},rejected.length?'warn':'ok'),
+  ROW.limitation('Граница оценочного расчёта','Нормативные таблицы допустимого тока и поправочных коэффициентов IEC/ПУЭ не применялись. Проверены только формулы тока, падения напряжения и оценочная плотность тока. Не проверены нормативный Iдоп, нагрев по таблицам, ток КЗ, отключение защиты и селективность. Для проектной проверки используйте нормативный режим.','','estimate.scope',{limitationText:'оценочный расчёт без нормативных таблиц: для проектной проверки нужен нормативный расчёт'})
+ );
+ return rows;
+}
 const T=[
-{id:'quick',s:'sil',n:'Быстрый расчёт: кВт → ток → сечение → автомат',y:'сечение кабеля автомат ток мощность ватты амперы',
+{id:'quick',estimate:true,s:'sil',n:'Быстрый расчёт: кВт → ток → сечение → автомат',y:'сечение кабеля автомат ток мощность ватты амперы',
  f:[['P','Мощность',7.5,'кВт'],['U','Напряжение',380,'В'],['ph','Род тока и сеть',3,'',[[3,'Переменный, 3 фазы'],[1,'Переменный, 1 фаза'],[0,'Постоянный ток']]],['cos','cosφ (для постоянного тока не используется)',1,''],['L','Длина линии',30,'м'],['mat','Материал','cu','',[['cu','Медь'],['al','Алюминий']]],['insul','Изоляция жилы (рабочая температура)','pvc','',[['pvc','ПВХ (70 °C IEC / 65 °C ПУЭ)'],['xlpe','Сшитый полиэтилен, 90 °C']]],['kt','Поправочный коэффициент на температуру среды (1 — без поправки)',1,'']],
  fn(v){
+  if(v.calcMode==='estimate')return quickEstimate(v);
   if(!['pvc','xlpe'].includes(v.insul))return [ROW.error('Ошибка ввода','Выберите изоляцию жилы: ПВХ или сшитый полиэтилен','','cable.quick.error_input')];
   if(!['cu','al'].includes(String(v.mat)))return [ROW.error('Ошибка ввода','Выберите материал жилы: медь или алюминий','','cable.quick.error_input')];
   const kt=Number(v.kt);

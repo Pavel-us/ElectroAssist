@@ -716,6 +716,105 @@ const WIRE_MATERIALS={
  manganin:[.43,.000002,'Манганин (ориентировочно)'],w:[.056,.0045,'Вольфрам'],pt:[.106,.00392,'Платина'],steel:[.15,.004,'Сталь (сильно зависит от марки)']
 };
 const WIRE_MAT_OPTIONS=Object.entries(WIRE_MATERIALS).map(([k,v])=>[k,v[2]]).concat([['custom','Свой материал (задать ρ и α)']]);
+/* ---------- Оценочный режим кабельных инструментов ----------
+ * Ветки ниже не обращаются к EANormative и не читают нормативные таблицы:
+ * только физические формулы (ρ(T), ΔU) и явно подписанные инженерные
+ * допущения по плотности тока. Пользователь видит пометку в результате. */
+function estimateCurrentDensityFactors(opt){
+ const matK=opt.mat==='al'?0.78:1;
+ const insK=opt.insul==='xlpe'?1.15:1;
+ const tempFactor=opt.tempFactor===undefined?1:opt.tempFactor;
+ const groupFactor=opt.groupFactor===undefined?1:opt.groupFactor;
+ const installFactor=opt.installFactor===undefined?1:opt.installFactor;
+ const jBase=6;
+ return {jBase,matK,insK,tempFactor,groupFactor,installFactor,j:jBase*matK*insK*tempFactor*groupFactor*installFactor};
+}
+function estimateAssumptionText(f){
+ return `ориентировочная плотность тока ${fm(f.j,2)} А/мм² = ${fm(f.jBase,0)} × ${f.matK===1?'1 (медь)':'0,78 (алюминий)'} × ${f.insK===1?'1 (ПВХ)':'1,15 (XLPE)'} × ${fm(f.tempFactor,2)} (температура) × ${fm(f.groupFactor,2)} (группировка) × ${fm(f.installFactor,2)} (прокладка). Это инженерное допущение, а не нормативная таблица.`;
+}
+function estimateCableBreaker(v){
+ const insul=v.insul;
+ if(insul!==undefined&&!['pvc','xlpe','custom'].includes(insul))return [ROW.error('Ошибка ввода','Выберите изоляцию жилы: ПВХ, сшитый полиэтилен или ручную температуру','','cable.breaker.error_insulation')];
+ const amp=Number(v.In),rawPh=Number(v.ph),ph=rawPh===3?3:rawPh===0?0:1,mat=v.mat==='al'?'al':'cu',U=Number(v.U),L=Number(v.L),cos=ph===0?1:Number(v.cos),duLim=Number(v.du),temp=Number(v.temp),group=Number(v.group),xkm=Number(v.xkm),Tins=insul==='custom'?Number(v.condT):insul==='xlpe'?90:70;
+ if(!Number.isFinite(Tins)||Tins<=0||!Number.isFinite(amp)||amp<=0||!Number.isFinite(U)||U<=0||!Number.isFinite(L)||L<0||!Number.isFinite(cos)||cos<0||cos>1||!Number.isFinite(duLim)||duLim<=0||!Number.isFinite(temp)||!Number.isFinite(group)||group<1||!Number.isFinite(xkm)||xkm<0||![0,1,3].includes(rawPh)||!['air','tray','pipe','ground'].includes(String(v.install)))return [ROW.error('Ошибка ввода','Проверьте ввод: In, U, du > 0; L, xkm ≥ 0; 0 ≤ cosφ ≤ 1; group ≥ 1; температура конечна; выберите материал, изоляцию, сеть и способ прокладки','','cable.breaker.error_input')];
+ const tempLabel=cableTempLabel(insul,Tins),rho=earho(mat,Tins),rho20=earho(mat,20);
+ const curve=({B:[3,5],C:[5,10],D:[10,20],K:[8,14],Z:[2,3]})[v.curve]||[5,10],ItripLo=curve[0]*amp,ItripHi=curve[1]*amp;
+ const tempFactor=temp<=25?1:temp<=30?.94:temp<=35?.88:temp<=40?.82:temp<=45?.75:.65;
+ const groupFactor=group<=1?1:group<=2?.8:group<=3?.7:group<=4?.65:.6;
+ const installFactor=({air:1,tray:.9,pipe:.8,ground:.85})[v.install]||1;
+ const f=estimateCurrentDensityFactors({mat,insul,tempFactor,groupFactor,installFactor}),j=f.j;
+ const sin=Math.sqrt(Math.max(0,1-cos*cos)),dropK=ph===3?Math.sqrt(3):2;
+ let chosen=null,minAmp=null;
+ for(const S of [1.5,2.5,4,6,10,16,25,35,50,70,95]){
+  const Iallow=j*S,rPerM=rho/S*(ph===0?1:cos),xPerM=ph===0?0:xkm/1000*sin,perM=rPerM+xPerM;
+  const du=dropK*amp*perM*L/U*100,du20=dropK*amp*(rho20/S*(ph===0?1:cos)+xPerM)*L/U*100,cand={S,Iallow,du,du20,perM};
+  if(Iallow+1e-9<amp)continue;
+  if(!minAmp)minAmp=cand;
+  if(du<=duLim){chosen=cand;break}
+ }
+ const power=ph===3?Math.sqrt(3)*U*amp:U*amp;
+ const rows=[
+  ROW.result('Режим расчёта','Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены','','warn','estimate.mode'),
+  ROW.result('Номинальный ток автомата',amp,'А','','cable.breaker.rated_current'),
+  ROW.result('Мгновенное расцепление (нижняя граница)',ItripLo,'А','','cable.breaker.trip_low'),
+  ROW.result('Мгновенное расцепление (верхняя граница)',ItripHi,'А','','cable.breaker.trip_high'),
+  ROW.result('Мощность при номинальном токе',power,ph===0?'Вт':'ВА','','cable.breaker.power'),
+  ROW.result('Активная мощность при заданном cosφ',ph===0?power:power*cos,'Вт','','cable.breaker.active_power'),
+  ROW.assumption('Принятые допущения по току',estimateAssumptionText(f),'','cable.breaker.current_density_assumption',{},'warn')
+ ];
+ if(chosen){
+  const maxL=duLim*U/(dropK*amp*chosen.perM*100);
+  const reason=`Принято ${fm(chosen.S,2)} мм²: ориентировочный допустимый ток ${fm(chosen.Iallow,2)} А (плотность ${fm(j,2)} А/мм²) ≥ номинала автомата ${fm(amp,2)} А; падение напряжения ${fm(chosen.du,2)} % при ${tempLabel} ≤ ${fm(duLim,2)} %`+(minAmp&&minAmp.S<chosen.S?`; меньшее сечение ${fm(minAmp.S,2)} мм² отклонено по падению напряжения`:'')+'.';
+  rows.push(
+   ROW.result('Предварительное сечение',chosen.S,'мм²','','cable.breaker.preliminary_section'),
+   ROW.result('Минимальное сечение по оценке тока',minAmp?minAmp.S:'не найдено','мм²','','cable.breaker.estimate_min_ampacity_section'),
+   ROW.result('Оценочный допустимый ток сечения',chosen.Iallow,'А','','cable.breaker.estimate_allowed_current'),
+   ROW.result('Оценочная плотность тока',j,'А/мм²','','cable.breaker.estimate_current_density'),
+   ROW.result('Коэффициент температуры (оценка)',tempFactor,'','','cable.breaker.temp_factor'),
+   ROW.result('Коэффициенты группировки / прокладки (оценка)',fm(groupFactor,2)+' / '+fm(installFactor,2),'','','cable.breaker.group_install'),
+   ROW.result('Температура жилы для расчёта',Tins,'°C','','cable.breaker.conductor_temp'),
+   ROW.result('Падение напряжения при '+tempLabel,chosen.du,'%',chosen.du>duLim?'bad':chosen.du>duLim*.8?'warn':'ok','cable.breaker.voltage_drop'),
+   ...(Math.abs(Tins-20)>1e-9?[ROW.result('Падение напряжения при 20 °C',chosen.du20,'%','','cable.breaker.voltage_drop_20')]:[]),
+   ROW.result('Максимальная длина по заданному падению',maxL,'м','','cable.breaker.max_length'),
+   ROW.assumption('Причина выбора сечения (оценка)',reason,'','cable.breaker.estimate_reason',{},'warn')
+  );
+ }else rows.push(ROW.result('Предварительное сечение','не найдено в стандартном ряду 1,5–95 мм²','мм²','bad','cable.breaker.preliminary_section'));
+ rows.push(
+  ROW.note('Проверка отключения при КЗ','не проверялась в оценочном режиме: нужны измеренные Zs/Iкз и время отключения защиты','','estimate.short_circuit_note'),
+  ROW.limitation('Граница оценочного расчёта','Нормативные таблицы допустимого тока и поправочных коэффициентов IEC/ПУЭ не применялись. Сечение выбрано по ориентировочной плотности тока и формуле падения напряжения. Не проверены нормативный Iдоп, нагрев по таблицам, отключение при КЗ, Icu, селективность и I²t аппарата. Для проектной проверки используйте нормативный режим.','','estimate.scope',{limitationText:'оценочный расчёт без нормативных таблиц: для проектной проверки нужен нормативный расчёт'})
+ );
+ return rows;
+}
+function estimateCableByDrop(v){
+ const insul=v.insul;
+ if(insul!==undefined&&!['pvc','xlpe','custom'].includes(insul))return [ROW.error('Ошибка ввода','Выберите изоляцию жилы: ПВХ, сшитый полиэтилен или ручную температуру','','cable.drop.error_input')];
+ const I=Number(v.I),U=Number(v.U),rawPh=Number(v.ph),ph=rawPh===3?3:rawPh===0?0:1,mat=v.mat==='al'?'al':'cu',S=Number(v.S),L=Number(v.L),duLim=Number(v.du),cos=ph===0?1:Number(v.cos),xkm=Number(v.xkm),Tins=insul==='custom'?Number(v.T):insul==='xlpe'?90:70;
+ if(![I,U,S,L,duLim,cos,xkm,Tins].every(Number.isFinite)||![0,1,3].includes(rawPh)||I<0||U<=0||S<=0||L<0||duLim<=0||cos<0||cos>1||xkm<0||Tins<=0)return [ROW.error('Ошибка ввода','Ток и длина неотрицательные; U, S и допустимое падение > 0; 0 ≤ cosφ ≤ 1; реактивное сопротивление ≥ 0; выберите изоляцию жилы','','cable.drop.error_input')];
+ const tempLabel=cableTempLabel(insul,Tins),rho=earho(mat,Tins),rho20=earho(mat,20),dropK=ph===3?Math.sqrt(3):2,sin=Math.sqrt(Math.max(0,1-cos*cos));
+ const rPerM=rho/S*(ph===0?1:cos),rPerM20=rho20/S*(ph===0?1:cos),xPerM=ph===0?0:xkm/1000*sin,perM=rPerM+xPerM,perM20=rPerM20+xPerM;
+ const dropV=dropK*I*L*perM,dropV20=dropK*I*L*perM20,du=dropV/U*100,du20=dropV20/U*100,Lmax=I>0&&perM>0?duLim/100*U/(dropK*I*perM):Infinity,P=ph===3?Math.sqrt(3)*U*I:U*I;
+ const f=estimateCurrentDensityFactors({mat,insul}),j=f.j,Iallow=j*S,heatingOk=I<=Iallow+1e-9;
+ return [
+  ROW.result('Режим расчёта','Оценочный расчёт — нормативные таблицы IEC/ПУЭ не применены','','warn','estimate.mode'),
+  ROW.result('Падение напряжения при '+tempLabel,du,'%',du<=duLim?'ok':'bad','cable.drop.voltage_drop'),
+  ...(Math.abs(Tins-20)>1e-9?[ROW.result('Падение напряжения при 20 °C',du20,'%','','cable.drop.voltage_drop_20')]:[]),
+  ROW.result('Падение напряжения, В (при '+tempLabel+')',dropV,'В','','cable.drop.voltage_drop_v'),
+  ROW.result('Температура жилы для расчёта',Tins,'°C','','cable.drop.conductor_temp'),
+  ROW.result('Максимальная длина по заданному падению',Lmax,'м','','cable.drop.max_length'),
+  ROW.result('Сопротивление материала при заданной температуре',rho,'Ом·мм²/м','','cable.drop.resistivity'),
+  ROW.result('Учтённое реактивное сопротивление',ph===0?'не применяется':xkm,'Ом/км','','cable.drop.reactance'),
+  ROW.result('Полная мощность при заданном токе',P,ph===0?'Вт':'ВА','','cable.drop.apparent_power'),
+  ROW.result('Активная мощность при заданном cosφ',ph===0?P:P*cos,'Вт','','cable.drop.active_power'),
+  ROW.result('Оценочный допустимый ток сечения',Iallow,'А','','estimate.allowed_current'),
+  ROW.result('Проверка нагрева (оценка)',`I = ${fm(I,2)} А ${heatingOk?'≤':' > '} Iоц = ${fm(Iallow,2)} А при плотности ${fm(j,2)} А/мм²`,'',heatingOk?'ok':'warn','estimate.heating_check'),
+  ROW.assumption('Принятые допущения по току',estimateAssumptionText(f)+' Способ прокладки не задан — принята одиночная линия в воздухе.', '','cable.drop.current_density_assumption',{},'warn'),
+  ROW.result('Оценка выбранного сечения',`Сечение ${fm(S,2)} мм² задано пользователем; при ${tempLabel} ΔU = ${fm(du,2)} % ${du<=duLim?'≤':'>'} ${fm(duLim,2)} % (${marginText(du,duLim,'max')}); допустимая длина по ΔU — ${Number.isFinite(Lmax)?fm(Lmax,1)+' м':'не ограничена'}`,'',du<=duLim?'ok':'bad','cable.drop.section_evaluation'),
+  ...(du>duLim?[ROW.result('Причина превышения падения напряжения',`Для ${fm(S,2)} мм² при ${tempLabel} ΔU = ${fm(du,2)} % > ${fm(duLim,2)} % (${marginText(du,duLim,'max')}); увеличьте сечение или сократите длину до ${Number.isFinite(Lmax)?fm(Lmax,1)+' м':'допустимой'}`,'','bad','cable.drop.exceed_reason')]:[]),
+  ROW.limitation('Граница оценочного расчёта','Нормативные таблицы допустимого тока и поправочных коэффициентов IEC/ПУЭ не применялись. ΔU рассчитано по формуле, нагрев оценён по ориентировочной плотности тока. Не проверены нормативный Iдоп, отключение при КЗ и селективность. Для проектной проверки используйте нормативный режим.','','estimate.scope',{limitationText:'оценочный расчёт без нормативных таблиц: для проектной проверки нужен нормативный расчёт'}),
+  ROW.limitation('Проверка отключения при КЗ','не проверялась в оценочном режиме: нужны измеренные Zs/Iкз и время отключения','','cable.limitation.short_circuit_unchecked',{limitationText:'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'})
+ ];
+}
+
 /* ---------- Прочие новые инструменты ---------- */
 const vol=(s,D,a,b,h)=>{if(s==='vc')return PI*D*D/4*h;if(s==='rc')return a*b*h;if(s==='sp'){const R=D/2;return PI*h*h*(3*R-h)/3}const R=D/2;h=Math.min(Math.max(h,0),D);return a*(R*R*Math.acos((R-h)/R)-(R-h)*Math.sqrt(Math.max(2*R*h-h*h,0)))};
 const pdate=s=>{const m=String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)||String(s).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)return null;const y=m[1].length===4?+m[1]:+m[3],mo=+(m[1].length===4?m[2]:m[2]),d=+(m[1].length===4?m[3]:m[1]);return new Date(Date.UTC(y,mo-1,d))};
@@ -1014,9 +1113,10 @@ const NEW=[
  f:[['m','Что считаем','ro','',[['ro','Сопротивление → код'],['or','Код → сопротивление и температура']]],['Rmax','Верхний предел диапазона модуля (150, 300, 600 Ом и др.)',150,'Ом'],['R','Сопротивление',75,'Ом'],['code','Код модуля',1000,'']],
  fn(v){if(v.m==='ro'){const c=v.R/v.Rmax*27648;return[['Код модуля',c,'',c>32511?'bad':c>27648?'warn':'ok'],['Номинальный максимум',27648,'(100 % диапазона)']]}return[['Сопротивление',v.code/27648*v.Rmax,'Ом'],['Pt100/Ni, стандартный диапазон (0,1 °C на единицу)',v.code/10,'°C'],['Климатический диапазон (0,01 °C на единицу)',v.code/100,'°C']]},
  th:'Для измерения сопротивления 27648 соответствует верхнему пределу диапазона (выход за него допускается до 32511). Для датчиков температуры RTD код в стандартном диапазоне равен температуре в 0,1 °C, в климатическом 0,01 °C; диапазон и формат уточняйте в документации модуля.',t:[[{},0,13824,1e-6],[{m:'or'},1,100,1e-9]]}
-,{id:'cablebybreaker',s:'cab',w:2,n:'Кабель по автомату',y:'автомат номинал ток срабатывания подбор сечения кабеля проводника медь алюминий однофазный трехфазный постоянный ток DC мощность напряжение',adv:['std'],
+,{id:'cablebybreaker',estimate:true,s:'cab',w:2,n:'Кабель по автомату',y:'автомат номинал ток срабатывания подбор сечения кабеля проводника медь алюминий однофазный трехфазный постоянный ток DC мощность напряжение',adv:['std'],
  f:[['In','Номинал автомата',16,'А'],['curve','Характеристика автомата','C','',[['B','B (3–5 × In)'],['C','C (5–10 × In)'],['D','D (10–20 × In)'],['K','K (8–14 × In)'],['Z','Z (2–3 × In)']]],['std','Стандарт/тип аппарата для проверки перегрузки','auto','',[['auto','Авто: по выбранному профилю'],['iec60898','Модульный автомат ГОСТ IEC 60898-1 (I2 = 1,45·In)'],['iec60947-2','Автомат по IEC 60947-2 (I2 по документации изготовителя)'],['pue-thermal','ПУЭ 3.1.11 — тепловой расцепитель/обратнозависимая характеристика']]],['U','Напряжение сети',230,'В'],['ph','Сеть',1,'',[[1,'Однофазная AC'],[3,'Трёхфазная AC'],[0,'Постоянный ток']]],['mat','Материал проводника','cu','',[['cu','Медь'],['al','Алюминий']]],['L','Длина линии в одну сторону',30,'м'],['cos','cosφ (для DC = 1)',.95,''],['du','Допустимое падение напряжения',3,'%'],['temp','Температура окружающей среды',30,'°C'],['insul','Изоляция жилы (рабочая температура)','pvc','',[['pvc','ПВХ (70 °C IEC / 65 °C ПУЭ)'],['xlpe','Сшитый полиэтилен, 90 °C'],['custom','Задать температуру вручную']]],['condT','Температура жилы для падения напряжения (если выбрано «вручную»)',20,'°C'],['xkm','Реактивное сопротивление кабеля',0,'Ом/км'],['group','Количество нагруженных кабелей рядом',1,''],['install','Способ прокладки (оценочный)','air','',[['air','На воздухе'],['tray','В лотке / группой'],['pipe','В трубе'],['ground','В земле']]]],show:{condT:{field:'insul',equals:'custom'}},
  fn(v){
+  if(v.calcMode==='estimate')return estimateCableBreaker(v);
   const insul=v.insul;
   if(insul!==undefined&&!['pvc','xlpe','custom'].includes(insul))return [ROW.error('Ошибка ввода','Выберите изоляцию жилы: ПВХ, сшитый полиэтилен или ручную температуру','','cable.breaker.error_insulation')];
   if(overloadStandard(v.std,cableProfile())===null)return [ROW.error('Ошибка ввода','Выберите стандарт/тип аппарата для проверки перегрузки из списка','','cable.breaker.error_standard')];
@@ -1107,9 +1207,10 @@ const NEW=[
   return [ROW.result('Базовый допустимый ток',I0,'А',hasTable?'':'warn','cable.wire.base_current'),ROW.result('Коэффициент температуры'+(factorTemp?' (по нормативной таблице)':' (оценочный)'),tempFactor,'','','cable.wire.temp_factor'),ROW.result('Коэффициент группировки'+(factorGroup?' (по нормативной таблице)':' (оценочный)'),groupFactor,'','','cable.wire.group_factor'),ROW.result('Коэффициент прокладки'+(tableUsed?' (учтён в таблице)':' (оценочный)'),installFactor,'','','cable.wire.install_factor'),ROW.result('Допустимый ток после поправок (оценка)',Iallow,'А',Iallow>0?'warn':'bad','cable.wire.allowed_current'),ROW.result('Автомат: предварительный верхний номинал',breaker,'А','','cable.wire.breaker'),ROW.result('Причина выбора автомата',breaker==='не найден'?'Стандартный номинал ≤ Iдоп не найден в ряду 6–250 А':'Принят ближайший стандартный номинал ≤ Iдоп = '+fm(Iallow,2)+' А','',breaker==='не найден'?'warn':'ok','cable.wire.breaker_reason'),ROW.result('Мощность при Iдоп',power,ph===0?'Вт':'ВА','','cable.wire.power'),ROW.result('Активная мощность',ph===0?power:power*v.cos,'Вт','','cable.wire.active_power'),ROW.note('Оценка выбранного сечения',`Сечение ${fm(S,2)} мм² задано пользователем; определяющие проверки: Iдоп = ${fm(Iallow,2)} А (предварительный автомат ${fm(breaker,2)} А), ΔU при ${tempLabel} = ${fm(du,2)} % ${du<=v.du?`≤ ${fm(v.du,2)} % (${marginText(du,v.du,'max')})`:`выше предела ${fm(v.du,2)} % (${marginText(du,v.du,'max')})`}`,'','cable.wire.section_estimate',{},du<=v.du?'ok':'warn'),ROW.result('Падение напряжения при Iдоп, '+tempLabel,du,'%',du<=v.du?'ok':'warn','cable.wire.voltage_drop'),...(Math.abs(Tins-20)>1e-9?[ROW.result('Падение напряжения при 20 °C',du20,'%','','cable.wire.voltage_drop_20')]:[]),ROW.result('Максимальная длина по заданному падению',v.du*v.U/(den*imax*perM*100),'м','','cable.wire.max_length'),ROW.result('Температура жилы для расчёта R',Tins,'°C','','cable.wire.conductor_temp'),...(temperatureNote?[ROW.note('Примечание по температуре окружающей среды',temperatureNote,'','cable.note.temperature_nearest')]:[]),ROW.result('Учтённое реактивное сопротивление',ph===0?'не применяется':v.xkm,'Ом/км','','cable.wire.reactance'),ROW.limitation('Проверка отключения при КЗ','нужны измеренные Zs/Iкз и норматив времени отключения','','cable.limitation.short_circuit_unchecked',{limitationText:'не проверено отключение при КЗ (нужны измеренные Zs/Iкз и время отключения)'}),ROW.source('Источник допустимого тока',sourceLabel,'','cable.source.ampacity_table',{},origin==='estimate'||origin==='unsupported'?'warn':'ok')];
 },
  th:'Падение напряжения считается при рабочей температуре жилы по типу изоляции (ПВХ 70 °C по IEC и 65 °C по ПУЭ для таблиц гл. 1.3, сшитый полиэтилен 90 °C); для сравнения отдельно показано значение при 20 °C. Базовый ток берётся из таблицы выбранного норматива (IEC 60364-5-52 или ПУЭ {{pue.cableCu.number}}/{{pue.cableAl.number}}) с учётом способа прокладки, числа жил и изоляции; коэффициенты температуры и группировки берутся из нормативных таблиц, если доступны, иначе показываются как оценочные. Максимальная длина рассчитана только по заданному падению напряжения, а не по петле КЗ. Выбор автомата требует проверки защитных характеристик и нормативной базы.',t:[[{},0,27,.001],[{},4,25.38,.05]]}
-,{id:'cablebydrop',adv:["insul","T","xkm"],s:'cab',w:4,n:'Кабель по потере напряжения / длине',y:'кабель потеря напряжения максимальная длина ток мощность сечение материал однофазный трехфазный температура реактивное сопротивление',
+,{id:'cablebydrop',estimate:true,adv:["insul","T","xkm"],s:'cab',w:4,n:'Кабель по потере напряжения / длине',y:'кабель потеря напряжения максимальная длина ток мощность сечение материал однофазный трехфазный температура реактивное сопротивление',
  f:[['I','Расчётный ток',16,'А'],['U','Напряжение',230,'В'],['ph','Сеть',1,'',[[1,'Однофазная AC'],[3,'Трёхфазная AC'],[0,'Постоянный ток']]],['S','Сечение',2.5,'мм²'],['mat','Материал','cu','',[['cu','Медь'],['al','Алюминий']]],['L','Длина в одну сторону',30,'м'],['du','Допустимое падение напряжения',3,'%'],['cos','cosφ',.95,''],['insul','Изоляция жилы (рабочая температура)','pvc','',[['pvc','ПВХ (70 °C IEC / 65 °C ПУЭ)'],['xlpe','Сшитый полиэтилен, 90 °C'],['custom','Задать температуру вручную']]],['T','Температура жилы (если выбрано «вручную»)',20,'°C'],['xkm','Реактивное сопротивление кабеля',0,'Ом/км']],show:{T:{field:'insul',equals:'custom'}},
  fn(v){
+  if(v.calcMode==='estimate')return estimateCableByDrop(v);
   const insul=v.insul,N0=typeof window!=='undefined'&&window.EANormative?window.EANormative:null,insKey=insul==='xlpe'?'XLPE':insul==='pvc'?'PVC':'',ampInfo=N0&&typeof N0.resolveAmpacityContext==='function'?N0.resolveAmpacityContext({material:v.mat,insulation:insKey,objectType:'cable'}):null,Tins=ampInfo&&ampInfo.deltaUTempBasis&&Number.isFinite(Number(ampInfo.deltaUTempBasis.conductorC))?Number(ampInfo.deltaUTempBasis.conductorC):cableConductorTemp(insul,cableProfile(),v.T),vals=[v.I,v.U,v.S,v.L,v.du,v.cos,v.xkm];
   if(!vals.every(Number.isFinite)||!Number.isFinite(Tins)||v.I<0||v.U<=0||v.S<=0||v.L<0||v.du<=0||v.cos<0||v.cos>1||v.xkm<0||(insul!==undefined&&!['pvc','xlpe','custom'].includes(insul)))return [ROW.error('Ошибка ввода','Ток и длина неотрицательные; U, S и допустимое падение > 0; 0 ≤ cosφ ≤ 1; реактивное сопротивление ≥ 0; выберите изоляцию жилы','','cable.drop.error_input')];
   const tempLabel=cableTempLabel(insul,Tins),rho=earho(v.mat,Tins),rho20=earho(v.mat,20),profileDrop=typeof window!=='undefined'&&window.EANormative?window.EANormative.maxVoltageDrop():null,duLimit=profileDrop||v.du,k=v.ph===3?Math.sqrt(3):2,sin=Math.sqrt(Math.max(0,1-v.cos*v.cos)),rPerM=rho/v.S*(v.ph===0?1:v.cos),rPerM20=rho20/v.S*(v.ph===0?1:v.cos),xPerM=v.ph===0?0:v.xkm/1000*sin,perM=rPerM+xPerM,perM20=rPerM20+xPerM,dropV=k*v.I*v.L*perM,dropV20=k*v.I*v.L*perM20,du=dropV/v.U*100,du20=dropV20/v.U*100,Lmax=v.I>0&&perM>0?duLimit/100*v.U/(k*v.I*perM):Infinity,P=v.ph===3?Math.sqrt(3)*v.U*v.I:v.U*v.I;
@@ -3045,6 +3146,7 @@ for (const tool of T) {
   Object.defineProperty(tool, '__tableLinks', { value: true, enumerable: false });
   tool.fn = function (v) {
     const r = base.apply(this, arguments);
+    if (v && v.calcMode === 'estimate') return r;
     try {
       const L = typeof globalThis !== 'undefined' && globalThis.EANormativeLinks;
       if (L && Array.isArray(r) && !r.some(x => x && x[3] === 'bad' && /^(Ошибка|Расчёт не выполнен)/.test(String(x[0])))) {
@@ -3673,9 +3775,9 @@ T.push({id:'cable_overload_pue',adv:["voltageClass","serviceLife","restLoad","re
     // 10. cablebydrop — ΔU от длины линии
     cablebydrop: function(v){
       const title='Падение напряжения от длины линии',xLabel='Длина линии, м',yLabel='ΔU, %';
-      const insul=v.insul,Tins=cableConductorTemp(insul,cableProfile(),v.T),vals=[v.I,v.U,v.S,v.L,v.du,v.cos,v.xkm];
+      const estimate=v.calcMode==='estimate',insul=v.insul,Tins=estimate?(insul==='custom'?Number(v.T):insul==='xlpe'?90:70):cableConductorTemp(insul,cableProfile(),v.T),vals=[v.I,v.U,v.S,v.L,v.du,v.cos,v.xkm];
       if(!vals.every(Number.isFinite)||!Number.isFinite(Tins)||v.I<0||v.U<=0||v.S<=0||v.L<0||v.du<=0||v.cos<0||v.cos>1||v.xkm<0||(insul!==undefined&&!['pvc','xlpe','custom'].includes(insul)))return chartEmpty(title,xLabel,yLabel);
-      const norm=typeof window!=='undefined'?window.EANormative:null,dropLimit=(norm&&norm.maxVoltageDrop&&norm.maxVoltageDrop())||Number(v.du),ph=Number(v.ph),k=ph===3?Math.sqrt(3):2,sin=Math.sqrt(Math.max(0,1-Number(v.cos)*Number(v.cos))),xPerM=ph===0?0:Number(v.xkm)/1000*sin;
+      const norm=estimate?null:(typeof window!=='undefined'?window.EANormative:null),dropLimit=estimate?Number(v.du):((norm&&norm.maxVoltageDrop&&norm.maxVoltageDrop())||Number(v.du)),ph=Number(v.ph),k=ph===3?Math.sqrt(3):2,sin=Math.sqrt(Math.max(0,1-Number(v.cos)*Number(v.cos))),xPerM=ph===0?0:Number(v.xkm)/1000*sin;
       const perMFor=rho=>(rho/Number(v.S))*((ph===0)?1:Number(v.cos))+xPerM,rho=earho(v.mat,Tins),rho20=earho(v.mat,20),perM=perMFor(rho),perM20=perMFor(rho20),duAt=(L,pm)=>k*Number(v.I)*L*pm/Number(v.U)*100;
       const Lmax=Number(v.I)>0&&perM>0?dropLimit/100*Number(v.U)/(k*Number(v.I)*perM):null,Lcur=Number(v.L),cur=duAt(Lcur,perM),xMax=Math.max(Lcur,Number.isFinite(Lmax)?Lmax:0,1)*1.15;
       const xs=[...new Set(Array.from({length:41},(_,i)=>xMax*i/40).concat([Lcur]))].sort((a,b)=>a-b);
@@ -3705,10 +3807,11 @@ T.push({id:'cable_overload_pue',adv:["voltageClass","serviceLife","restLoad","re
     cablebybreaker: function(v){
       const title='Падение напряжения от сечения',xLabel='Сечение, мм²',yLabel='ΔU, %';
       let rows;try{rows=T.find(t=>t.id==='cablebybreaker').fn(v);}catch(e){return chartEmpty(title,xLabel,yLabel);}
-      const chosen=chartRowNum(rows,/^Предварительное сечение/),amp=chartRowNum(rows,/^Номинальный ток автомата/),insul=v.insul,Tins=cableConductorTemp(insul,cableProfile(),v.condT);
+      const estimate=v.calcMode==='estimate',chosen=chartRowNum(rows,/^Предварительное сечение/),amp=chartRowNum(rows,/^Номинальный ток автомата/),insul=v.insul,Tins=estimate?(insul==='custom'?Number(v.condT):insul==='xlpe'?90:70):cableConductorTemp(insul,cableProfile(),v.condT);
       if(chosen===null||amp===null||!Number.isFinite(Tins)||!(Number(v.U)>0)||!(Number(v.L)>=0))return chartEmpty(title,xLabel,yLabel);
-      const norm=typeof window!=='undefined'?window.EANormative:null,dropLimit=(norm&&norm.maxVoltageDrop&&norm.maxVoltageDrop())||Number(v.du),ph=Number(v.ph),k=ph===3?Math.sqrt(3):2,cos=ph===0?1:Number(v.cos),rho=earho(v.mat,Tins);
-      const duAt=S=>k*amp*rho*Number(v.L)/S*cos/Number(v.U)*100,curRow=chartRowNum(rows,/^Падение напряжения при (?!20)/),cur=curRow!==null?curRow:duAt(chosen);
+      const norm=estimate?null:(typeof window!=='undefined'?window.EANormative:null),dropLimit=estimate?Number(v.du):((norm&&norm.maxVoltageDrop&&norm.maxVoltageDrop())||Number(v.du)),ph=Number(v.ph),k=ph===3?Math.sqrt(3):2,cos=ph===0?1:Number(v.cos),rho=earho(v.mat,Tins);
+      const sin=Math.sqrt(Math.max(0,1-cos*cos)),xPerM=estimate&&ph!==0?Number(v.xkm||0)/1000*sin:0;
+      const duAt=S=>k*amp*(rho/S*cos+xPerM)*Number(v.L)/Number(v.U)*100,curRow=chartRowNum(rows,/^Падение напряжения при (?!20)/),cur=curRow!==null?curRow:duAt(chosen);
       const sections=[1.5,2.5,4,6,10,16,25,35,50,70,95];if(!sections.includes(chosen))sections.push(chosen);sections.sort((a,b)=>a-b);
       const pts=sections.map(S=>({x:S,y:duAt(S)}));
       return{title,xLabel,yLabel,xMin:0,yMin:0,trend:false,series:[{name:`ΔU при ${cableTempLabel(insul,Tins)}`,points:pts.map(p=>Math.abs(p.x-chosen)<1e-9?{x:p.x,y:cur,current:true,label:`${fm(chosen,2)} мм²: ${fm(cur,2)} %`}:p)}],refs:[{type:'hline',value:dropLimit,label:`Предел ${fm(dropLimit,2)} %`,tone:'warn'}]};
