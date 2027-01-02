@@ -479,9 +479,79 @@ function clearTransferHighlightForField(target){
 function cloneTransferChain(chain){
  return Array.isArray(chain)?chain.map(entry=>({id:String(entry.id||''),title:String(entry.title||''),rows:Array.isArray(entry.rows)?entry.rows.map(row=>Array.isArray(row)?row.slice():row):[],values:entry.values&&typeof entry.values==='object'?Object.assign({},entry.values):{}})):null;
 }
+/* Возврат в исходный расчёт: переносим обратно только те поля, которые были
+ * переданы вперёд (или выбраны из каталога в целевом расчёте), и только если
+ * они существуют в исходном инструменте с совместимыми вариантами. */
+const RETURN_SYNC_ALIASES={
+ cablebybreaker:{U:'U',ph:'ph',mat:'mat',L:'L',cos:'cos',du:'du',insul:'insul',xkm:'xkm',temp:'temp',group:'group',install:'install',condT:'condT'},
+ cablebywire:{U:'U',ph:'ph',mat:'mat',L:'L',cos:'cos',du:'du',insul:'insul',xkm:'xkm',temp:'temp',group:'group',install:'install',condT:'condT',S:'S',T:v=>({condT:v})},
+ cablebydrop:{U:'U',ph:'ph',mat:'mat',L:'L',cos:'cos',du:'du',insul:'insul',xkm:'xkm',S:'S',condT:v=>({T:v})},
+ cable_sizing_full:{U:'U',mat:'mat',L:'L',du:'du',cos:'cos',xkm:'xkm',group:'group',install:'install',t:'t',k:'k',
+  ph:(v,sv,tv)=>({ph:Number(v)===3?'3':'1',currentType:Number(v)===0?'dc':'ac'}),
+  insul:v=>({insulation:String(v).toLowerCase()==='xlpe'?'XLPE':'PVC'}),
+  temp:v=>({ambientC:v}),
+  cores:v=>({loaded:v})},
+ cable_protect:{mat:'mat',install:'install',t:'t',k:'k',
+  insul:v=>({insulation:String(v).toLowerCase()==='xlpe'?'XLPE':'PVC'}),
+  cores:v=>({loaded:v})},
+ quick:{U:'U',cos:'cos',L:'L',mat:'mat',
+  ph:(v,sv,tv)=>({ph:String(v)==='3'?3:(String(tv.currentType||'ac')==='dc'?0:1)}),
+  currentType:(v,sv,tv)=>({ph:v==='dc'?0:(String(tv.ph)==='3'?3:1)}),
+  insulation:v=>({insul:String(v).toLowerCase()==='xlpe'?'xlpe':'pvc'}),
+  kother:v=>({kt:v})},
+ cablemulti:{U:'U',ph:'ph',cos:'cos',L:'L',mat:'mat',insul:'insul',
+  install:v=>({install:v==='pipe'?'conduit':v}),du:v=>({drop:v})},
+ wiresectionr:{mat:'mat',L:'L',T:'T',parallel:'parallel',path:'path',rho:'rho',alpha:'alpha'},
+ wirelengthr:{S:'S',mat:'mat',L:'L',T:'T',parallel:'parallel',path:'path',rho:'rho',alpha:'alpha'},
+ wireRls:{S:'S',mat:'mat',L:'L',T:'T',parallel:'parallel',path:'path',rho:'rho',alpha:'alpha'}
+};
+function returnSyncSnapshot(snapshot,target){
+ const source=resolveTool(snapshot&&snapshot.id);
+ if(!source||!target||source.id===target.id)return snapshot;
+ const keys=new Set();
+ const th=target.transferHighlight;
+ if(th&&Array.isArray(th.transferred))th.transferred.forEach(key=>keys.add(key));
+ const selected=target.selectedCatalogCable;
+ if(selected&&selected.prefill&&typeof selected.prefill==='object')Object.keys(selected.prefill).forEach(key=>keys.add(key));
+ if(!keys.size)return snapshot;
+ const sourceFields=new Map(source.f.map(field=>[field[0],field]));
+ const targetFields=new Map(target.f.map(field=>[field[0],field]));
+ const aliases=RETURN_SYNC_ALIASES[source.id]||{};
+ const tv=target.v||{}, nextV=Object.assign({},snapshot.v||{}), changes=[];
+ const apply=(key,value)=>{
+  if(key===null||key===undefined)return;
+  const def=sourceFields.get(key);
+  if(!def||value===undefined||value===null||value==='')return;
+  if(Array.isArray(def[4])&&def[4].length&&!def[4].some(opt=>String(opt[0])===String(value)))return;
+  if(typeof def[2]==='boolean'&&typeof value!=='boolean')return;
+  if(typeof value==='number'&&!Number.isFinite(value))return;
+  if(String(nextV[key])===String(value))return;
+  nextV[key]=value;
+  const existing=changes.find(item=>item.key===key);
+  if(existing)existing.value=value;
+  else changes.push({key,label:def[1]||key,value});
+ };
+ for(const targetKey of keys){
+  if(!Object.prototype.hasOwnProperty.call(tv,targetKey))continue;
+  const value=tv[targetKey];
+  if(Object.prototype.hasOwnProperty.call(aliases,targetKey)){
+   const rule=aliases[targetKey];
+   if(rule===null)continue;
+   if(typeof rule==='function'){
+    const result=rule(value,Object.assign({},snapshot.v||{}),tv);
+    if(result&&typeof result==='object')for(const [key,val] of Object.entries(result))apply(key,val);
+   }else apply(rule,value);
+   continue;
+  }
+  const sdef=sourceFields.get(targetKey),tdef=targetFields.get(targetKey);
+  if(sdef&&tdef&&String(sdef[1]||'').trim()===String(tdef[1]||'').trim())apply(targetKey,value);
+ }
+ if(!changes.length)return Object.assign({},snapshot,{returnSync:null});
+ return Object.assign({},snapshot,{v:nextV,returnSync:{from:target.n||target.id,fields:changes}});
+}
 function snapshotToolState(t){
  if(!t)return null;
- return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable),scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
+ return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable),returnSync:t.returnSync?{from:String(t.returnSync.from||''),fields:Array.isArray(t.returnSync.fields)?t.returnSync.fields.map(item=>Object.assign({},item)):[]}:null,scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
 }
 function restoreToolState(t,snapshot){
  t.v=vals(t,snapshot&&snapshot.v||{});
@@ -492,6 +562,13 @@ function restoreToolState(t,snapshot){
  t.transferHighlight=snapshot&&snapshot.transferHighlight?{transferred:(snapshot.transferHighlight.transferred||[]).slice(),attention:(snapshot.transferHighlight.attention||[]).slice()}:null;
  t.transferChain=cloneTransferChain(snapshot&&snapshot.transferChain);
  t.selectedCatalogCable=snapshot&&snapshot.selectedCatalogCable?cloneSelectedCatalogCable(snapshot.selectedCatalogCable):null;
+ t.returnSync=snapshot&&snapshot.returnSync?{from:String(snapshot.returnSync.from||''),fields:Array.isArray(snapshot.returnSync.fields)?snapshot.returnSync.fields.map(item=>Object.assign({},item)):[]}:null;
+}
+function returnSyncNotice(t){
+ const sync=t&&t.returnSync;
+ if(!sync||!Array.isArray(sync.fields)||!sync.fields.length)return '';
+ const list=sync.fields.map(item=>`${normEsc(item.label||item.key)} = ${normEsc(typeof item.value==='number'?fm(item.value,4):String(item.value))}`).join(', ');
+ return `<div class="transfer-notice return-sync-notice" role="status"><b>При возврате из «${normEsc(sync.from||'')}» перенесены значения:</b> ${list}. <button type="button" class="transfer-back" data-return-sync-dismiss>Скрыть</button></div>`;
 }
 function toolTransferNotice(t){
  const n=t&&t.transferNotice,prev=toolReturnStack.length?toolReturnStack[toolReturnStack.length-1]:null;
@@ -2233,7 +2310,7 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  }else{
   mainFieldsHtml=allowedFields.map(fieldHtmlFor).join('');
  }
- P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${cableSelectionNotice(t)}${toolTemplateNotice(t)}${estimateBlocked?estimateUnavailableHtml(t):`<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}`}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${!estimateBlocked&&advFieldsAvailable(t)?advToggleHtml(t):''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
+ P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${returnSyncNotice(t)}${cableSelectionNotice(t)}${toolTemplateNotice(t)}${estimateBlocked?estimateUnavailableHtml(t):`<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}`}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${!estimateBlocked&&advFieldsAvailable(t)?advToggleHtml(t):''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
  EA_TEMP_UI.deferTcrMaterialSelector=false;
  if(t.id==='resistance_temperature_correction'){
   const materialField=[...P.querySelectorAll('.fields>label')].find(field=>field.querySelector('[data-k="material"]'));
@@ -2679,7 +2756,8 @@ document.addEventListener('click',e=>{
  else if(b.hasAttribute('data-transfer-back')){
   if(!toolReturnStack.length)return;
   const snapshot=toolReturnStack.pop();
-  openTool(snapshot.id,snapshot.v,{restore:true,snapshot});
+  const synced=returnSyncSnapshot(snapshot,cur);
+  openTool(synced.id,synced.v,{restore:true,snapshot:synced});
  }
  else if(b.dataset.relatedTool){if(toolAvailableInCurrentProfile(b.dataset.relatedTool))openTool(b.dataset.relatedTool,{})}
  else if(b.dataset.o)openTool(b.dataset.o,b.dataset.p?{P:N(b.dataset.p),U:N(b.dataset.u),ph:N(b.dataset.u)>=380?3:1}:{});
@@ -2689,6 +2767,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='advToggle'){if(cur){cur.advOpen=!cur.advOpen;render()}}
  else if(b.id==='transferClearHighlight'){if(cur&&cur.transferHighlight){cur.transferHighlight=null;render()}}
  else if(b.hasAttribute('data-cable-selection-reset')){resetCatalogCable()}
+ else if(b.hasAttribute('data-return-sync-dismiss')){if(cur&&cur.returnSync){cur.returnSync=null;render()}}
  else if(b.id==='resPrint'){printResult(b)}
  else if(b.id==='resPin'){toggleCurrentPin(b)}
  else if(b.id==='resCompare'||b.id==='cmp'){openCompareDialog()}

@@ -75,6 +75,19 @@ assert.ok(ui.includes('const isRestore=!!(meta&&meta.restore&&meta.snapshot)') &
 assert.ok(ui.includes("else if(b.id==='bk'){toolReturnStack=[]"), 'main back-to-catalog action clears the transfer stack');
 assert.ok(html.includes('.transfer-back{'), 'return button has styling');
 
+// Возврат переносит обратно совместимые значения, полученные в целевом расчёте.
+assert.ok(ui.includes('function returnSyncSnapshot(snapshot,target)') && ui.includes('const RETURN_SYNC_ALIASES='), 'возврат синхронизирует значения из целевого расчёта в исходный');
+assert.ok(ui.includes('const synced=returnSyncSnapshot(snapshot,cur)') && ui.includes('openTool(synced.id,synced.v,{restore:true,snapshot:synced})'), 'кнопка «Вернуться» передаёт обогащённый снимок исходного расчёта');
+assert.ok(ui.includes('cablebybreaker:{U:\'U\',ph:\'ph\',mat:\'mat\''), 'возврат в cablebybreaker принимает xkm и общие поля линии');
+assert.ok(ui.includes("insul:v=>({insulation:String(v).toLowerCase()==='xlpe'?'XLPE':'PVC'})"), 'возврат в cable_sizing_full сопоставляет insul → insulation');
+assert.ok(ui.includes("temp:v=>({ambientC:v})") && ui.includes("ph:(v,sv,tv)=>({ph:Number(v)===3?'3':'1',currentType:Number(v)===0?'dc':'ac'})"), 'возврат в cable_sizing_full сопоставляет temp → ambientC и сеть/DC');
+assert.ok(ui.includes("currentType:(v,sv,tv)=>({ph:v==='dc'?0:(String(tv.ph)==='3'?3:1)})") && ui.includes("kother:v=>({kt:v})"), 'возврат в quick восстанавливает ph/DC и kt');
+assert.ok(ui.includes("install:v=>({install:v==='pipe'?'conduit':v}),du:v=>({drop:v})"), 'возврат в cablemulti сопоставляет pipe → conduit и du → drop');
+assert.ok(ui.includes("condT:v=>({T:v})") && ui.includes("T:v=>({condT:v})"), 'возврат между cablebywire и cablebydrop сопоставляет condT ↔ T');
+assert.ok(ui.includes('Object.keys(selected.prefill).forEach(key=>keys.add(key))'), 'выбранный из каталога кабель в целевом расчёте участвует в возврате');
+assert.ok(ui.includes('function returnSyncNotice(t)') && ui.includes('data-return-sync-dismiss') && ui.includes('returnSyncNotice(t)}'), 'обновлённые при возврате поля показываются с возможностью скрыть уведомление');
+assert.ok(ui.includes("if(String(nextV[key])===String(value))return;"), 'неизменившиеся значения не перезаписывают исходный расчёт');
+
 // Thematic links without data transfer come from EACatalogRelations.
 assert.ok(relations.related('spd_select').includes('spd_check'), 'catalog relations expose thematic pairs');
 assert.ok(ui.includes("R.related(t.id)") && ui.includes('data-related-tool="${normEsc(x.id)}"') && ui.includes('Открыть по теме ('), 'result renders a collapsible thematic related-tools block');
