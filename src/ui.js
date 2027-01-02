@@ -546,12 +546,14 @@ function returnSyncSnapshot(snapshot,target){
   const sdef=sourceFields.get(targetKey),tdef=targetFields.get(targetKey);
   if(sdef&&tdef&&String(sdef[1]||'').trim()===String(tdef[1]||'').trim())apply(targetKey,value);
  }
- if(!changes.length)return Object.assign({},snapshot,{returnSync:null});
- return Object.assign({},snapshot,{v:nextV,returnSync:{from:target.n||target.id,fields:changes}});
+ const targetCable=target&&(target.selectedCatalogCable||target.calculationCable);
+ const cablePatch=targetCable?{calculationCable:cloneSelectedCatalogCable(targetCable)}:{};
+ if(!changes.length)return Object.assign({},snapshot,{returnSync:null},cablePatch);
+ return Object.assign({},snapshot,{v:nextV,returnSync:{from:target.n||target.id,fields:changes}},cablePatch);
 }
 function snapshotToolState(t){
  if(!t)return null;
- return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable),returnSync:t.returnSync?{from:String(t.returnSync.from||''),fields:Array.isArray(t.returnSync.fields)?t.returnSync.fields.map(item=>Object.assign({},item)):[]}:null,scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
+ return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable),calculationCable:cloneSelectedCatalogCable(t.calculationCable),returnSync:t.returnSync?{from:String(t.returnSync.from||''),fields:Array.isArray(t.returnSync.fields)?t.returnSync.fields.map(item=>Object.assign({},item)):[]}:null,scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
 }
 function restoreToolState(t,snapshot){
  t.v=vals(t,snapshot&&snapshot.v||{});
@@ -562,6 +564,7 @@ function restoreToolState(t,snapshot){
  t.transferHighlight=snapshot&&snapshot.transferHighlight?{transferred:(snapshot.transferHighlight.transferred||[]).slice(),attention:(snapshot.transferHighlight.attention||[]).slice()}:null;
  t.transferChain=cloneTransferChain(snapshot&&snapshot.transferChain);
  t.selectedCatalogCable=snapshot&&snapshot.selectedCatalogCable?cloneSelectedCatalogCable(snapshot.selectedCatalogCable):null;
+ t.calculationCable=snapshot&&snapshot.calculationCable?cloneSelectedCatalogCable(snapshot.calculationCable):null;
  t.returnSync=snapshot&&snapshot.returnSync?{from:String(snapshot.returnSync.from||''),fields:Array.isArray(snapshot.returnSync.fields)?snapshot.returnSync.fields.map(item=>Object.assign({},item)):[]}:null;
 }
 function returnSyncNotice(t){
@@ -583,6 +586,21 @@ function toolTransferNotice(t){
 function cloneSelectedCatalogCable(value){
  if(!value||typeof value!=='object')return null;
  return Object.assign({},value,{limitations:Array.isArray(value.limitations)?value.limitations.slice():[],notes:Array.isArray(value.notes)?value.notes.slice():[],prefill:value.prefill&&typeof value.prefill==='object'?Object.assign({},value.prefill):null,previous:value.previous?{values:Object.assign({},value.previous.values||{}),advOpen:!!value.previous.advOpen}:null});
+}
+function selectedCableReportText(t){
+ const sel=t&&(t.selectedCatalogCable||t.calculationCable);if(!sel)return '';
+ const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
+ let details=String(sel.details||'');
+ if(!details){
+  const parts=[];
+  if(sel.sec!=null&&sel.sec!=='')parts.push(`S = ${fm(sel.sec,3)} мм²`);
+  if(sel.mat)parts.push(sel.mat==='al'?'алюминий':'медь');
+  if(sel.ins)parts.push(`изоляция ${sel.ins==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`);
+  if(sel.x!=null&&sel.x!=='')parts.push(`X = ${fm(sel.x,3)} Ом/км`);
+  if(sel.cores!=null)parts.push(`жил: ${sel.cores}`);
+  details=parts.join(', ');
+ }
+ return [name?`«${name}»`:'',details].filter(Boolean).join(' — ');
 }
 function cableSelectionNotice(t){
  const sel=t&&t.selectedCatalogCable;
@@ -639,7 +657,9 @@ function runCatalogCableAction(toolId,record){
  if(action.target){
   const chain=cloneTransferChain(cur.transferChain)||[];
   chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});
-  openTool(action.target,action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain});
+  const hasField=key=>Object.prototype.hasOwnProperty.call(action.prefill||{},key);
+  const selectedCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,cores:record.cores,details:action.details||''};
+  openTool(action.target,action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain,selectedCable});
  }
 }
 window.runCatalogCableAction=runCatalogCableAction;
@@ -680,7 +700,7 @@ function openTool(id,pre,meta){
  else if(!isRestore)toolReturnStack=[];
  const applyState=()=>{
   if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);cur.templateNotice=meta&&meta.templateNotice?Object.assign({},meta.templateNotice):null;cur.templateLoadedName=cur.templateNotice&&cur.templateNotice.name?cur.templateNotice.name:'';}
-  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;cur.selectedCatalogCable=null;cur.templateNotice=null;cur.templateLoadedName='';}
+  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;cur.selectedCatalogCable=null;cur.calculationCable=meta&&meta.selectedCable?cloneSelectedCatalogCable(meta.selectedCable):null;cur.returnSync=null;cur.templateNotice=null;cur.templateLoadedName='';}
   temperatureRestoreDraft(cur,pre||{});
  };
  const spec=tool.lazyData;
@@ -2804,6 +2824,8 @@ document.addEventListener('change',e=>{if(cur&&temperatureRememberedTarget(cur,e
 if(menuSettings())menuSettings().applyTheme(menuSettings().getTheme());
 function pinnedInputsFor(t){
  const out=[];if(!t||!Array.isArray(t.f))return out;
+ const cableText=selectedCableReportText(t);
+ if(cableText)out.push({key:'selected_catalog_cable',label:'Выбранный кабель для расчёта',value:cableText,display:cableText,unit:''});
  const defs=new Map(t.f.map(def=>[def[0],def]));
  for(const label of document.querySelectorAll('#panel .fields label')){
   const field=label.querySelector('[data-k]');if(!field)continue;
@@ -2987,6 +3009,8 @@ function resultPrintShellHtml(){
   catalogHost.insertAdjacentHTML('beforeend',catalogHtml);
  }
  const inputs=[];
+ const cableText=selectedCableReportText(cur);
+ if(cableText)inputs.push(['Выбранный кабель для расчёта',cableText]);
  document.querySelectorAll('#panel .fields label').forEach(label=>{
   const field=label.querySelector('[data-k]');if(!field||!fieldVisible(cur,field.dataset.k))return;
   if(window.EAFieldApplicability&&typeof window.EAFieldApplicability.isActive==='function'&&!window.EAFieldApplicability.isActive(cur,cur.v||{},field.dataset.k))return;

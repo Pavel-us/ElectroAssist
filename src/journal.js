@@ -37,14 +37,36 @@ const CORRUPT_UNIT_TEXT=/АмАмкАкА|мВАмВАМВА|ВАмкВА|‰ppm
 function hasCorruptOutputs(x){return Boolean(x?.legacyResultCorrupt||CORRUPT_UNIT_TEXT.test(String(x?.r||''))||CORRUPT_UNIT_TEXT.test((x?.outputsDetailed||[]).map(o=>`${o?.value||''} ${o?.unit||''}`).join(' ')))}
 function resText(){return readResultRows().map(x=>`${x.label}: ${x.value}${x.unit?' '+x.unit:''}${x.status==='warning'?' [проверить]':''}`).join('; ')}
 function formatInput(a){return `${a.label}${a.unit?' ('+a.unit+')':''}: ${a.value}`}
+function selectedCableReportText(t){
+ const sel=t&&(t.selectedCatalogCable||t.calculationCable);if(!sel)return '';
+ const fmtNum=(n,d=3)=>typeof window.EAFormat!=='undefined'&&window.EAFormat&&typeof window.EAFormat.number==='function'?window.EAFormat.number(n,d):Number(n).toLocaleString('ru',{maximumFractionDigits:d});
+ const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
+ let details=String(sel.details||'');
+ if(!details){
+  const parts=[];
+  if(sel.sec!=null&&sel.sec!=='')parts.push('S = '+fmtNum(sel.sec,3)+' мм²');
+  if(sel.mat)parts.push(sel.mat==='al'?'алюминий':'медь');
+  if(sel.ins)parts.push('изоляция '+(sel.ins==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'));
+  if(sel.x!=null&&sel.x!=='')parts.push('X = '+fmtNum(sel.x,3)+' Ом/км');
+  if(sel.cores!=null)parts.push('жил: '+sel.cores);
+  details=parts.join(', ');
+ }
+ return [name?'«'+name+'»':'',details].filter(Boolean).join(' — ');
+}
+function selectedCableInput(t){
+ const value=selectedCableReportText(t);
+ return value?{key:'selected_catalog_cable',label:'Выбранный кабель для расчёта',unit:'',value}:null;
+}
 function activeInputItems(t){
  const v=(t&&t.v)||{},API=window.EAFieldApplicability;
  const defs=API&&typeof API.activeFields==='function'?API.activeFields(t,v):(t&&Array.isArray(t.f)?t.f:[]).filter(([k])=>typeof fieldVisible==='function'?fieldVisible(t,k):true);
- return defs.filter(([k])=>v[k]!==undefined&&v[k]!==null&&v[k]!==''&&!(typeof v[k]==='number'&&!Number.isFinite(v[k]))).map(([k,l,,u])=>{
+ const items=defs.filter(([k])=>v[k]!==undefined&&v[k]!==null&&v[k]!==''&&!(typeof v[k]==='number'&&!Number.isFinite(v[k]))).map(([k,l,,u])=>{
   const label=API&&typeof API.labelFor==='function'?API.labelFor(t,k):(l||k);
   const value=API&&typeof API.displayValue==='function'?API.displayValue(t,v,k):v[k];
   return {key:k,label,unit:u||'',value};
  });
+ const cable=selectedCableInput(t);
+ return cable?[cable,...items]:items;
 }
 function renderInputList(inputs){if(!inputs?.length)return '<span class="report-muted">Исходные данные не сохранены в этой записи.</span>';return `<ul class="report-data-list">${inputs.map(a=>`<li><span>${esc(a.label)}</span><b>${esc(a.value)}${a.unit?' '+esc(a.unit):''}</b></li>`).join('')}</ul>`}
 function renderOutputList(x){if(hasCorruptOutputs(x))return '<span class="report-muted">Эта запись сохранена с повреждённым отображением единиц в старой версии. Для достоверного протокола повторите расчёт и добавьте запись заново.</span>';if(Array.isArray(x.outputsDetailed)&&x.outputsDetailed.length)return `<ul class="report-data-list report-output-list">${x.outputsDetailed.map(o=>`<li class="${o.status==='warning'?'result-warning':''}"><span>${esc(o.label)}</span><b>${esc(o.value)}${o.unit?' '+esc(o.unit):''}</b></li>`).join('')}</ul>`;return `<div class="report-result-text">${esc(x.r||'Результат отсутствует')}</div>`}

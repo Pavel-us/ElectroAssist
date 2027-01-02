@@ -1014,7 +1014,7 @@
     if (estimate) limitations.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; изоляция, X, температура, группировка и способ прокладки взяты из расширенных полей формы исходного расчёта');
     return {
       ok: true, target: 'cablebywire', local: false, prefill, required: src.required, requiredLoaded: src.required,
-      limitations, notes, attention, transferred: Object.keys(prefill),
+      limitations, notes, attention, transferred: Object.keys(prefill), details: cableDetails(check, true),
       note: `Выбран кабель из каталога «${actionRecordName(record)}»: ${cableDetails(check, true)}. Данные каталога и исходного расчёта перенесены в «Кабель по заданному сечению».`
     };
   }
