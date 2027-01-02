@@ -306,7 +306,7 @@ const multiTool = T.find(tool => tool.id === 'cablemulti');
 const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
 assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
 for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
-function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select'].includes(id); }
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select', 'motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select'].includes(id); }
 
 const drop3 = vals(dropTool, {ph: 3});
 const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
@@ -642,7 +642,63 @@ assert.ok(brakeAction.limitations.some(text => /Rmin/.test(text)) && brakeAction
 assert.equal(panel.cableActionFor('vfd_brake_resistor_select', Object.assign({}, brakeRec, {continuous_power_w: null}), vals(brakeTool, {})).ok, false, 'vfd_brake_resistor_select: без длительной мощности резистор блокируется');
 assert.ok(!brakeTool.fn(vals(brakeTool, brakeAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vfd_brake_resistor_select: prefill принимается расчётом');
 
+/* 18. Этап 4D: двигатели из справочника обмотчика. */
+const motorTool = T.find(tool => tool.id === 'motor');
+const motorSelectTool = T.find(tool => tool.id === 'motor_select');
+const motorCurrentTool = T.find(tool => tool.id === 'motor_current_power');
+const starterTool = T.find(tool => tool.id === 'motor_starter_select');
+const relayTool = T.find(tool => tool.id === 'thermal_relay_select');
+const mpcbTool = T.find(tool => tool.id === 'motor_mpcb_select');
+const starDeltaTool = T.find(tool => tool.id === 'motor_star_delta_check');
+const coordTool = T.find(tool => tool.id === 'motor_coordination_check');
+const fuseTool = T.find(tool => tool.id === 'motor_fuse_select');
+assert.ok(motorTool && motorSelectTool && motorCurrentTool && starterTool && relayTool && mpcbTool && starDeltaTool && coordTool && fuseTool, 'моторные расчёты существуют');
+const motorRec = {m:'АИР100L4', display:'АИР · серия АИР', s:'air', series:'АИР', P:4, n:1500, I:8.6, U:400};
+const motorLocal = panel.cableActionFor('motor', motorRec, vals(motorTool, {}));
+assert.equal(motorLocal.ok, true, 'motor получает P, n и U двигателя');
+assert.deepEqual(motorLocal.prefill, {P: 4, n: 1500, U: 400});
+assert.ok(motorLocal.limitations.some(text => /cosφ, КПД/.test(text) && /не переносятся/.test(text)), 'motor: cosφ/КПД не подменяются');
+assert.ok(!motorTool.fn(vals(motorTool, motorLocal.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor: prefill принимается расчётом');
+const motorSelectAct = panel.cableActionFor('motor_select', motorRec, vals(motorSelectTool, {}));
+assert.equal(motorSelectAct.ok, true, 'motor_select переходит в расчёт по шильдику');
+assert.equal(motorSelectAct.target, 'motor');
+assert.equal(motorSelectAct.local, false);
+assert.deepEqual(motorSelectAct.prefill, {P: 4, n: 1500, U: 400});
+assert.ok(motorSelectAct.limitations.some(text => /Pload/.test(text) && /не переносятся/.test(text)), 'motor_select: параметры нагрузки не переносятся');
+assert.ok(!motorTool.fn(vals(motorTool, motorSelectAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_select → motor: prefill принимается');
+const motorCurrentAct = panel.cableActionFor('motor_current_power', motorRec, vals(motorCurrentTool, {}));
+assert.equal(motorCurrentAct.ok, true, 'motor_current_power получает P, I и U');
+assert.deepEqual(motorCurrentAct.prefill, {P: 4, I: 8.6, U: 400});
+assert.ok(!motorCurrentTool.fn(vals(motorCurrentTool, motorCurrentAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_current_power: prefill принимается');
+const motorStarterAct = panel.cableActionFor('motor_starter_select', motorRec, vals(starterTool, {}));
+assert.equal(motorStarterAct.ok, true, 'motor_starter_select получает P, I и U');
+assert.deepEqual(motorStarterAct.prefill, {P: 4, I: 8.6, U: 400});
+assert.ok(!starterTool.fn(vals(starterTool, motorStarterAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_starter_select: prefill принимается');
+const relayAct = panel.cableActionFor('thermal_relay_select', motorRec, vals(relayTool, {}));
+assert.equal(relayAct.ok, true, 'thermal_relay_select получает ток двигателя');
+assert.deepEqual(relayAct.prefill, {I: 8.6});
+assert.ok(relayAct.limitations.some(text => /номинальный ток/.test(text)), 'thermal_relay_select: перенесён только ток');
+assert.ok(!relayTool.fn(vals(relayTool, relayAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'thermal_relay_select: prefill принимается');
+const mpcbAct = panel.cableActionFor('motor_mpcb_select', motorRec, vals(mpcbTool, {}));
+assert.equal(mpcbAct.ok, true); assert.deepEqual(mpcbAct.prefill, {I: 8.6});
+assert.ok(!mpcbTool.fn(vals(mpcbTool, mpcbAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_mpcb_select: prefill принимается');
+const starAct = panel.cableActionFor('motor_star_delta_check', motorRec, vals(starDeltaTool, {}));
+assert.equal(starAct.ok, true); assert.deepEqual(starAct.prefill, {I: 8.6});
+assert.ok(!starDeltaTool.fn(vals(starDeltaTool, starAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_star_delta_check: prefill принимается');
+const coordAct = panel.cableActionFor('motor_coordination_check', motorRec, vals(coordTool, {}));
+assert.equal(coordAct.ok, true); assert.deepEqual(coordAct.prefill, {Ib: 8.6});
+assert.ok(coordAct.limitations.some(text => /Ib/.test(text)), 'motor_coordination_check: перенесён только Ib');
+assert.ok(!coordTool.fn(vals(coordTool, coordAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_coordination_check: prefill принимается');
+const fuseAct = panel.cableActionFor('motor_fuse_select', motorRec, vals(fuseTool, {}));
+assert.equal(fuseAct.ok, true); assert.deepEqual(fuseAct.prefill, {I: 8.6});
+assert.ok(!fuseTool.fn(vals(fuseTool, fuseAct.prefill)).some(row => row[0] === 'Ошибка ввода'), 'motor_fuse_select: prefill принимается');
+assert.equal(panel.cableActionFor('motor', Object.assign({}, motorRec, {P: null}), vals(motorTool, {})).ok, false, 'motor: без мощности двигатель не подставляется');
+assert.equal(panel.cableActionFor('thermal_relay_select', Object.assign({}, motorRec, {I: null}), vals(relayTool, {})).ok, false, 'thermal_relay_select: без тока двигатель не подставляется');
+const motorPartial = panel.cableActionFor('motor', Object.assign({}, motorRec, {n: null, U: null}), vals(motorTool, {}));
+assert.ok(motorPartial.ok && motorPartial.prefill.P === 4 && motorPartial.limitations.some(text => /n, U/.test(text)), 'motor: отсутствующие n/U перечислены явно');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+
 
 
 

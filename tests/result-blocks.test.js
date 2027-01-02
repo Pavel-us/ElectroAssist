@@ -298,7 +298,7 @@ assert.equal(sizingAcCriteria.loaded, 2, 'cable_sizing_full, однофазны�
 const sizingEstCriteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '3', loaded: 3, method: 'B2', calcMode: 'estimate'}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
 assert.equal(sizingEstCriteria.estimate, true, 'cable_sizing_full в оценочном режиме: блок строится без Iz');
 assert.match(sizingEstCriteria.method, /B2/, 'метод прокладки сохраняется для нормативного Iz');
-assert.equal(blocks.cableRowAction({}, {toolId: 'motor', values: {}}), null, 'кнопка «Рассчитать» не относится к некабельным расчётам');
+assert.equal(blocks.cableRowAction({}, {toolId: 'mcb', values: {}}), null, 'кнопка «Рассчитать» не относится к расчётам без каталожного действия');
 const quickCriteria = blocks.cableCriteria({id: 'quick'}, {P: 7.5, U: 380, ph: 3, cos: 1, L: 30, mat: 'cu', insul: 'pvc'}, [['Сечение', 4, 'мм²']]);
 assert.equal(quickCriteria.loaded, 3, 'quick: для трёхфазной сети 3 нагруженных жилы');
 const multiCriteria = blocks.cableCriteria({id: 'cablemulti'}, {ph: 1, mat: 'cu', insul: 'pvc'}, [['Минимальное найденное сечение', 16, 'мм²']]);
@@ -326,6 +326,8 @@ for (const marker of ['data-rb-cable-iout=', 'data-rb-cable-iacc=', 'data-rb-cab
 assert.ok(blocksSourceStage1.includes("data-rb-open-tool=\"vfd_catalog\"") && blocksSourceStage1.includes("data-rb-open-tool=\"vfd_accessories\""), 'переход в каталоги ЧРП и периферии сохранён вторичной кнопкой');
 assert.ok(blocksSourceStage1.includes("toolId: t.id, values: v}, undefined, `<button type=\"button\" class=\"rb-calc-secondary\" data-rb-open-tool=\"vfd_catalog\""), 'таблица ЧРП использует кнопку «Рассчитать»');
 assert.ok(blocksSourceStage1.includes("rated_output_current_a: c.rated_output_current_a") && blocksSourceStage1.includes("continuous_power_w: x.continuous_power_w"), 'строки ЧРП и периферии передают параметры в действие');
+for (const marker of ['data-rb-cable-pkw=', 'data-rb-cable-rpm=', 'data-rb-cable-ia=', 'data-rb-cable-uv=', 'data-rb-cable-mseries=']) assert.ok(blocksSourceStage1.includes(marker), 'кнопка двигателя передаёт параметр: ' + marker);
+assert.ok(blocksSourceStage1.includes('data-rb-open-tool="motor_catalog"') && blocksSourceStage1.includes("P:item.P, n:item.n, I:item.I, U:item.U"), 'таблица двигателей использует кнопку «Рассчитать» и сохраняет переход в каталог');
 assert.ok(blocksSourceStage1.includes('data-rb-calc-cable'), 'в строке блока есть кнопка «Рассчитать»');
 assert.ok(blocksSourceStage1.includes('disabled title="${esc(action.reason'), 'несовместимая строка показывает недоступную кнопку с пояснением');
 assert.ok(blocksSourceStage1.includes("cableOpenButton(candidate, true)") && blocksSourceStage1.includes('В каталог'), 'переход в каталог сохранён второстепенной кнопкой');

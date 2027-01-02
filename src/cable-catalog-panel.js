@@ -556,13 +556,17 @@
     'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
     'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
     'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat',
-    'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select'];
+    'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select',
+    'motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select',
+    'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select'];
   const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
     'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
     'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
     'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat',
-    'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select']);
+    'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select',
+    'motor', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select',
+    'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -1172,6 +1176,84 @@
     return res;
   }
 
+  function motorPositive(record, key) {
+    const raw = record ? record[key] : null;
+    if (raw === null || raw === undefined || raw === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  function motorCatalogDetails(record, P, n, I, U) {
+    const parts = [];
+    if (P) parts.push(`P = ${fmt(P, 3)} кВт`);
+    if (n) parts.push(`n = ${fmt(n, 0)} об/мин`);
+    if (I) parts.push(`I = ${fmt(I, 2)} А`);
+    if (U) parts.push(`U = ${fmt(U, 0)} В`);
+    return parts.join(', ') || 'параметры не указаны';
+  }
+  function motorCatalogActionFor(toolId, record, estimate) {
+    const P = motorPositive(record, 'P'), n = motorPositive(record, 'n'), I = motorPositive(record, 'I'), U = motorPositive(record, 'U');
+    const prefill = {};
+    const missing = [];
+    const limitations = ['данные справочника обмотчика носят справочный характер; проверяйте мощность, обороты, ток и напряжение по шильдику и паспорту конкретного двигателя.'];
+    if (toolId === 'motor') {
+      if (!P) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя не указана мощность P'};
+      prefill.P = P; if (n) prefill.n = n; else missing.push('n');
+      if (U) prefill.U = U; else missing.push('U');
+      limitations.push('cosφ, КПД и частота сети из справочника не переносятся — проверьте их по шильдику.');
+    } else if (toolId === 'motor_current_power') {
+      if (P) prefill.P = P;
+      if (I) prefill.I = I;
+      if (U) prefill.U = U;
+      if (!P && !I) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя нет ни мощности P, ни тока I'};
+      limitations.push('режим расчёта mode не меняется; cosφ и КПД не переносятся, если отсутствуют в справочнике.');
+    } else if (toolId === 'motor_starter_select') {
+      if (P) prefill.P = P;
+      if (I) prefill.I = I;
+      if (U) prefill.U = U;
+      if (!P && !I) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя нет ни мощности P, ни тока I'};
+      limitations.push('cosφ, КПД и параметры пуска (категория, пуски, реверс, аппарат) не переносятся; проверьте их по шильдику и проекту.');
+    } else if (toolId === 'thermal_relay_select' || toolId === 'motor_mpcb_select' || toolId === 'motor_star_delta_check' || toolId === 'motor_fuse_select') {
+      if (!I) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя не указан номинальный ток I'};
+      prefill.I = I;
+      const keep = {
+        thermal_relay_select: 'коэффициент запаса, производитель и статус записей',
+        motor_mpcb_select: 'пусковой множитель, число пусков, Isc, Icu и защита от потери фазы',
+        motor_star_delta_check: 'напряжения, число выводов, момент нагрузки, таймер и кратность пускового тока',
+        motor_fuse_select: 'тип вставки, пусковой множитель, время разгона, Isc и отключающая способность'
+      }[toolId];
+      limitations.push(`переносится только номинальный ток двигателя; ${keep} не меняются.`);
+    } else if (toolId === 'motor_coordination_check') {
+      if (!I) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя не указан номинальный ток I'};
+      prefill.Ib = I;
+      limitations.push('переносится только расчётный ток двигателя Ib; номинал защиты, допустимый ток кабеля, ток контактора, Isc, Icu и координация не меняются.');
+    }
+    if (!Object.keys(prefill).length) return {ok: false, target: toolId, local: true, reason: 'в карточке двигателя нет параметров, подходящих для этого расчёта'};
+    if (missing.length) limitations.push(`в карточке отсутствуют: ${missing.join(', ')} — соответствующие поля не изменены.`);
+    const details = `${motorCatalogDetails(record, P, n, I, U)} · справочник обмотчика`;
+    const note = `Выбран электродвигатель из справочника «${actionRecordName(record)}»: ${details}.`;
+    const res = localResult(toolId, record, prefill, null, null, limitations, [], [], note, estimate);
+    res.details = details;
+    return res;
+  }
+  function motorSelectActionFor(v, record, estimate) {
+    const P = motorPositive(record, 'P'), n = motorPositive(record, 'n'), U = motorPositive(record, 'U');
+    if (!P) return {ok: false, target: 'motor', local: false, reason: 'в карточке двигателя не указана мощность P'};
+    const prefill = {P};
+    if (n) prefill.n = n;
+    if (U) prefill.U = U;
+    const limitations = ['данные справочника обмотчика носят справочный характер; проверяйте параметры по шильдику и паспорту.'];
+    limitations.push('параметры нагрузки (Pload, запас, частота, полюса) и требования к монтажу/валу/массе не переносятся: выбранный двигатель открыт в расчёте по шильдику; cosφ, КПД и частота сети остаются текущими.');
+    const missing = [];
+    if (!n) missing.push('n'); if (!U) missing.push('U');
+    if (missing.length) limitations.push(`в карточке отсутствуют: ${missing.join(', ')} — соответствующие поля не изменены.`);
+    const details = `${motorCatalogDetails(record, P, n, null, U)} · справочник обмотчика`;
+    return {
+      ok: true, target: 'motor', local: false, prefill, required: null, requiredLoaded: null,
+      limitations, notes: [], attention: [], transferred: Object.keys(prefill), details,
+      note: `Выбран электродвигатель из справочника «${actionRecordName(record)}»: ${details}. Открыт расчёт «Двигатель по шильдику».`
+    };
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -1263,6 +1345,8 @@
       return isVfdCard ? vfdCurrentActionFor('vfd_filter_select', record, estimate) : vfdAccessoryActionFor('vfd_filter_select', record, estimate);
     }
     if (toolId === 'vfd_brake_resistor_select') return vfdAccessoryActionFor('vfd_brake_resistor_select', record, estimate);
+    if (toolId === 'motor_select') return motorSelectActionFor(v, record, estimate);
+    if (['motor', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select'].includes(toolId)) return motorCatalogActionFor(toolId, record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};
