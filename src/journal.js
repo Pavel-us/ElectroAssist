@@ -53,9 +53,21 @@ function selectedCableReportText(t){
  }
  return [name?'«'+name+'»':'',details].filter(Boolean).join(' — ');
 }
+function selectedCableLabel(t,sel){
+ const kind=String(sel&&sel.kind||'');
+ if(kind==='motor')return 'Выбранный двигатель для расчёта';
+ if(kind==='transformer')return 'Выбранный трансформатор для расчёта';
+ if(kind==='vfd')return 'Выбранный ЧРП для расчёта';
+ if(kind==='accessory')return 'Выбранное изделие каталога для расчёта';
+ if(kind==='wire')return 'Выбранное стандартное сечение для расчёта';
+ if(kind==='sip')return 'Выбранный провод СИП для расчёта';
+ return 'Выбранный кабель для расчёта';
+}
 function selectedCableInput(t){
  const value=selectedCableReportText(t);
- return value?{key:'selected_catalog_cable',label:'Выбранный кабель для расчёта',unit:'',value}:null;
+ if(!value)return null;
+ const sel=t&&(t.selectedCatalogCable||t.calculationCable);
+ return {key:'selected_catalog_cable',label:selectedCableLabel(t,sel),unit:'',value};
 }
 function activeInputItems(t){
  const v=(t&&t.v)||{},API=window.EAFieldApplicability;

@@ -87,9 +87,10 @@ assert.ok(ui.includes("condT:v=>({T:v})") && ui.includes("T:v=>({condT:v})"), '�
 assert.ok(ui.includes('Object.keys(selected.prefill).forEach(key=>keys.add(key))'), 'выбранный из каталога кабель в целевом расчёте участвует в возврате');
 assert.ok(ui.includes('function returnSyncNotice(t)') && ui.includes('data-return-sync-dismiss') && ui.includes('returnSyncNotice(t)}'), 'обновлённые при возврате поля показываются с возможностью скрыть уведомление');
 assert.ok(ui.includes("if(String(nextV[key])===String(value))return;"), 'неизменившиеся значения не перезаписывают исходный расчёт');
-assert.ok(ui.includes('function selectedCableReportText(t)') && ui.includes("'Выбранный кабель для расчёта'"), 'выбранный кабель для расчёта формируется для журнала, закрепления и печати');
-assert.ok(ui.includes("if(cableText)inputs.push(['Выбранный кабель для расчёта',cableText]);"), 'в печатном листе выбранный кабель стоит в начале исходных данных');
-assert.ok(ui.includes("if(cableText)out.push({key:'selected_catalog_cable',label:'Выбранный кабель для расчёта'"), 'в закреплённый расчёт выбранный кабель попадает первым полем');
+assert.ok(ui.includes('function selectedCableReportText(t)') && ui.includes('function selectedCableLabel(t,sel)') && ui.includes("'Выбранный кабель для расчёта'"), 'выбранный кабель для расчёта формируется для журнала, закрепления и печати');
+assert.ok(ui.includes("inputs.push([selectedCableLabel(cur,sel),cableText])"), 'в печатном листе выбранный элемент стоит в начале исходных данных с подписью по типу');
+assert.ok(ui.includes("out.push({key:'selected_catalog_cable',label:selectedCableLabel(t,sel)"), 'в закреплённый расчёт выбранный элемент попадает первым полем');
+assert.ok(ui.includes("if(kind==='motor')return 'Выбранный двигатель для расчёта'") && ui.includes("if(kind==='transformer')return 'Выбранный трансформатор для расчёта'") && ui.includes("if(kind==='vfd')return 'Выбранный ЧРП для расчёта'") && ui.includes("if(kind==='accessory')return 'Выбранное изделие каталога для расчёта'") && ui.includes("if(kind==='wire')return 'Выбранное стандартное сечение для расчёта'") && ui.includes("if(kind==='sip')return 'Выбранный провод СИП для расчёта'"), 'подпись строки отчёта зависит от типа выбранного изделия');
 assert.ok(ui.includes('selectedCable={pid:record.pid') && ui.includes('chain,selectedCable}'), 'переход из каталога сохраняет выбранный кабель для отчёта в целевом расчёте');
 assert.ok(ui.includes('calculationCable:cloneSelectedCatalogCable(t.calculationCable)'), 'выбранный кабель для отчёта сохраняется в снимках возврата');
 const journalSource = fs.readFileSync(path.join(src, 'journal.js'), 'utf8');

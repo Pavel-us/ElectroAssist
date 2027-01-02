@@ -569,6 +569,16 @@
     'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
+  function actionKindForTool(toolId) {
+    if (['trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat'].includes(toolId)) return 'transformer';
+    if (['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select'].includes(toolId)) return 'motor';
+    if (['vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select'].includes(toolId)) return 'vfd';
+    if (['conduitfill', 'cable_gland_select'].includes(toolId)) return 'accessory';
+    if (['wireRls', 'wirelengthr', 'wiresectionr'].includes(toolId)) return 'wire';
+    if (toolId === 'vl_min_section_pue') return 'sip';
+    return 'cable';
+  }
+
   function targetPhaseFor(toolId, values) {
     const v = values || {};
     if (toolId === 'cable_sizing_full') {
@@ -825,7 +835,7 @@
     const lim = (limitations || []).slice();
     if (estimate) lim.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; выбранное исполнение проверяется по оценочной модели.');
     return {
-      ok: true, target: toolId, local: true, prefill, required: required == null ? null : required, requiredLoaded: required == null ? null : required,
+      ok: true, target: toolId, local: true, kind: actionKindForTool(toolId), prefill, required: required == null ? null : required, requiredLoaded: required == null ? null : required,
       limitations: lim, notes: notes || [], attention: attention || [], transferred: Object.keys(prefill),
       note: noteText || `Выбран кабель из каталога «${actionRecordName(record)}».`
     };
@@ -927,7 +937,7 @@
     ];
     if (Number.isFinite(Rc) && Math.abs(Rc) > 1e-12) limitations.push(`суммарное сопротивление контактов/щупов Rc = ${fmt(Rc, 4)} Ом не переносится; проверьте результат с учётом контактов.`);
     return {
-      ok: true, target: 'wireRls', local: false, prefill, required: null, requiredLoaded: null,
+      ok: true, target: 'wireRls', local: false, kind: 'wire', prefill, required: null, requiredLoaded: null,
       limitations, notes: [], attention: [], transferred: Object.keys(prefill),
       note: `Стандартное сечение «${fmt(sec, 3)} мм²» (${mat === 'al' ? 'алюминий' : 'медь'}) перенесено в «Сопротивление проводника по длине и сечению» вместе с длиной, температурой и параметрами цепи.`
     };
@@ -1132,20 +1142,20 @@
     if (toolId === 'vfdreactor') {
       const limitations = ['U и I взяты из паспортной карточки ЧРП (напряжение питания и номинальный выходной ток); параметры двигателя motorU/motorI/motorP/motorF, частота ШИМ, тип дросселя и длина кабеля не меняются.'];
       const res = localResult('vfdreactor', record, prefill, null, null, limitations, [], [], `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
-      res.details = details;
+      res.details = details; res.kind = 'vfd';
       return res;
     }
     if (toolId === 'vfd') {
       const limitations = ['расчёт частоты, момента и мощности «ЧРП: обороты, момент и мощность» не переносится: выбранный привод открыт в предварительном расчёте дросселя/фильтра по выходному току и напряжению; параметры двигателя Pn/fn/p/nn остаются текущими.'];
       return {
-        ok: true, target: 'vfdreactor', local: false, prefill, required: null, requiredLoaded: null,
+        ok: true, target: 'vfdreactor', local: false, kind: 'vfd', prefill, required: null, requiredLoaded: null,
         limitations, notes: [], attention: [], transferred: Object.keys(prefill), details,
         note: `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}. Открыт предварительный расчёт дросселя/фильтра по выходному току и напряжению ЧРП.`
       };
     }
     const limitations = ['I = номинальный выходной ток ЧРП подставлен в расчёт фильтра; номинальный ток фильтра Idev, длина кабеля, категория ЭМС, частота ШИМ и экранирование не меняются.'];
     const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
-    res.details = details;
+    res.details = details; res.kind = 'vfd';
     return res;
   }
   function vfdAccessoryActionFor(toolId, record, estimate) {
@@ -1161,7 +1171,7 @@
       if (!mappedKind && record.kind) limitations.push(`тип устройства «${record.kindLabel || record.kind}» не сопоставлен автоматически с полем «Тип устройства» — проверьте его вручную.`);
       const details = `${record.kindLabel || record.kind || 'фильтр'}: I = ${fmt(current, 1)} А${mappedKind ? ` · тип ${mappedKind}` : ''}`;
       const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбрано устройство из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
-      res.details = details;
+      res.details = details; res.kind = 'accessory';
       return res;
     }
     const power = record.continuous_power_w != null ? Number(record.continuous_power_w) : NaN;
@@ -1172,7 +1182,7 @@
     if (Number.isFinite(r) && r > 0) limitations.push(`сопротивление выбранного резистора R = ${fmt(r, 2)} Ом не переносится: проверьте условие R ≥ Rmin по каталогу и паспорту.`);
     const detailsText = `Pдлит = ${fmt(power, 0)} Вт${Number.isFinite(r) && r > 0 ? `, R = ${fmt(r, 2)} Ом` : ''}`;
     const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбран тормозной резистор из каталога «${actionRecordName(record)}»: ${detailsText}.`, estimate);
-    res.details = detailsText;
+    res.details = detailsText; res.kind = 'accessory';
     return res;
   }
 
@@ -1248,7 +1258,7 @@
     if (missing.length) limitations.push(`в карточке отсутствуют: ${missing.join(', ')} — соответствующие поля не изменены.`);
     const details = `${motorCatalogDetails(record, P, n, null, U)} · справочник обмотчика`;
     return {
-      ok: true, target: 'motor', local: false, prefill, required: null, requiredLoaded: null,
+      ok: true, target: 'motor', local: false, kind: 'motor', prefill, required: null, requiredLoaded: null,
       limitations, notes: [], attention: [], transferred: Object.keys(prefill), details,
       note: `Выбран электродвигатель из справочника «${actionRecordName(record)}»: ${details}. Открыт расчёт «Двигатель по шильдику».`
     };

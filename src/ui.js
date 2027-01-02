@@ -587,6 +587,16 @@ function cloneSelectedCatalogCable(value){
  if(!value||typeof value!=='object')return null;
  return Object.assign({},value,{limitations:Array.isArray(value.limitations)?value.limitations.slice():[],notes:Array.isArray(value.notes)?value.notes.slice():[],prefill:value.prefill&&typeof value.prefill==='object'?Object.assign({},value.prefill):null,previous:value.previous?{values:Object.assign({},value.previous.values||{}),advOpen:!!value.previous.advOpen}:null});
 }
+function selectedCableLabel(t,sel){
+ const kind=String(sel&&sel.kind||'');
+ if(kind==='motor')return 'Выбранный двигатель для расчёта';
+ if(kind==='transformer')return 'Выбранный трансформатор для расчёта';
+ if(kind==='vfd')return 'Выбранный ЧРП для расчёта';
+ if(kind==='accessory')return 'Выбранное изделие каталога для расчёта';
+ if(kind==='wire')return 'Выбранное стандартное сечение для расчёта';
+ if(kind==='sip')return 'Выбранный провод СИП для расчёта';
+ return 'Выбранный кабель для расчёта';
+}
 function selectedCableReportText(t){
  const sel=t&&(t.selectedCatalogCable||t.calculationCable);if(!sel)return '';
  const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
@@ -627,7 +637,10 @@ function cableSelectionNotice(t){
   details=parts.join(', ');
  }
  if(details&&!/[.!?]$/.test(details))details+='.';
- return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран кабель из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>Сбросить выбранный кабель</button></div>`;
+ const kind=String(sel.kind||'');
+ const entity=kind==='motor'?'электродвигатель':kind==='transformer'?'трансформатор':kind==='vfd'?'ЧРП':kind==='accessory'?'элемент каталога':kind==='wire'?'стандартное сечение':kind==='sip'?'провод СИП':'кабель';
+ const resetLabel=kind==='cable'||!kind?'Сбросить выбранный кабель':'Сбросить выбранное изделие';
+ return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран ${entity} из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>${resetLabel}</button></div>`;
 }
 function applyCatalogCable(record){
  if(!cur||!window.EACableCatalogPanel)return false;
@@ -641,7 +654,7 @@ function applyCatalogCable(record){
  cur.v=vals(cur,Object.assign({},cur.v,action.prefill));
  if(action.prefill.xkm!=null)cur.advOpen=true;
  const hasField=key=>Object.prototype.hasOwnProperty.call(action.prefill,key);
- cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,details:action.details||'',cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
+ cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,details:action.details||'',kind:action.kind||'cable',cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
  render();
  return true;
 }
@@ -662,7 +675,7 @@ function runCatalogCableAction(toolId,record){
   const chain=cloneTransferChain(cur.transferChain)||[];
   chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});
   const hasField=key=>Object.prototype.hasOwnProperty.call(action.prefill||{},key);
-  const selectedCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,cores:record.cores,details:action.details||''};
+  const selectedCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,cores:record.cores,details:action.details||'',kind:action.kind||'cable'};
   openTool(action.target,action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain,selectedCable});
  }
 }
@@ -2829,7 +2842,7 @@ if(menuSettings())menuSettings().applyTheme(menuSettings().getTheme());
 function pinnedInputsFor(t){
  const out=[];if(!t||!Array.isArray(t.f))return out;
  const cableText=selectedCableReportText(t);
- if(cableText)out.push({key:'selected_catalog_cable',label:'Выбранный кабель для расчёта',value:cableText,display:cableText,unit:''});
+ if(cableText){const sel=t&&(t.selectedCatalogCable||t.calculationCable);out.push({key:'selected_catalog_cable',label:selectedCableLabel(t,sel),value:cableText,display:cableText,unit:''});}
  const defs=new Map(t.f.map(def=>[def[0],def]));
  for(const label of document.querySelectorAll('#panel .fields label')){
   const field=label.querySelector('[data-k]');if(!field)continue;
@@ -3014,7 +3027,7 @@ function resultPrintShellHtml(){
  }
  const inputs=[];
  const cableText=selectedCableReportText(cur);
- if(cableText)inputs.push(['Выбранный кабель для расчёта',cableText]);
+ if(cableText){const sel=cur&&(cur.selectedCatalogCable||cur.calculationCable);inputs.push([selectedCableLabel(cur,sel),cableText]);}
  document.querySelectorAll('#panel .fields label').forEach(label=>{
   const field=label.querySelector('[data-k]');if(!field||!fieldVisible(cur,field.dataset.k))return;
   if(window.EAFieldApplicability&&typeof window.EAFieldApplicability.isActive==='function'&&!window.EAFieldApplicability.isActive(cur,cur.v||{},field.dataset.k))return;

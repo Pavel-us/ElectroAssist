@@ -697,7 +697,18 @@ assert.equal(panel.cableActionFor('thermal_relay_select', Object.assign({}, moto
 const motorPartial = panel.cableActionFor('motor', Object.assign({}, motorRec, {n: null, U: null}), vals(motorTool, {}));
 assert.ok(motorPartial.ok && motorPartial.prefill.P === 4 && motorPartial.limitations.some(text => /n, U/.test(text)), 'motor: отсутствующие n/U перечислены явно');
 
+/* Подпись выбранного изделия в отчёте зависит от типа каталога. */
+assert.equal(motorLocal.kind, 'motor');
+assert.equal(txTrafo.kind, 'transformer');
+assert.equal(vfdToReactor.kind, 'vfd');
+assert.equal(panel.cableActionFor('vfd_filter_select', filterRec, vals(filterTool, {})).kind, 'accessory');
+const wireKindAction = panel.cableActionFor('wireRls', stdRecord, vals(wireRlsTool, {}));
+assert.equal(wireKindAction.kind, 'wire');
+assert.equal(vlAction.kind, 'sip');
+assert.equal(panel.cableActionFor('conduitfill', {m: 'Труба', inner: 25}, vals(conduitTool, {})).kind, 'accessory');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+
 
 
 
