@@ -100,6 +100,30 @@ const blocksMeta = r => r && r[4] && typeof r[4] === 'object' ? r[4] : {};
     assert.match(criterion230, /17,16 А/);
     assert.match(String(row(rows230, /^Оценка выбранного сечения$/)[1]), /при номинале автомата 20 А ΔU = 3,5 % выше предела 3 %/);
 
+    /* Производные диагностики считаются из неокруглённых внутренних величин
+     * и взаимно согласованы; округление выполняется только при печати. */
+    const rows400 = wire.fn(core.vals(wire, Object.assign({}, base, {U: 400})));
+    const du400 = row(rows400, /^Падение напряжения при Iдоп/)[1];
+    const allowed400 = row(rows400, /^Допустимый ток после поправок/)[1];
+    const lmax400 = row(rows400, /^Максимальная длина по заданному падению$/)[1];
+    const imax400 = row(rows400, /^Максимальный ток при заданном падении$/)[1];
+    const atBreaker400 = row(rows400, /^Падение напряжения при номинале автомата 20 А$/)[1];
+    assert.ok(Math.abs(imax400 - allowed400 * 3 / du400) < 1e-9, 'Iпред по ΔU вычислен из неокруглённого ΔU');
+    assert.ok(Math.abs(imax400 - allowed400 * lmax400 / 30) < 1e-9, 'Iпред и Lmax взаимно обратны без цепочки округлений');
+    assert.ok(Math.abs(atBreaker400 - du400 * 20 / allowed400) < 1e-9, 'ΔU при номинале автомата вычислено из неокруглённого ΔU');
+    assert.equal(format.number(imax400, 2), '29,84');
+    assert.equal(format.number(lmax400, 2), '38,09');
+    assert.ok(!row(rows400, /^Чувствительность вердикта$/), 'при запасе 27 % примечание о чувствительности не выводится');
+
+    /* Пограничный случай: малый запас между нагревом и ΔU даёт примечание. */
+    const near = wire.fn(core.vals(wire, {S: 2.5, mat: 'cu', U: 230, ph: 1, L: 17, cos: 0.95, du: 3, temp: 30, insul: 'pvc', xkm: 0, group: 1, install: 'air'}));
+    const sensitivity = row(near, /^Чувствительность вердикта$/);
+    assert.ok(sensitivity, 'при малом запасе выводится примечание о чувствительности вердикта');
+    assert.match(String(sensitivity[1]), /3,7 % \(запас\)/);
+    assert.match(String(sensitivity[1]), /чувствителен к исходным данным и округлению/);
+    const farFromBoundary = wire.fn(core.vals(wire, {S: 2.5, mat: 'cu', U: 230, ph: 1, L: 14, cos: 0.95, du: 3, temp: 30, insul: 'pvc', xkm: 0, group: 1, install: 'air'}));
+    assert.ok(!row(farFromBoundary, /^Чувствительность вердикта$/), 'при большом запасе примечания нет');
+
     const estimateRows = wire.fn(core.vals(wire, Object.assign({}, base, {U: 230, calcMode: 'estimate'})));
     assert.ok(row(estimateRows, /^Определяющий критерий$/) && row(estimateRows, /^Максимальный ток при заданном падении$/), 'оценочная ветка содержит те же критерии');
     assert.equal(blocksMeta(row(estimateRows, /^Учтённое реактивное сопротивление$/)).digits, 3, 'X в оценке также показывается с 3 знаками');
@@ -111,6 +135,7 @@ const blocksMeta = r => r && r[4] && typeof r[4] === 'object' ? r[4] : {};
   }
   const uiSource = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'ui.js'), 'utf8');
   assert.ok(uiSource.includes('digits=meta&&Number.isInteger(meta.digits)?meta.digits:2') && uiSource.includes('${fm(shown,digits)}'), 'UI учитывает точность строки результата');
+  assert.ok(uiSource.includes("if(t.id==='cablebywire'&&k==='U')l=Number(t.v.ph)===3?'Напряжение сети (линейное междуфазное)':'Напряжение сети (фазное L–N)';"), 'подпись напряжения переключается между 3ф линейным и 1ф фазным');
 }
 
 /* No visible string result may leak a raw number with 6+ fractional digits. */
