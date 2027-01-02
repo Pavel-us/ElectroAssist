@@ -12,8 +12,8 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength']);
+  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
+  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
   const CABLE_ESTIMATE_ACTION_TOOLS = new Set(['cablebywire', 'cable_sizing_full', 'cablebydrop', 'quick', 'cablemulti', 'cablebybreaker']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
@@ -692,7 +692,7 @@
       return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" disabled title="${esc(action.reason || '')}">Рассчитать</button> ${catalog}</div>`
         + `<div class="rb-calc-reason">${esc(action.reason || 'исполнение несовместимо с расчётом')}</div>`;
     }
-    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}"`;
+    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}"`;
     return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранный кабель в расчёт">Рассчитать</button> ${catalog}</div>`;
   }
   function cableNameHtml(candidate, criteria, action){
@@ -1245,7 +1245,7 @@
             + `<td class="rb-num">${rT == null ? '—' : fmt(rT, 3)}</td>`
             + `<td class="rb-num">${du == null ? '—' : fmt(du, 2)}</td>`
             + `<td class="rb-num">${loss == null ? '—' : fmt(loss, 2)}</td>`
-            + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+            + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, {toolId: 'cableparams', values: v})}</td></tr>`;
         },
         items, closeItems: items.filter(c => isCloseSection(c.sec, section)),
         facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
@@ -1294,7 +1294,7 @@
           + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${fmt(c.k, 0)}</td>`
           + `<td class="rb-num">${fmt(c.k * c.sec, 0)}</td>`
           + `<td>${c.k * c.sec >= required ? 'выполняется' : 'не выполняется'}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+          + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, {toolId: 'cable_protect', values: v})}</td></tr>`,
         items, closeItems: scored.filter(x => x.close).map(x => x.c),
         facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.k].join(' '),
@@ -1358,7 +1358,7 @@
             + `<td class="rb-num">${c.c == null ? '—' : fmt(c.c, 1)}</td>`
             + `<td>${esc(screenLabel(c))}${c.armor && c.armor !== 'none' ? ' / ' + esc(armorLabel(c.armor)) : ''}</td>`
             + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
-            + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+            + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, {toolId: t.id, values: v})}</td></tr>`;
         },
         items, closeItems: items.filter(c => Math.abs(c.sec - cr.S) <= Math.max(cr.S * 0.5, 0.1)),
         facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
@@ -2726,7 +2726,7 @@
           + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${fmt(c.k, 0)}</td>`
           + `<td class="rb-num">${fmt(c.k * c.sec, 0)}</td>`
           + `<td>${c.k * c.sec >= required ? 'выполняется' : 'не выполняется'}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+          + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, {toolId: 'cablethermal', values: v})}</td></tr>`,
         items, closeItems: scored.filter(x => x.close).map(x => x.c),
         facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.k].join(' '),
@@ -3585,7 +3585,9 @@
           mat: calcButton.getAttribute('data-rb-cable-mat') || null,
           ins: calcButton.getAttribute('data-rb-cable-ins') || null,
           x: readNum('data-rb-cable-x'),
-          cores: readNum('data-rb-cable-cores')
+          cores: readNum('data-rb-cable-cores'),
+          k: readNum('data-rb-cable-k'),
+          catId: calcButton.getAttribute('data-rb-cable-cat') || ''
         };
         if (typeof root.runCatalogCableAction === 'function') root.runCatalogCableAction(toolId, record);
         return;

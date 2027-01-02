@@ -310,6 +310,9 @@ assert.equal(dropCriteria.loaded, 2, 'cablebydrop: для DC 2 нагружен�
 const lengthCriteria = blocks.cableCriteria({id: 'cablelength'}, {ph: 3, S: 6, mat: 'cu'}, []);
 assert.equal(lengthCriteria.loaded, 3, 'cablelength: для трёхфазной сети 3 нагруженных жилы');
 assert.ok(blocksSourceStage1.includes('CABLE_ACTION_TOOLS = new Set([') && blocksSourceStage1.includes("'quick'") && blocksSourceStage1.includes("'cablelength'"), 'механизм «Рассчитать» распространён на все кабельные расчёты блока');
+assert.ok(blocksSourceStage1.includes("'cableparams'") && blocksSourceStage1.includes("'cable_protect'") && blocksSourceStage1.includes("'cablethermal'") && blocksSourceStage1.includes("'instrument_cable_check'") && blocksSourceStage1.includes("'loop_voltage_budget'"), 'механизм «Рассчитать» подключён к справочным кабельным блокам этапа 3A');
+for (const marker of ["toolId: 'cableparams'", "toolId: 'cable_protect'", "toolId: 'cablethermal'", "{toolId: t.id, values: v}"]) assert.ok(blocksSourceStage1.includes(marker), 'строка кабельного блока использует кнопку действия: ' + marker);
+assert.ok(blocksSourceStage1.includes('data-rb-cable-k=') && blocksSourceStage1.includes('data-rb-cable-cat='), 'кнопка передаёт k и категорию исполнения для проверки совместимости');
 assert.ok(blocksSourceStage1.includes('data-rb-calc-cable'), 'в строке блока есть кнопка «Рассчитать»');
 assert.ok(blocksSourceStage1.includes('disabled title="${esc(action.reason'), 'несовместимая строка показывает недоступную кнопку с пояснением');
 assert.ok(blocksSourceStage1.includes("cableOpenButton(candidate, true)") && blocksSourceStage1.includes('В каталог'), 'переход в каталог сохранён второстепенной кнопкой');

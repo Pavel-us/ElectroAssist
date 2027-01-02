@@ -306,7 +306,7 @@ const multiTool = T.find(tool => tool.id === 'cablemulti');
 const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
 assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
 for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
-function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength'].includes(id); }
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget'].includes(id); }
 
 const drop3 = vals(dropTool, {ph: 3});
 const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
@@ -366,12 +366,81 @@ assert.equal(panel.cableActionFor('cablebybreaker', record, Object.assign({}, br
 assert.equal(panel.cableActionFor('cablebybreaker', record, Object.assign({}, breaker3, {install: ''})).ok, false, 'cablebybreaker: пустой способ прокладки блокируется');
 assert.ok(!wireTool.fn(vals(wireTool, breakerAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cablebybreaker: переносимые поля принимаются cablebywire');
 
+/* 13. Этап 3A: локальная подстановка в cableparams, cable_protect,
+ * cablethermal, instrument_cable_check и loop_voltage_budget. */
+const paramsTool = T.find(tool => tool.id === 'cableparams');
+const protectTool = T.find(tool => tool.id === 'cable_protect');
+const thermalTool = T.find(tool => tool.id === 'cablethermal');
+const instrumentTool = T.find(tool => tool.id === 'instrument_cable_check');
+const loopTool = T.find(tool => tool.id === 'loop_voltage_budget');
+assert.ok(paramsTool && protectTool && thermalTool && instrumentTool && loopTool, 'расчёты этапа 3A существуют');
+
+const params3 = vals(paramsTool, {ph: 3});
+const paramsAction = panel.cableActionFor('cableparams', record, params3);
+assert.equal(paramsAction.ok, true, 'cableparams получает исполнение');
+assert.equal(paramsAction.local, true);
+assert.deepEqual(paramsAction.prefill, {S: 2.5, mat: 'cu', X: record.x});
+assert.ok(paramsAction.limitations.some(text => /R₂₀/.test(text) && /rho/.test(text)), 'cableparams: R₂₀ не подменяет rho-модель');
+assert.equal(panel.cableActionFor('cableparams', twoCore, params3).ok, false, 'cableparams: 2 жилы не подходят для трёхфазной сети');
+assert.equal(panel.cableActionFor('cableparams', Object.assign({}, record, {x: null}), params3).ok, false, 'cableparams: без X не подставляется');
+assert.equal(panel.cableActionFor('cableparams', Object.assign({}, record, {mat: 'bimetal'}), params3).ok, false, 'cableparams: биметалл не подменяется');
+assert.equal(panel.cableActionFor('cableparams', Object.assign({}, record, {ins: 'rubber'}), params3).ok, true, 'cableparams не переносит изоляцию и не блокирует её');
+assert.ok(!paramsTool.fn(vals(paramsTool, paramsAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cableparams: переносимые поля принимаются расчётом');
+
+const protectBase = vals(protectTool, {cores: 3});
+const protectAction = panel.cableActionFor('cable_protect', record, protectBase);
+assert.equal(protectAction.ok, true, 'cable_protect получает исполнение');
+assert.deepEqual(protectAction.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', k: record.k});
+assert.ok(protectAction.attention.includes('k'), 'cable_protect: k из каталога требует подтверждения');
+const protectLshz = panel.cableActionFor('cable_protect', Object.assign({}, record, {ins: 'lshz'}), protectBase);
+assert.ok(protectLshz.ok && protectLshz.prefill.insul === 'pvc' && protectLshz.limitations.some(text => /lshz/.test(text)), 'cable_protect: lshz передаётся как ПВХ с пояснением');
+assert.equal(panel.cableActionFor('cable_protect', Object.assign({}, record, {ins: 'rubber'}), protectBase).ok, false, 'cable_protect: резиновая изоляция не подменяется');
+assert.equal(panel.cableActionFor('cable_protect', record, vals(protectTool, {cores: 4})).ok, false, 'cable_protect: 3-жильное исполнение не подходит для 4 нагруженных жил');
+const protect4Record = items.find(item => item.cores >= 4 && item.ins === 'pvc' && item.mat === 'cu' && item.k > 0 && item.sec > 0);
+assert.ok(protect4Record, 'есть 4-жильное исполнение с k');
+assert.equal(panel.cableActionFor('cable_protect', protect4Record, vals(protectTool, {cores: 4})).ok, true, 'cable_protect: 4 нагруженных жилы допустимы при 4 жилах исполнения');
+assert.equal(panel.cableActionFor('cable_protect', Object.assign({}, record, {k: null}), protectBase).ok, false, 'cable_protect: без k исполнение не подставляется');
+assert.equal(panel.cableActionFor('cable_protect', record, Object.assign({}, protectBase, {cores: 0})).ok, false, 'cable_protect: некорректное число нагруженных жил блокируется');
+assert.ok(!protectTool.fn(vals(protectTool, protectAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cable_protect: переносимые поля принимаются расчётом');
+assert.equal(panel.requiredLoadedFor('cable_protect', {cores: 4}), 4, 'cable_protect: требуемое число жил берётся из поля cores');
+
+const thermalAction = panel.cableActionFor('cablethermal', record, vals(thermalTool, {}));
+assert.equal(thermalAction.ok, true, 'cablethermal получает исполнение');
+assert.deepEqual(thermalAction.prefill, {S: 2.5, K: record.k});
+assert.equal(panel.cableActionFor('cablethermal', Object.assign({}, record, {cores: null}), vals(thermalTool, {})).ok, true, 'cablethermal не требует числа жил: поле не переносится');
+assert.equal(panel.cableActionFor('cablethermal', Object.assign({}, record, {k: 0}), vals(thermalTool, {})).ok, false, 'cablethermal: без k исполнение не подставляется');
+assert.equal(panel.cableActionFor('cablethermal', Object.assign({}, record, {sec: 0}), vals(thermalTool, {})).ok, false, 'cablethermal: нулевое сечение блокируется');
+assert.ok(!thermalTool.fn(vals(thermalTool, thermalAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cablethermal: переносимые поля принимаются расчётом');
+
+const instRecord = items.find(item => ['instrumentation', 'control', 'signal'].includes(item.catId) && item.cores >= 2 && item.sec > 0 && item.mat === 'cu');
+assert.ok(instRecord, 'есть исполнение КИПиА/сигнальное');
+const instBase = vals(instrumentTool, {kind: '4-20mA'});
+const instAction = panel.cableActionFor('instrument_cable_check', instRecord, instBase);
+assert.equal(instAction.ok, true, 'instrument_cable_check получает исполнение КИПиА');
+assert.deepEqual(instAction.prefill, {S: instRecord.sec});
+assert.equal(panel.cableActionFor('instrument_cable_check', instRecord, Object.assign({}, instBase, {kind: 'TC'})).ok, true, 'instrument_cable_check: ТП-исполнение допускается для TC');
+assert.equal(panel.cableActionFor('instrument_cable_check', record, instBase).ok, false, 'instrument_cable_check: силовой кабель не подходит для КИПиА');
+assert.equal(panel.cableActionFor('instrument_cable_check', Object.assign({}, instRecord, {cores: 1}), instBase).ok, false, 'instrument_cable_check: одножильное сигнальное исполнение не подходит');
+assert.equal(panel.cableActionFor('instrument_cable_check', Object.assign({}, instRecord, {sec: 0}), instBase).ok, false, 'instrument_cable_check: нулевое сечение блокируется');
+assert.ok(!instrumentTool.fn(vals(instrumentTool, instAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'instrument_cable_check: переносимые поля принимаются расчётом');
+
+const loopBase = vals(loopTool, {});
+const loopAction = panel.cableActionFor('loop_voltage_budget', instRecord, loopBase);
+assert.equal(loopAction.ok, true, 'loop_voltage_budget получает сигнальное исполнение');
+assert.deepEqual(loopAction.prefill, {S: instRecord.sec, mat: instRecord.mat});
+assert.equal(panel.cableActionFor('loop_voltage_budget', record, loopBase).ok, false, 'loop_voltage_budget: силовой кабель не подходит для токовой петли');
+assert.equal(panel.cableActionFor('loop_voltage_budget', Object.assign({}, instRecord, {cores: 1}), loopBase).ok, false, 'loop_voltage_budget: одножильное исполнение не подходит для петли');
+assert.equal(panel.cableActionFor('loop_voltage_budget', Object.assign({}, instRecord, {mat: 'bimetal'}), loopBase).ok, false, 'loop_voltage_budget: биметалл не подменяется');
+assert.ok(!loopTool.fn(vals(loopTool, loopAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'loop_voltage_budget: переносимые поля принимаются расчётом');
+assert.equal(panel.requiredLoadedFor('instrument_cable_check', {}), 2, 'КИПиА требует минимум 2 жилы');
+assert.equal(panel.requiredLoadedFor('loop_voltage_budget', {}), 2, 'токовая петля требует минимум 2 жилы');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
 const uiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
 for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id", "if(action.local){applyCatalogCable(record);return;}", 'const action=window.EACableCatalogPanel.cableActionFor(cur.id,record,cur.v||{})']) {
   assert.ok(uiSource.includes(needle), 'UI механизма «Рассчитать» содержит: ' + needle);
 }
-assert.ok(uiSource.includes("cur.selectedCatalogCable&&['S','mat','insul','xkm'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
+assert.ok(uiSource.includes("cur.selectedCatalogCable&&['S','mat','insul','xkm','X','K','k'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
 assert.ok(uiSource.includes('selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable)'), 'выбранный кабель сохраняется в снимке возврата');
 assert.ok(uiSource.includes("if(sel.ins)details+=") && uiSource.includes("if(sel.x!=null)details+="), 'уведомление показывает только перенесённые поля кабеля');
 

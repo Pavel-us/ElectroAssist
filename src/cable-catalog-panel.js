@@ -551,8 +551,10 @@
     'pue-tray-air': 'tray', 'tray': 'tray', 'pipe': 'pipe', 'parallel': 'air'
   };
 
-  const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength'];
-  const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength']);
+  const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength',
+    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget'];
+  const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
+    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -570,7 +572,13 @@
     return null;
   }
   function requiredLoadedFor(toolId, values) {
-    const ph = targetPhaseFor(toolId, values);
+    const v = values || {};
+    if (toolId === 'cable_protect') {
+      const loaded = Number(v.cores);
+      return Number.isFinite(loaded) && loaded >= 1 ? loaded : null;
+    }
+    if (toolId === 'instrument_cable_check' || toolId === 'loop_voltage_budget') return 2;
+    const ph = targetPhaseFor(toolId, v);
     return ph === null ? null : (ph === 3 ? 3 : 2);
   }
 
@@ -580,11 +588,16 @@
     const o = options || {};
     const requireInsulation = o.requireInsulation !== false;
     const requireX = o.requireX !== false;
+    const requireMaterial = o.requireMaterial !== false;
+    const requireCores = o.requireCores !== false;
     if (!record) return {ok: false, reason: 'нет данных исполнения каталога'};
-    const mat = MATERIAL_KEY[record.mat];
-    if (!mat) {
-      const label = record.mat ? (MATERIAL_LABEL[record.mat] || record.mat) : 'не указан';
-      return {ok: false, reason: `материал жилы «${label}» не переносится: расчёт поддерживает медь и алюминий`};
+    let mat = null;
+    if (requireMaterial) {
+      mat = MATERIAL_KEY[record.mat];
+      if (!mat) {
+        const label = record.mat ? (MATERIAL_LABEL[record.mat] || record.mat) : 'не указан';
+        return {ok: false, reason: `материал жилы «${label}» не переносится: расчёт поддерживает медь и алюминий`};
+      }
     }
     let insul = null;
     if (requireInsulation) {
@@ -608,14 +621,16 @@
         return {ok: false, reason: 'в каталоге не указано реактивное сопротивление X (Ом/км)'};
       }
     }
-    const cores = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
-    if (!Number.isFinite(cores) || cores < 1) {
-      return {ok: false, reason: 'в каталоге не указано число жил'};
+    const coresRaw = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
+    let cores = Number.isFinite(coresRaw) && coresRaw >= 1 ? coresRaw : null;
+    if (requireCores) {
+      if (cores === null) return {ok: false, reason: 'в каталоге не указано число жил'};
+      if (required != null && cores < required) {
+        const label = required === 3 ? 'трёхфазная сеть' : (required >= 4 ? 'четыре нагруженных проводника' : 'однофазная/DC сеть');
+        return {ok: false, reason: `число жил ${cores} меньше требуемых нагруженных жил (${required}: ${label})`};
+      }
     }
-    if (required != null && cores < required) {
-      return {ok: false, reason: `число жил ${cores} меньше требуемых нагруженных жил (${required}: ${required === 3 ? 'трёхфазная сеть' : 'однофазная/DC сеть'})`};
-    }
-    return {ok: true, mat, insul, sec, x, cores, mappedFromLshz: record.ins === 'lshz', extraCores: required != null && cores > required ? cores - required : 0};
+    return {ok: true, mat, insul, sec, x, cores, mappedFromLshz: record.ins === 'lshz', extraCores: required != null && cores != null && cores > required ? cores - required : 0};
   }
 
   /* Способ прокладки для целевого расчёта: явное поле install, а если оно
@@ -789,6 +804,84 @@
     return parts.join(', ');
   }
 
+  function recordCoefficient(record) {
+    const raw = record ? record.k : null;
+    if (raw == null || raw === '') return NaN;
+    return Number(raw);
+  }
+  function localResult(toolId, record, prefill, check, required, limitations, notes, attention, noteText, estimate) {
+    const lim = (limitations || []).slice();
+    if (estimate) lim.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; выбранное исполнение проверяется по оценочной модели.');
+    return {
+      ok: true, target: toolId, local: true, prefill, required: required == null ? null : required, requiredLoaded: required == null ? null : required,
+      limitations: lim, notes: notes || [], attention: attention || [], transferred: Object.keys(prefill),
+      note: noteText || `Выбран кабель из каталога «${actionRecordName(record)}».`
+    };
+  }
+  function cableparamsActionFor(v, record, estimate) {
+    const required = requiredLoadedFor('cableparams', v);
+    if (required === null) return {ok: false, target: 'cableparams', local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
+    const check = recordCheck(record, required, {sectionList: false, requireInsulation: false, requireX: true, requireMaterial: true});
+    if (!check.ok) return {ok: false, target: 'cableparams', local: true, reason: check.reason};
+    const prefill = {S: check.sec, mat: check.mat, X: check.x};
+    const limitations = [`X = ${fmt(check.x, 3)} Ом/км передано из каталога как расчётная модель (provisional); R₂₀ каталога не переносится — расчёт использует rho-модель, сверьте с паспортом изготовителя.`];
+    const notes = [];
+    if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${required}, остальные ${check.extraCores} могут быть PE/резервом`);
+    const details = `S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, X = ${fmt(check.x, 3)} Ом/км`;
+    return localResult('cableparams', record, prefill, check, required, limitations, notes, [], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+  }
+  function cableProtectActionFor(v, record, estimate) {
+    const loaded = sourceNumber(v, 'cores');
+    if (!Number.isFinite(loaded) || loaded < 1 || loaded > 4) return {ok: false, target: 'cable_protect', local: true, reason: 'в исходном расчёте выберите число нагруженных жил 2, 3 или 4'};
+    const check = recordCheck(record, loaded, {sectionList: false, requireInsulation: true, requireX: false, requireMaterial: true});
+    if (!check.ok) return {ok: false, target: 'cable_protect', local: true, reason: check.reason};
+    const k = recordCoefficient(record);
+    if (!Number.isFinite(k) || k <= 0) return {ok: false, target: 'cable_protect', local: true, reason: 'в каталоге не указан коэффициент k для термической проверки'};
+    const prefill = {S: check.sec, mat: check.mat, insul: check.insul, k};
+    const limitations = [`k = ${fmt(k, 0)} А·√с/мм² передано из каталога (по материалу и изоляции); проверьте применимость k к конкретному кабелю и условиям КЗ.`];
+    if (check.mappedFromLshz) limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Согласовании кабеля и защиты» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
+    const notes = [];
+    if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${loaded}, остальные ${check.extraCores} могут быть PE/резервом`);
+    const details = `S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}, k = ${fmt(k, 0)} А·√с/мм²`;
+    return localResult('cable_protect', record, prefill, check, loaded, limitations, notes, ['k'], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+  }
+  function cableThermalActionFor(v, record, estimate) {
+    const sec = record && record.sec != null && record.sec !== '' ? Number(record.sec) : NaN;
+    if (!Number.isFinite(sec) || sec <= 0) return {ok: false, target: 'cablethermal', local: true, reason: 'в каталоге не указано положительное сечение жилы'};
+    const k = recordCoefficient(record);
+    if (!Number.isFinite(k) || k <= 0) return {ok: false, target: 'cablethermal', local: true, reason: 'в каталоге не указан коэффициент k для термической проверки'};
+    const prefill = {S: sec, K: k};
+    const limitations = [`K = ${fmt(k, 0)} А·√с/мм² передано из каталога (по материалу и изоляции); сверьте коэффициент K с паспортом кабеля и условиями КЗ.`];
+    const details = `S = ${fmt(sec, 3)} мм², K = ${fmt(k, 0)} А·√с/мм²`;
+    return localResult('cablethermal', record, prefill, null, null, limitations, [], ['K'], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+  }
+  function instrumentActionFor(toolId, v, record, estimate) {
+    const kind = String(v && v.kind || '4-20mA');
+    const categories = toolId === 'instrument_cable_check'
+      ? (kind === 'TC' ? ['thermocouple', 'compensating', 'instrumentation', 'control'] : ['instrumentation', 'control', 'signal', 'special_industrial'])
+      : ['instrumentation', 'control', 'signal'];
+    const catId = String(record && record.catId || '');
+    if (!catId || !categories.includes(catId)) {
+      return {ok: false, target: toolId, local: true, reason: 'категория исполнения не подходит для КИПиА/сигнальной линии выбранного типа'};
+    }
+    const sec = record && record.sec != null && record.sec !== '' ? Number(record.sec) : NaN;
+    if (!Number.isFinite(sec) || sec <= 0) return {ok: false, target: toolId, local: true, reason: 'в каталоге не указано положительное сечение жилы'};
+    const cores = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
+    if (!Number.isFinite(cores) || cores < 2) return {ok: false, target: toolId, local: true, reason: 'для измерительной/сигнальной линии нужно не менее 2 жил в исполнении'};
+    if (toolId === 'instrument_cable_check') {
+      const prefill = {S: sec};
+      const limitations = ['R₂₀ каталога не переносится: проверка использует введённое rho; сверьте сопротивление петли и падение напряжения по паспорту кабеля.'];
+      const details = `S = ${fmt(sec, 3)} мм², жил ${cores}`;
+      return localResult(toolId, record, prefill, null, 2, limitations, [], [], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    }
+    const mat = MATERIAL_KEY[record.mat];
+    if (!mat) return {ok: false, target: toolId, local: true, reason: 'материал жилы не переносится: расчёт петли поддерживает медь и алюминий'};
+    const prefill = {S: sec, mat};
+    const limitations = ['Rtx, Rin, Rbar, L, Vs и другие параметры петли не переносятся; R₂₀ каталога не переносится — сопротивление петли пересчитывается по введённым параметрам и rho-модели.'];
+    const details = `S = ${fmt(sec, 3)} мм², ${mat === 'al' ? 'алюминий' : 'медь'}, жил ${cores}`;
+    return localResult(toolId, record, prefill, null, 2, limitations, [], [], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -857,6 +950,10 @@
   function cableActionFor(toolId, record, values) {
     const v = values || {};
     const estimate = String(v.calcMode || '') === 'estimate';
+    if (toolId === 'cableparams') return cableparamsActionFor(v, record, estimate);
+    if (toolId === 'cable_protect') return cableProtectActionFor(v, record, estimate);
+    if (toolId === 'cablethermal') return cableThermalActionFor(v, record, estimate);
+    if (toolId === 'instrument_cable_check' || toolId === 'loop_voltage_budget') return instrumentActionFor(toolId, v, record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};
