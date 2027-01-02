@@ -521,20 +521,25 @@ function cableSelectionNotice(t){
  const otherNotes=Array.isArray(sel.notes)?sel.notes.filter(text=>!coreNotice||!/^в исполнении /.test(String(text))):[];
  const notes=otherNotes.length?`<div class="transfer-source-limitations"><b>Примечания:</b><ul>${otherNotes.map(text=>`<li>${normEsc(text)}</li>`).join('')}</ul></div>`:'';
  const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
- const details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}, изоляция ${String(sel.ins||'')==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}, X = ${fm(sel.x,3)} Ом/км.`;
+ let details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}`;
+ if(sel.ins)details+=`, изоляция ${String(sel.ins)==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`;
+ if(sel.x!=null)details+=`, X = ${fm(sel.x,3)} Ом/км`;
+ details+='.';
  return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран кабель из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>Сбросить выбранный кабель</button></div>`;
 }
 function applyCatalogCable(record){
- if(!cur||cur.id!=='cablebywire'||!window.EACableCatalogPanel)return false;
- const action=window.EACableCatalogPanel.cableActionFor('cablebywire',record,cur.v||{});
- if(!action||!action.ok)return false;
- const keys=['S','mat','insul','xkm'];
+ if(!cur||!window.EACableCatalogPanel)return false;
+ const action=window.EACableCatalogPanel.cableActionFor(cur.id,record,cur.v||{});
+ if(!action||!action.ok||!action.local)return false;
+ const keys=Object.keys(action.prefill||{});
+ if(!keys.length)return false;
  const previous=cur.selectedCatalogCable&&cur.selectedCatalogCable.previous?cur.selectedCatalogCable.previous:null;
  const snapshot={values:{},advOpen:!!cur.advOpen};
  for(const key of keys)snapshot.values[key]=cur.v[key];
  cur.v=vals(cur,Object.assign({},cur.v,action.prefill));
  if(action.prefill.xkm!=null)cur.advOpen=true;
- cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:record.ins,x:record.x,cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
+ const hasField=key=>Object.prototype.hasOwnProperty.call(action.prefill,key);
+ cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:hasField('xkm')?record.x:null,cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
  render();
  return true;
 }
@@ -550,8 +555,8 @@ function runCatalogCableAction(toolId,record){
  if(!cur||cur.id!==toolId||!window.EACableCatalogPanel)return;
  const action=window.EACableCatalogPanel.cableActionFor(toolId,record,cur.v||{});
  if(!action||!action.ok)return;
- if(toolId==='cablebywire'){applyCatalogCable(record);return;}
- if(toolId==='cable_sizing_full'&&action.target==='cablebywire'){
+ if(action.local){applyCatalogCable(record);return;}
+ if(action.target==='cablebywire'){
   const chain=cloneTransferChain(cur.transferChain)||[];
   chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});
   openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain});
@@ -2514,8 +2519,8 @@ document.addEventListener('change',e=>{if(cur&&cur.id==='resistance_temperature_
 document.addEventListener('input',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}},true);
 document.addEventListener('change',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}if(e.target.id==='temperatureCorrectionPoint')EA_TEMP_UI.selectedTemperaturePointId=e.target.value},true);
 document.addEventListener('focusin',e=>{if(cur&&e.target&&e.target.dataset&&e.target.dataset.k)clearTransferHighlightForField(e.target)});
-document.addEventListener('input',e=>{if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
-document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))||((cur.id==='mcb'||cur.id==='loop')&&e.target.dataset.k==='breakType')||(cur.id==='cablebywire'&&e.target.dataset.k==='ph')))render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.selectedCatalogCable&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
+document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.selectedCatalogCable&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))||((cur.id==='mcb'||cur.id==='loop')&&e.target.dataset.k==='breakType')||(cur.id==='cablebywire'&&e.target.dataset.k==='ph')||((cur.id==='cablebydrop'||cur.id==='cablelength')&&e.target.dataset.k==='ph'&&cur.selectedCatalogCable)))render()}});
 document.addEventListener('change',e=>{if(cur?.id==='bare_wire_ampacity_pue'&&['S','kind'].includes(e.target.dataset.k))render()},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='home'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goHome()}});
 function temperatureHandleAction(button){

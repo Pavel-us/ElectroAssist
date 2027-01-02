@@ -551,17 +551,21 @@
     'pue-tray-air': 'tray', 'tray': 'tray', 'pipe': 'pipe', 'parallel': 'air'
   };
 
+  const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength'];
+  const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength']);
+  const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
+
   function targetPhaseFor(toolId, values) {
     const v = values || {};
-    if (toolId === 'cablebywire') {
-      const ph = Number(v.ph);
-      return ph === 3 ? 3 : (ph === 0 || ph === 1) ? ph : null;
-    }
     if (toolId === 'cable_sizing_full') {
       const ph = String(v.ph == null || v.ph === '' ? '3' : v.ph);
       if (ph === '3') return 3;
       if (ph !== '1') return null;
       return String(v.currentType || 'ac') === 'dc' ? 0 : 1;
+    }
+    if (CABLE_ACTION_TOOLS.includes(toolId)) {
+      const ph = Number(v.ph);
+      return ph === 3 ? 3 : (ph === 0 || ph === 1) ? ph : null;
     }
     return null;
   }
@@ -570,27 +574,39 @@
     return ph === null ? null : (ph === 3 ? 3 : 2);
   }
 
-  /* Проверка паспортных данных исполнения каталога для «Кабеля по заданному
-   * сечению». Возвращает причину отказа, а не подменяет неподходящие поля. */
-  function recordCheck(record, required) {
+  /* Проверка паспортных данных исполнения каталога. Возвращает причину
+   * отказа, а не подменяет неподходящие поля. */
+  function recordCheck(record, required, options) {
+    const o = options || {};
+    const requireInsulation = o.requireInsulation !== false;
+    const requireX = o.requireX !== false;
     if (!record) return {ok: false, reason: 'нет данных исполнения каталога'};
     const mat = MATERIAL_KEY[record.mat];
     if (!mat) {
       const label = record.mat ? (MATERIAL_LABEL[record.mat] || record.mat) : 'не указан';
       return {ok: false, reason: `материал жилы «${label}» не переносится: расчёт поддерживает медь и алюминий`};
     }
-    const insul = INSULATION_KEY[record.ins];
-    if (!insul) {
-      const label = record.ins ? (INSULATION_LABEL[record.ins] || record.ins) : 'не указана';
-      return {ok: false, reason: `изоляция «${label}» не переносится: расчёт поддерживает ПВХ и СПЭ (XLPE)`};
+    let insul = null;
+    if (requireInsulation) {
+      insul = INSULATION_KEY[record.ins];
+      if (!insul) {
+        const label = record.ins ? (INSULATION_LABEL[record.ins] || record.ins) : 'не указана';
+        return {ok: false, reason: `изоляция «${label}» не переносится: расчёт поддерживает ПВХ и СПЭ (XLPE)`};
+      }
     }
     const sec = record.sec == null || record.sec === '' ? NaN : Number(record.sec);
-    if (!Number.isFinite(sec) || !WIRE_SECTIONS.includes(sec)) {
-      return {ok: false, reason: `сечение ${Number.isFinite(sec) ? fmt(sec, 3) : '—'} мм² отсутствует в списке сечений расчёта (1,5…95 мм²)`};
+    if (!Number.isFinite(sec) || sec <= 0) {
+      return {ok: false, reason: 'в каталоге не указано положительное сечение жилы'};
     }
-    const x = record.x == null || record.x === '' ? NaN : Number(record.x);
-    if (!Number.isFinite(x) || x < 0) {
-      return {ok: false, reason: 'в каталоге не указано реактивное сопротивление X (Ом/км)'};
+    if (o.sectionList && !WIRE_SECTIONS.includes(sec)) {
+      return {ok: false, reason: `сечение ${fmt(sec, 3)} мм² отсутствует в списке сечений расчёта (1,5…95 мм²)`};
+    }
+    let x = null;
+    if (requireX) {
+      x = record.x == null || record.x === '' ? NaN : Number(record.x);
+      if (!Number.isFinite(x) || x < 0) {
+        return {ok: false, reason: 'в каталоге не указано реактивное сопротивление X (Ом/км)'};
+      }
     }
     const cores = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
     if (!Number.isFinite(cores) || cores < 1) {
@@ -633,10 +649,22 @@
     return null;
   }
 
+  function sourceNumber(values, key) {
+    const raw = values ? values[key] : undefined;
+    return raw == null || raw === '' ? NaN : Number(raw);
+  }
+  function validSourceBasics(v, targetPh) {
+    const U = sourceNumber(v, 'U'), L = sourceNumber(v, 'L'), cosRaw = sourceNumber(v, 'cos');
+    const cos = targetPh === 0 ? 1 : cosRaw;
+    if (!Number.isFinite(U) || U <= 0) return {ok: false, reason: 'в исходном расчёте не задано напряжение U > 0'};
+    if (!Number.isFinite(L) || L < 0) return {ok: false, reason: 'в исходном расчёте не задана длина L ≥ 0'};
+    if (!Number.isFinite(cos) || cos < 0 || cos > 1) return {ok: false, reason: 'в исходном расчёте cosφ должен быть в диапазоне 0…1'};
+    return {ok: true, U, L, cos};
+  }
+
   /* Перенос из комплексного подбора в «Кабель по заданному сечению»:
    * проверяются сеть, число нагруженных жил и поля, которые принимает цель. */
-  function sourceTransferCheck(values) {
-    const v = values || {};
+  function sizingSourceCheck(v) {
     const targetPh = targetPhaseFor('cable_sizing_full', v);
     if (targetPh === null) return {ok: false, reason: 'в исходном расчёте не выбрана сеть (трёхфазная AC, однофазная AC или однофазная DC)'};
     const required = targetPh === 3 ? 3 : 2;
@@ -653,12 +681,10 @@
         return {ok: false, reason: `в исходном расчёте указано ${loaded} нагруженных проводник(а/ов), а выбранной сети требуется ${required}; исправьте число нагруженных проводников или сеть перед переносом`};
       }
     }
-    const numField = key => v[key] == null || v[key] === '' ? NaN : Number(v[key]);
-    const U = numField('U'), L = numField('L'), du = numField('du'), cos = numField('cos'), temp = numField('ambientC'), group = numField('group');
-    if (!Number.isFinite(U) || U <= 0) return {ok: false, reason: 'в исходном расчёте не задано напряжение U > 0'};
-    if (!Number.isFinite(L) || L < 0) return {ok: false, reason: 'в исходном расчёте не задана длина L ≥ 0'};
+    const basics = validSourceBasics(v, targetPh);
+    if (!basics.ok) return basics;
+    const du = sourceNumber(v, 'du'), temp = sourceNumber(v, 'ambientC'), group = sourceNumber(v, 'group');
     if (!Number.isFinite(du) || du <= 0) return {ok: false, reason: 'в исходном расчёте не задано допустимое падение напряжения > 0'};
-    if (!Number.isFinite(cos) || cos < 0 || cos > 1) return {ok: false, reason: 'в исходном расчёте cosφ должен быть в диапазоне 0…1'};
     if (!Number.isFinite(temp)) return {ok: false, reason: 'в исходном расчёте не задана температура окружающей среды'};
     if (!Number.isFinite(group) || group < 1) return {ok: false, reason: 'в исходном расчёте число сгруппированных цепей/кабелей должно быть ≥ 1'};
     if (v.parallel != null && v.parallel !== '' && Number(v.parallel) !== 1) {
@@ -668,67 +694,172 @@
     if (!install) return {ok: false, reason: 'не удалось определить способ прокладки исходного расчёта (воздух, лоток, труба или земля)'};
     return {
       ok: true, targetPh, required,
-      fields: {U, ph: targetPh, L, du, cos, temp, group, install: install.install},
-      installDerived: install.derived, installSource: install.source
+      fields: {U: basics.U, ph: targetPh, L: basics.L, du, cos: basics.cos, temp, group, install: install.install},
+      installDerived: install.derived, installSource: install.source,
+      limitations: ['В «Кабель по заданному сечению» не переносятся и не проверяются расчётный ток нагрузки I, ток КЗ, время срабатывания и термическая стойкость; сечение задано выбранным исполнением каталога.'],
+      attention: []
+    };
+  }
+
+  function quickSourceCheck(v) {
+    const targetPh = targetPhaseFor('quick', v);
+    if (targetPh === null) return {ok: false, reason: 'в «Быстром расчёте» не выбрана сеть (трёхфазная AC, однофазная AC или однофазная DC)'};
+    const required = targetPh === 3 ? 3 : 2;
+    const basics = validSourceBasics(v, targetPh);
+    if (!basics.ok) return basics;
+    let du = 5;
+    const N = normative();
+    if (N && typeof N.maxVoltageDrop === 'function') {
+      try {
+        const lim = Number(N.maxVoltageDrop());
+        if (Number.isFinite(lim) && lim > 0) du = lim;
+      } catch (_) { /* предел профиля недоступен — остаётся значение быстрого расчёта */ }
+    }
+    const limitations = [
+      'расчётный ток, мощность P, сечение и автомат «Быстрого расчёта» не переносятся; выбранное сечение каталога проверяется в «Кабеле по заданному сечению» по Iдоп и ΔU.',
+      `предел падения напряжения принят ${fmt(du, 3)} % как в «Быстром расчёте» (в его форме нет поля du).`,
+      'коэффициент kt «Быстрого расчёта» не переносится; температура 30 °C, группировка 1 и способ прокладки «на воздухе» приняты по умолчанию «Кабеля по заданному сечению».'
+    ];
+    if (targetPh === 0) limitations.push('однофазная сеть постоянного тока перенесена как сеть постоянного тока (ph = 0)');
+    return {
+      ok: true, targetPh, required,
+      fields: {U: basics.U, ph: targetPh, L: basics.L, du, cos: basics.cos, temp: 30, group: 1, install: 'air'},
+      limitations, attention: ['temp', 'group', 'install']
+    };
+  }
+
+  function cablemultiSourceCheck(v) {
+    const targetPh = targetPhaseFor('cablemulti', v);
+    if (targetPh === null) return {ok: false, reason: 'в «Комплексном подборе» не выбрана система (трёхфазная AC, однофазная AC или однофазная DC)'};
+    const required = targetPh === 3 ? 3 : 2;
+    const basics = validSourceBasics(v, targetPh);
+    if (!basics.ok) return basics;
+    const drop = sourceNumber(v, 'drop');
+    if (!Number.isFinite(drop) || drop <= 0) return {ok: false, reason: 'в исходном расчёте не задано допустимое падение напряжения drop > 0'};
+    const rawInstall = String(v.install == null ? '' : v.install);
+    const installMap = {air: 'air', ground: 'ground', conduit: 'pipe'};
+    if (!installMap[rawInstall]) return {ok: false, reason: 'в исходном расчёте выберите способ прокладки: воздух, земля или труба/канал'};
+    const limitations = [
+      'расчётный ток I, коэффициент k, ток КЗ Ik, время t, коэффициент K и ограничение Smax не переносятся; «Кабель по заданному сечению» проверяет выбранное сечение только по Iдоп и ΔU.',
+      'температура 30 °C и группировка 1 приняты по умолчанию «Кабеля по заданному сечению»: в «Комплексном подборе» эти поля отсутствуют.'
+    ];
+    if (rawInstall === 'conduit') limitations.push('способ прокладки «труба/канал» передан как «в трубе» (pipe).');
+    if (targetPh === 0) limitations.push('однофазная сеть постоянного тока перенесена как сеть постоянного тока (ph = 0)');
+    const smaxRaw = sourceNumber(v, 'Smax');
+    return {
+      ok: true, targetPh, required, smax: Number.isFinite(smaxRaw) && smaxRaw > 0 ? smaxRaw : null,
+      fields: {U: basics.U, ph: targetPh, L: basics.L, du: drop, cos: basics.cos, temp: 30, group: 1, install: installMap[rawInstall]},
+      limitations, attention: ['temp', 'group']
+    };
+  }
+
+  function cablebybreakerSourceCheck(v) {
+    const targetPh = targetPhaseFor('cablebybreaker', v);
+    if (targetPh === null) return {ok: false, reason: 'в исходном расчёте не выбрана сеть (трёхфазная AC, однофазная AC или однофазная DC)'};
+    const required = targetPh === 3 ? 3 : 2;
+    const basics = validSourceBasics(v, targetPh);
+    if (!basics.ok) return basics;
+    const du = sourceNumber(v, 'du'), temp = sourceNumber(v, 'temp'), group = sourceNumber(v, 'group');
+    const install = String(v.install == null ? '' : v.install);
+    if (!Number.isFinite(du) || du <= 0) return {ok: false, reason: 'в исходном расчёте не задано допустимое падение напряжения > 0'};
+    if (!Number.isFinite(temp)) return {ok: false, reason: 'в исходном расчёте не задана температура окружающей среды'};
+    if (!Number.isFinite(group) || group < 1) return {ok: false, reason: 'в исходном расчёте число нагруженных кабелей рядом должно быть ≥ 1'};
+    if (!WIRE_INSTALLS.includes(install)) return {ok: false, reason: 'в исходном расчёте не выбран способ прокладки (воздух, лоток, труба или земля)'};
+    const limitations = [
+      'номинал автомата, его характеристика и проверка перегрузки не переносятся; выбранное сечение каталога проверяется в «Кабеле по заданному сечению» без согласования с автоматом.',
+      'X выбранного исполнения взят из каталога (расчётная модель, provisional); значение xkm исходного расчёта не переносится.'
+    ];
+    if (targetPh === 0) limitations.push('однофазная сеть постоянного тока перенесена как сеть постоянного тока (ph = 0)');
+    return {
+      ok: true, targetPh, required,
+      fields: {U: basics.U, ph: targetPh, L: basics.L, du, cos: basics.cos, temp, group, install},
+      limitations, attention: ['xkm']
+    };
+  }
+
+  function actionRecordName(record) {
+    return `${record && record.m ? record.m : ''}${record && record.display ? ' ' + record.display : ''}`.trim();
+  }
+  function cableDetails(check, withExtras) {
+    const parts = [`S = ${fmt(check.sec, 3)} мм²`, check.mat === 'al' ? 'алюминий' : 'медь'];
+    if (withExtras) {
+      parts.push(`изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}`);
+      parts.push(`X = ${fmt(check.x, 3)} Ом/км`);
+    }
+    return parts.join(', ');
+  }
+
+  function localCableActionFor(toolId, v, record, estimate) {
+    const required = requiredLoadedFor(toolId, v);
+    if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
+    const withExtras = toolId !== 'cablelength';
+    const check = recordCheck(record, required, {sectionList: toolId === 'cablebywire', requireInsulation: withExtras, requireX: withExtras});
+    if (!check.ok) return {ok: false, target: toolId, local: true, reason: check.reason};
+    const prefill = {S: check.sec, mat: check.mat};
+    if (withExtras) { prefill.insul = check.insul; prefill.xkm = check.x; }
+    const limitations = [];
+    if (withExtras) {
+      limitations.push(`X = ${fmt(check.x, 3)} Ом/км передано из каталога как расчётная модель (provisional); сверьте с паспортом изготовителя.`);
+      if (check.mappedFromLshz) {
+        const where = toolId === 'cablebydrop' ? '«Кабеле по потере напряжения»' : '«Кабеле по заданному сечению»';
+        limitations.push(`изоляция «ПВХ пониженного дымообразования» (lshz) в ${where} передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет`);
+      }
+    }
+    if (estimate) limitations.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; выбранное сечение проверяется по оценочной модели.');
+    const notes = [];
+    if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${required}, остальные ${check.extraCores} могут быть PE/резервом`);
+    const details = cableDetails(check, withExtras);
+    return {
+      ok: true, target: toolId, local: true, prefill, required, requiredLoaded: required,
+      limitations, notes, attention: [], transferred: Object.keys(prefill),
+      note: `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`
+    };
+  }
+
+  function viaWireActionFor(toolId, v, record, estimate) {
+    let src;
+    if (toolId === 'cable_sizing_full') src = sizingSourceCheck(v);
+    else if (toolId === 'quick') src = quickSourceCheck(v);
+    else if (toolId === 'cablemulti') src = cablemultiSourceCheck(v);
+    else src = cablebybreakerSourceCheck(v);
+    if (!src.ok) return {ok: false, target: 'cablebywire', local: false, reason: src.reason};
+    if (toolId === 'cablemulti' && src.smax != null && Number(record && record.sec) > src.smax) {
+      return {ok: false, target: 'cablebywire', local: false, reason: `сечение ${fmt(Number(record.sec), 3)} мм² больше максимального проверяемого сечения Smax = ${fmt(src.smax, 3)} мм² в исходном расчёте`};
+    }
+    const check = recordCheck(record, src.required, {sectionList: true, requireInsulation: true, requireX: true});
+    if (!check.ok) return {ok: false, target: 'cablebywire', local: false, reason: check.reason};
+    const prefill = Object.assign({S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x}, src.fields);
+    const limitations = (src.limitations || []).slice();
+    limitations.push(`X = ${fmt(check.x, 3)} Ом/км — расчётная модель каталога (provisional), а не паспортное значение; подтвердите по паспорту изготовителя.`);
+    const notes = [];
+    const attention = (src.attention || []).slice();
+    if (attention.indexOf('xkm') < 0) attention.push('xkm');
+    if (check.mappedFromLshz) {
+      limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Кабеле по заданному сечению» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
+      attention.push('insul');
+    }
+    if (src.installDerived) {
+      limitations.push(`способ прокладки перенесён как «${WIRE_INSTALL_LABEL[src.fields.install]}» по методу исходного расчёта (${src.installSource}); проверьте соответствие фактической трассе`);
+      attention.push('install');
+    }
+    if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${src.required}, остальные ${check.extraCores} могут быть PE/резервом`);
+    if (estimate) limitations.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; изоляция, X, температура, группировка и способ прокладки взяты из расширенных полей формы исходного расчёта');
+    return {
+      ok: true, target: 'cablebywire', local: false, prefill, required: src.required, requiredLoaded: src.required,
+      limitations, notes, attention, transferred: Object.keys(prefill),
+      note: `Выбран кабель из каталога «${actionRecordName(record)}»: ${cableDetails(check, true)}. Данные каталога и исходного расчёта перенесены в «Кабель по заданному сечению».`
     };
   }
 
   /* Действие кнопки «Рассчитать» для строки блока «Близкие типоразмеры»:
-   * cablebywire — локальная подстановка в текущую форму, cable_sizing_full —
-   * переход в cablebywire с переносом данных. */
+   * расчёты с полем S подставляют данные исполнения локально, остальные
+   * открывают cablebywire с переносом данных. */
   function cableActionFor(toolId, record, values) {
     const v = values || {};
     const estimate = String(v.calcMode || '') === 'estimate';
-    if (toolId === 'cablebywire') {
-      const required = requiredLoadedFor('cablebywire', v);
-      if (required === null) return {ok: false, target: toolId, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
-      const check = recordCheck(record, required);
-      if (!check.ok) return {ok: false, target: toolId, reason: check.reason};
-      const prefill = {S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x};
-      const limitations = [`X = ${fmt(check.x, 3)} Ом/км передано из каталога как расчётная модель (provisional); сверьте с паспортом изготовителя.`];
-      const notes = [];
-      if (check.mappedFromLshz) limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Кабеле по заданному сечению» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
-      if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${required}, остальные ${check.extraCores} могут быть PE/резервом`);
-      const name = `${record.m || ''}${record.display ? ' ' + record.display : ''}`.trim();
-      return {
-        ok: true, target: toolId, prefill, required, requiredLoaded: required,
-        limitations, notes, attention: [],
-        note: `Выбран кабель из каталога «${name}»: S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}, X = ${fmt(check.x, 3)} Ом/км.`
-      };
-    }
-    if (toolId === 'cable_sizing_full') {
-      const src = sourceTransferCheck(v);
-      if (!src.ok) return {ok: false, target: 'cablebywire', reason: src.reason};
-      const check = recordCheck(record, src.required);
-      if (!check.ok) return {ok: false, target: 'cablebywire', reason: check.reason};
-      const prefill = Object.assign({
-        S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x
-      }, src.fields);
-      const limitations = [
-        'В «Кабель по заданному сечению» не переносятся и не проверяются расчётный ток нагрузки I, ток КЗ, время срабатывания и термическая стойкость; сечение задано выбранным исполнением каталога.',
-        `X = ${fmt(check.x, 3)} Ом/км — расчётная модель каталога (provisional), а не паспортное значение; подтвердите по паспорту изготовителя.`
-      ];
-      const notes = [];
-      const attention = ['xkm'];
-      if (check.mappedFromLshz) {
-        limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Кабеле по заданному сечению» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
-        attention.push('insul');
-      }
-      if (src.installDerived) {
-        limitations.push(`способ прокладки перенесён как «${WIRE_INSTALL_LABEL[src.fields.install]}» по методу исходного расчёта (${src.installSource}); проверьте соответствие фактической трассе`);
-        attention.push('install');
-      }
-      if (src.fields.ph === 0) limitations.push('однофазная сеть постоянного тока перенесена как сеть постоянного тока (ph = 0)');
-      if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${src.required}, остальные ${check.extraCores} могут быть PE/резервом`);
-      if (estimate) limitations.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; изоляция, X, температура, группировка и способ прокладки взяты из расширенных полей формы исходного расчёта');
-      const name = `${record.m || ''}${record.display ? ' ' + record.display : ''}`.trim();
-      return {
-        ok: true, target: 'cablebywire', prefill, required: src.required, requiredLoaded: src.required,
-        limitations, notes, attention, transferred: Object.keys(prefill),
-        note: `Выбран кабель из каталога «${name}»: S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}, X = ${fmt(check.x, 3)} Ом/км. Данные каталога и исходного расчёта перенесены в «Кабель по заданному сечению».`
-      };
-    }
-    return {ok: false, target: null, reason: 'переход для этого расчёта не поддерживается'};
+    if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
+    if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
+    return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};
   }
 
   /* Каждый расчёт получает только те поля, которые он принимает. Значения
@@ -738,7 +869,7 @@
     cablebywire: {
       label: 'Кабель по сечению',
       build: record => {
-        const check = recordCheck(record, 2);
+        const check = recordCheck(record, 2, {sectionList: true, requireInsulation: true, requireX: true});
         if (!check.ok) return null;
         return {S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x};
       }
@@ -1383,6 +1514,7 @@
     prefillFor: prefillFor,
     prefillKeys: prefillKeys,
     cableActionFor: cableActionFor,
+    cableActionTools: CABLE_ACTION_TOOLS.slice(),
     requiredLoadedFor: requiredLoadedFor,
     targetPhaseFor: targetPhaseFor,
     recordCheck: recordCheck,

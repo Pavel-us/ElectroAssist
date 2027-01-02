@@ -298,12 +298,23 @@ assert.equal(sizingAcCriteria.loaded, 2, 'cable_sizing_full, однофазны�
 const sizingEstCriteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '3', loaded: 3, method: 'B2', calcMode: 'estimate'}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
 assert.equal(sizingEstCriteria.estimate, true, 'cable_sizing_full в оценочном режиме: блок строится без Iz');
 assert.match(sizingEstCriteria.method, /B2/, 'метод прокладки сохраняется для нормативного Iz');
-assert.equal(blocks.cableRowAction({}, {toolId: 'quick', values: {}}), null, 'кнопка «Рассчитать» относится только к cablebywire и cable_sizing_full');
+assert.equal(blocks.cableRowAction({}, {toolId: 'motor', values: {}}), null, 'кнопка «Рассчитать» не относится к некабельным расчётам');
+const quickCriteria = blocks.cableCriteria({id: 'quick'}, {P: 7.5, U: 380, ph: 3, cos: 1, L: 30, mat: 'cu', insul: 'pvc'}, [['Сечение', 4, 'мм²']]);
+assert.equal(quickCriteria.loaded, 3, 'quick: для трёхфазной сети 3 нагруженных жилы');
+const multiCriteria = blocks.cableCriteria({id: 'cablemulti'}, {ph: 1, mat: 'cu', insul: 'pvc'}, [['Минимальное найденное сечение', 16, 'мм²']]);
+assert.equal(multiCriteria.loaded, 2, 'cablemulti: для однофазной сети 2 нагруженных жилы');
+const breakerCriteria = blocks.cableCriteria({id: 'cablebybreaker'}, {ph: 3, mat: 'cu', insul: 'pvc'}, [['Предварительное сечение', 4, 'мм²']]);
+assert.equal(breakerCriteria.loaded, 3, 'cablebybreaker: для трёхфазной сети 3 нагруженных жилы');
+const dropCriteria = blocks.cableCriteria({id: 'cablebydrop'}, {ph: 0, S: 10, mat: 'cu', insul: 'pvc'}, []);
+assert.equal(dropCriteria.loaded, 2, 'cablebydrop: для DC 2 нагруженных жилы');
+const lengthCriteria = blocks.cableCriteria({id: 'cablelength'}, {ph: 3, S: 6, mat: 'cu'}, []);
+assert.equal(lengthCriteria.loaded, 3, 'cablelength: для трёхфазной сети 3 нагруженных жилы');
+assert.ok(blocksSourceStage1.includes('CABLE_ACTION_TOOLS = new Set([') && blocksSourceStage1.includes("'quick'") && blocksSourceStage1.includes("'cablelength'"), 'механизм «Рассчитать» распространён на все кабельные расчёты блока');
 assert.ok(blocksSourceStage1.includes('data-rb-calc-cable'), 'в строке блока есть кнопка «Рассчитать»');
 assert.ok(blocksSourceStage1.includes('disabled title="${esc(action.reason'), 'несовместимая строка показывает недоступную кнопку с пояснением');
 assert.ok(blocksSourceStage1.includes("cableOpenButton(candidate, true)") && blocksSourceStage1.includes('В каталог'), 'переход в каталог сохранён второстепенной кнопкой');
 assert.ok(blocksSourceStage1.includes('Оценочный режим:</b> нормативные таблицы IEC/ПУЭ не применены; столбец Iz не рассчитывается'), 'в оценке блок не использует нормативные таблицы');
-assert.ok(blocksSourceStage1.includes("t.id === 'cablebywire' || t.id === 'cable_sizing_full'"), 'в оценочном режиме блок показывается только для целевых расчётов');
+assert.ok(blocksSourceStage1.includes('CABLE_ESTIMATE_ACTION_TOOLS') && blocksSourceStage1.includes("'cablebydrop'") && blocksSourceStage1.includes("'quick'"), 'в оценочном режиме блок показывается для поддерживаемых кабельных расчётов');
 assert.ok(blocksSourceStage1.includes('panel.izFor(candidate, criteria.method || \'\', criteria.loaded'), 'Iz синхронизирован с числом нагруженных жил расчёта');
 
 /* 6. UI и index.html подключают блоки автоматически. */

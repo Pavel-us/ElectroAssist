@@ -12,6 +12,9 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
+  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
+  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength']);
+  const CABLE_ESTIMATE_ACTION_TOOLS = new Set(['cablebywire', 'cable_sizing_full', 'cablebydrop', 'quick', 'cablemulti', 'cablebybreaker']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
   const TRANSFORMER_TOOLS = new Set(['trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'control_transformer_select', 'transformer_winding', 'transformer_turns']);
@@ -545,7 +548,7 @@
     } else if (t.id === 'cablebybreaker') {
       section = rowNumber(rows, /^Предварительное сечение/);
     } else if (t.id === 'quick') {
-      section = rowNumber(rows, /^Сечение$/);
+      section = rowNumber(rows, /^Сечение(?: \(оценка\))?$/);
     } else if (t.id === 'cablebywire') {
       section = num(v.S);
     } else if (t.id === 'cablebydrop' || t.id === 'cablelength') {
@@ -569,7 +572,7 @@
       const ph = String(v.ph == null || v.ph === '' ? '3' : v.ph);
       const target = ph === '3' ? 3 : ph === '1' ? (String(v.currentType || 'ac') === 'dc' ? 0 : 1) : null;
       loaded = target === null ? null : (target === 3 ? 3 : 2);
-    } else if (t.id === 'cablebywire') {
+    } else if (CABLE_ACTION_TOOLS.has(t.id)) {
       loaded = Number(v.ph) === 3 ? 3 : 2;
     }
     let method = '';
@@ -676,7 +679,7 @@
   function cableRowAction(candidate, criteria){
     const panel = root.EACableCatalogPanel;
     const toolId = criteria && criteria.toolId;
-    if (toolId !== 'cablebywire' && toolId !== 'cable_sizing_full') return null;
+    if (!CABLE_ACTION_TOOLS.has(toolId)) return null;
     if (!panel || typeof panel.cableActionFor !== 'function') return {ok: false, reason: 'модуль кабельного каталога не загружен'};
     try { return panel.cableActionFor(toolId, candidate, criteria.values || {}); }
     catch (_) { return {ok: false, reason: 'не удалось проверить совместимость исполнения'}; }
@@ -694,7 +697,8 @@
   }
   function cableNameHtml(candidate, criteria, action){
     const selected = criteria && criteria.selected;
-    const same = !!(selected && selected.m === candidate.m && selected.sec === candidate.sec && selected.mat === candidate.mat && selected.ins === candidate.ins
+    const same = !!(selected && selected.m === candidate.m && selected.sec === candidate.sec && selected.mat === candidate.mat
+      && (!selected.ins || selected.ins === candidate.ins)
       && (selected.display || '') === (candidate.display || '') && (!selected.pid || !candidate.pid || selected.pid === candidate.pid));
     const badge = same ? (action && !action.ok ? ' <span class="rb-selected-tag rb-selected-tag-warn">выбран · не подходит</span>' : ' <span class="rb-selected-tag">выбран</span>') : '';
     return `<b>${esc(candidate.m)}</b>${candidate.display ? ' ' + esc(candidate.display) : ''}${badge}`;
@@ -1175,11 +1179,11 @@
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
       const items = rankIndexCables(index, criteria);
       const estimateNote = criteria.estimate ? ' <b>Оценочный режим:</b> нормативные таблицы IEC/ПУЭ не применены; столбец Iz не рассчитывается.' : '';
-      const actionNote = criteria.toolId === 'cablebywire'
-        ? ' Кнопка «Рассчитать» подставляет сечение, материал, изоляцию и X выбранного исполнения в текущий расчёт.'
-        : criteria.toolId === 'cable_sizing_full'
-          ? ' Кнопка «Рассчитать» открывает «Кабель по заданному сечению» с переносом выбранного исполнения и данных текущего расчёта.'
-          : '';
+      const actionNote = CABLE_ACTION_TOOLS.has(criteria.toolId)
+        ? (CABLE_LOCAL_ACTION_TOOLS.has(criteria.toolId)
+          ? ' Кнопка «Рассчитать» подставляет доступные расчёту данные выбранного исполнения в текущую форму.'
+          : ' Кнопка «Рассчитать» открывает «Кабель по заданному сечению» с переносом выбранного исполнения и данных текущего расчёта.')
+        : '';
       const note = `<p class="rb-note"><b>Близкие типоразмеры:</b> ${esc(cableSummary(criteria))}. Это справочные варианты из каталога рядом с расчётным сечением, а не автоматический выбор; проверяйте допустимый ток, способ прокладки, напряжение и паспорт изготовителя. Записи каталога — provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.${actionNote}${estimateNote}</p>`;
       paintListBlock(body, {
         title: 'Близкие кабели из каталога', summary: cableSummary(criteria),
@@ -3512,7 +3516,7 @@
     if (estimateMode(t, v)) {
       /* В оценочном режиме блок близких типоразмеров доступен только для
        * cablebywire и cable_sizing_full и не показывает Iz из нормативных таблиц. */
-      if (t && (t.id === 'cablebywire' || t.id === 'cable_sizing_full')) {
+      if (t && CABLE_ESTIMATE_ACTION_TOOLS.has(t.id)) {
         try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
       }
       return;

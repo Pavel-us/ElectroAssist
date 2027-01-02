@@ -298,13 +298,82 @@ assert.equal(panel.prefillFor('cablebywire', Object.assign({}, record, {cores: 1
 assert.equal(panel.prefillFor('cablebywire', Object.assign({}, record, {ins: 'rubber'}), 'C'), null, 'неподдерживаемая изоляция не передаётся из каталога');
 assert.ok(panel.prefillFor('cablebywire', Object.assign({}, record, {ins: 'lshz'}), 'C'), 'lshz передаётся как ПВХ');
 
+/* 12. Этап 2: остальные кабельные расчёты из «Близких типоразмеров». */
+const dropTool = T.find(tool => tool.id === 'cablebydrop');
+const lengthTool = T.find(tool => tool.id === 'cablelength');
+const quickTool = T.find(tool => tool.id === 'quick');
+const multiTool = T.find(tool => tool.id === 'cablemulti');
+const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
+assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
+for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength'].includes(id); }
+
+const drop3 = vals(dropTool, {ph: 3});
+const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
+assert.equal(dropAction.ok, true);
+assert.equal(dropAction.local, true, 'cablebydrop подставляет исполнение локально');
+assert.deepEqual(dropAction.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x});
+assert.equal(panel.cableActionFor('cablebydrop', twoCore, drop3).ok, false, 'cablebydrop: 2 жилы не подходят для трёхфазной сети');
+assert.equal(panel.cableActionFor('cablebydrop', Object.assign({}, record, {ins: 'rubber'}), drop3).ok, false, 'cablebydrop: резиновая изоляция не подменяется');
+assert.equal(panel.cableActionFor('cablebydrop', Object.assign({}, record, {x: null}), drop3).ok, false, 'cablebydrop: без X не подставляется');
+assert.equal(panel.cableActionFor('cablebydrop', Object.assign({}, record, {sec: 120}), drop3).ok, true, 'cablebydrop принимает сечение вне списка cablebywire: поле S не ограничено списком');
+const dropEstimate = panel.cableActionFor('cablebydrop', record, Object.assign({}, drop3, {calcMode: 'estimate'}));
+assert.ok(dropEstimate.ok && dropEstimate.limitations.some(text => /оценочный режим/i.test(text)), 'cablebydrop: оценочный режим отмечен');
+
+const length3 = vals(lengthTool, {ph: 3});
+const lengthAction = panel.cableActionFor('cablelength', record, length3);
+assert.equal(lengthAction.ok, true);
+assert.equal(lengthAction.local, true, 'cablelength подставляет S и материал локально');
+assert.deepEqual(lengthAction.prefill, {S: 2.5, mat: 'cu'}, 'cablelength получает только свои поля S и mat');
+assert.equal(panel.cableActionFor('cablelength', twoCore, length3).ok, false, 'cablelength: 2 жилы не подходят для трёхфазной сети');
+assert.equal(panel.cableActionFor('cablelength', Object.assign({}, record, {x: null}), length3).ok, true, 'cablelength не требует X: поле не переносится');
+assert.equal(panel.cableActionFor('cablelength', Object.assign({}, record, {ins: 'rubber'}), length3).ok, true, 'cablelength не переносит изоляцию и не блокирует её');
+assert.equal(panel.cableActionFor('cablelength', record, vals(lengthTool, {ph: 1})).ok, true, 'cablelength: для однофазной сети 3 жилы допустимы');
+
+const quick3 = vals(quickTool, {ph: 3, U: 380, L: 30, cos: 1, mat: 'cu', insul: 'pvc'});
+const quickAction = panel.cableActionFor('quick', record, quick3);
+assert.equal(quickAction.ok, true, 'quick открывает cablebywire с выбранным исполнением');
+assert.equal(quickAction.target, 'cablebywire');
+assert.equal(quickAction.local, false);
+assert.deepEqual(quickAction.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x, U: 380, ph: 3, L: 30, du: 5, cos: 1, temp: 30, group: 1, install: 'air'});
+assert.ok(quickAction.limitations.some(text => /kt/.test(text)) && quickAction.limitations.some(text => /предел падения/.test(text)), 'quick: перенос kt и предела ΔU пояснён');
+assert.ok(quickAction.attention.includes('temp') && quickAction.attention.includes('group') && quickAction.attention.includes('install'), 'quick: поля по умолчанию требуют подтверждения');
+assert.equal(panel.cableActionFor('quick', twoCore, quick3).ok, false, 'quick: 2 жилы не подходят для трёхфазной сети');
+assert.equal(panel.cableActionFor('quick', Object.assign({}, record, {sec: 120}), quick3).ok, false, 'quick: сечение вне списка cablebywire блокируется');
+assert.equal(panel.cableActionFor('quick', record, Object.assign({}, quick3, {ph: 0})).prefill.ph, 0, 'quick: DC переносится как ph = 0');
+const quickRows = wireTool.fn(vals(wireTool, quickAction.prefill));
+assert.ok(!quickRows.some(row => row[0] === 'Ошибка ввода'), 'quick: переносимые поля принимаются cablebywire');
+
+const multi3 = vals(multiTool, {ph: 3, U: 400, L: 50, cos: 0.9, install: 'air', drop: 4, Smax: 240, mat: 'cu', insul: 'pvc'});
+const multiAction = panel.cableActionFor('cablemulti', record, multi3);
+assert.equal(multiAction.ok, true, 'cablemulti переносит данные в cablebywire');
+assert.deepEqual(multiAction.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x, U: 400, ph: 3, L: 50, du: 4, cos: 0.9, temp: 30, group: 1, install: 'air'});
+assert.ok(multiAction.limitations.some(text => /Ik/.test(text) && /Smax/.test(text)), 'cablemulti: непереносимые проверки КЗ и Smax указаны');
+const multiConduit = panel.cableActionFor('cablemulti', record, Object.assign({}, multi3, {install: 'conduit'}));
+assert.ok(multiConduit.ok && multiConduit.prefill.install === 'pipe' && multiConduit.limitations.some(text => /pipe/.test(text)), 'cablemulti: conduit передан как pipe с пояснением');
+assert.match(panel.cableActionFor('cablemulti', Object.assign({}, record, {sec: 25}), Object.assign({}, multi3, {Smax: 16})).reason, /Smax/, 'cablemulti блокирует сечение больше Smax');
+assert.equal(panel.cableActionFor('cablemulti', Object.assign({}, record, {sec: 120}), multi3).ok, false, 'cablemulti: сечение вне списка cablebywire блокируется');
+assert.ok(!wireTool.fn(vals(wireTool, multiAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cablemulti: переносимые поля принимаются cablebywire');
+
+const breaker3 = vals(breakerTool, {ph: 3, U: 400, L: 30, cos: 0.95, du: 3, temp: 30, group: 1, install: 'air', mat: 'cu', insul: 'pvc'});
+const breakerAction = panel.cableActionFor('cablebybreaker', record, breaker3);
+assert.equal(breakerAction.ok, true, 'cablebybreaker переносит данные в cablebywire');
+assert.deepEqual(breakerAction.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x, U: 400, ph: 3, L: 30, du: 3, cos: 0.95, temp: 30, group: 1, install: 'air'});
+assert.ok(breakerAction.limitations.some(text => /автомат/.test(text)) && breakerAction.limitations.some(text => /xkm/.test(text)), 'cablebybreaker: ограничения по автомату и X указаны');
+assert.ok(breakerAction.attention.includes('xkm'));
+assert.equal(panel.cableActionFor('cablebybreaker', twoCore, breaker3).ok, false, 'cablebybreaker: 2 жилы не подходят для трёхфазной сети');
+assert.equal(panel.cableActionFor('cablebybreaker', record, Object.assign({}, breaker3, {group: 0})).ok, false, 'cablebybreaker: group < 1 блокируется');
+assert.equal(panel.cableActionFor('cablebybreaker', record, Object.assign({}, breaker3, {install: ''})).ok, false, 'cablebybreaker: пустой способ прокладки блокируется');
+assert.ok(!wireTool.fn(vals(wireTool, breakerAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cablebybreaker: переносимые поля принимаются cablebywire');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
 const uiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
-for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id"] ) {
-  assert.ok(uiSource.includes(needle), 'UI этапа 1 содержит: ' + needle);
+for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id", "if(action.local){applyCatalogCable(record);return;}", 'const action=window.EACableCatalogPanel.cableActionFor(cur.id,record,cur.v||{})']) {
+  assert.ok(uiSource.includes(needle), 'UI механизма «Рассчитать» содержит: ' + needle);
 }
-assert.ok(uiSource.includes("cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
+assert.ok(uiSource.includes("cur.selectedCatalogCable&&['S','mat','insul','xkm'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
 assert.ok(uiSource.includes('selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable)'), 'выбранный кабель сохраняется в снимке возврата');
+assert.ok(uiSource.includes("if(sel.ins)details+=") && uiSource.includes("if(sel.x!=null)details+="), 'уведомление показывает только перенесённые поля кабеля');
 
 console.log('Кабельный каталог: фильтры, подстановка в расчёты и допустимый ток из нормативного движка — PASS');
 
