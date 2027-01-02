@@ -555,12 +555,14 @@
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
     'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
     'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
-    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat'];
+    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat',
+    'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select'];
   const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
     'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
     'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
-    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat']);
+    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat',
+    'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -1113,6 +1115,63 @@
     return res;
   }
 
+  function vfdCurrentActionFor(toolId, record, estimate) {
+    const current = record && (record.rated_output_current_a != null ? Number(record.rated_output_current_a) : NaN);
+    if (!Number.isFinite(current) || current <= 0) return {ok: false, target: toolId, local: true, reason: 'в карточке ЧРП не указан номинальный выходной ток'};
+    const voltage = record && record.supply_voltage_v != null ? Number(record.supply_voltage_v) : NaN;
+    const prefill = {I: current};
+    if (toolId !== 'vfd_filter_select' && Number.isFinite(voltage) && voltage > 0) prefill.U = voltage;
+    const parts = [`Iвых = ${fmt(current, 1)} А`];
+    if (Number.isFinite(voltage) && voltage > 0) parts.push(`U = ${fmt(voltage, 0)} В`);
+    if (record.overload_mode) parts.push(String(record.overload_mode));
+    const details = parts.join(', ');
+    if (toolId === 'vfdreactor') {
+      const limitations = ['U и I взяты из паспортной карточки ЧРП (напряжение питания и номинальный выходной ток); параметры двигателя motorU/motorI/motorP/motorF, частота ШИМ, тип дросселя и длина кабеля не меняются.'];
+      const res = localResult('vfdreactor', record, prefill, null, null, limitations, [], [], `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+      res.details = details;
+      return res;
+    }
+    if (toolId === 'vfd') {
+      const limitations = ['расчёт частоты, момента и мощности «ЧРП: обороты, момент и мощность» не переносится: выбранный привод открыт в предварительном расчёте дросселя/фильтра по выходному току и напряжению; параметры двигателя Pn/fn/p/nn остаются текущими.'];
+      return {
+        ok: true, target: 'vfdreactor', local: false, prefill, required: null, requiredLoaded: null,
+        limitations, notes: [], attention: [], transferred: Object.keys(prefill), details,
+        note: `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}. Открыт предварительный расчёт дросселя/фильтра по выходному току и напряжению ЧРП.`
+      };
+    }
+    const limitations = ['I = номинальный выходной ток ЧРП подставлен в расчёт фильтра; номинальный ток фильтра Idev, длина кабеля, категория ЭМС, частота ШИМ и экранирование не меняются.'];
+    const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбран ЧРП из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+  function vfdAccessoryActionFor(toolId, record, estimate) {
+    if (!record) return {ok: false, target: toolId, local: true, reason: 'нет данных изделия каталога'};
+    if (toolId === 'vfd_filter_select') {
+      const current = record.rated_current_a != null ? Number(record.rated_current_a) : NaN;
+      if (!Number.isFinite(current) || current <= 0) return {ok: false, target: toolId, local: true, reason: 'в карточке фильтра/дросселя не указан номинальный ток устройства'};
+      const prefill = {Idev: current};
+      const kindMap = {emc_filter: 'emc', line_reactor: 'line_choke', sine_filter: 'sine'};
+      const mappedKind = kindMap[String(record.kind || '')];
+      if (mappedKind) prefill.kind = mappedKind;
+      const limitations = ['Idev = номинальный ток фильтра/дросселя из карточки; I ЧРП, длина кабеля, категория ЭМС, частота ШИМ и экранирование не меняются.'];
+      if (!mappedKind && record.kind) limitations.push(`тип устройства «${record.kindLabel || record.kind}» не сопоставлен автоматически с полем «Тип устройства» — проверьте его вручную.`);
+      const details = `${record.kindLabel || record.kind || 'фильтр'}: I = ${fmt(current, 1)} А${mappedKind ? ` · тип ${mappedKind}` : ''}`;
+      const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбрано устройство из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+      res.details = details;
+      return res;
+    }
+    const power = record.continuous_power_w != null ? Number(record.continuous_power_w) : NaN;
+    if (!Number.isFinite(power) || power <= 0) return {ok: false, target: toolId, local: true, reason: 'в карточке тормозного резистора не указана длительная мощность'};
+    const prefill = {Pres: power};
+    const r = record.resistance_ohm != null ? Number(record.resistance_ohm) : NaN;
+    const limitations = ['Pres = длительная мощность выбранного резистора из карточки; Rmin (минимально допустимое сопротивление привода), момент инерции, скорости и время торможения не меняются.'];
+    if (Number.isFinite(r) && r > 0) limitations.push(`сопротивление выбранного резистора R = ${fmt(r, 2)} Ом не переносится: проверьте условие R ≥ Rmin по каталогу и паспорту.`);
+    const detailsText = `Pдлит = ${fmt(power, 0)} Вт${Number.isFinite(r) && r > 0 ? `, R = ${fmt(r, 2)} Ом` : ''}`;
+    const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбран тормозной резистор из каталога «${actionRecordName(record)}»: ${detailsText}.`, estimate);
+    res.details = detailsText;
+    return res;
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -1197,6 +1256,13 @@
     if (toolId === 'cable_ampacity_correct') return ampacityCorrectActionFor(v, record, estimate);
     if (toolId === 'open') return openCapacitanceActionFor(v, record, estimate);
     if (toolId === 'trafo' || toolId === 'trafoinrush' || toolId === 'trafo_perf' || toolId === 'transformer_parallel_compat') return transformerActionFor(toolId, v, record, estimate);
+    if (toolId === 'vfd') return vfdCurrentActionFor('vfd', record, estimate);
+    if (toolId === 'vfdreactor') return vfdCurrentActionFor('vfdreactor', record, estimate);
+    if (toolId === 'vfd_filter_select') {
+      const isVfdCard = record && record.rated_output_current_a != null && record.rated_current_a == null;
+      return isVfdCard ? vfdCurrentActionFor('vfd_filter_select', record, estimate) : vfdAccessoryActionFor('vfd_filter_select', record, estimate);
+    }
+    if (toolId === 'vfd_brake_resistor_select') return vfdAccessoryActionFor('vfd_brake_resistor_select', record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};

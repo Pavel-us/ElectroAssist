@@ -306,7 +306,7 @@ const multiTool = T.find(tool => tool.id === 'cablemulti');
 const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
 assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
 for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
-function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat'].includes(id); }
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat', 'vfd', 'vfdreactor', 'vfd_filter_select', 'vfd_brake_resistor_select'].includes(id); }
 
 const drop3 = vals(dropTool, {ph: 3});
 const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
@@ -601,7 +601,49 @@ const txCt = {m: 'ТОЛ-10', category: 'Трансформаторы тока (
 assert.equal(panel.cableActionFor('trafo', txCt, vals(trafoTool, {})).ok, false, 'trafo: измерительный трансформатор тока не переносится');
 assert.equal(panel.cableActionFor('trafo', {m: 'Пусто', category: 'Силовые и распределительные трансформаторы'}, vals(trafoTool, {})).ok, false, 'trafo: запись без параметров блокируется');
 
+/* 17. Этап 4C: ЧРП и периферия. */
+const vfdTool = T.find(tool => tool.id === 'vfd');
+const reactorTool = T.find(tool => tool.id === 'vfdreactor');
+const filterTool = T.find(tool => tool.id === 'vfd_filter_select');
+const brakeTool = T.find(tool => tool.id === 'vfd_brake_resistor_select');
+assert.ok(vfdTool && reactorTool && filterTool && brakeTool, 'расчёты ЧРП и периферии существуют');
+const vfdRec = {pid:'vfd-1', m:'CONTROL H800 15-18', display:'IEK · CONTROL H800', manufacturer:'IEK', series:'CONTROL H800', rated_power_kw:15, rated_output_current_a:31, supply_voltage_v:380, overload_mode:'HD / тяжёлый режим', article:'CNT-H800D33FV15-18TE', status:'verified'};
+const vfdToReactor = panel.cableActionFor('vfd', vfdRec, vals(vfdTool, {}));
+assert.equal(vfdToReactor.ok, true, 'vfd открывает расчёт дросселя/фильтра по выбранному ЧРП');
+assert.equal(vfdToReactor.target, 'vfdreactor');
+assert.equal(vfdToReactor.local, false);
+assert.deepEqual(vfdToReactor.prefill, {I: 31, U: 380});
+assert.ok(vfdToReactor.limitations.some(text => /Pn/.test(text) && /не переносится/.test(text)), 'vfd: параметры двигателя не переносятся');
+assert.ok(vfdToReactor.details && /31/.test(vfdToReactor.details), 'vfd: описание содержит выходной ток');
+assert.ok(!reactorTool.fn(vals(reactorTool, vfdToReactor.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vfd → vfdreactor: prefill принимается расчётом');
+const reactorAction = panel.cableActionFor('vfdreactor', vfdRec, vals(reactorTool, {}));
+assert.equal(reactorAction.ok, true, 'vfdreactor получает I и U ЧРП');
+assert.equal(reactorAction.local, true);
+assert.deepEqual(reactorAction.prefill, {I: 31, U: 380});
+assert.equal(panel.cableActionFor('vfdreactor', Object.assign({}, vfdRec, {rated_output_current_a: null}), vals(reactorTool, {})).ok, false, 'vfdreactor: без выходного тока карточка блокируется');
+assert.ok(!reactorTool.fn(vals(reactorTool, reactorAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vfdreactor: prefill принимается расчётом');
+const filterFromVfd = panel.cableActionFor('vfd_filter_select', vfdRec, vals(filterTool, {}));
+assert.equal(filterFromVfd.ok, true, 'vfd_filter_select получает ток ЧРП');
+assert.deepEqual(filterFromVfd.prefill, {I: 31});
+assert.ok(filterFromVfd.limitations.some(text => /Idev/.test(text)), 'vfd_filter_select: Idev не подменяется током ЧРП');
+const filterRec = {m:'FN 5040-10-83', display:'Schaffner · FN 5040', kind:'sine_filter', kindLabel:'Синус-фильтр', rated_current_a:10, manufacturer:'Schaffner', series:'FN 5040'};
+const filterAcc = panel.cableActionFor('vfd_filter_select', filterRec, vals(filterTool, {}));
+assert.equal(filterAcc.ok, true, 'vfd_filter_select получает фильтр из каталога периферии');
+assert.deepEqual(filterAcc.prefill, {Idev: 10, kind: 'sine'});
+assert.equal(panel.cableActionFor('vfd_filter_select', Object.assign({}, filterRec, {rated_current_a: null}), vals(filterTool, {})).ok, false, 'vfd_filter_select: без номинального тока фильтр блокируется');
+const motorReactor = panel.cableActionFor('vfd_filter_select', Object.assign({}, filterRec, {kind:'motor_reactor', kindLabel:'Моторный реактор'}), vals(filterTool, {}));
+assert.ok(motorReactor.ok && !Object.prototype.hasOwnProperty.call(motorReactor.prefill, 'kind') && motorReactor.limitations.some(text => /не сопоставлен/.test(text)), 'vfd_filter_select: неизвестный тип устройства не подменяется, а поясняется');
+assert.ok(!filterTool.fn(vals(filterTool, filterAcc.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vfd_filter_select: prefill фильтра принимается расчётом');
+const brakeRec = {m:'16.BR.120-0412RK', display:'KEB · BR 120', kind:'brake_resistor', kindLabel:'Тормозной резистор', resistance_ohm:35, continuous_power_w:120, manufacturer:'KEB', series:'BR 120'};
+const brakeAction = panel.cableActionFor('vfd_brake_resistor_select', brakeRec, vals(brakeTool, {}));
+assert.equal(brakeAction.ok, true, 'vfd_brake_resistor_select получает длительную мощность резистора');
+assert.deepEqual(brakeAction.prefill, {Pres: 120});
+assert.ok(brakeAction.limitations.some(text => /Rmin/.test(text)) && brakeAction.limitations.some(text => /35/.test(text)), 'vfd_brake_resistor_select: Rmin и сопротивление резистора пояснены');
+assert.equal(panel.cableActionFor('vfd_brake_resistor_select', Object.assign({}, brakeRec, {continuous_power_w: null}), vals(brakeTool, {})).ok, false, 'vfd_brake_resistor_select: без длительной мощности резистор блокируется');
+assert.ok(!brakeTool.fn(vals(brakeTool, brakeAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vfd_brake_resistor_select: prefill принимается расчётом');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+
 
 
 
