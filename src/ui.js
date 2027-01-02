@@ -618,9 +618,13 @@ function cableSelectionNotice(t){
  const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
  let details=String(sel.details||'');
  if(!details){
-  details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}`;
-  if(sel.ins)details+=`, изоляция ${String(sel.ins)==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`;
-  if(sel.x!=null)details+=`, X = ${fm(sel.x,3)} Ом/км`;
+  const parts=[];
+  if(sel.sec!=null&&sel.sec!=='')parts.push(`Сечение ${fm(sel.sec,3)} мм²`);
+  if(sel.mat)parts.push(sel.mat==='al'?'алюминий':'медь');
+  if(sel.ins)parts.push(`изоляция ${String(sel.ins)==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`);
+  if(sel.x!=null&&sel.x!=='')parts.push(`X = ${fm(sel.x,3)} Ом/км`);
+  if(sel.cores!=null)parts.push(`жил: ${sel.cores}`);
+  details=parts.join(', ');
  }
  if(details&&!/[.!?]$/.test(details))details+='.';
  return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран кабель из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>Сбросить выбранный кабель</button></div>`;

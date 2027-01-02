@@ -12,8 +12,8 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
-  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
+  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
+  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
   const CABLE_ESTIMATE_ACTION_TOOLS = new Set(['cablebywire', 'cable_sizing_full', 'cablebydrop', 'quick', 'cablemulti', 'cablebybreaker']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
@@ -692,7 +692,7 @@
       return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" disabled title="${esc(action.reason || '')}">Рассчитать</button> ${catalog}</div>`
         + `<div class="rb-calc-reason">${esc(action.reason || 'исполнение несовместимо с расчётом')}</div>`;
     }
-    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}" data-rb-cable-inner="${esc(candidate.inner == null ? '' : String(candidate.inner))}" data-rb-cable-odmin="${esc(candidate.odMin == null ? '' : String(candidate.odMin))}" data-rb-cable-odmax="${esc(candidate.odMax == null ? '' : String(candidate.odMax))}"`;
+    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}" data-rb-cable-inner="${esc(candidate.inner == null ? '' : String(candidate.inner))}" data-rb-cable-odmin="${esc(candidate.odMin == null ? '' : String(candidate.odMin))}" data-rb-cable-odmax="${esc(candidate.odMax == null ? '' : String(candidate.odMax))}" data-rb-cable-c="${esc(candidate.c == null ? '' : String(candidate.c))}"`;
     return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранный кабель в расчёт">Рассчитать</button> ${catalog}</div>`;
   }
   function cableNameHtml(candidate, criteria, action){
@@ -2874,7 +2874,7 @@
           + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
           + `<td class="rb-num">${r.iz0 == null ? '—' : fmt(r.iz0, 1)}</td><td class="rb-num">${r.iz == null ? '—' : fmt(r.iz, 1)}</td>`
           + `<td>${r.ok == null ? '—' : r.ok ? 'выполняется' : 'не выполняется'}</td>`
-          + `<td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'cable_ampacity_correct', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, section)),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.ins, r.c.std, r.c.sec].join(' '),
@@ -2920,7 +2920,7 @@
         rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
           + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
           + `<td class="rb-num">${r.R == null ? '—' : fmt(r.R, 4)}</td><td class="rb-num">${r.Z == null ? '—' : fmt(r.Z, 4)}</td>`
-          + `<td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'cablesc', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.sec].join(' '),
@@ -2965,7 +2965,7 @@
           + `<td class="rb-num">${r.Rc == null ? '—' : fmt(r.Rc, 4)}</td><td class="rb-num">${r.Xc == null ? '—' : fmt(r.Xc, 4)}</td>`
           + `<td class="rb-num">${r.Z == null ? '—' : fmt(r.Z, 4)}</td><td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik, 1)}</td>`
           + `<td class="rb-num">${r.Ik == null ? '—' : fmt(r.Ik / 1000, 3)}</td>`
-          + `<td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'network_sc', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, Scond)),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.mat, r.c.sec].join(' '),
@@ -3006,7 +3006,7 @@
         rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
           + `<td>${esc(r.c.mat || '—')}</td><td class="rb-num">${fmt(r.c.sec, 3)}</td>`
           + `<td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td><td class="rb-num">${r.c.x == null ? '—' : fmt(r.c.x, 3)}</td>`
-          + `<td class="rb-num">${r.Lmax == null ? '—' : fmt(r.Lmax, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td class="rb-num">${r.Lmax == null ? '—' : fmt(r.Lmax, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'cable_max_length_ik', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.mat, r.c.sec].join(' '),
@@ -3059,7 +3059,7 @@
         rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
           + `<td class="rb-num">${fmt(r.c.sec, 3)}</td><td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td>`
           + `<td class="rb-num">${r.rT == null ? '—' : fmt(r.rT, 3)}</td><td class="rb-num">${r.drop == null ? '—' : fmt(r.drop, 2)}</td>`
-          + `<td class="rb-num">${r.pct == null ? '—' : fmt(r.pct, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td class="rb-num">${r.pct == null ? '—' : fmt(r.pct, 2)}</td><td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'distributed', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => isCloseSection(r.c.sec, S)),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.c.sec].join(' '),
@@ -3097,7 +3097,7 @@
         rowHtml: r => `<tr><td><b>${esc(r.c.m)}</b>${r.c.display ? ' ' + esc(r.c.display) : ''}</td><td>${esc(r.c.fam || '—')}</td>`
           + `<td class="rb-num">${fmt(r.c.c, 1)}</td><td class="rb-num">${fmt(r.perM, 3)}</td>`
           + `<td class="rb-num">${fmt(r.diffPct, 1)}</td><td class="rb-num">${r.c.r20 == null ? '—' : fmt(r.c.r20, 3)}</td>`
-          + `<td class="rb-num">${r.c.od == null ? '—' : fmt(r.c.od, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableOpenButton(r.c)}</td></tr>`,
+          + `<td class="rb-num">${r.c.od == null ? '—' : fmt(r.c.od, 1)}</td><td>${esc(r.c.std || '')}</td><td>${cableActionButton(r.c, {toolId: 'open', values: v})}</td></tr>`,
         items: entries, closeItems: entries.filter(r => Math.abs(r.diffPct) <= 25),
         facet: {label: 'Семейство', valueOf: r => r.c.fam || 'Не указано'},
         searchText: r => [r.c.m, r.c.fam, r.c.display, r.c.std, r.perM].join(' '),
@@ -3597,7 +3597,8 @@
           catId: calcButton.getAttribute('data-rb-cable-cat') || '',
           inner: readNum('data-rb-cable-inner'),
           odMin: readNum('data-rb-cable-odmin'),
-          odMax: readNum('data-rb-cable-odmax')
+          odMax: readNum('data-rb-cable-odmax'),
+          c: readNum('data-rb-cable-c')
         };
         if (typeof root.runCatalogCableAction === 'function') root.runCatalogCableAction(toolId, record);
         return;

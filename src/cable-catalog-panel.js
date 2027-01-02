@@ -553,10 +553,12 @@
 
   const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
-    'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue'];
+    'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
+    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open'];
   const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
-    'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
+    'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
+    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -575,7 +577,7 @@
   }
   function requiredLoadedFor(toolId, values) {
     const v = values || {};
-    if (toolId === 'cable_protect') {
+    if (toolId === 'cable_protect' || toolId === 'cable_ampacity_correct') {
       const loaded = Number(v.cores);
       return Number.isFinite(loaded) && loaded >= 1 ? loaded : null;
     }
@@ -957,6 +959,79 @@
     return res;
   }
 
+  function simpleSectionAction(toolId, v, record, estimate, options) {
+    const o = options || {};
+    const check = recordCheck(record, o.required == null ? null : o.required, {
+      sectionList: false,
+      requireMaterial: o.requireMaterial === true,
+      requireInsulation: o.requireInsulation === true,
+      requireX: false,
+      requireCores: o.requireCores === true
+    });
+    if (!check.ok) return {ok: false, target: toolId, local: true, reason: check.reason};
+    const prefill = {};
+    if (o.sectionKey) prefill[o.sectionKey] = check.sec;
+    if (o.includeMat) prefill.mat = check.mat;
+    if (o.includeInsul) prefill.insul = check.insul;
+    const limitations = (o.limitations || []).slice();
+    if (o.includeInsul && check.mappedFromLshz) limitations.push(`изоляция «ПВХ пониженного дымообразования» (lshz) в расчёте передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет`);
+    if (o.required != null && check.extraCores > 0) o.extraNote = `в исполнении ${check.cores} жил: нагруженных по расчёту ${o.required}, остальные ${check.extraCores} могут быть PE/резервом`;
+    const details = o.details ? o.details(check) : `S = ${fmt(check.sec, 3)} мм²${o.includeMat ? ', ' + (check.mat === 'al' ? 'алюминий' : 'медь') : ''}${o.includeInsul ? ', изоляция ' + (check.insul === 'xlpe' ? 'XLPE' : 'ПВХ') : ''}`;
+    const res = localResult(toolId, record, prefill, check, o.required == null ? null : o.required, limitations, o.extraNote ? [o.extraNote] : [], o.attention || [], o.note ? o.note(details) : `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+  function cablescActionFor(v, record, estimate) {
+    const ph = Number(v.ph), required = ph === 3 ? 3 : 2;
+    return simpleSectionAction('cablesc', v, record, estimate, {
+      required, requireMaterial: true, requireCores: true, sectionKey: 'S', includeMat: true,
+      limitations: ['X и R₂₀max каталога не переносятся: расчёт тока КЗ использует введённые Zs, длину и модель сопротивления; проверьте результат по паспорту кабеля.'],
+      note: details => `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}. Сечение и материал подставлены в расчёт КЗ; Zs и длина не меняются.`
+    });
+  }
+  function networkScActionFor(v, record, estimate) {
+    return simpleSectionAction('network_sc', v, record, estimate, {
+      requireMaterial: false, requireCores: false, sectionKey: 'Scond',
+      limitations: ['R₂₀/X каталога и материал жилы не переносятся: расчёт сети использует введённые rho, Z сети/трансформатора и схему; Scond подставлено из каталога.'],
+      note: details => `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}. Сечение Scond подставлено; остальные параметры сети не меняются.`
+    });
+  }
+  function cableMaxLengthActionFor(v, record, estimate) {
+    return simpleSectionAction('cable_max_length_ik', v, record, estimate, {
+      requireMaterial: false, requireCores: false, sectionKey: 'S',
+      limitations: ['R₂₀/X каталога не переносятся: расчёт максимальной длины использует введённое rho; сечение S подставлено из каталога.'],
+      note: details => `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}. Сечение S подставлено; параметры источника и петли не меняются.`
+    });
+  }
+  function distributedActionFor(v, record, estimate) {
+    const ph = Number(v.ph), required = ph === 3 ? 3 : 2;
+    return simpleSectionAction('distributed', v, record, estimate, {
+      required, requireMaterial: true, requireCores: true, sectionKey: 'S', includeMat: true,
+      limitations: ['R₂₀/X каталога не переносятся: расчёт распределённой нагрузки использует введённое rho и температуру; сечение и материал подставлены из каталога.'],
+      note: details => `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}. Сечение и материал подставлены; длины, токи и температура участков не меняются.`
+    });
+  }
+  function ampacityCorrectActionFor(v, record, estimate) {
+    const loaded = sourceNumber(v, 'cores');
+    if (!Number.isFinite(loaded) || loaded < 1 || loaded > 4) return {ok: false, target: 'cable_ampacity_correct', local: true, reason: 'в исходном расчёте выберите число нагруженных жил 2, 3 или 4'};
+    return simpleSectionAction('cable_ampacity_correct', v, record, estimate, {
+      required: loaded, requireMaterial: true, requireInsulation: true, requireCores: true, sectionKey: 'S', includeMat: true, includeInsul: true,
+      limitations: ['Iz₀ не переносится: базовый допустимый ток рассчитывается по выбранному нормативу/таблице или вводится вручную; коэффициенты kt, kg, ki и номинал In остаются текущими.'],
+      note: details => `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}. Сечение, материал и изоляция подставлены; Iz₀ и коэффициенты не меняются.`
+    });
+  }
+  function openCapacitanceActionFor(v, record, estimate) {
+    const cRaw = record && record.c != null && record.c !== '' ? Number(record.c) : NaN;
+    if (!Number.isFinite(cRaw) || cRaw <= 0) return {ok: false, target: 'open', local: true, reason: 'в каталоге не указана погонная ёмкость кабеля'};
+    const cPerM = cRaw / 1000;
+    const prefill = {c: cPerM};
+    const limitations = [`c = ${fmt(cPerM, 3)} нФ/м получено из каталоговой погонной ёмкости ${fmt(cRaw, 1)} нФ/км (расчётная модель); ёмкости CA/CB и длина L не переносятся.`];
+    const details = `C = ${fmt(cRaw, 1)} нФ/км → c = ${fmt(cPerM, 3)} нФ/м`;
+    const res = localResult('open', record, prefill, null, null, limitations, [], [], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -1034,6 +1109,12 @@
     if (toolId === 'conduitfill') return conduitActionFor(v, record, estimate);
     if (toolId === 'cable_gland_select') return glandActionFor(v, record, estimate);
     if (toolId === 'vl_min_section_pue') return vlSipActionFor(v, record, estimate);
+    if (toolId === 'cablesc') return cablescActionFor(v, record, estimate);
+    if (toolId === 'network_sc') return networkScActionFor(v, record, estimate);
+    if (toolId === 'cable_max_length_ik') return cableMaxLengthActionFor(v, record, estimate);
+    if (toolId === 'distributed') return distributedActionFor(v, record, estimate);
+    if (toolId === 'cable_ampacity_correct') return ampacityCorrectActionFor(v, record, estimate);
+    if (toolId === 'open') return openCapacitanceActionFor(v, record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};
