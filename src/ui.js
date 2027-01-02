@@ -481,7 +481,7 @@ function cloneTransferChain(chain){
 }
 function snapshotToolState(t){
  if(!t)return null;
- return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
+ return {id:t.id,title:t.n,v:Object.assign({},t.v||{}),advOpen:!!t.advOpen,units:t.units?Object.assign({},t.units):null,outUnits:t.outUnits?Object.assign({},t.outUnits):null,transferNotice:t.transferNotice?Object.assign({},t.transferNotice):null,transferHighlight:t.transferHighlight?{transferred:(t.transferHighlight.transferred||[]).slice(),attention:(t.transferHighlight.attention||[]).slice()}:null,transferChain:cloneTransferChain(t.transferChain),selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable),scrollY:(typeof window!=='undefined'&&Number.isFinite(window.scrollY))?window.scrollY:0};
 }
 function restoreToolState(t,snapshot){
  t.v=vals(t,snapshot&&snapshot.v||{});
@@ -491,6 +491,7 @@ function restoreToolState(t,snapshot){
  t.transferNotice=snapshot&&snapshot.transferNotice?Object.assign({},snapshot.transferNotice):null;
  t.transferHighlight=snapshot&&snapshot.transferHighlight?{transferred:(snapshot.transferHighlight.transferred||[]).slice(),attention:(snapshot.transferHighlight.attention||[]).slice()}:null;
  t.transferChain=cloneTransferChain(snapshot&&snapshot.transferChain);
+ t.selectedCatalogCable=snapshot&&snapshot.selectedCatalogCable?cloneSelectedCatalogCable(snapshot.selectedCatalogCable):null;
 }
 function toolTransferNotice(t){
  const n=t&&t.transferNotice,prev=toolReturnStack.length?toolReturnStack[toolReturnStack.length-1]:null;
@@ -502,6 +503,61 @@ function toolTransferNotice(t){
  }
  return back?`<div class="transfer-notice" role="status">${back}</div>`:'';
 }
+function cloneSelectedCatalogCable(value){
+ if(!value||typeof value!=='object')return null;
+ return Object.assign({},value,{limitations:Array.isArray(value.limitations)?value.limitations.slice():[],notes:Array.isArray(value.notes)?value.notes.slice():[],prefill:value.prefill&&typeof value.prefill==='object'?Object.assign({},value.prefill):null,previous:value.previous?{values:Object.assign({},value.previous.values||{}),advOpen:!!value.previous.advOpen}:null});
+}
+function cableSelectionNotice(t){
+ const sel=t&&t.selectedCatalogCable;
+ if(!sel)return '';
+ const limitations=Array.isArray(sel.limitations)&&sel.limitations.length?`<div class="transfer-source-limitations"><b>Ограничения:</b><ul>${sel.limitations.map(text=>`<li>${normEsc(text)}</li>`).join('')}</ul></div>`:'';
+ let coreNotice='';
+ const panel=window.EACableCatalogPanel;
+ if(sel.cores!=null&&panel&&typeof panel.requiredLoadedFor==='function'){
+  const required=panel.requiredLoadedFor(t.id||'cablebywire',t.v||{});
+  if(required&&Number(sel.cores)<required)coreNotice=`<div class="transfer-source-limitations"><b>Предупреждение:</b> выбранный кабель имеет ${sel.cores} жил(ы), а для текущей сети требуется ${required} нагруженных жил; выберите исполнение с большим числом жил или сбросьте выбор.</div>`;
+  else if(required&&Number(sel.cores)>required)coreNotice=`<div class="transfer-source-limitations"><b>Примечание:</b> в исполнении ${sel.cores} жил; нагруженных по расчёту ${required}, остальные ${Number(sel.cores)-required} могут быть PE/резервом.</div>`;
+ }
+ const otherNotes=Array.isArray(sel.notes)?sel.notes.filter(text=>!coreNotice||!/^в исполнении /.test(String(text))):[];
+ const notes=otherNotes.length?`<div class="transfer-source-limitations"><b>Примечания:</b><ul>${otherNotes.map(text=>`<li>${normEsc(text)}</li>`).join('')}</ul></div>`:'';
+ const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
+ const details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}, изоляция ${String(sel.ins||'')==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}, X = ${fm(sel.x,3)} Ом/км.`;
+ return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран кабель из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>Сбросить выбранный кабель</button></div>`;
+}
+function applyCatalogCable(record){
+ if(!cur||cur.id!=='cablebywire'||!window.EACableCatalogPanel)return false;
+ const action=window.EACableCatalogPanel.cableActionFor('cablebywire',record,cur.v||{});
+ if(!action||!action.ok)return false;
+ const keys=['S','mat','insul','xkm'];
+ const previous=cur.selectedCatalogCable&&cur.selectedCatalogCable.previous?cur.selectedCatalogCable.previous:null;
+ const snapshot={values:{},advOpen:!!cur.advOpen};
+ for(const key of keys)snapshot.values[key]=cur.v[key];
+ cur.v=vals(cur,Object.assign({},cur.v,action.prefill));
+ if(action.prefill.xkm!=null)cur.advOpen=true;
+ cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:record.ins,x:record.x,cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
+ render();
+ return true;
+}
+function resetCatalogCable(){
+ if(!cur||!cur.selectedCatalogCable)return;
+ const prev=cur.selectedCatalogCable.previous||{values:{},advOpen:false};
+ cur.v=vals(cur,Object.assign({},cur.v,prev.values||{}));
+ cur.advOpen=!!prev.advOpen;
+ delete cur.selectedCatalogCable;
+ render();
+}
+function runCatalogCableAction(toolId,record){
+ if(!cur||cur.id!==toolId||!window.EACableCatalogPanel)return;
+ const action=window.EACableCatalogPanel.cableActionFor(toolId,record,cur.v||{});
+ if(!action||!action.ok)return;
+ if(toolId==='cablebywire'){applyCatalogCable(record);return;}
+ if(toolId==='cable_sizing_full'&&action.target==='cablebywire'){
+  const chain=cloneTransferChain(cur.transferChain)||[];
+  chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});
+  openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain});
+ }
+}
+window.runCatalogCableAction=runCatalogCableAction;
 function phaseTransitionHtml(t,v){
  if(!t||t.id!=='power')return '';
  const L=window.EAToolLinks;
@@ -539,7 +595,7 @@ function openTool(id,pre,meta){
  else if(!isRestore)toolReturnStack=[];
  const applyState=()=>{
   if(isRestore){cur=tool;restoreToolState(cur,meta.snapshot);cur.templateNotice=meta&&meta.templateNotice?Object.assign({},meta.templateNotice):null;cur.templateLoadedName=cur.templateNotice&&cur.templateNotice.name?cur.templateNotice.name:'';}
-  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;cur.templateNotice=null;cur.templateLoadedName='';}
+  else{cur=tool;cur.v=vals(cur,pre);cur.transferNotice=transferNoticeFor(meta);cur.transferHighlight=transferHighlightFor(meta,pre);cur.transferChain=meta&&Array.isArray(meta.chain)?cloneTransferChain(meta.chain):null;cur.selectedCatalogCable=null;cur.templateNotice=null;cur.templateLoadedName='';}
   temperatureRestoreDraft(cur,pre||{});
  };
  const spec=tool.lazyData;
@@ -2168,7 +2224,7 @@ function render(){const t=cur,P=$('#panel'),H=(window.HELP||{})[t.id]||{};EA_TEM
  }else{
   mainFieldsHtml=allowedFields.map(fieldHtmlFor).join('');
  }
- P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${toolTemplateNotice(t)}${estimateBlocked?estimateUnavailableHtml(t):`<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}`}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${!estimateBlocked&&advFieldsAvailable(t)?advToggleHtml(t):''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
+ P.innerHTML=`<div class="tool-head"><button class="back" id="bk">←</button><h2 style="margin:0;font-size:18px;flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${t.n}</h2><div class="tool-actions"><button type="button" class="wiki-help wiki-tool-help" data-wiki-tool="${t.id}" aria-label="Подробная справка по ${t.n}" title="Подробная справка по расчёту">?</button>${toolRefButton(t)}<button id="rp" title="Сообщить об ошибке в расчёте">⚑</button>${typeof t.chart==='function'||typeof t.visual==='function'?'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap" title="Добавить график и схему в запись журнала и в протокол"><input type="checkbox" id="chartInJournal">график/схема в протокол</label>':''}<button id="jr">В журнал</button><button id="fv">${favs.includes(t.id)?'★':'☆'}</button></div></div>${menuHiddenNotice(t)}${toolTagsBlock(t)}${toolTransferNotice(t)}${cableSelectionNotice(t)}${toolTemplateNotice(t)}${estimateBlocked?estimateUnavailableHtml(t):`<div class="fields">${mainFieldsHtml}</div>${secondaryHtml}`}${temperatureDraftNoticeHtml(t)}<div id="phaseTransitionHost">${phaseTransitionHtml(t,t.v||{})}</div>${!estimateBlocked&&advFieldsAvailable(t)?advToggleHtml(t):''}${t.s==='faults'?`<div class="diagnostic-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button type="button" id="diagSearch">${t.v.searchMode==='maker'?'Найти по выбранному оборудованию':'Найти ошибку'}</button><button type="button" id="diagAll" ${t.v.maker&&t.v.model?'':'disabled'}>Все ошибки выбранной модели</button>${t.v.catalog==='all'?'<button type="button" id="diagBack">Вернуться к поиску</button>':''}</div>`:''}<div id="inputGuidance"></div>${!estimateModeActive(t)&&normStatusFor(t)?(()=>{const ns=normStatusFor(t);return `<div class="norm-context norm-context-compact"><span><b>Нормы:</b> ${normEsc(ns.profile.label)}</span><button type="button" id="normInline" title="Настройки нормативных профилей и источников">Изменить нормы</button></div>`})():''}<div class="res" id="res"></div><div id="temperatureMaterialsHost">${temperatureMaterialsPanel(t)}${temperatureMaterialTransferPanel(t)}</div>${window.EAResistivityReference?window.EAResistivityReference.panel(t):''}<details class="help"><summary>Справка: что означает каждое поле</summary><ul>${t.f.map(([k,l,d,u])=>`<li><b>${l}</b>${u?' ('+u+')':''}: ${hp(t,k,l,u)}</li>`).join('')}${H._r?`<li><b>Результат</b>: ${H._r}</li>`:''}</ul></details><div class="th">${t.thInNormative?'':t.th+'<br>'}Результат ориентировочный и требует проверки специалистом.</div>`;
  EA_TEMP_UI.deferTcrMaterialSelector=false;
  if(t.id==='resistance_temperature_correction'){
   const materialField=[...P.querySelectorAll('.fields>label')].find(field=>field.querySelector('[data-k="material"]'));
@@ -2457,8 +2513,8 @@ document.addEventListener('change',e=>{if(cur&&cur.id==='resistance_temperature_
 document.addEventListener('input',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}},true);
 document.addEventListener('change',e=>{if(e.target.matches('[data-temperature-point-field]')){EA_TEMP_UI.temperaturePoints=temperaturePointData(true);temperaturePointRefreshSelector()}if(e.target.id==='temperatureCorrectionPoint')EA_TEMP_UI.selectedTemperaturePointId=e.target.value},true);
 document.addEventListener('focusin',e=>{if(cur&&e.target&&e.target.dataset&&e.target.dataset.k)clearTransferHighlightForField(e.target)});
-document.addEventListener('input',e=>{if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
-document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))||((cur.id==='mcb'||cur.id==='loop')&&e.target.dataset.k==='breakType')))render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalog='';cur.v.catalogDismissed=false}calc();refreshFieldVisibility()}if(e.target.dataset.k==='code'&&cur&&cur.s==='faults'){document.querySelectorAll('#panel [data-diagnostic-selector]').forEach(x=>x.style.display=e.target.value.trim()?'':'none')}if(e.target.id==='q'){if(e.target.value.trim()&&favoritesOnly){favoritesOnly=false;accordionState={};searchSnapshot=null;lastQuery=''}$('#favnav').textContent=favoritesOnly?'← Все расчёты':'★ Избранное';list()}});
+document.addEventListener('change',e=>{if(e.target.id==='temperatureMaterialSelect'){const id=e.target.value;if(!id){temperatureMaterialRefresh({open:true});return}try{const material=window.EATemperatureMaterials.get(id);if(!material)throw new Error('Выбранный материал больше не существует');temperatureMaterialRefresh({selectedId:id,open:true});temperatureMaterialFillForm(material)}catch(error){temperatureMaterialRefresh({message:error.message,error:true,open:true})}return}if(e.target.dataset.unitK){if(cur){cur.units=cur.units||{};cur.units[e.target.dataset.unitK]=e.target.value;render()}return}if(e.target.dataset.outUnit!==undefined){if(cur){cur.outUnits=cur.outUnits||{};cur.outUnits[e.target.dataset.outUnit]=e.target.value;calc()}return}if(e.target.dataset.k){clearTransferHighlightForField(e.target);if(cur&&cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)){delete cur.selectedCatalogCable;const notice=document.querySelector('.cable-selection-notice');if(notice)notice.remove()}if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=''}calc();if(cur&&((cur.kindOptions&&e.target.dataset.k===(cur.kindKey||'kind'))||(cur.s==='faults'&&['maker','model','searchMode'].includes(e.target.dataset.k))||(cur.id==='awg'&&['mode','basis','series'].includes(e.target.dataset.k))||(cur.id==='kty84'&&e.target.dataset.k==='mod')||(cur.id==='ntc'&&e.target.dataset.k==='m')||(cur.id==='color'&&['bands','mode'].includes(e.target.dataset.k))||(cur.id==='cap_marking'&&e.target.dataset.k==='mode')||(cur.id==='indcol'&&['mode','bands'].includes(e.target.dataset.k))||(cur.id==='vfdreactor'&&e.target.dataset.k==='type')||(cur.id==='cable_sizing_full'&&['ph','currentType','mat','insulation','normMethod','cores','loaded','group','parallel'].includes(e.target.dataset.k))||((cur.id==='mcb'||cur.id==='loop')&&e.target.dataset.k==='breakType')||(cur.id==='cablebywire'&&e.target.dataset.k==='ph'&&cur.selectedCatalogCable)))render()}});
 document.addEventListener('change',e=>{if(cur?.id==='bare_wire_ampacity_pue'&&['S','kind'].includes(e.target.dataset.k))render()},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='home'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goHome()}});
 function temperatureHandleAction(button){
@@ -2623,6 +2679,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='diagSearch'){if(cur&&cur.s==='faults'){cur.v.catalogDismissed=false;cur.v.catalog=(cur.v.searchMode==='maker'&&!String(cur.v.code||'').trim()&&!String(cur.v.symptom||'').trim()&&cur.v.maker&&cur.v.model)?'all':'';render()}}
  else if(b.id==='advToggle'){if(cur){cur.advOpen=!cur.advOpen;render()}}
  else if(b.id==='transferClearHighlight'){if(cur&&cur.transferHighlight){cur.transferHighlight=null;render()}}
+ else if(b.hasAttribute('data-cable-selection-reset')){resetCatalogCable()}
  else if(b.id==='resPrint'){printResult(b)}
  else if(b.id==='resPin'){toggleCurrentPin(b)}
  else if(b.id==='resCompare'||b.id==='cmp'){openCompareDialog()}

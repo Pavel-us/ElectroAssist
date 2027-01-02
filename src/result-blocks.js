@@ -205,6 +205,10 @@
       + '.rb-mobile-pick{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);white-space:nowrap}'
       + '.rb-mobile-card.rb-row-picked{border-color:var(--ac)}'
       + '.rb-table button{font-size:11px;padding:2px 7px;border-radius:7px;white-space:nowrap}'
+      + '.rb-calc-actions{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.rb-calc-primary{font-weight:600;border-color:var(--ac);color:var(--ac)}.rb-calc-primary:disabled{opacity:.55;cursor:not-allowed;border-color:var(--bd);color:var(--mu)}.rb-calc-secondary{opacity:.85}'
+      + '.rb-calc-reason{font-size:11px;color:var(--mu);margin-top:3px;line-height:1.35;max-width:240px}'
+      + '.rb-selected-tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;border:1px solid var(--ac);color:var(--ac);font-size:10px;font-weight:600;white-space:nowrap}'
+      + '.rb-selected-tag-warn{border-color:var(--er);color:var(--er)}'
       + '.rb-empty{padding:10px 0;color:var(--mu);font-size:13px}'
       + '.rb-list-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mu)}'
       + '.rb-list-foot button,.rb-more{font-size:12px;padding:5px 11px;border-radius:8px}'
@@ -557,10 +561,25 @@
       const c = num(v.cores);
       if (Number.isFinite(c) && c > 0 && Math.round(c) === c) cores = c;
     }
+    /* Число нагруженных жил, по которому выбирается графа допустимого тока:
+     * трёхфазная сеть — 3, однофазная/DC — 2; для комплексного подбора
+     * учитывается род тока однофазной сети. */
+    let loaded = null;
+    if (t.id === 'cable_sizing_full') {
+      const ph = String(v.ph == null || v.ph === '' ? '3' : v.ph);
+      const target = ph === '3' ? 3 : ph === '1' ? (String(v.currentType || 'ac') === 'dc' ? 0 : 1) : null;
+      loaded = target === null ? null : (target === 3 ? 3 : 2);
+    } else if (t.id === 'cablebywire') {
+      loaded = Number(v.ph) === 3 ? 3 : 2;
+    }
     let method = '';
-    if (t.id === 'cable_sizing_full') method = String(v.method || '');
+    if (t.id === 'cable_sizing_full') method = String(v.normMethod || v.method || '');
     else if (t.id === 'cablebybreaker') method = String(v.install || '') === 'ground' ? 'D2' : '';
-    return {section, mat, ins, cores, ukv: null, method, toolId: t.id};
+    return {
+      section, mat, ins, cores, ukv: null, method, toolId: t.id,
+      values: v, loaded, estimate: estimateMode(t, v),
+      selected: t.selectedCatalogCable || null
+    };
   }
 
   function rankRelatedCables(candidates, criteria, limit){
@@ -586,9 +605,10 @@
   }
 
   function izForResult(candidate, criteria){
+    if (!criteria || criteria.estimate) return null;
     const panel = root.EACableCatalogPanel;
     if (!panel || typeof panel.izFor !== 'function') return null;
-    try { return panel.izFor(candidate, criteria.method || '').value; } catch (_) { return null; }
+    try { return panel.izFor(candidate, criteria.method || '', criteria.loaded == null ? undefined : criteria.loaded).value; } catch (_) { return null; }
   }
 
   function cableSummary(criteria){
@@ -650,8 +670,34 @@
     if (record.screen === false) return 'нет';
     return 'не указан';
   }
-  function cableOpenButton(record){
-    return `<button type="button" data-rb-open-tool="cable_catalog" data-rb-query="${esc(record.m || '')}">В каталог</button>`;
+  function cableOpenButton(record, secondary){
+    return `<button type="button"${secondary ? ' class="rb-calc-secondary"' : ''} data-rb-open-tool="cable_catalog" data-rb-query="${esc(record.m || '')}">В каталог</button>`;
+  }
+  function cableRowAction(candidate, criteria){
+    const panel = root.EACableCatalogPanel;
+    const toolId = criteria && criteria.toolId;
+    if (toolId !== 'cablebywire' && toolId !== 'cable_sizing_full') return null;
+    if (!panel || typeof panel.cableActionFor !== 'function') return {ok: false, reason: 'модуль кабельного каталога не загружен'};
+    try { return panel.cableActionFor(toolId, candidate, criteria.values || {}); }
+    catch (_) { return {ok: false, reason: 'не удалось проверить совместимость исполнения'}; }
+  }
+  function cableActionButton(candidate, criteria, presetAction){
+    const action = presetAction === undefined ? cableRowAction(candidate, criteria) : presetAction;
+    if (!action) return cableOpenButton(candidate);
+    const catalog = cableOpenButton(candidate, true);
+    if (!action.ok) {
+      return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" disabled title="${esc(action.reason || '')}">Рассчитать</button> ${catalog}</div>`
+        + `<div class="rb-calc-reason">${esc(action.reason || 'исполнение несовместимо с расчётом')}</div>`;
+    }
+    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}"`;
+    return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранный кабель в расчёт">Рассчитать</button> ${catalog}</div>`;
+  }
+  function cableNameHtml(candidate, criteria, action){
+    const selected = criteria && criteria.selected;
+    const same = !!(selected && selected.m === candidate.m && selected.sec === candidate.sec && selected.mat === candidate.mat && selected.ins === candidate.ins
+      && (selected.display || '') === (candidate.display || '') && (!selected.pid || !candidate.pid || selected.pid === candidate.pid));
+    const badge = same ? (action && !action.ok ? ' <span class="rb-selected-tag rb-selected-tag-warn">выбран · не подходит</span>' : ' <span class="rb-selected-tag">выбран</span>') : '';
+    return `<b>${esc(candidate.m)}</b>${candidate.display ? ' ' + esc(candidate.display) : ''}${badge}`;
   }
   function makeBlock(host, className, title, summary, loadingText){
     const details = document.createElement('details');
@@ -1108,12 +1154,16 @@
   }
   function cableRowHtml(c, criteria){
     const iz = izForResult(c, criteria);
-    return `<tr><td><b>${esc(c.m)}</b>${c.display ? ' ' + esc(c.display) : ''}</td><td>${esc(c.fam || '')}</td>`
+    const action = cableRowAction(c, criteria);
+    const izCell = criteria.estimate
+      ? '<td class="rb-num" title="Оценочный режим: нормативные таблицы IEC/ПУЭ не применены">—</td>'
+      : `<td class="rb-num">${iz == null ? '—' : fmt(iz, 0)}</td>`;
+    return `<tr><td>${cableNameHtml(c, criteria, action)}</td><td>${esc(c.fam || '')}</td>`
       + `<td class="rb-num">${fmt(c.sec, 3)}</td><td class="rb-num">${c.ukv == null ? '—' : fmt(c.ukv, 2)}</td>`
       + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td><td class="rb-num">${c.r20 == null ? '—' : fmt(c.r20, 3)}</td>`
       + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
-      + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td><td class="rb-num">${iz == null ? '—' : fmt(iz, 0)}</td>`
-      + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`;
+      + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td>${izCell}`
+      + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, criteria, action)}</td></tr>`;
   }
 
   function appendCableBlock(host, t, v, rows){
@@ -1124,7 +1174,13 @@
       if (!body) return;
       if (!index) { body.innerHTML = '<div class="rb-empty">Индекс кабелей не загружен.</div>'; return; }
       const items = rankIndexCables(index, criteria);
-      const note = `<p class="rb-note"><b>Близкие типоразмеры:</b> ${esc(cableSummary(criteria))}. Это справочные варианты из каталога рядом с расчётным сечением, а не автоматический выбор; проверяйте допустимый ток, способ прокладки, напряжение и паспорт изготовителя. Записи каталога — provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.</p>`;
+      const estimateNote = criteria.estimate ? ' <b>Оценочный режим:</b> нормативные таблицы IEC/ПУЭ не применены; столбец Iz не рассчитывается.' : '';
+      const actionNote = criteria.toolId === 'cablebywire'
+        ? ' Кнопка «Рассчитать» подставляет сечение, материал, изоляцию и X выбранного исполнения в текущий расчёт.'
+        : criteria.toolId === 'cable_sizing_full'
+          ? ' Кнопка «Рассчитать» открывает «Кабель по заданному сечению» с переносом выбранного исполнения и данных текущего расчёта.'
+          : '';
+      const note = `<p class="rb-note"><b>Близкие типоразмеры:</b> ${esc(cableSummary(criteria))}. Это справочные варианты из каталога рядом с расчётным сечением, а не автоматический выбор; проверяйте допустимый ток, способ прокладки, напряжение и паспорт изготовителя. Записи каталога — provisional, R₂₀ — расчётная модель, Rmax₂₀ — предел по стандарту.${actionNote}${estimateNote}</p>`;
       paintListBlock(body, {
         title: 'Близкие кабели из каталога', summary: cableSummary(criteria),
         subtitle: `${cableSummary(criteria)} · каталог provisional; R₂₀ — расчётная модель`,
@@ -3453,7 +3509,14 @@
       const norm = normativeBlock(t, v);
       if (norm) wrap.insertAdjacentHTML('beforeend', norm.html);
     } catch (error) { console.error(error); }
-    if (estimateMode(t, v)) return;
+    if (estimateMode(t, v)) {
+      /* В оценочном режиме блок близких типоразмеров доступен только для
+       * cablebywire и cable_sizing_full и не показывает Iz из нормативных таблиц. */
+      if (t && (t.id === 'cablebywire' || t.id === 'cable_sizing_full')) {
+        try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
+      }
+      return;
+    }
     try { appendCableBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
     try { appendParamBlock(wrap, t, v); } catch (error) { console.error(error); }
     try { appendCableProtectCatalogBlock(wrap, t, v, rows); } catch (error) { console.error(error); }
@@ -3499,6 +3562,28 @@
         const block = more.closest ? more.closest('.rb-block') : null;
         const state = block ? listBlockStates.get(block) : null;
         if (state) openResultDialog(state);
+        return;
+      }
+      const calcButton = event.target && event.target.closest ? event.target.closest('[data-rb-calc-cable]') : null;
+      if (calcButton) {
+        event.preventDefault();
+        if (calcButton.disabled) return;
+        const toolId = calcButton.getAttribute('data-rb-calc-cable');
+        const readNum = name => {
+          const raw = calcButton.getAttribute(name);
+          return raw === null || raw === '' ? null : num(raw);
+        };
+        const record = {
+          pid: calcButton.getAttribute('data-rb-cable-pid') || '',
+          m: calcButton.getAttribute('data-rb-cable-m') || '',
+          display: calcButton.getAttribute('data-rb-cable-display') || '',
+          sec: readNum('data-rb-cable-sec'),
+          mat: calcButton.getAttribute('data-rb-cable-mat') || null,
+          ins: calcButton.getAttribute('data-rb-cable-ins') || null,
+          x: readNum('data-rb-cable-x'),
+          cores: readNum('data-rb-cable-cores')
+        };
+        if (typeof root.runCatalogCableAction === 'function') root.runCatalogCableAction(toolId, record);
         return;
       }
       const button = event.target && event.target.closest ? event.target.closest('[data-rb-open-tool]') : null;
@@ -3606,7 +3691,7 @@
 
   return {
     render, catalogSelection, resultStatus, resultSource, isNoteRow: resultNoteRow, rowMeta, rowKind: resultKind, rowCode: resultCode, rowPriority, dedupeRows, limitationRows: resultLimitationRows, limitationText, chainSummary, normativeBlock, normativeFor, normativeForJournal, cableCriteria, rankRelatedCables, rankIndexCables, fromIndex,
-    isCloseSection, rankRecords, pickRecords, openResultDialog,
+    isCloseSection, rankRecords, pickRecords, openResultDialog, cableRowAction, cableActionButton,
     motorCriteria, rankRelatedMotors, rankRelatedMotorsAll, protectionCriteria, relayCandidates,
     mpcbCriteria, mpcbCandidates, relayTableHtml, protectionSummary, protectionBodyHtml, ensureProtectionData,
     recordsFromIndex, fireList, armorLabel, screenLabel, facetValue, uniqueFacets, filterByFacets,

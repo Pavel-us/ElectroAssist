@@ -203,6 +203,109 @@ assert.ok(ui.includes('EACableCatalogPanel.mount(t)'), 'панель монти�
 const panelSource = fs.readFileSync(path.join(src, 'cable-catalog-panel.js'), 'utf8');
 assert.ok(!/https?:\/\//.test(panelSource), 'модуль панели не содержит внешних ссылок');
 
+/* 11. Число нагруженных жил из расчёта и кнопка «Рассчитать» из блока
+ *     «Близкие типоразмеры»: совместимость, ограничения и перенос данных. */
+const wireTool = T.find(tool => tool.id === 'cablebywire');
+const sizingTool = T.find(tool => tool.id === 'cable_sizing_full');
+assert.ok(wireTool && sizingTool, 'целевые расчёты этапа 1 существуют');
+assert.equal(panel.izFor(record, 'C').value, 24, 'без числа нагруженных жил сохраняется прежняя графа 3');
+assert.equal(panel.izFor(record, 'C', 3).value, 24, 'явно заданные 3 нагруженных жилы дают 24 А');
+assert.equal(panel.izFor(record, 'C', 2).value, 27, '2 нагруженных жилы дают ток графы 2');
+assert.match(panel.izFor(record, 'C', 2).label, /2 нагруженных проводника/);
+assert.match(panel.izFor(record, 'C', 3).label, /3 нагруженных проводника/);
+const twoCore = items.find(item => item.cores === 2 && item.sec === 2.5 && item.ins === 'pvc' && item.mat === 'cu');
+assert.ok(twoCore, 'в каталоге есть двухжильное исполнение 2×2,5');
+assert.equal(panel.izFor(twoCore, 'C', 3).value, null, 'двухжильный кабель не получает ток графы трёх нагруженных жил');
+assert.equal(panel.izFor(twoCore, 'C', 2).value, 27, 'двухжильный кабель получает ток графы двух жил');
+N.save({profile: 'pue'});
+try {
+  assert.equal(panel.contextFor(record, 'pue-air', 2).loadedConductors, 2);
+  assert.match(panel.izFor(record, 'pue-air', 2).label, /двухжильный/);
+  assert.match(panel.izFor(record, 'pue-air', 3).label, /трёхжильный/);
+} finally {
+  N.save({profile: 'iec'});
+}
+
+const wire3 = vals(wireTool, {ph: 3});
+const wire1 = vals(wireTool, {ph: 1});
+const wireDc = vals(wireTool, {ph: 0});
+const wireAction3 = panel.cableActionFor('cablebywire', record, wire3);
+assert.equal(wireAction3.ok, true, 'трёхжильный кабель подходит для трёхфазной сети');
+assert.deepEqual(Object.keys(wireAction3.prefill).sort(), ['S', 'insul', 'mat', 'xkm']);
+assert.deepEqual(wireAction3.prefill, {S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x});
+assert.equal(wireAction3.required, 3);
+const wireAction2 = panel.cableActionFor('cablebywire', twoCore, wire3);
+assert.equal(wireAction2.ok, false, 'двухжильный кабель не подходит для трёх нагруженных жил');
+assert.match(wireAction2.reason, /меньше требуемых нагруженных жил/);
+assert.equal(panel.cableActionFor('cablebywire', twoCore, wire1).ok, true, 'для однофазной сети двух жил достаточно');
+assert.equal(panel.cableActionFor('cablebywire', twoCore, wireDc).ok, true, 'для DC двух жил достаточно');
+const wireThreeForOne = panel.cableActionFor('cablebywire', record, wire1);
+assert.equal(wireThreeForOne.ok, true, 'лишние жилы допустимы как PE/резерв');
+assert.equal(wireThreeForOne.notes.length, 1);
+assert.match(wireThreeForOne.notes[0], /PE\/резервом/);
+const wireLarge = panel.cableActionFor('cablebywire', Object.assign({}, record, {sec: 120}), wire3);
+assert.equal(wireLarge.ok, false, 'сечение вне списка расчёта не подставляется');
+assert.match(wireLarge.reason, /отсутствует в списке сечений/);
+assert.equal(panel.cableActionFor('cablebywire', Object.assign({}, record, {x: null}), wire3).ok, false, 'без X исполнение не подставляется');
+const wireLshz = panel.cableActionFor('cablebywire', Object.assign({}, record, {ins: 'lshz'}), wire3);
+assert.equal(wireLshz.ok, true, 'lshz передаётся как ПВХ');
+assert.equal(wireLshz.prefill.insul, 'pvc');
+assert.ok(wireLshz.limitations.some(text => /lshz/.test(text)), 'подмена lshz на pvc указана явно');
+assert.equal(panel.cableActionFor('cablebywire', Object.assign({}, record, {ins: 'rubber'}), wire3).ok, false, 'резиновая изоляция не подменяется');
+assert.equal(panel.cableActionFor('cablebywire', Object.assign({}, record, {mat: 'bimetal'}), wire3).ok, false, 'биметалл не подменяется медью');
+assert.equal(panel.cableActionFor('cablebywire', Object.assign({}, record, {cores: null}), wire3).ok, false, 'без числа жил исполнение не подставляется');
+assert.equal(panel.cableActionFor('cablebywire', record, Object.assign({}, wire3, {ph: 2})).ok, false, 'неизвестная сеть не подставляется');
+
+const sizing3 = vals(sizingTool, {ph: '3', currentType: 'ac', loaded: 3, cores: 4, insulation: 'PVC', install: 'air', U: 400, L: 40, du: 3, cos: 0.9, ambientC: 27, group: 2});
+const sizingAction = panel.cableActionFor('cable_sizing_full', record, sizing3);
+assert.equal(sizingAction.ok, true, 'комплексный подбор переносит совместимое исполнение в cablebywire');
+assert.equal(sizingAction.target, 'cablebywire');
+assert.deepEqual(sizingAction.prefill, {
+  S: 2.5, mat: 'cu', insul: 'pvc', xkm: record.x,
+  U: 400, ph: 3, L: 40, du: 3, cos: 0.9, temp: 27, group: 2, install: 'air'
+});
+assert.ok(sizingAction.transferred.includes('S') && sizingAction.transferred.includes('install'));
+assert.ok(sizingAction.limitations.some(text => /ток КЗ/.test(text) && /термическая стойкость/.test(text)), 'ограничения переноса I/КЗ/термостойкости указаны');
+assert.ok(sizingAction.attention.includes('xkm'), 'X из каталога требует подтверждения');
+const wireRows = wireTool.fn(vals(wireTool, sizingAction.prefill));
+assert.ok(Array.isArray(wireRows) && wireRows.length && !wireRows.some(row => row[0] === 'Ошибка ввода'), 'переносимые поля принимаются целевым расчётом');
+
+assert.equal(panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {loaded: 4})).ok, false, '4 нагруженных жилы блокируют перенос');
+assert.match(panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {loaded: 4})).reason, /4 нагруженных/);
+assert.equal(panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {loaded: 2})).ok, false, 'несовпадение loaded и сети блокирует перенос');
+const sizingDc = panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {ph: '1', currentType: 'dc', loaded: 2}));
+assert.equal(sizingDc.ok, true, 'однофазный DC переносится как ph=0');
+assert.equal(sizingDc.prefill.ph, 0);
+assert.equal(sizingDc.required, 2);
+const sizingAc = panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {ph: '1', currentType: 'ac', loaded: 2}));
+assert.equal(sizingAc.ok, true, 'однофазный AC переносится как ph=1');
+assert.equal(sizingAc.prefill.ph, 1);
+assert.equal(panel.cableActionFor('cable_sizing_full', twoCore, sizing3).ok, false, '2-жильное исполнение не подходит для трёх нагруженных жил');
+assert.equal(panel.cableActionFor('cable_sizing_full', Object.assign({}, record, {sec: 120}), sizing3).ok, false, 'сечение вне списка блокирует перенос');
+assert.equal(panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {install: ''})).ok, true, 'скрытый install определяется по методу исходного расчёта');
+const derivedInstall = panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {install: '', method: 'B2'}));
+assert.equal(derivedInstall.prefill.install, 'pipe');
+assert.ok(derivedInstall.limitations.some(text => /B2/.test(text)) && derivedInstall.attention.includes('install'), 'производный способ прокладки показан явно');
+assert.equal(panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {parallel: 2})).ok, false, 'параллельные проводники не переносятся молча');
+const estimateSizing = panel.cableActionFor('cable_sizing_full', record, Object.assign({}, sizing3, {calcMode: 'estimate'}));
+assert.equal(estimateSizing.ok, true, 'в оценочном режиме перенос доступен');
+assert.ok(estimateSizing.limitations.some(text => /оценочный режим/i.test(text)), 'оценочный режим отмечен в ограничениях переноса');
+
+/* Каталожная кнопка cablebywire не показывается для несовместимых исполнений. */
+assert.ok(panel.prefillFor('cablebywire', record, 'C'), 'совместимое исполнение передаётся в cablebywire из каталога');
+assert.equal(panel.prefillFor('cablebywire', Object.assign({}, record, {sec: 120}), 'C'), null, 'сечение вне списка не передаётся из каталога');
+assert.equal(panel.prefillFor('cablebywire', Object.assign({}, record, {cores: 1}), 'C'), null, 'одножильное исполнение не передаётся в двухжильный расчёт по умолчанию');
+assert.equal(panel.prefillFor('cablebywire', Object.assign({}, record, {ins: 'rubber'}), 'C'), null, 'неподдерживаемая изоляция не передаётся из каталога');
+assert.ok(panel.prefillFor('cablebywire', Object.assign({}, record, {ins: 'lshz'}), 'C'), 'lshz передаётся как ПВХ');
+
+/* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+const uiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id"] ) {
+  assert.ok(uiSource.includes(needle), 'UI этапа 1 содержит: ' + needle);
+}
+assert.ok(uiSource.includes("cur.id==='cablebywire'&&['S','mat','insul','xkm'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
+assert.ok(uiSource.includes('selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable)'), 'выбранный кабель сохраняется в снимке возврата');
+
 console.log('Кабельный каталог: фильтры, подстановка в расчёты и допустимый ток из нормативного движка — PASS');
 
 // mobile-layout-check: мобильные карточки кабелей без наездов

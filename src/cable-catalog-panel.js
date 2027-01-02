@@ -408,24 +408,35 @@
    * способа прокладки, поэтому таблица считается один раз на комбинацию:
    * иначе 200 отрисованных строк пересобирали бы её на каждую строку. */
   const izCache = new Map();
-  function contextFor(record, method){
+  function contextFor(record, method, loaded){
     if (!record) return null;
     const mat = record.mat === 'al' ? 'al' : record.mat === 'cu' ? 'cu' : null;
     const ins = INSULATION_STD[record.ins] || null;
     if (!mat || !ins) return null;
-    const cores = record.cores || 3;
-    const loaded = Math.min(cores, 3);
+    const rawCores = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
+    const cores = Number.isFinite(rawCores) && rawCores > 0 ? rawCores : 3;
+    /* Требуемое число нагруженных жил из расчёта: таблица выбирается по нему,
+     * а кабель с меньшим числом жил не получает ток большей графы. */
+    let loadedConductors;
+    const requested = loaded == null || loaded === '' ? null : Number(loaded);
+    if (requested !== null) {
+      if (!Number.isFinite(requested) || (requested !== 2 && requested !== 3)) return null;
+      if (!Number.isFinite(rawCores) || rawCores < requested) return null;
+      loadedConductors = requested;
+    } else {
+      loadedConductors = Math.min(cores, 3);
+    }
     if (profile() === 'pue') {
       const condition = PUE_CONDITION[method];
       if (!condition) return null;
       if (cores === 1) {
         /* ПУЭ {{pue.cableCu.number}}/{{pue.cableAl.number}} не содержит одножильного кабеля в земле. */
         if (condition === 'ground') return null;
-        return {installMethod: 'pue-air-single-core', cores: cores, coreCount: cores, loadedConductors: 1, ph: 3, install: 'air'};
+        return {installMethod: 'pue-air-single-core', cores: cores, coreCount: cores, loadedConductors: 1, ph: 1, install: 'air'};
       }
-      const three = loaded >= 3;
-      if (condition === 'ground') return {installMethod: three ? 'pue-ground-three-core' : 'pue-ground-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'ground'};
-      return {installMethod: three ? 'pue-air-three-core' : 'pue-air-two-core', cores: cores, coreCount: cores, loadedConductors: loaded, ph: 3, install: 'air'};
+      const three = loadedConductors >= 3;
+      if (condition === 'ground') return {installMethod: three ? 'pue-ground-three-core' : 'pue-ground-two-core', cores: cores, coreCount: cores, loadedConductors: loadedConductors, ph: three ? 3 : 1, install: 'ground'};
+      return {installMethod: three ? 'pue-air-three-core' : 'pue-air-two-core', cores: cores, coreCount: cores, loadedConductors: loadedConductors, ph: three ? 3 : 1, install: 'air'};
     }
     /* Профиль IEC: движок строит таблицы {{iec.b52_2.number}}–{{iec.b52_5.number}} для двух и трёх
      * нагруженных проводников, поэтому одножильный кабель и методы F/G здесь
@@ -435,24 +446,24 @@
     return {
       installMethod: method,
       coreCount: cores,
-      loadedConductors: loaded,
+      loadedConductors: loadedConductors,
       insulation: ins,
       cableType: 'multi-core',
       cableRatedVoltage: '750',
-      ph: loaded >= 2 ? 3 : 1,
+      ph: loadedConductors === 3 ? 3 : 1,
       install: method === 'D1' || method === 'D2' ? 'ground' : 'air'
     };
   }
   /* Метод приводится к действующему в профиле до построения контекста: метод
    * другого профиля даёт null и, следовательно, прочерк вместо подмены. */
-  function izTable(record, method){
+  function izTable(record, method, loaded){
     const N = normative();
     if (!N || typeof N.ampacityTable !== 'function') return {table: null, origin: 'unsupported', context: null};
     const resolved = effectiveMethod(method, profile());
     if (!resolved) return {table: null, origin: 'unsupported', context: null};
-    const ctx = contextFor(record, resolved);
+    const ctx = contextFor(record, resolved, loaded);
     if (!ctx) return {table: null, origin: 'unsupported', context: null};
-    const key = [profile(), resolved, record.mat, record.ins, record.cores].join('|');
+    const key = [profile(), resolved, record.mat, record.ins, record.cores, ctx.loadedConductors].join('|');
     if (izCache.has(key)) return izCache.get(key);
     let table = null, origin = 'unsupported';
     try {
@@ -465,10 +476,10 @@
   }
   /* Прочерк означает, что в выбранном профиле нет строки для этого сочетания
    * условий, а не что ток равен нулю. */
-  function izFor(record, method){
+  function izFor(record, method, loaded){
     const result = {value: null, origin: 'unsupported', label: ''};
     if (!record || record.sec === null) return result;
-    const found = izTable(record, method);
+    const found = izTable(record, method, loaded);
     result.origin = found.origin;
     if (!found.table) return result;
     const raw = found.table[String(record.sec)];
@@ -483,7 +494,7 @@
           coreCount: record.cores,
           loadedConductors: found.context.loadedConductors,
           insulation: INSULATION_STD[record.ins],
-          ph: 3,
+          ph: found.context.ph,
           install: found.context.install
         });
       } catch (_) { result.label = ''; }
@@ -528,10 +539,210 @@
   }
 
   /* ---------------- Передача данных в расчёты ----------------------------- */
+  /* Сечения и способы прокладки, которые принимает расчёт «Кабель по
+   * заданному сечению». Каталожное исполнение переносится только если все его
+   * паспортные поля помещаются в собственные варианты этого расчёта. */
+  const WIRE_SECTIONS = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95];
+  const WIRE_INSTALLS = ['air', 'tray', 'pipe', 'ground'];
+  const WIRE_INSTALL_LABEL = {air: 'на воздухе', tray: 'в лотке', pipe: 'в трубе', ground: 'в земле'};
+  const PUE_INSTALL = {
+    'pue-air-single-core': 'air', 'pue-air-two-core': 'air', 'pue-air-three-core': 'air',
+    'pue-ground-two-core': 'ground', 'pue-ground-three-core': 'ground',
+    'pue-tray-air': 'tray', 'tray': 'tray', 'pipe': 'pipe', 'parallel': 'air'
+  };
+
+  function targetPhaseFor(toolId, values) {
+    const v = values || {};
+    if (toolId === 'cablebywire') {
+      const ph = Number(v.ph);
+      return ph === 3 ? 3 : (ph === 0 || ph === 1) ? ph : null;
+    }
+    if (toolId === 'cable_sizing_full') {
+      const ph = String(v.ph == null || v.ph === '' ? '3' : v.ph);
+      if (ph === '3') return 3;
+      if (ph !== '1') return null;
+      return String(v.currentType || 'ac') === 'dc' ? 0 : 1;
+    }
+    return null;
+  }
+  function requiredLoadedFor(toolId, values) {
+    const ph = targetPhaseFor(toolId, values);
+    return ph === null ? null : (ph === 3 ? 3 : 2);
+  }
+
+  /* Проверка паспортных данных исполнения каталога для «Кабеля по заданному
+   * сечению». Возвращает причину отказа, а не подменяет неподходящие поля. */
+  function recordCheck(record, required) {
+    if (!record) return {ok: false, reason: 'нет данных исполнения каталога'};
+    const mat = MATERIAL_KEY[record.mat];
+    if (!mat) {
+      const label = record.mat ? (MATERIAL_LABEL[record.mat] || record.mat) : 'не указан';
+      return {ok: false, reason: `материал жилы «${label}» не переносится: расчёт поддерживает медь и алюминий`};
+    }
+    const insul = INSULATION_KEY[record.ins];
+    if (!insul) {
+      const label = record.ins ? (INSULATION_LABEL[record.ins] || record.ins) : 'не указана';
+      return {ok: false, reason: `изоляция «${label}» не переносится: расчёт поддерживает ПВХ и СПЭ (XLPE)`};
+    }
+    const sec = record.sec == null || record.sec === '' ? NaN : Number(record.sec);
+    if (!Number.isFinite(sec) || !WIRE_SECTIONS.includes(sec)) {
+      return {ok: false, reason: `сечение ${Number.isFinite(sec) ? fmt(sec, 3) : '—'} мм² отсутствует в списке сечений расчёта (1,5…95 мм²)`};
+    }
+    const x = record.x == null || record.x === '' ? NaN : Number(record.x);
+    if (!Number.isFinite(x) || x < 0) {
+      return {ok: false, reason: 'в каталоге не указано реактивное сопротивление X (Ом/км)'};
+    }
+    const cores = record.cores == null || record.cores === '' ? NaN : Number(record.cores);
+    if (!Number.isFinite(cores) || cores < 1) {
+      return {ok: false, reason: 'в каталоге не указано число жил'};
+    }
+    if (required != null && cores < required) {
+      return {ok: false, reason: `число жил ${cores} меньше требуемых нагруженных жил (${required}: ${required === 3 ? 'трёхфазная сеть' : 'однофазная/DC сеть'})`};
+    }
+    return {ok: true, mat, insul, sec, x, cores, mappedFromLshz: record.ins === 'lshz', extraCores: required != null && cores > required ? cores - required : 0};
+  }
+
+  /* Способ прокладки для целевого расчёта: явное поле install, а если оно
+   * скрыто режимом исходного расчёта — действующий метод прокладки. */
+  function targetInstallForSizing(values) {
+    const v = values || {};
+    const explicit = String(v.install == null ? '' : v.install);
+    if (WIRE_INSTALLS.includes(explicit) && explicit) return {install: explicit, derived: false, source: ''};
+    const code = String(v.normMethod || v.variant || '');
+    if (code && PUE_INSTALL[code]) return {install: PUE_INSTALL[code], derived: false, source: ''};
+    let method = '';
+    if (code) {
+      const parts = code.split('-');
+      method = parts.find(part => /^(A1|A2|B1|B2|C|D1|D2|E|F|G)$/.test(part)) || '';
+      if (!method) {
+        const N = normative();
+        if (N && typeof N.installationChoices === 'function') {
+          try {
+            const cat = N.installationChoices(profile());
+            const hit = cat && Array.isArray(cat.choices) ? cat.choices.find(choice => String(choice.id) === code) : null;
+            if (hit && /^(A1|A2|B1|B2|C|D1|D2|E|F|G)$/.test(String(hit.id))) method = String(hit.id);
+          } catch (_) { /* каталог способов прокладки недоступен — сработает запасной метод ниже */ }
+        }
+      }
+    }
+    if (!method) method = String(v.method || '');
+    if (/^(A1|A2|B1|B2)$/.test(method)) return {install: 'pipe', derived: true, source: method};
+    if (method === 'C') return {install: 'air', derived: true, source: method};
+    if (/^(D1|D2)$/.test(method)) return {install: 'ground', derived: true, source: method};
+    if (/^[EFG]$/.test(method)) return {install: /tray|perforated|ladder/i.test(code) ? 'tray' : 'air', derived: true, source: method};
+    return null;
+  }
+
+  /* Перенос из комплексного подбора в «Кабель по заданному сечению»:
+   * проверяются сеть, число нагруженных жил и поля, которые принимает цель. */
+  function sourceTransferCheck(values) {
+    const v = values || {};
+    const targetPh = targetPhaseFor('cable_sizing_full', v);
+    if (targetPh === null) return {ok: false, reason: 'в исходном расчёте не выбрана сеть (трёхфазная AC, однофазная AC или однофазная DC)'};
+    const required = targetPh === 3 ? 3 : 2;
+    const loadedRaw = v.loaded;
+    if (loadedRaw !== undefined && loadedRaw !== null && loadedRaw !== '') {
+      const loaded = Number(loadedRaw);
+      if (!Number.isFinite(loaded) || !Number.isInteger(loaded) || loaded < 1 || loaded > 4) {
+        return {ok: false, reason: 'число нагруженных проводников в исходном расчёте должно быть целым 1–4'};
+      }
+      if (loaded === 4) {
+        return {ok: false, reason: '4 нагруженных проводника нельзя переносить в «Кабель по заданному сечению»: расчёт по заданному сечению поддерживает 2 или 3 нагруженные жилы'};
+      }
+      if (loaded !== required) {
+        return {ok: false, reason: `в исходном расчёте указано ${loaded} нагруженных проводник(а/ов), а выбранной сети требуется ${required}; исправьте число нагруженных проводников или сеть перед переносом`};
+      }
+    }
+    const numField = key => v[key] == null || v[key] === '' ? NaN : Number(v[key]);
+    const U = numField('U'), L = numField('L'), du = numField('du'), cos = numField('cos'), temp = numField('ambientC'), group = numField('group');
+    if (!Number.isFinite(U) || U <= 0) return {ok: false, reason: 'в исходном расчёте не задано напряжение U > 0'};
+    if (!Number.isFinite(L) || L < 0) return {ok: false, reason: 'в исходном расчёте не задана длина L ≥ 0'};
+    if (!Number.isFinite(du) || du <= 0) return {ok: false, reason: 'в исходном расчёте не задано допустимое падение напряжения > 0'};
+    if (!Number.isFinite(cos) || cos < 0 || cos > 1) return {ok: false, reason: 'в исходном расчёте cosφ должен быть в диапазоне 0…1'};
+    if (!Number.isFinite(temp)) return {ok: false, reason: 'в исходном расчёте не задана температура окружающей среды'};
+    if (!Number.isFinite(group) || group < 1) return {ok: false, reason: 'в исходном расчёте число сгруппированных цепей/кабелей должно быть ≥ 1'};
+    if (v.parallel != null && v.parallel !== '' && Number(v.parallel) !== 1) {
+      return {ok: false, reason: 'в исходном расчёте задано несколько параллельных проводников на фазу; «Кабель по заданному сечению» рассчитывает один кабель'};
+    }
+    const install = targetInstallForSizing(v);
+    if (!install) return {ok: false, reason: 'не удалось определить способ прокладки исходного расчёта (воздух, лоток, труба или земля)'};
+    return {
+      ok: true, targetPh, required,
+      fields: {U, ph: targetPh, L, du, cos, temp, group, install: install.install},
+      installDerived: install.derived, installSource: install.source
+    };
+  }
+
+  /* Действие кнопки «Рассчитать» для строки блока «Близкие типоразмеры»:
+   * cablebywire — локальная подстановка в текущую форму, cable_sizing_full —
+   * переход в cablebywire с переносом данных. */
+  function cableActionFor(toolId, record, values) {
+    const v = values || {};
+    const estimate = String(v.calcMode || '') === 'estimate';
+    if (toolId === 'cablebywire') {
+      const required = requiredLoadedFor('cablebywire', v);
+      if (required === null) return {ok: false, target: toolId, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
+      const check = recordCheck(record, required);
+      if (!check.ok) return {ok: false, target: toolId, reason: check.reason};
+      const prefill = {S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x};
+      const limitations = [`X = ${fmt(check.x, 3)} Ом/км передано из каталога как расчётная модель (provisional); сверьте с паспортом изготовителя.`];
+      const notes = [];
+      if (check.mappedFromLshz) limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Кабеле по заданному сечению» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
+      if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${required}, остальные ${check.extraCores} могут быть PE/резервом`);
+      const name = `${record.m || ''}${record.display ? ' ' + record.display : ''}`.trim();
+      return {
+        ok: true, target: toolId, prefill, required, requiredLoaded: required,
+        limitations, notes, attention: [],
+        note: `Выбран кабель из каталога «${name}»: S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}, X = ${fmt(check.x, 3)} Ом/км.`
+      };
+    }
+    if (toolId === 'cable_sizing_full') {
+      const src = sourceTransferCheck(v);
+      if (!src.ok) return {ok: false, target: 'cablebywire', reason: src.reason};
+      const check = recordCheck(record, src.required);
+      if (!check.ok) return {ok: false, target: 'cablebywire', reason: check.reason};
+      const prefill = Object.assign({
+        S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x
+      }, src.fields);
+      const limitations = [
+        'В «Кабель по заданному сечению» не переносятся и не проверяются расчётный ток нагрузки I, ток КЗ, время срабатывания и термическая стойкость; сечение задано выбранным исполнением каталога.',
+        `X = ${fmt(check.x, 3)} Ом/км — расчётная модель каталога (provisional), а не паспортное значение; подтвердите по паспорту изготовителя.`
+      ];
+      const notes = [];
+      const attention = ['xkm'];
+      if (check.mappedFromLshz) {
+        limitations.push('изоляция «ПВХ пониженного дымообразования» (lshz) в «Кабеле по заданному сечению» передана как ПВХ (pvc): отдельного варианта lshz в расчёте нет');
+        attention.push('insul');
+      }
+      if (src.installDerived) {
+        limitations.push(`способ прокладки перенесён как «${WIRE_INSTALL_LABEL[src.fields.install]}» по методу исходного расчёта (${src.installSource}); проверьте соответствие фактической трассе`);
+        attention.push('install');
+      }
+      if (src.fields.ph === 0) limitations.push('однофазная сеть постоянного тока перенесена как сеть постоянного тока (ph = 0)');
+      if (check.extraCores > 0) notes.push(`в исполнении ${check.cores} жил: нагруженных по расчёту ${src.required}, остальные ${check.extraCores} могут быть PE/резервом`);
+      if (estimate) limitations.push('оценочный режим: нормативные таблицы IEC/ПУЭ не применены; изоляция, X, температура, группировка и способ прокладки взяты из расширенных полей формы исходного расчёта');
+      const name = `${record.m || ''}${record.display ? ' ' + record.display : ''}`.trim();
+      return {
+        ok: true, target: 'cablebywire', prefill, required: src.required, requiredLoaded: src.required,
+        limitations, notes, attention, transferred: Object.keys(prefill),
+        note: `Выбран кабель из каталога «${name}»: S = ${fmt(check.sec, 3)} мм², ${check.mat === 'al' ? 'алюминий' : 'медь'}, изоляция ${check.insul === 'xlpe' ? 'XLPE' : 'ПВХ'}, X = ${fmt(check.x, 3)} Ом/км. Данные каталога и исходного расчёта перенесены в «Кабель по заданному сечению».`
+      };
+    }
+    return {ok: false, target: null, reason: 'переход для этого расчёта не поддерживается'};
+  }
+
   /* Каждый расчёт получает только те поля, которые он принимает. Значения
    * приводятся к его собственным вариантам; если хотя бы одного значения нет,
    * кнопка не показывается — иначе расчёт открылся бы с пустыми данными. */
   const PREFILL = {
+    cablebywire: {
+      label: 'Кабель по сечению',
+      build: record => {
+        const check = recordCheck(record, 2);
+        if (!check.ok) return null;
+        return {S: check.sec, mat: check.mat, insul: check.insul, xkm: check.x};
+      }
+    },
     cableparams: {
       label: 'R, X и ΔU',
       build: record => ({S: record.sec, mat: record.mat, X: record.x})
@@ -588,6 +799,7 @@
      * только в расчётах, которым нужен допустимый ток. Остальные расчёты
      * получают паспортные данные исполнения, как и раньше. */
     const values = entry.build(record, String(method || ''));
+    if (!values || typeof values !== 'object' || !Object.keys(values).length) return null;
     /* Материал жилы передаётся только в те расчёты, где он есть в вариантах:
      * биметалл и изделия без жилы (оптика) в такие расчёты не подставляются. */
     if (values.mat !== undefined && !MATERIAL_KEY[values.mat]) return null;
@@ -1170,6 +1382,11 @@
     contextFor: contextFor,
     prefillFor: prefillFor,
     prefillKeys: prefillKeys,
+    cableActionFor: cableActionFor,
+    requiredLoadedFor: requiredLoadedFor,
+    targetPhaseFor: targetPhaseFor,
+    recordCheck: recordCheck,
+    wireSections: WIRE_SECTIONS.slice(),
     summary: summary,
     selectedCatalog: selectedCatalog,
     selection: picker,

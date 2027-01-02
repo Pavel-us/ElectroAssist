@@ -276,6 +276,36 @@ assert.equal(blocks.normativeBlock({id: 'fault_vfd', s: 'faults'}, {}), null);
 globalThis.EANormativeToolProfiles = savedTP;
 globalThis.EANormative = savedN;
 
+/* 5b. Этап 1 «Рассчитать» из блока «Близкие типоразмеры»: число нагруженных
+ * жил, оценочный режим и кнопки строки. */
+const blocksSourceStage1 = fs.readFileSync(path.join(src, 'result-blocks.js'), 'utf8');
+const wireCriteria3 = blocks.cableCriteria({id: 'cablebywire'}, {S: 2.5, mat: 'cu', insul: 'pvc', ph: 3}, []);
+assert.equal(wireCriteria3.loaded, 3, 'cablebywire, трёхфазная сеть: 3 нагруженных жилы');
+assert.equal(wireCriteria3.estimate, false);
+const wireCriteria1 = blocks.cableCriteria({id: 'cablebywire'}, {S: 2.5, mat: 'cu', insul: 'pvc', ph: 1}, []);
+assert.equal(wireCriteria1.loaded, 2, 'cablebywire, однофазная сеть: 2 нагруженных жилы');
+const wireCriteriaDc = blocks.cableCriteria({id: 'cablebywire'}, {S: 2.5, mat: 'cu', insul: 'pvc', ph: 0}, []);
+assert.equal(wireCriteriaDc.loaded, 2, 'cablebywire, DC: 2 нагруженных жилы');
+const wireEstimateCriteria = blocks.cableCriteria({id: 'cablebywire'}, {S: 2.5, mat: 'cu', insul: 'pvc', ph: 3, calcMode: 'estimate'}, []);
+assert.equal(wireEstimateCriteria.estimate, true, 'оценочный режим отмечается в критериях блока');
+const sizing3Criteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '3', loaded: 3, install: 'air'}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
+assert.equal(sizing3Criteria.loaded, 3, 'cable_sizing_full, трёхфазная сеть: 3 нагруженных жилы');
+assert.equal(sizing3Criteria.values.ph, '3', 'критерии несут значения формы для проверки совместимости');
+const sizingDcCriteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '1', currentType: 'dc', loaded: 2}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
+assert.equal(sizingDcCriteria.loaded, 2, 'cable_sizing_full, однофазный DC: 2 нагруженных жилы');
+const sizingAcCriteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '1', currentType: 'ac', loaded: 2}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
+assert.equal(sizingAcCriteria.loaded, 2, 'cable_sizing_full, однофазный AC: 2 нагруженных жилы');
+const sizingEstCriteria = blocks.cableCriteria({id: 'cable_sizing_full'}, {mat: 'cu', insulation: 'PVC', cores: 4, ph: '3', loaded: 3, method: 'B2', calcMode: 'estimate'}, [['Минимальное сечение по расчёту', 10, 'мм²']]);
+assert.equal(sizingEstCriteria.estimate, true, 'cable_sizing_full в оценочном режиме: блок строится без Iz');
+assert.match(sizingEstCriteria.method, /B2/, 'метод прокладки сохраняется для нормативного Iz');
+assert.equal(blocks.cableRowAction({}, {toolId: 'quick', values: {}}), null, 'кнопка «Рассчитать» относится только к cablebywire и cable_sizing_full');
+assert.ok(blocksSourceStage1.includes('data-rb-calc-cable'), 'в строке блока есть кнопка «Рассчитать»');
+assert.ok(blocksSourceStage1.includes('disabled title="${esc(action.reason'), 'несовместимая строка показывает недоступную кнопку с пояснением');
+assert.ok(blocksSourceStage1.includes("cableOpenButton(candidate, true)") && blocksSourceStage1.includes('В каталог'), 'переход в каталог сохранён второстепенной кнопкой');
+assert.ok(blocksSourceStage1.includes('Оценочный режим:</b> нормативные таблицы IEC/ПУЭ не применены; столбец Iz не рассчитывается'), 'в оценке блок не использует нормативные таблицы');
+assert.ok(blocksSourceStage1.includes("t.id === 'cablebywire' || t.id === 'cable_sizing_full'"), 'в оценочном режиме блок показывается только для целевых расчётов');
+assert.ok(blocksSourceStage1.includes('panel.izFor(candidate, criteria.method || \'\', criteria.loaded'), 'Iz синхронизирован с числом нагруженных жил расчёта');
+
 /* 6. UI и index.html подключают блоки автоматически. */
 const ui = fs.readFileSync(path.join(src, 'ui.js'), 'utf8');
 const html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
