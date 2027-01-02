@@ -554,11 +554,13 @@
   const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
     'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
-    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open'];
+    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
+    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat'];
   const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
     'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
     'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue',
-    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
+    'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open',
+    'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -1032,6 +1034,85 @@
     return res;
   }
 
+  function transformerField(record, flat, nested) {
+    const p = record && record.parameters && typeof record.parameters === 'object' ? record.parameters : {};
+    const parse = raw => {
+      if (raw === null || raw === undefined || raw === '') return null;
+      const n = Number(String(raw).replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+    let power = parse(record && record[flat]);
+    if (power === null) power = parse(flat === 'power_kva' && record ? record.powerValue : null);
+    if (power === null) power = parse(p[flat]);
+    if (power === null && flat === 'power_kva') power = parse(p.power_or_class);
+    let hv = parse(record && record.hv_kv);
+    if (hv === null) hv = parse(p.hv_kv);
+    if (hv === null && flat === 'power_kva') {
+      const vk = String(p.voltage_kv == null ? '' : p.voltage_kv).trim();
+      if (/^\d+(?:[.,]\d+)?$/.test(vk)) hv = parse(vk);
+    }
+    const lv = parse(record && record.lv_kv) !== null ? parse(record && record.lv_kv) : parse(p.lv_kv);
+    const uk = parse(record && record.uk_percent) !== null ? parse(record && record.uk_percent) : parse(p.uk_percent);
+    const p0 = parse(record && record.no_load_loss_w) !== null ? parse(record && record.no_load_loss_w) : parse(p.no_load_loss_w);
+    const pk = parse(record && record.load_loss_w) !== null ? parse(record && record.load_loss_w) : parse(p.load_loss_w);
+    const freq = parse(record && record.frequency_hz) !== null ? parse(record && record.frequency_hz) : parse(p.frequency_hz);
+    const vg = (record && record.vector_group) || p.vector_group || '';
+    return {power, hv, lv, uk, p0, pk, freq, vg};
+  }
+  function transformerActionFor(toolId, v, record, estimate) {
+    const category = String(record && record.category || '');
+    if (category && category !== 'Силовые и распределительные трансформаторы') {
+      return {ok: false, target: toolId, local: true, reason: `категория «${category}» не относится к силовым/распределительным трансформаторам и не переносится в этот расчёт`};
+    }
+    const f = transformerField(record, 'power_kva');
+    const prefill = {};
+    const missing = [];
+    const parts = [];
+    const addNum = (key, value, digits, unit, label) => {
+      if (Number.isFinite(value) && value > 0) { prefill[key] = value; parts.push(`${label} ${fmt(value, digits)}${unit ? ' ' + unit : ''}`); }
+      else missing.push(label);
+    };
+    let slot = null;
+    if (toolId === 'trafo') {
+      addNum('S', f.power, 3, 'кВА', 'P');
+      addNum('U1', f.hv, 2, 'кВ', 'Uвн');
+      addNum('U2', f.lv, 3, 'кВ', 'Uнн');
+      addNum('uk', f.uk, 2, '%', 'uк');
+    } else if (toolId === 'trafoinrush') {
+      addNum('S', f.power, 3, 'кВА', 'P');
+      addNum('U', f.hv, 2, 'кВ', 'U');
+      addNum('fr', f.freq, 0, 'Гц', 'fном');
+    } else if (toolId === 'trafo_perf') {
+      addNum('S', f.power, 3, 'кВА', 'P');
+      addNum('P0', f.p0 != null ? f.p0 / 1000 : null, 3, 'кВт', 'P₀');
+      addNum('Pk', f.pk != null ? f.pk / 1000 : null, 3, 'кВт', 'Pк');
+      addNum('uk', f.uk, 2, '%', 'uк');
+    } else if (toolId === 'transformer_parallel_compat') {
+      const s1 = sourceNumber(v, 'S1'), s2 = sourceNumber(v, 'S2');
+      slot = !(Number.isFinite(s1) && s1 > 0) ? 1 : (!(Number.isFinite(s2) && s2 > 0) ? 2 : 2);
+      addNum('S' + slot, f.power, 3, 'кВА', 'P');
+      addNum('U' + slot, f.hv != null ? f.hv * 1000 : null, 0, 'В', 'Uвн');
+      addNum('V' + slot, f.lv != null ? f.lv * 1000 : null, 0, 'В', 'Uнн');
+      addNum('uk' + slot, f.uk, 2, '%', 'uк');
+      const allowedGroups = ['Yy0', 'Yd1', 'Yd11', 'Dy1', 'Dy11', 'Dyn11', 'Yyn0', 'Dd0'];
+      if (f.vg && allowedGroups.includes(String(f.vg))) prefill['g' + slot] = String(f.vg);
+    }
+    if (!Object.keys(prefill).length) {
+      return {ok: false, target: toolId, local: true, reason: 'в карточке трансформатора нет параметров, подходящих для этого расчёта'};
+    }
+    const recordName = actionRecordName(record);
+    const reference = record && (record.reference_only === true || record.status === 'reference_only');
+    const limitations = [];
+    if (reference) limitations.push('запись справочного реестра серий и моделей (reference_only, типовой ориентир catalog_template_typical), а не паспортные данные; подтвердите параметры по документации изготовителя.');
+    else limitations.push('запись перенесена из подтверждённой карточки каталога; отсутствующие в карточке параметры не подставляются — проверьте полные данные по паспорту.');
+    if (missing.length) limitations.push(`в карточке отсутствуют: ${missing.join(', ')} — соответствующие поля расчёта не изменены.`);
+    const details = `${parts.join(', ')}${slot ? ` (слот ${slot})` : ''}${reference ? ' · справочный реестр' : ' · подтверждённое изделие'}`;
+    const note = `Выбран трансформатор из каталога «${recordName}»: ${details}.${slot ? ` Данные подставлены в слот ${slot} проверки параллельной работы.` : ''}`;
+    const res = localResult(toolId, record, prefill, null, null, limitations, [], [], note, estimate);
+    res.details = details;
+    return res;
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -1115,6 +1196,7 @@
     if (toolId === 'distributed') return distributedActionFor(v, record, estimate);
     if (toolId === 'cable_ampacity_correct') return ampacityCorrectActionFor(v, record, estimate);
     if (toolId === 'open') return openCapacitanceActionFor(v, record, estimate);
+    if (toolId === 'trafo' || toolId === 'trafoinrush' || toolId === 'trafo_perf' || toolId === 'transformer_parallel_compat') return transformerActionFor(toolId, v, record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};

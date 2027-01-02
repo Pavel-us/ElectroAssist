@@ -306,7 +306,7 @@ const multiTool = T.find(tool => tool.id === 'cablemulti');
 const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
 assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
 for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
-function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open'].includes(id); }
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat'].includes(id); }
 
 const drop3 = vals(dropTool, {ph: 3});
 const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
@@ -560,7 +560,49 @@ assert.ok(openAction.limitations.some(text => /нФ\/км/.test(text) && /CA\/CB
 assert.equal(panel.cableActionFor('open', Object.assign({}, capRecord, {c: null}), vals(openTool, {})).ok, false, 'open: без ёмкости исполнение не подставляется');
 assert.ok(!openTool.fn(vals(openTool, openAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'open: prefill принимается расчётом');
 
+/* 16. Этап 4B: трансформаторы из каталога. */
+const trafoTool = T.find(tool => tool.id === 'trafo');
+const inrushTool = T.find(tool => tool.id === 'trafoinrush');
+const perfTool = T.find(tool => tool.id === 'trafo_perf');
+const parallelTool = T.find(tool => tool.id === 'transformer_parallel_compat');
+assert.ok(trafoTool && inrushTool && perfTool && parallelTool, 'трансформаторные расчёты существуют');
+const txModel = {pid: 'tx-1', m: 'ТМ-100/10/0.4', display: 'Волга · ТМ', category: 'Силовые и распределительные трансформаторы', reference_only: true, power_kva: 100, hv_kv: 10, lv_kv: 0.4, uk_percent: 6, no_load_loss_w: 49.9, load_loss_w: 495.8, frequency_hz: 50, vector_group: 'Yd11'};
+const txTrafo = panel.cableActionFor('trafo', txModel, vals(trafoTool, {}));
+assert.equal(txTrafo.ok, true, 'trafo получает параметры трансформатора');
+assert.deepEqual(txTrafo.prefill, {S: 100, U1: 10, U2: 0.4, uk: 6});
+assert.ok(txTrafo.limitations.some(text => /reference_only/.test(text) && /типовой ориентир/.test(text)), 'trafo: справочная запись помечена как ориентир');
+assert.ok(txTrafo.details && /P 100 кВА/.test(txTrafo.details), 'trafo: описание содержит мощность');
+assert.ok(!trafoTool.fn(vals(trafoTool, txTrafo.prefill)).some(row => row[0] === 'Ошибка ввода'), 'trafo: prefill принимается расчётом');
+const txPerf = panel.cableActionFor('trafo_perf', txModel, vals(perfTool, {}));
+assert.equal(txPerf.ok, true, 'trafo_perf получает параметры потерь и uk');
+assert.ok(Math.abs(txPerf.prefill.P0 - 0.0499) < 1e-9 && Math.abs(txPerf.prefill.Pk - 0.4958) < 1e-9, 'trafo_perf: Вт → кВт');
+assert.equal(txPerf.prefill.S, 100);
+assert.equal(txPerf.prefill.uk, 6);
+assert.ok(!perfTool.fn(vals(perfTool, txPerf.prefill)).some(row => row[0] === 'Ошибка ввода'), 'trafo_perf: prefill принимается расчётом');
+const txInrush = panel.cableActionFor('trafoinrush', txModel, vals(inrushTool, {}));
+assert.equal(txInrush.ok, true, 'trafoinrush получает S, U и частоту');
+assert.deepEqual(txInrush.prefill, {S: 100, U: 10, fr: 50});
+assert.ok(!inrushTool.fn(vals(inrushTool, txInrush.prefill)).some(row => row[0] === 'Ошибка ввода'), 'trafoinrush: prefill принимается расчётом');
+const txPar2 = panel.cableActionFor('transformer_parallel_compat', txModel, vals(parallelTool, {S1: 630, S2: 0}));
+assert.equal(txPar2.ok, true, 'transformer_parallel_compat получает параметры в свободный слот');
+assert.deepEqual(txPar2.prefill, {S2: 100, U2: 10000, V2: 400, uk2: 6, g2: 'Yd11'});
+assert.match(txPar2.note, /слот 2/);
+const txPar1 = panel.cableActionFor('transformer_parallel_compat', txModel, vals(parallelTool, {S1: 0, S2: 0}));
+assert.equal(txPar1.ok, true);
+assert.deepEqual(txPar1.prefill, {S1: 100, U1: 10000, V1: 400, uk1: 6, g1: 'Yd11'});
+assert.ok(!parallelTool.fn(vals(parallelTool, txPar2.prefill)).some(row => row[0] === 'Ошибка ввода'), 'transformer_parallel_compat: prefill принимается расчётом');
+const txVerified = {m: 'ТМГ-100/10', display: 'ТМГ', category: 'Силовые и распределительные трансформаторы', reference_only: false, power_kva: 100, hv_kv: 10, lv_kv: null, uk_percent: null};
+const txPartial = panel.cableActionFor('trafo', txVerified, vals(trafoTool, {}));
+assert.equal(txPartial.ok, true, 'подтверждённое изделие с неполной карточкой подставляет доступные поля');
+assert.deepEqual(txPartial.prefill, {S: 100, U1: 10});
+assert.ok(txPartial.limitations.some(text => /отсутствуют/.test(text) && /Uнн/.test(text) && /uк/.test(text)), 'trafo: отсутствующие параметры перечислены явно');
+assert.ok(!txPartial.limitations.some(text => /reference_only/.test(text)), 'trafo: подтверждённая карточка не помечена как справочная');
+const txCt = {m: 'ТОЛ-10', category: 'Трансформаторы тока (CT)', power_kva: 10};
+assert.equal(panel.cableActionFor('trafo', txCt, vals(trafoTool, {})).ok, false, 'trafo: измерительный трансформатор тока не переносится');
+assert.equal(panel.cableActionFor('trafo', {m: 'Пусто', category: 'Силовые и распределительные трансформаторы'}, vals(trafoTool, {})).ok, false, 'trafo: запись без параметров блокируется');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+
 
 
 const uiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');

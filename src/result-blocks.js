@@ -12,8 +12,8 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
-  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open']);
+  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat']);
+  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue', 'cable_ampacity_correct', 'cablesc', 'network_sc', 'cable_max_length_ik', 'distributed', 'open', 'trafo', 'trafoinrush', 'trafo_perf', 'transformer_parallel_compat']);
   const CABLE_ESTIMATE_ACTION_TOOLS = new Set(['cablebywire', 'cable_sizing_full', 'cablebydrop', 'quick', 'cablemulti', 'cablebybreaker']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
@@ -684,16 +684,16 @@
     try { return panel.cableActionFor(toolId, candidate, criteria.values || {}); }
     catch (_) { return {ok: false, reason: 'не удалось проверить совместимость исполнения'}; }
   }
-  function cableActionButton(candidate, criteria, presetAction){
+  function cableActionButton(candidate, criteria, presetAction, secondaryHtml){
     const action = presetAction === undefined ? cableRowAction(candidate, criteria) : presetAction;
-    if (!action) return cableOpenButton(candidate);
-    const catalog = cableOpenButton(candidate, true);
+    if (!action) return secondaryHtml || cableOpenButton(candidate);
+    const catalog = secondaryHtml || cableOpenButton(candidate, true);
     if (!action.ok) {
       return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" disabled title="${esc(action.reason || '')}">Рассчитать</button> ${catalog}</div>`
         + `<div class="rb-calc-reason">${esc(action.reason || 'исполнение несовместимо с расчётом')}</div>`;
     }
-    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}" data-rb-cable-inner="${esc(candidate.inner == null ? '' : String(candidate.inner))}" data-rb-cable-odmin="${esc(candidate.odMin == null ? '' : String(candidate.odMin))}" data-rb-cable-odmax="${esc(candidate.odMax == null ? '' : String(candidate.odMax))}" data-rb-cable-c="${esc(candidate.c == null ? '' : String(candidate.c))}"`;
-    return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранный кабель в расчёт">Рассчитать</button> ${catalog}</div>`;
+    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}" data-rb-cable-inner="${esc(candidate.inner == null ? '' : String(candidate.inner))}" data-rb-cable-odmin="${esc(candidate.odMin == null ? '' : String(candidate.odMin))}" data-rb-cable-odmax="${esc(candidate.odMax == null ? '' : String(candidate.odMax))}" data-rb-cable-c="${esc(candidate.c == null ? '' : String(candidate.c))}" data-rb-cable-pkva="${esc(candidate.power_kva == null ? '' : String(candidate.power_kva))}" data-rb-cable-hvkv="${esc(candidate.hv_kv == null ? '' : String(candidate.hv_kv))}" data-rb-cable-lvkv="${esc(candidate.lv_kv == null ? '' : String(candidate.lv_kv))}" data-rb-cable-uk="${esc(candidate.uk_percent == null ? '' : String(candidate.uk_percent))}" data-rb-cable-p0="${esc(candidate.no_load_loss_w == null ? '' : String(candidate.no_load_loss_w))}" data-rb-cable-pk="${esc(candidate.load_loss_w == null ? '' : String(candidate.load_loss_w))}" data-rb-cable-freq="${esc(candidate.frequency_hz == null ? '' : String(candidate.frequency_hz))}" data-rb-cable-vg="${esc(candidate.vector_group || '')}" data-rb-cable-txcat="${esc(candidate.category || '')}" data-rb-cable-reference="${candidate.reference_only ? '1' : ''}"`;
+    return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранное изделие в расчёт">Рассчитать</button> ${catalog}</div>`;
   }
   function cableNameHtml(candidate, criteria, action){
     const selected = criteria && criteria.selected;
@@ -2072,6 +2072,38 @@
     (document.head || document.body || document.documentElement).appendChild(script);
   }
 
+  function transformerActionRecord(item, source){
+    const p = item && item.parameters && typeof item.parameters === 'object' ? item.parameters : {};
+    const parse = raw => {
+      if (raw === null || raw === undefined || raw === '') return null;
+      const n = Number(String(raw).replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+    let power = parse(p.power_kva);
+    if (power === null && item && item.powerValue != null) power = parse(item.powerValue);
+    if (power === null) power = parse(p.power_or_class);
+    let hv = parse(p.hv_kv);
+    if (hv === null) {
+      const vk = String(p.voltage_kv == null ? '' : p.voltage_kv).trim();
+      if (/^\d+(?:[.,]\d+)?$/.test(vk)) hv = parse(vk);
+    }
+    return {
+      pid: item && item.id || '',
+      m: source === 'verified' ? (item && item.designation || '') : (item && item.model || ''),
+      display: [item && (item.brand || item.manufacturer), item && item.series].filter(Boolean).join(' · '),
+      category: item && item.category || '',
+      reference_only: source !== 'verified' || (item && item.status === 'reference_only') || false,
+      power_kva: power,
+      hv_kv: hv,
+      lv_kv: parse(p.lv_kv),
+      uk_percent: parse(p.uk_percent),
+      no_load_loss_w: parse(p.no_load_loss_w),
+      load_loss_w: parse(p.load_loss_w),
+      frequency_hz: parse(p.frequency_hz),
+      vector_group: p.vector_group || ''
+    };
+  }
+
   function appendTransformerBlock(host, t, v, rows){
     const cr = transformerCriteria(t, v, rows);
     if (!cr) return;
@@ -2108,7 +2140,7 @@
                 + `<td class="rb-num">${esc(p.parameters && p.parameters.power_or_class != null ? p.parameters.power_or_class : '—')}</td>`
                 + `<td>${esc(p.parameters && p.parameters.voltage_kv ? p.parameters.voltage_kv : '—')}</td>`
                 + `<td>${esc(status(p.status))}</td>`
-                + `<td><button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="verified" data-rb-query="${esc(p.designation || '')}">В каталог</button></td></tr>`;
+                + `<td>${cableActionButton(transformerActionRecord(p, 'verified'), {toolId: t.id, values: v}, undefined, `<button type="button" class="rb-calc-secondary" data-rb-open-tool="transformer_catalog" data-rb-layer="verified" data-rb-query="${esc(p.designation || '')}">В каталог</button>`)}</td></tr>`;
             },
             items, closeItems: items.filter(x => x.close),
             facet: {label: 'Бренд / изготовитель', valueOf: p => p.manufacturer || p.brand || 'Не указано'},
@@ -2133,7 +2165,7 @@
               + `<td>${esc(m.series || '')}</td><td>${esc(m.category || '')}</td>`
               + `<td>${esc(transformerParamText(m))}</td>`
               + `<td>${esc(status(m.status))}<br><small>${esc(m.parameter_origin || '')}</small></td>`
-              + `<td><button type="button" data-rb-open-tool="transformer_catalog" data-rb-layer="reference" data-rb-query="${esc(m.model || '')}">В каталог</button></td></tr>`,
+              + `<td>${cableActionButton(transformerActionRecord(m, 'reference'), {toolId: t.id, values: v}, undefined, `<button type="button" class="rb-calc-secondary" data-rb-open-tool="transformer_catalog" data-rb-layer="reference" data-rb-query="${esc(m.model || '')}">В каталог</button>`)}</td></tr>`,
             items, closeItems: items.filter(x => x.close),
             facet: {label: 'Бренд', valueOf: m => m.brand || 'Не указано'},
             searchText: m => [m.model, m.brand, m.series, m.category, transformerParamText(m), status(m.status), m.parameter_origin, m.designation_source].join(' '),
@@ -3598,7 +3630,17 @@
           inner: readNum('data-rb-cable-inner'),
           odMin: readNum('data-rb-cable-odmin'),
           odMax: readNum('data-rb-cable-odmax'),
-          c: readNum('data-rb-cable-c')
+          c: readNum('data-rb-cable-c'),
+          power_kva: readNum('data-rb-cable-pkva'),
+          hv_kv: readNum('data-rb-cable-hvkv'),
+          lv_kv: readNum('data-rb-cable-lvkv'),
+          uk_percent: readNum('data-rb-cable-uk'),
+          no_load_loss_w: readNum('data-rb-cable-p0'),
+          load_loss_w: readNum('data-rb-cable-pk'),
+          frequency_hz: readNum('data-rb-cable-freq'),
+          vector_group: calcButton.getAttribute('data-rb-cable-vg') || '',
+          category: calcButton.getAttribute('data-rb-cable-txcat') || '',
+          reference_only: calcButton.getAttribute('data-rb-cable-reference') === '1'
         };
         if (typeof root.runCatalogCableAction === 'function') root.runCatalogCableAction(toolId, record);
         return;
