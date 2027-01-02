@@ -552,9 +552,11 @@
   };
 
   const CABLE_ACTION_TOOLS = ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength',
-    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget'];
+    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
+    'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue'];
   const LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength',
-    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
+    'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget',
+    'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
   const VIA_WIRE_ACTION_TOOLS = new Set(['cable_sizing_full', 'quick', 'cablemulti', 'cablebybreaker']);
 
   function targetPhaseFor(toolId, values) {
@@ -882,6 +884,79 @@
     return localResult(toolId, record, prefill, null, 2, limitations, [], [], `Выбран кабель из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
   }
 
+  function wireReferenceActionFor(toolId, record, estimate) {
+    const mat = MATERIAL_KEY[record && record.mat];
+    if (!mat) return {ok: false, target: toolId, local: true, reason: 'в справочнике не указан материал жилы: поддерживаются медь и алюминий'};
+    const sec = record && record.sec != null && record.sec !== '' ? Number(record.sec) : NaN;
+    if (!Number.isFinite(sec) || sec <= 0) return {ok: false, target: toolId, local: true, reason: 'в справочнике не указано положительное сечение жилы'};
+    const prefill = {S: sec, mat};
+    const limitations = ['R₂₀max из справочника IEC 60228 / ГОСТ 22483 не переносится: расчёт использует rho/alpha-модель; при необходимости сверьте результат с таблицей стандарта.'];
+    const details = `S = ${fmt(sec, 3)} мм², ${mat === 'al' ? 'алюминий' : 'медь'} (стандартное сечение IEC 60228 / ГОСТ 22483)`;
+    const res = localResult(toolId, record, prefill, null, null, limitations, [], [], `Выбрано стандартное сечение «${fmt(sec, 3)} мм²»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+  function wireSectionActionFor(v, record, estimate) {
+    const mat = MATERIAL_KEY[record && record.mat];
+    if (!mat) return {ok: false, target: 'wireRls', local: false, reason: 'в справочнике не указан материал жилы: поддерживаются медь и алюминий'};
+    if (String(v.mat || '') !== mat) return {ok: false, target: 'wireRls', local: false, reason: 'материал выбранного стандартного сечения не совпадает с материалом исходного расчёта'};
+    const sec = record && record.sec != null && record.sec !== '' ? Number(record.sec) : NaN;
+    if (!Number.isFinite(sec) || sec <= 0) return {ok: false, target: 'wireRls', local: false, reason: 'в справочнике не указано положительное сечение жилы'};
+    const L = sourceNumber(v, 'L'), T = sourceNumber(v, 'T'), rho = sourceNumber(v, 'rho'), alpha = sourceNumber(v, 'alpha'), Rc = sourceNumber(v, 'Rc');
+    if (!Number.isFinite(L) || L < 0) return {ok: false, target: 'wireRls', local: false, reason: 'в исходном расчёте не задана длина L ≥ 0'};
+    if (!Number.isFinite(T)) return {ok: false, target: 'wireRls', local: false, reason: 'в исходном расчёте не задана температура T'};
+    if (!Number.isFinite(rho) || rho <= 0) return {ok: false, target: 'wireRls', local: false, reason: 'в исходном расчёте не задано удельное сопротивление rho > 0'};
+    if (!Number.isFinite(alpha) || alpha < 0) return {ok: false, target: 'wireRls', local: false, reason: 'в исходном расчёте не задан температурный коэффициент alpha'};
+    const parallel = Number(v.parallel), path = String(v.path || 'one');
+    if (!Number.isInteger(parallel) || parallel < 1) return {ok: false, target: 'wireRls', local: false, reason: 'число параллельных жил должно быть целым числом ≥ 1'};
+    if (!['one', 'loop'].includes(path)) return {ok: false, target: 'wireRls', local: false, reason: 'выберите путь измерения one или loop'};
+    const prefill = {S: sec, mat, L, T, parallel, path, rho, alpha};
+    const limitations = [
+      'измеренное сопротивление R и исходная длина не переносятся как результат: «Сопротивление проводника по длине и сечению» пересчитывает R по выбранному сечению, длине, материалу и температуре.',
+      'R₂₀max из справочника IEC 60228 / ГОСТ 22483 не переносится: расчёт использует rho/alpha-модель.'
+    ];
+    if (Number.isFinite(Rc) && Math.abs(Rc) > 1e-12) limitations.push(`суммарное сопротивление контактов/щупов Rc = ${fmt(Rc, 4)} Ом не переносится; проверьте результат с учётом контактов.`);
+    return {
+      ok: true, target: 'wireRls', local: false, prefill, required: null, requiredLoaded: null,
+      limitations, notes: [], attention: [], transferred: Object.keys(prefill),
+      note: `Стандартное сечение «${fmt(sec, 3)} мм²» (${mat === 'al' ? 'алюминий' : 'медь'}) перенесено в «Сопротивление проводника по длине и сечению» вместе с длиной, температурой и параметрами цепи.`
+    };
+  }
+  function conduitActionFor(v, record, estimate) {
+    const inner = record && record.inner != null && record.inner !== '' ? Number(record.inner) : NaN;
+    if (!Number.isFinite(inner) || inner <= 0) return {ok: false, target: 'conduitfill', local: true, reason: 'в каталоге не указан внутренний диаметр трубы'};
+    const prefill = {D: inner};
+    const limitations = [`D = ${fmt(inner, 2)} мм подставлен из каталога (внутренний диаметр трубы); тип канала и предельное заполнение не переносятся и остаются текущими.`];
+    const details = `труба: внутренний Ø ${fmt(inner, 2)} мм`;
+    const res = localResult('conduitfill', record, prefill, null, null, limitations, [], [], `Выбрана труба из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+  function glandActionFor(v, record, estimate) {
+    const odMin = record && record.odMin != null && record.odMin !== '' ? Number(record.odMin) : NaN;
+    const odMax = record && record.odMax != null && record.odMax !== '' ? Number(record.odMax) : NaN;
+    if (!Number.isFinite(odMin) || !Number.isFinite(odMax) || odMin <= 0 || odMax < odMin) {
+      return {ok: false, target: 'cable_gland_select', local: true, reason: 'в каталоге не указан корректный диапазон диаметров кабеля для ввода'};
+    }
+    const prefill = {dmin: odMin, dmax: odMax};
+    const limitations = ['диапазон зажима dmin…dmax подставлен из каталога; степень защиты IP, материал, Ex-исполнение и фактический наружный диаметр кабеля d не переносятся — проверьте по паспорту и сертификату.'];
+    const details = `кабельный ввод: диапазон Ø ${fmt(odMin, 2)}…${fmt(odMax, 2)} мм`;
+    const res = localResult('cable_gland_select', record, prefill, null, null, limitations, [], [], `Выбран кабельный ввод из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+  function vlSipActionFor(v, record, estimate) {
+    if (!record || record.catId !== 'sip' || record.mat !== 'al') return {ok: false, target: 'vl_min_section_pue', local: true, reason: 'подставляются только исполнения СИП с алюминиевыми жилами'};
+    const sec = record.sec != null && record.sec !== '' ? Number(record.sec) : NaN;
+    if (!Number.isFinite(sec) || sec <= 0) return {ok: false, target: 'vl_min_section_pue', local: true, reason: 'в каталоге не указано положительное сечение СИП'};
+    const prefill = {S: sec};
+    const limitations = [`S = ${fmt(sec, 2)} мм² принято по исполнению СИП (ГОСТ 31946); остальные параметры ВЛ не переносятся — проверьте минимальное сечение и условия линии.`];
+    const details = `СИП ${record.m || ''}${record.display ? ' ' + record.display : ''}: S = ${fmt(sec, 2)} мм², алюминий`;
+    const res = localResult('vl_min_section_pue', record, prefill, null, null, limitations, [], [], `Выбран провод СИП из каталога «${actionRecordName(record)}»: ${details}.`, estimate);
+    res.details = details;
+    return res;
+  }
+
   function localCableActionFor(toolId, v, record, estimate) {
     const required = requiredLoadedFor(toolId, v);
     if (required === null) return {ok: false, target: toolId, local: true, reason: 'выберите сеть: однофазная, трёхфазная или постоянный ток'};
@@ -954,6 +1029,11 @@
     if (toolId === 'cable_protect') return cableProtectActionFor(v, record, estimate);
     if (toolId === 'cablethermal') return cableThermalActionFor(v, record, estimate);
     if (toolId === 'instrument_cable_check' || toolId === 'loop_voltage_budget') return instrumentActionFor(toolId, v, record, estimate);
+    if (toolId === 'wireRls' || toolId === 'wirelengthr') return wireReferenceActionFor(toolId, record, estimate);
+    if (toolId === 'wiresectionr') return wireSectionActionFor(v, record, estimate);
+    if (toolId === 'conduitfill') return conduitActionFor(v, record, estimate);
+    if (toolId === 'cable_gland_select') return glandActionFor(v, record, estimate);
+    if (toolId === 'vl_min_section_pue') return vlSipActionFor(v, record, estimate);
     if (LOCAL_ACTION_TOOLS.has(toolId)) return localCableActionFor(toolId, v, record, estimate);
     if (VIA_WIRE_ACTION_TOOLS.has(toolId)) return viaWireActionFor(toolId, v, record, estimate);
     return {ok: false, target: null, local: false, reason: 'переход для этого расчёта не поддерживается'};

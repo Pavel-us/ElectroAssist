@@ -306,7 +306,7 @@ const multiTool = T.find(tool => tool.id === 'cablemulti');
 const breakerTool = T.find(tool => tool.id === 'cablebybreaker');
 assert.ok(dropTool && lengthTool && quickTool && multiTool && breakerTool, 'расчёты этапа 2 существуют');
 for (const id of panel.cableActionTools) assert.ok(CABLE_ACTION_TOOLS_CHECK(id), 'действие поддерживает ' + id);
-function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget'].includes(id); }
+function CABLE_ACTION_TOOLS_CHECK(id) { return ['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue'].includes(id); }
 
 const drop3 = vals(dropTool, {ph: 3});
 const dropAction = panel.cableActionFor('cablebydrop', record, drop3);
@@ -435,14 +435,77 @@ assert.ok(!loopTool.fn(vals(loopTool, loopAction.prefill)).some(row => row[0] ==
 assert.equal(panel.requiredLoadedFor('instrument_cable_check', {}), 2, 'КИПиА требует минимум 2 жилы');
 assert.equal(panel.requiredLoadedFor('loop_voltage_budget', {}), 2, 'токовая петля требует минимум 2 жилы');
 
+/* 14. Этап 3B/3C/3D: проводниковый справочник IEC 60228, трубы, вводы и СИП. */
+const wireRlsTool = T.find(tool => tool.id === 'wireRls');
+const wireLengthTool = T.find(tool => tool.id === 'wirelengthr');
+const wireSectionTool = T.find(tool => tool.id === 'wiresectionr');
+const conduitTool = T.find(tool => tool.id === 'conduitfill');
+const glandTool = T.find(tool => tool.id === 'cable_gland_select');
+const vlTool = T.find(tool => tool.id === 'vl_min_section_pue');
+assert.ok(wireRlsTool && wireLengthTool && wireSectionTool && conduitTool && glandTool && vlTool, 'расчёты этапов 3B–3D существуют');
+
+const stdRecord = {pid: '', m: 'IEC 60228 / ГОСТ 22483 (класс 2)', display: '2,5 мм²', sec: 2.5, mat: 'cu', ins: null, x: null, cores: null};
+for (const id of ['wireRls', 'wirelengthr']) {
+  const action = panel.cableActionFor(id, stdRecord, vals(T.find(tool => tool.id === id), {}));
+  assert.equal(action.ok, true, id + ': стандартное сечение подставляется');
+  assert.equal(action.local, true);
+  assert.deepEqual(action.prefill, {S: 2.5, mat: 'cu'});
+  assert.ok(action.limitations.some(text => /R₂₀max/.test(text)), id + ': R₂₀max не подменяет rho-модель');
+  assert.equal(panel.cableActionFor(id, Object.assign({}, stdRecord, {mat: 'bimetal'}), vals(T.find(tool => tool.id === id), {})).ok, false, id + ': неподдерживаемый материал блокируется');
+  assert.equal(panel.cableActionFor(id, Object.assign({}, stdRecord, {sec: 0}), vals(T.find(tool => tool.id === id), {})).ok, false, id + ': нулевое сечение блокируется');
+  const tool = T.find(entry => entry.id === id);
+  assert.ok(!tool.fn(vals(tool, action.prefill)).some(row => row[0] === 'Ошибка ввода'), id + ': prefill принимается расчётом');
+}
+const wsVals = vals(wireSectionTool, {mat: 'cu', R: 0.172, L: 25, T: 20, Rc: 0, rho: 0.01724, alpha: 0.00393, parallel: 1, path: 'one'});
+const wsAction = panel.cableActionFor('wiresectionr', stdRecord, wsVals);
+assert.equal(wsAction.ok, true, 'wiresectionr переходит в wireRls');
+assert.equal(wsAction.target, 'wireRls');
+assert.equal(wsAction.local, false);
+assert.deepEqual(wsAction.prefill, {S: 2.5, mat: 'cu', L: 25, T: 20, parallel: 1, path: 'one', rho: 0.01724, alpha: 0.00393});
+assert.ok(wsAction.limitations.some(text => /измеренное сопротивление R/.test(text)), 'wiresectionr: R не переносится как результат');
+const wsRc = panel.cableActionFor('wiresectionr', stdRecord, Object.assign({}, wsVals, {Rc: 0.01}));
+assert.ok(wsRc.limitations.some(text => /Rc = 0,01/.test(text)), 'wiresectionr: ненулевое Rc отражается в ограничениях');
+assert.equal(panel.cableActionFor('wiresectionr', Object.assign({}, stdRecord, {mat: 'al'}), wsVals).ok, false, 'wiresectionr: материал сечения должен совпадать с исходным расчётом');
+assert.equal(panel.cableActionFor('wiresectionr', stdRecord, Object.assign({}, wsVals, {L: -1})).ok, false, 'wiresectionr: отрицательная длина блокируется');
+assert.ok(!wireRlsTool.fn(vals(wireRlsTool, wsAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'wiresectionr: переносимые поля принимаются wireRls');
+
+const conduitVals = vals(conduitTool, {});
+const conduitAction = panel.cableActionFor('conduitfill', {m: 'Труба ПВХ', inner: 25}, conduitVals);
+assert.equal(conduitAction.ok, true, 'conduitfill получает трубу из каталога');
+assert.equal(conduitAction.local, true);
+assert.deepEqual(conduitAction.prefill, {D: 25});
+assert.ok(conduitAction.details && /25/.test(conduitAction.details), 'conduitfill: выбранная труба описана в уведомлении');
+assert.equal(panel.cableActionFor('conduitfill', {m: 'Труба', inner: null}, conduitVals).ok, false, 'conduitfill: без внутреннего диаметра труба не подставляется');
+assert.ok(!conduitTool.fn(vals(conduitTool, conduitAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'conduitfill: prefill принимается расчётом');
+
+const glandVals = vals(glandTool, {});
+const glandAction = panel.cableActionFor('cable_gland_select', {m: 'Ввод', odMin: 10, odMax: 14}, glandVals);
+assert.equal(glandAction.ok, true, 'cable_gland_select получает диапазон ввода');
+assert.equal(glandAction.local, true);
+assert.deepEqual(glandAction.prefill, {dmin: 10, dmax: 14});
+assert.ok(glandAction.details && /10/.test(glandAction.details) && /14/.test(glandAction.details), 'cable_gland_select: диапазон описан в уведомлении');
+assert.equal(panel.cableActionFor('cable_gland_select', {m: 'Ввод', odMin: 14, odMax: 10}, glandVals).ok, false, 'cable_gland_select: некорректный диапазон блокируется');
+assert.ok(!glandTool.fn(vals(glandTool, glandAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'cable_gland_select: prefill принимается расчётом');
+
+const sipRecord = items.find(item => item.catId === 'sip' && item.mat === 'al' && item.sec > 0);
+assert.ok(sipRecord, 'есть исполнение СИП в каталоге');
+const vlVals = vals(vlTool, {kind: 'above'});
+const vlAction = panel.cableActionFor('vl_min_section_pue', sipRecord, vlVals);
+assert.equal(vlAction.ok, true, 'vl_min_section_pue получает сечение СИП');
+assert.equal(vlAction.local, true);
+assert.deepEqual(vlAction.prefill, {S: sipRecord.sec});
+assert.equal(panel.cableActionFor('vl_min_section_pue', record, vlVals).ok, false, 'vl_min_section_pue: силовой кабель не подставляется как СИП');
+assert.ok(!vlTool.fn(vals(vlTool, vlAction.prefill)).some(row => row[0] === 'Ошибка ввода'), 'vl_min_section_pue: prefill принимается расчётом');
+
 /* UI: локальная подстановка, уведомление о выбранном кабеле, сброс и переход. */
+
 const uiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
-for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id", "if(action.local){applyCatalogCable(record);return;}", 'const action=window.EACableCatalogPanel.cableActionFor(cur.id,record,cur.v||{})']) {
+for (const needle of ['function cableSelectionNotice(t)', 'data-cable-selection-reset', 'function applyCatalogCable(record)', 'function resetCatalogCable()', 'function runCatalogCableAction(toolId,record)', 'window.runCatalogCableAction=runCatalogCableAction', "openTool(action.target,action.prefill,{from:cur.n,fromId:cur.id", "if(action.local){applyCatalogCable(record);return;}", 'const action=window.EACableCatalogPanel.cableActionFor(cur.id,record,cur.v||{})']) {
   assert.ok(uiSource.includes(needle), 'UI механизма «Рассчитать» содержит: ' + needle);
 }
 assert.ok(uiSource.includes("cur.selectedCatalogCable&&['S','mat','insul','xkm','X','K','k'].includes(e.target.dataset.k)"), 'ручная правка полей снимает отметку выбранного кабеля');
 assert.ok(uiSource.includes('selectedCatalogCable:cloneSelectedCatalogCable(t.selectedCatalogCable)'), 'выбранный кабель сохраняется в снимке возврата');
-assert.ok(uiSource.includes("if(sel.ins)details+=") && uiSource.includes("if(sel.x!=null)details+="), 'уведомление показывает только перенесённые поля кабеля');
+assert.ok(uiSource.includes("if(sel.ins)details+=") && uiSource.includes("if(sel.x!=null)details+=") && uiSource.includes('let details=String(sel.details||\'\');'), 'уведомление показывает только перенесённые поля или сохранённое описание выбранного элемента');
 
 console.log('Кабельный каталог: фильтры, подстановка в расчёты и допустимый ток из нормативного движка — PASS');
 

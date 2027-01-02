@@ -521,10 +521,13 @@ function cableSelectionNotice(t){
  const otherNotes=Array.isArray(sel.notes)?sel.notes.filter(text=>!coreNotice||!/^в исполнении /.test(String(text))):[];
  const notes=otherNotes.length?`<div class="transfer-source-limitations"><b>Примечания:</b><ul>${otherNotes.map(text=>`<li>${normEsc(text)}</li>`).join('')}</ul></div>`:'';
  const name=String(sel.m||'')+(sel.display?' '+sel.display:'');
- let details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}`;
- if(sel.ins)details+=`, изоляция ${String(sel.ins)==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`;
- if(sel.x!=null)details+=`, X = ${fm(sel.x,3)} Ом/км`;
- details+='.';
+ let details=String(sel.details||'');
+ if(!details){
+  details=`Сечение ${fm(sel.sec,3)} мм², ${sel.mat==='al'?'алюминий':'медь'}`;
+  if(sel.ins)details+=`, изоляция ${String(sel.ins)==='xlpe'?'XLPE':'ПВХ (lshz учитывается как ПВХ)'}`;
+  if(sel.x!=null)details+=`, X = ${fm(sel.x,3)} Ом/км`;
+ }
+ if(details&&!/[.!?]$/.test(details))details+='.';
  return `<div class="transfer-notice cable-selection-notice" role="status"><b>Выбран кабель из каталога: «${normEsc(name)}».</b> ${normEsc(details)}${limitations}${coreNotice}${notes}<button type="button" class="transfer-back" data-cable-selection-reset>Сбросить выбранный кабель</button></div>`;
 }
 function applyCatalogCable(record){
@@ -539,7 +542,7 @@ function applyCatalogCable(record){
  cur.v=vals(cur,Object.assign({},cur.v,action.prefill));
  if(action.prefill.xkm!=null)cur.advOpen=true;
  const hasField=key=>Object.prototype.hasOwnProperty.call(action.prefill,key);
- cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
+ cur.selectedCatalogCable={pid:record.pid||'',m:record.m||'',display:record.display||'',sec:record.sec,mat:record.mat,ins:hasField('insul')?record.ins:null,x:(hasField('xkm')||hasField('X'))?record.x:null,details:action.details||'',cores:record.cores,required:action.required,limitations:action.limitations||[],notes:action.notes||[],prefill:action.prefill,previous:previous||snapshot};
  render();
  return true;
 }
@@ -556,10 +559,10 @@ function runCatalogCableAction(toolId,record){
  const action=window.EACableCatalogPanel.cableActionFor(toolId,record,cur.v||{});
  if(!action||!action.ok)return;
  if(action.local){applyCatalogCable(record);return;}
- if(action.target==='cablebywire'){
+ if(action.target){
   const chain=cloneTransferChain(cur.transferChain)||[];
   chain.push({id:cur.id,title:cur.n,rows:(cur.lastResultRows||[]).map(row=>Array.isArray(row)?row.slice():row),values:Object.assign({},cur.v||{})});
-  openTool('cablebywire',action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain});
+  openTool(action.target,action.prefill,{from:cur.n,fromId:cur.id,note:action.note||'',transferred:action.transferred,attention:action.attention,limitations:action.limitations,chain});
  }
 }
 window.runCatalogCableAction=runCatalogCableAction;

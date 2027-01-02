@@ -12,8 +12,8 @@
 
   const STYLE_ID = 'resultBlocksStyle';
   const CABLE_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength']);
-  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
-  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget']);
+  const CABLE_ACTION_TOOLS = new Set(['quick', 'cable_sizing_full', 'cablemulti', 'cablebybreaker', 'cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'wiresectionr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
+  const CABLE_LOCAL_ACTION_TOOLS = new Set(['cablebywire', 'cablebydrop', 'cablelength', 'cableparams', 'cable_protect', 'cablethermal', 'instrument_cable_check', 'loop_voltage_budget', 'wireRls', 'wirelengthr', 'conduitfill', 'cable_gland_select', 'vl_min_section_pue']);
   const CABLE_ESTIMATE_ACTION_TOOLS = new Set(['cablebywire', 'cable_sizing_full', 'cablebydrop', 'quick', 'cablemulti', 'cablebybreaker']);
   const MOTOR_TOOLS = new Set(['motor', 'motor_select', 'motor_current_power', 'motor_starter_select', 'thermal_relay_select', 'motor_mpcb_select', 'motor_star_delta_check', 'motor_coordination_check', 'motor_fuse_select']);
   const PROTECTION_TOOLS = new Set(['motor_starter_select', 'motor_reversing_starter', 'thermal_relay_select', 'motor_coordination_check', 'overload_relay_iec_60947_4_1']);
@@ -692,7 +692,7 @@
       return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" disabled title="${esc(action.reason || '')}">Рассчитать</button> ${catalog}</div>`
         + `<div class="rb-calc-reason">${esc(action.reason || 'исполнение несовместимо с расчётом')}</div>`;
     }
-    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}"`;
+    const attrs = `data-rb-cable-pid="${esc(candidate.pid || '')}" data-rb-cable-m="${esc(candidate.m || '')}" data-rb-cable-display="${esc(candidate.display || '')}" data-rb-cable-sec="${esc(candidate.sec == null ? '' : String(candidate.sec))}" data-rb-cable-mat="${esc(candidate.mat || '')}" data-rb-cable-ins="${esc(candidate.ins || '')}" data-rb-cable-x="${esc(candidate.x == null ? '' : String(candidate.x))}" data-rb-cable-cores="${esc(candidate.cores == null ? '' : String(candidate.cores))}" data-rb-cable-k="${esc(candidate.k == null ? '' : String(candidate.k))}" data-rb-cable-cat="${esc(candidate.catId || (Array.isArray(candidate.catPath) && candidate.catPath[0]) || '')}" data-rb-cable-inner="${esc(candidate.inner == null ? '' : String(candidate.inner))}" data-rb-cable-odmin="${esc(candidate.odMin == null ? '' : String(candidate.odMin))}" data-rb-cable-odmax="${esc(candidate.odMax == null ? '' : String(candidate.odMax))}"`;
     return `<div class="rb-calc-actions"><button type="button" class="rb-calc-primary" data-rb-calc-cable="${esc(criteria.toolId)}" ${attrs} title="Подставить выбранный кабель в расчёт">Рассчитать</button> ${catalog}</div>`;
   }
   function cableNameHtml(candidate, criteria, action){
@@ -1465,11 +1465,14 @@
         note, dialogNote: note,
         columns: [
           {label: 'Производитель'}, {label: 'Серия'}, {label: 'Резьба'}, {label: 'Ø кабеля, мм', num: true},
-          {label: 'Материал'}, {label: 'IP'}, {label: 'Статус'}
+          {label: 'Материал'}, {label: 'IP'}, {label: 'Статус'}, {label: ''}
         ],
-        rowHtml: a => `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.series || a.type || '')}</td><td>${esc(a.thread || '—')}</td>`
-          + `<td class="rb-num">${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)}</td><td>${esc(a.material || '—')}</td>`
-          + `<td>${a.ip == null ? '—' : esc(String(a.ip))}</td><td>${esc(a.status || '')}</td></tr>`,
+        rowHtml: a => {
+          const rec = {pid: '', m: [a.mfr, a.series || a.type].filter(Boolean).join(' ') || 'Кабельный ввод', display: `Ø ${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)} мм`, odMin: a.odMin, odMax: a.odMax};
+          return `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.series || a.type || '')}</td><td>${esc(a.thread || '—')}</td>`
+            + `<td class="rb-num">${fmt(a.odMin, 2)}…${fmt(a.odMax, 2)}</td><td>${esc(a.material || '—')}</td>`
+            + `<td>${a.ip == null ? '—' : esc(String(a.ip))}</td><td>${esc(a.status || '')}</td><td>${cableActionButton(rec, {toolId: 'cable_gland_select', values: v})}</td></tr>`;
+        },
         items: list, closeItems: list,
         facet: {label: 'Производитель', valueOf: a => a.mfr || 'Не указано'},
         searchText: a => [a.mfr, a.series, a.type, a.thread, a.material, a.status].join(' '),
@@ -1514,14 +1517,15 @@
         note, dialogNote: note,
         columns: [
           {label: 'Производитель'}, {label: 'Тип'}, {label: 'Материал'}, {label: 'Ø наруж., мм', num: true},
-          {label: 'Ø внутр., мм', num: true}, {label: 'Заполнение, %', num: true}, {label: 'Статус'}
+          {label: 'Ø внутр., мм', num: true}, {label: 'Заполнение, %', num: true}, {label: 'Статус'}, {label: ''}
         ],
         rowHtml: a => {
           const fill = area / (Math.PI * a.inner * a.inner / 4) * 100;
+          const rec = {pid: '', m: [a.mfr, a.type].filter(Boolean).join(' ') || 'Труба', display: `Ø внутр. ${fmt(a.inner, 1)} мм`, inner: a.inner};
           return `<tr><td>${esc(a.mfr || '')}</td><td>${esc(a.type || '—')}</td><td>${esc(a.material || '—')}</td>`
             + `<td class="rb-num">${a.outer == null ? '—' : fmt(a.outer, 1)}</td>`
             + `<td class="rb-num">${fmt(a.inner, 1)}</td><td class="rb-num">${fmt(fill, 1)}</td>`
-            + `<td>${esc(a.status || '')}</td></tr>`;
+            + `<td>${esc(a.status || '')}</td><td>${cableActionButton(rec, {toolId: 'conduitfill', values: v})}</td></tr>`;
         },
         items: list, closeItems: list.filter(a => a.inner <= requiredInner * 1.5 + 1e-9),
         facet: {label: 'Производитель / тип', valueOf: a => [a.mfr, a.type].filter(Boolean).join(' · ') || 'Не указано'},
@@ -1574,8 +1578,11 @@
       const columns = [
         {label: 'S, мм²', num: true}, {label: 'R₂₀max, Ом/км', num: true}, {label: 'R(T)max, Ом/км', num: true},
         cr.tool === 'wirelengthr' ? {label: 'L по R₂₀max, м', num: true} : {label: 'R(T)max расч., Ом', num: true},
-        cr.tool === 'wirelengthr' ? {label: 'Δ к геом., м', num: true} : {label: 'Δ к геом., Ом', num: true}
+        cr.tool === 'wirelengthr' ? {label: 'Δ к геом., м', num: true} : {label: 'Δ к геом., Ом', num: true},
+        {label: ''}
       ];
+      const wireRefRecord = x => ({pid: '', m: 'IEC 60228 / ГОСТ 22483 (класс 2)', display: `${fmt(x.S, 3)} мм²`, sec: x.S, mat: cr.mat, ins: null, x: null, cores: null, k: null, catId: ''});
+      const wireRefAction = x => cableActionButton(wireRefRecord(x), {toolId: cr.tool, values: v});
       const note = cr.tool === 'wiresectionr'
         ? '<p class="rb-note"><b>Сечение по стандарту:</b> показаны все стандартные сечения и их максимальное R₂₀ по IEC 60228 (класс 2); R(T)max — верхний предел сопротивления при заданной температуре и длине. Геометрическая оценка выше остаётся в строке результата. Для гибких жил класса 5 справочник содержит ограниченный набор сечений; для других материалов (серебро, латунь и т. п.) таблица не применяется — используется геометрическая оценка.</p>'
         : '<p class="rb-note"><b>Проверка по стандарту:</b> R₂₀max — максимальное сопротивление жилы при 20 °C по IEC 60228 / ГОСТ 22483 (класс 2); R(T)max — верхний предел при заданной температуре. Сравнение с геометрической оценкой показывает влияние допуска и класса жилы, а не заменяет расчёт. Для гибких жил класса 5 справочник содержит ограниченный набор сечений; для других материалов (серебро, латунь и т. п.) таблица не применяется — используется геометрическая оценка.</p>';
@@ -1589,13 +1596,13 @@
             const L = (cr.R - cr.Rc) * 1000 * cr.parallel / (x.r20 * factor * cr.path);
             return `<tr><td class="rb-num"><b>${fmt(x.S, 3)}</b></td><td class="rb-num">${fmt(x.r20, 3)}</td>`
               + `<td class="rb-num">${fmt(rT, 3)}</td><td class="rb-num">${fmt(L, 2)}</td>`
-              + `<td class="rb-num">${cr.geom == null ? '—' : fmt(L - cr.geom, 2)}</td></tr>`;
+              + `<td class="rb-num">${cr.geom == null ? '—' : fmt(L - cr.geom, 2)}</td><td>${wireRefAction(x)}</td></tr>`;
           }
           const rStd = x.r20 * factor / 1000 * cr.L * cr.path / cr.parallel;
           const geom = cr.tool === 'wireRls' ? cr.geom : cr.R - cr.Rc;
           return `<tr><td class="rb-num"><b>${fmt(x.S, 3)}</b></td><td class="rb-num">${fmt(x.r20, 3)}</td>`
             + `<td class="rb-num">${fmt(rT, 3)}</td><td class="rb-num">${fmt(rStd, 4)}</td>`
-            + `<td class="rb-num">${geom == null ? '—' : fmt(rStd - geom, 4)}</td></tr>`;
+            + `<td class="rb-num">${geom == null ? '—' : fmt(rStd - geom, 4)}</td><td>${wireRefAction(x)}</td></tr>`;
         },
         items: entries, closeItems: entries.filter(x => isCloseSection(x.S, cr.S)),
         searchText: x => `${fmt(x.S, 3)} мм² ${fmt(x.r20, 3)} Ом/км`,
@@ -1641,7 +1648,7 @@
           + `<td class="rb-num">${c.rmax20 == null ? '—' : fmt(c.rmax20, 3)}</td>`
           + `<td class="rb-num">${c.x == null ? '—' : fmt(c.x, 3)}</td>`
           + `<td class="rb-num">${c.od == null ? '—' : fmt(c.od, 1)}</td>`
-          + `<td>${esc(c.std || '')}</td><td>${cableOpenButton(c)}</td></tr>`,
+          + `<td>${esc(c.std || '')}</td><td>${cableActionButton(c, {toolId: 'vl_min_section_pue', values: v})}</td></tr>`,
         items: scored, closeItems: scored.filter(c => c.sec <= minSection * 1.5 + 1e-9),
         facet: {label: 'Семейство', valueOf: c => c.fam || 'Не указано'},
         searchText: c => [c.m, c.fam, c.display, c.std, c.sec].join(' '),
@@ -3587,7 +3594,10 @@
           x: readNum('data-rb-cable-x'),
           cores: readNum('data-rb-cable-cores'),
           k: readNum('data-rb-cable-k'),
-          catId: calcButton.getAttribute('data-rb-cable-cat') || ''
+          catId: calcButton.getAttribute('data-rb-cable-cat') || '',
+          inner: readNum('data-rb-cable-inner'),
+          odMin: readNum('data-rb-cable-odmin'),
+          odMax: readNum('data-rb-cable-odmax')
         };
         if (typeof root.runCatalogCableAction === 'function') root.runCatalogCableAction(toolId, record);
         return;
