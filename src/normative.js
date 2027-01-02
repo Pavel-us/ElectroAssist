@@ -758,7 +758,7 @@ function ampacitySourceLabel(context={}){
    nominal=nominalMap[ins]!=null?nominalMap[ins]:nominalMap[String(ins).split('/')[0]],
    vars={tableScope,tableTempC,nominalTempC:nominal!=null?nominal:''},
    insNote=String(tpl).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?String(vars[k]):m);
-  return `ПУЭ, гл. 1.3, табл. ${tableNo} — ${cond} — ${mat==='al'?'алюминий':'медь'}; ${insNote}; проверьте конструкцию и условия прокладки по таблице`;
+  return `ПУЭ, гл. 1.3, п. 1.3.10, табл. ${tableNo} — ${cond} — ${mat==='al'?'алюминий':'медь'}; ${insNote}; проверьте конструкцию и условия прокладки по таблице`;
  }
  if(origin==='iec-table'){
   const install=context.install||'air',method=context.installMethod||({air:'C',pipe:'B2',ground:'D1'})[install],loaded=Number(context.loadedConductors??context.coreCount??(Number(context.ph??3)===1?2:3)),ins=String(context.insulation||'PVC').toUpperCase(),isMineral=['MINERAL','MINERAL-INSULATED','MI'].includes(ins),matName=mat==='cu'?'медь':'алюминий';

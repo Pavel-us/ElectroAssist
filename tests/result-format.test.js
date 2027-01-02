@@ -33,6 +33,7 @@ assert.equal(core.fm(4 / 1000), '0,004');
 
 const byId = id => core.T.find(t => t.id === id);
 const row = (rows, re) => rows.find(r => re.test(String(r[0])));
+const blocksMeta = r => r && r[4] && typeof r[4] === 'object' ? r[4] : {};
 
 {
   const tool = byId('cablebybreaker');
@@ -59,6 +60,57 @@ const row = (rows, re) => rows.find(r => re.test(String(r[0])));
   const dropReason = String(row(drop.fn(core.vals(drop)), /^Причина превышения падения/)[1]);
   assert.match(dropReason, /ΔU = 3,27 % > 3 % \(превышение 9,1 %\)/);
   assert.doesNotMatch(dropReason, /\b\d+\.\d+\b/);
+}
+
+/* X выводится с точностью ввода (до 3 знаков) и не округляется до 0,1;
+ * вердикт cablebywire содержит ΔU при номинале автомата, предельный ток по ΔU
+ * и определяющий критерий; источник ПУЭ ссылается на п. 1.3.10. */
+{
+  const N = global.EANormative;
+  const pue = {profile: 'pue', mode: 'database', revision: '', ampacityCsv: '', criteriaCsv: '', maxVoltageDrop: '', tripMultiplier: '', region: '', notes: ''};
+  const iec = Object.assign({}, pue, {profile: 'iec'});
+  N.save(pue);
+  try {
+    const wire = byId('cablebywire');
+    const base = {S: 2.5, mat: 'cu', ph: 3, L: 30, cos: 0.95, du: 3, temp: 30, insul: 'pvc', xkm: 0.098, group: 1, install: 'air'};
+    const rows380 = wire.fn(core.vals(wire, Object.assign({}, base, {U: 380})));
+    const reactance = row(rows380, /^Учтённое реактивное сопротивление$/);
+    assert.equal(reactance[1], 0.098, 'в расчёт передано введённое X = 0,098');
+    assert.equal(blocksMeta(reactance).digits, 3, 'строка X помечена точностью до 3 знаков');
+    assert.equal(format.number(reactance[1], blocksMeta(reactance).digits), '0,098', 'X показан как 0,098, а не 0,1');
+    const atBreaker380 = row(rows380, /^Падение напряжения при номинале автомата 20 А$/);
+    assert.ok(atBreaker380 && Math.abs(atBreaker380[1] - 2.1168523885189687) < 1e-9, 'ΔU при автомате 20 А для 380 В');
+    assert.equal(atBreaker380[3], 'ok');
+    const maxCurrent380 = row(rows380, /^Максимальный ток при заданном падении$/);
+    assert.ok(maxCurrent380 && Math.abs(maxCurrent380[1] - 28.343969719106532) < 1e-9, 'предельный ток по ΔU для 380 В');
+    const criterion380 = String(row(rows380, /^Определяющий критерий$/)[1]);
+    assert.match(criterion380, /^нагрев:/);
+    assert.match(criterion380, /28,34 А/);
+    assert.match(criterion380, /36,18 м/);
+    assert.match(String(row(rows380, /^Источник допустимого тока$/)[1]), /п\. 1\.3\.10, табл\. 1\.3\.6/, 'источник ПУЭ ссылается на п. 1.3.10');
+
+    const rows230 = wire.fn(core.vals(wire, Object.assign({}, base, {U: 230})));
+    const atBreaker230 = row(rows230, /^Падение напряжения при номинале автомата 20 А$/);
+    assert.ok(atBreaker230 && Math.abs(atBreaker230[1] - 3.4974082940748183) < 1e-9, 'ΔU при автомате 20 А для 230 В');
+    assert.equal(atBreaker230[3], 'warn', 'при 230 В ΔU при номинале автомата выше 3 %');
+    const maxCurrent230 = row(rows230, /^Максимальный ток при заданном падении$/);
+    assert.ok(maxCurrent230 && Math.abs(maxCurrent230[1] - 17.155560619459216) < 1e-9, 'предельный ток по ΔU для 230 В');
+    const criterion230 = String(row(rows230, /^Определяющий критерий$/)[1]);
+    assert.match(criterion230, /^падение напряжения:/);
+    assert.match(criterion230, /17,16 А/);
+    assert.match(String(row(rows230, /^Оценка выбранного сечения$/)[1]), /при номинале автомата 20 А ΔU = 3,5 % выше предела 3 %/);
+
+    const estimateRows = wire.fn(core.vals(wire, Object.assign({}, base, {U: 230, calcMode: 'estimate'})));
+    assert.ok(row(estimateRows, /^Определяющий критерий$/) && row(estimateRows, /^Максимальный ток при заданном падении$/), 'оценочная ветка содержит те же критерии');
+    assert.equal(blocksMeta(row(estimateRows, /^Учтённое реактивное сопротивление$/)).digits, 3, 'X в оценке также показывается с 3 знаками');
+    const drop = byId('cablebydrop');
+    const dropRows = drop.fn(core.vals(drop, {xkm: 0.098}));
+    assert.equal(blocksMeta(row(dropRows, /^Учтённое реактивное сопротивление$/)).digits, 3, 'X в cablebydrop показывается с 3 знаками');
+  } finally {
+    N.save(iec);
+  }
+  const uiSource = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.ok(uiSource.includes('digits=meta&&Number.isInteger(meta.digits)?meta.digits:2') && uiSource.includes('${fm(shown,digits)}'), 'UI учитывает точность строки результата');
 }
 
 /* No visible string result may leak a raw number with 6+ fractional digits. */
